@@ -1,0 +1,6 @@
+document: architecture/patterns/management/dashboards-standard.md
+claims:
+- id: C1
+  claim: New dashboards are private by default.
+  url: https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-dashboards
+  quote: When you create a dashboard, it's private by default, which means you're the only one who can see it.

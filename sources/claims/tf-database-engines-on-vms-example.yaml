@@ -1,0 +1,6 @@
+document: infra/terraform/examples/database-engines-on-vms/README.md
+claims:
+- id: C1
+  claim: SQL Server on a VM still needs database backups for application and user errors.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/virtual-machines/windows/backup-restore
+  quote: you should still back up your SQL Server databases to protect against application or user errors

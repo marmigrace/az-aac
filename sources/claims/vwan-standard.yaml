@@ -1,0 +1,10 @@
+document: architecture/patterns/networking/vwan-standard.md
+claims:
+- id: C1
+  claim: Standard cannot be downgraded to Basic.
+  url: https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about
+  quote: can't revert from Standard back to Basic.
+- id: C2
+  claim: Basic Virtual WAN supports only site-to-site VPN.
+  url: https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about
+  quote: Site-to-site VPN only

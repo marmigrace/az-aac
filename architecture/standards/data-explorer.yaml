@@ -16,6 +16,8 @@ requirements:
     waf:
       - SE:05
       - OE:11
+    proven_by:
+      - architecture/runbooks/data-explorer-operations.md
     gap: No destructive command approval check exists.
     source: https://learn.microsoft.com/en-us/kusto/management/retention-policy
   - id: ADX-STD-002
@@ -27,6 +29,10 @@ requirements:
     basis: our-choice
     waf:
       - SE:06
+    set_by: infra/terraform/modules/data/data-explorer
+    proven_by:
+      - architecture/runbooks/data-explorer-operations.md
+      - infra/terraform/modules/data/data-explorer/tests/baseline.tftest.hcl
     gap: No end-to-end connectivity test exists.
     source: https://learn.microsoft.com/en-us/azure/data-explorer/security-network-private-endpoint
     default:
@@ -44,6 +50,10 @@ requirements:
     basis: our-choice
     waf:
       - SE:06
+    set_by: infra/terraform/modules/data/data-explorer
+    proven_by:
+      - architecture/runbooks/data-explorer-operations.md
+      - infra/terraform/modules/data/data-explorer/tests/baseline.tftest.hcl
     gap: No public access denial test exists.
     source: https://learn.microsoft.com/en-us/azure/data-explorer/security-network-private-endpoint
     default:
@@ -61,6 +71,10 @@ requirements:
     basis: our-choice
     waf:
       - SE:06
+    set_by: infra/terraform/modules/data/data-explorer
+    proven_by:
+      - architecture/runbooks/data-explorer-operations.md
+      - infra/terraform/modules/data/data-explorer/tests/baseline.tftest.hcl
     gap: No outbound access test exists.
     source: https://learn.microsoft.com/en-us/azure/data-explorer/security-network-restrict-outbound-access
     default:
@@ -77,6 +91,10 @@ requirements:
     basis: our-choice
     waf:
       - SE:05
+    set_by: infra/terraform/modules/data/data-explorer
+    proven_by:
+      - architecture/runbooks/data-explorer-operations.md
+      - infra/terraform/modules/data/data-explorer/tests/baseline.tftest.hcl
     gap: No cross-tenant denial test exists.
     source: https://learn.microsoft.com/en-us/azure/data-explorer/cross-tenant-query-and-commands
     default:
@@ -93,6 +111,8 @@ requirements:
     basis: our-choice
     waf:
       - SE:05
+    proven_by:
+      - architecture/runbooks/data-explorer-operations.md
     gap: No database role test exists.
   - id: ADX-STD-007
     topic: encryption
@@ -103,7 +123,11 @@ requirements:
     basis: our-choice
     waf:
       - SE:07
-    gap: No cache encryption evidence exists.
+    set_by: infra/terraform/modules/data/data-explorer
+    proven_by:
+      - architecture/runbooks/data-explorer-operations.md
+      - infra/terraform/modules/data/data-explorer/tests/baseline.tftest.hcl
+    gap: "Check encryption on the deployed cluster and confirm support for the selected machine size."
     source: https://learn.microsoft.com/en-us/azure/data-explorer/cluster-encryption-overview
     default:
       value: true
@@ -120,6 +144,10 @@ requirements:
     basis: microsoft-recommends
     waf:
       - RE:05
+    set_by: infra/terraform/modules/data/data-explorer
+    proven_by:
+      - architecture/runbooks/data-explorer-operations.md
+      - infra/terraform/modules/data/data-explorer/tests/baseline.tftest.hcl
     gap: No zone recovery test exists.
     source: https://learn.microsoft.com/en-us/azure/reliability/reliability-data-explorer
     when: The target region supports zones and ingestion must survive a zone outage.
@@ -137,6 +165,8 @@ requirements:
     basis: our-choice
     waf:
       - RE:09
+    proven_by:
+      - architecture/runbooks/data-explorer-operations.md
     gap: No replay test exists.
   - id: ADX-STD-010
     topic: monitoring
@@ -148,6 +178,8 @@ requirements:
     waf:
       - OE:07
       - RE:10
+    proven_by:
+      - architecture/runbooks/data-explorer-operations.md
     gap: No ingestion delay alert has been tested.
   - id: ADX-STD-011
     topic: threat
@@ -158,6 +190,8 @@ requirements:
     basis: our-choice
     waf:
       - SE:10
+    proven_by:
+      - architecture/runbooks/data-explorer-operations.md
     gap: No audit event or access test exists.
     source: https://learn.microsoft.com/en-us/azure/data-explorer/monitor-data-explorer
     default:
@@ -177,7 +211,11 @@ requirements:
     waf:
       - RE:09
       - OE:11
-    gap: No lock or maintenance rehearsal exists.
+    set_by: infra/terraform/modules/data/data-explorer
+    proven_by:
+      - architecture/runbooks/data-explorer-operations.md
+      - infra/terraform/modules/data/data-explorer/tests/baseline.tftest.hcl
+    gap: "Rehearse controlled unlock, maintenance and restoration of the read-only lock."
     source: https://learn.microsoft.com/en-us/azure/data-explorer/manage-cluster-locks
     default:
       value: CanNotDelete
@@ -194,6 +232,8 @@ requirements:
     waf:
       - CO:10
       - PE:06
+    proven_by:
+      - architecture/runbooks/data-explorer-operations.md
     gap: No cache sizing comparison exists.
   - id: ADX-STD-014
     topic: cost
@@ -204,4 +244,8 @@ requirements:
     basis: our-choice
     waf:
       - CO:03
+    set_by: infra/terraform/modules/data/data-explorer
+    proven_by:
+      - architecture/runbooks/data-explorer-operations.md
+      - infra/terraform/modules/data/data-explorer/tests/baseline.tftest.hcl
     gap: No cost report ties analytics charges to approved tag values.

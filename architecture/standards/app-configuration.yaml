@@ -14,7 +14,11 @@ requirements:
   - RE:09
   source: https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-soft-delete
   when: The selected tier supports soft delete.
-  gap: No App Configuration recovery exercise is recorded.
+  set_by: infra/terraform/modules/integration/app-configuration
+  proven_by:
+    - architecture/runbooks/app-configuration-operations.md
+    - infra/terraform/modules/integration/app-configuration/tests/requirements.tftest.hcl
+  gap: "Verify the selected retention period meets the agreed recovery window before store creation."
 - id: APPCFG-STD-002
   topic: recovery
   level: must
@@ -32,6 +36,10 @@ requirements:
     input: purge_protection
     source: our-choice
     note: Preserve the recovery window.
+  set_by: infra/terraform/modules/integration/app-configuration
+  proven_by:
+    - architecture/runbooks/app-configuration-operations.md
+    - infra/terraform/modules/integration/app-configuration/tests/requirements.tftest.hcl
   gap: No App Configuration recovery exercise is recorded.
 - id: APPCFG-STD-003
   topic: network
@@ -50,6 +58,8 @@ requirements:
     input: use_private_endpoint
     source: our-choice
     note: Keep configuration traffic private.
+  proven_by:
+    - architecture/runbooks/app-configuration-operations.md
   gap: No App Configuration network test is recorded.
 - id: APPCFG-STD-004
   topic: network
@@ -67,7 +77,11 @@ requirements:
     input: public_network_access
     source: our-choice
     note: Reduce exposure to unauthorised clients.
-  gap: No App Configuration network test is recorded.
+  set_by: infra/terraform/modules/integration/app-configuration
+  proven_by:
+    - architecture/runbooks/app-configuration-operations.md
+    - infra/terraform/modules/integration/app-configuration/tests/requirements.tftest.hcl
+  gap: "Verify private resolution and public access denial from representative clients."
 - id: APPCFG-STD-005
   topic: identity
   level: must
@@ -83,6 +97,8 @@ requirements:
     value: App Configuration Data Reader
     input: reader_role
     source: https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-enable-rbac
+  proven_by:
+    - architecture/runbooks/app-configuration-operations.md
   gap: No App Configuration access test is recorded.
 - id: APPCFG-STD-006
   topic: identity
@@ -99,7 +115,11 @@ requirements:
     input: access_keys_enabled
     source: our-choice
     note: Remove shared credentials.
-  gap: No App Configuration access test is recorded.
+  set_by: infra/terraform/modules/integration/app-configuration
+  proven_by:
+    - architecture/runbooks/app-configuration-operations.md
+    - infra/terraform/modules/integration/app-configuration/tests/requirements.tftest.hcl
+  gap: "Verify all clients use identity authentication and previously issued keys fail."
 - id: APPCFG-STD-007
   topic: identity
   level: must
@@ -110,6 +130,8 @@ requirements:
   waf:
   - SE:09
   when: A setting needs a secret.
+  proven_by:
+    - architecture/runbooks/app-configuration-operations.md
   gap: No App Configuration access test is recorded.
 - id: APPCFG-STD-008
   topic: encryption
@@ -120,6 +142,8 @@ requirements:
   basis: our-choice
   waf:
   - SE:07
+  proven_by:
+    - architecture/runbooks/app-configuration-operations.md
   gap: No App Configuration encryption check is recorded.
 - id: APPCFG-STD-009
   topic: encryption
@@ -133,6 +157,8 @@ requirements:
   - RE:09
   source: https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-customer-managed-keys
   when: The store uses a customer-managed key.
+  proven_by:
+    - architecture/runbooks/app-configuration-operations.md
   gap: No App Configuration encryption check is recorded.
 - id: APPCFG-STD-010
   topic: resilience
@@ -143,6 +169,8 @@ requirements:
   basis: our-choice
   waf:
   - RE:07
+  proven_by:
+    - architecture/runbooks/app-configuration-operations.md
   gap: No App Configuration resilience test is recorded.
 - id: APPCFG-STD-011
   topic: recovery
@@ -153,6 +181,8 @@ requirements:
   basis: our-choice
   waf:
   - RE:09
+  proven_by:
+    - architecture/runbooks/app-configuration-operations.md
   gap: No App Configuration recovery exercise is recorded.
 - id: APPCFG-STD-012
   topic: monitoring
@@ -164,6 +194,8 @@ requirements:
   waf:
   - OE:07
   - RE:10
+  proven_by:
+    - architecture/runbooks/app-configuration-operations.md
   gap: No App Configuration alert test is recorded.
 - id: APPCFG-STD-013
   topic: threat
@@ -174,6 +206,8 @@ requirements:
   basis: our-choice
   waf:
   - SE:10
+  proven_by:
+    - architecture/runbooks/app-configuration-operations.md
   gap: No App Configuration threat detection test is recorded.
 - id: APPCFG-STD-014
   topic: lifecycle
@@ -184,6 +218,8 @@ requirements:
   basis: our-choice
   waf:
   - OE:02
+  proven_by:
+    - architecture/runbooks/app-configuration-operations.md
   gap: No App Configuration lifecycle check is recorded.
 - id: APPCFG-STD-015
   topic: change
@@ -201,6 +237,8 @@ requirements:
     input: strict_import
     source: our-choice
     note: Avoid unintended deletions.
+  proven_by:
+    - architecture/runbooks/app-configuration-operations.md
   gap: No App Configuration release check is recorded.
 - id: APPCFG-STD-016
   topic: change
@@ -212,6 +250,8 @@ requirements:
   waf:
   - OE:11
   source: https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-snapshots
+  proven_by:
+    - architecture/runbooks/app-configuration-operations.md
   gap: No App Configuration release check is recorded.
 - id: APPCFG-STD-017
   topic: resilience
@@ -223,6 +263,8 @@ requirements:
   waf:
   - PE:06
   - CO:12
+  proven_by:
+    - architecture/runbooks/app-configuration-operations.md
   gap: No App Configuration resilience test is recorded.
 - id: APPCFG-STD-018
   topic: cost
@@ -234,7 +276,11 @@ requirements:
   waf:
   - CO:03
   when: The resource supports tags.
-  gap: No App Configuration cost check is recorded.
+  set_by: infra/terraform/modules/integration/app-configuration
+  proven_by:
+    - architecture/runbooks/app-configuration-operations.md
+    - infra/terraform/modules/integration/app-configuration/tests/requirements.tftest.hcl
+  gap: "Verify deployed store tags against the approved cost catalogue."
 - id: APPCFG-STD-019
   topic: cost
   level: should
@@ -245,4 +291,6 @@ requirements:
   waf:
   - CO:03
   - CO:07
+  proven_by:
+    - architecture/runbooks/app-configuration-operations.md
   gap: No comparison of measured usage with service costs is recorded.

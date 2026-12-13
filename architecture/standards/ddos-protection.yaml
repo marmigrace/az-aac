@@ -15,6 +15,8 @@ requirements:
     verify: "Inventory names owner, address, resource type, eligible tier and effective protection or residual risk."
     basis: "our-choice"
     waf: ["SE:06","SE:01"]
+    proven_by:
+      - architecture/runbooks/ddos-protection-operations.md
     gap: "Scope: Azure DDoS IP Protection and Network Protection. Infrastructure protection, unsupported endpoints and HTTP-layer mitigation are distinct. Sampled source review only. Full factual review, independent acceptance and implementation verification remain open."
   - id: DDOS-STD-002
     topic: "network"
@@ -24,6 +26,8 @@ requirements:
     verify: "Compare addresses with the approved traffic matrix and private alternatives."
     basis: "our-choice"
     waf: ["SE:06"]
+    proven_by:
+      - architecture/runbooks/ddos-protection-operations.md
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: DDOS-STD-003
     topic: "network"
@@ -34,6 +38,8 @@ requirements:
     basis: "our-choice"
     waf: ["SE:06","PE:03"]
     source: "https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-sku-comparison"
+    proven_by:
+      - architecture/runbooks/ddos-protection-operations.md
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: DDOS-STD-004
     topic: "network"
@@ -45,6 +51,8 @@ requirements:
     waf: ["SE:06","SE:01"]
     source: "https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-sku-comparison"
     when: "The service cannot use the required tier."
+    proven_by:
+      - architecture/runbooks/ddos-protection-operations.md
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: DDOS-STD-005
     topic: "identity"
@@ -54,6 +62,8 @@ requirements:
     verify: "Review assignments and test denial for a reader."
     basis: "our-choice"
     waf: ["SE:05"]
+    proven_by:
+      - architecture/runbooks/ddos-protection-operations.md
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: DDOS-STD-006
     topic: "encryption"
@@ -64,6 +74,8 @@ requirements:
     basis: "our-choice"
     waf: ["SE:07","SE:03"]
     when: "Mitigation records are exported."
+    proven_by:
+      - architecture/runbooks/ddos-protection-operations.md
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: DDOS-STD-007
     topic: "resilience"
@@ -73,6 +85,8 @@ requirements:
     verify: "Record application bottlenecks, scaling criteria and tested capacity."
     basis: "our-choice"
     waf: ["RE:04","RE:06","PE:02"]
+    proven_by:
+      - architecture/runbooks/ddos-protection-operations.md
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: DDOS-STD-008
     topic: "recovery"
@@ -82,6 +96,8 @@ requirements:
     verify: "Record escalation, mitigation review, measured recovery and owner acceptance."
     basis: "our-choice"
     waf: ["RE:08","SE:12"]
+    proven_by:
+      - architecture/runbooks/ddos-protection-operations.md
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: DDOS-STD-009
     topic: "monitoring"
@@ -97,7 +113,11 @@ requirements:
       input: "attack_indicator_threshold"
       source: "our-choice"
       note: "The indicator reports an attack at 1."
-    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+    set_by: infra/terraform/modules/networking/ddos-protection
+    proven_by:
+      - architecture/runbooks/ddos-protection-operations.md
+      - infra/terraform/modules/networking/ddos-protection/tests/baseline.tftest.hcl
+    gap: "Reconcile the supplied IP inventory against all protected addresses and verify notification delivery."
   - id: DDOS-STD-010
     topic: "monitoring"
     level: "should"
@@ -107,6 +127,8 @@ requirements:
     basis: "our-choice"
     waf: ["OE:07","SE:10"]
     source: "https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-sku-comparison"
+    proven_by:
+      - architecture/runbooks/ddos-protection-operations.md
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: DDOS-STD-011
     topic: "threat"
@@ -117,6 +139,8 @@ requirements:
     basis: "our-choice"
     waf: ["SE:08","SE:11"]
     when: "Exposed HTTP services require inspection."
+    proven_by:
+      - architecture/runbooks/ddos-protection-operations.md
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: DDOS-STD-012
     topic: "lifecycle"
@@ -127,6 +151,8 @@ requirements:
     basis: "our-choice"
     waf: ["OE:11","SE:06"]
     source: "https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-sku-comparison"
+    proven_by:
+      - architecture/runbooks/ddos-protection-operations.md
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: DDOS-STD-013
     topic: "change"
@@ -136,6 +162,8 @@ requirements:
     verify: "Compare live protected IP status with approved inventory and owning configuration."
     basis: "our-choice"
     waf: ["OE:11","SE:11"]
+    proven_by:
+      - architecture/runbooks/ddos-protection-operations.md
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: DDOS-STD-014
     topic: "cost"
@@ -146,6 +174,8 @@ requirements:
     basis: "our-choice"
     waf: ["CO:02","CO:07","PE:03"]
     source: "https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-sku-comparison"
+    proven_by:
+      - architecture/runbooks/ddos-protection-operations.md
     gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
   - id: DDOS-STD-015
     topic: "cost"
@@ -155,4 +185,8 @@ requirements:
     verify: "Inspect cost_centre, owner, environment and data_classification where supported."
     basis: "our-choice"
     waf: ["CO:03"]
-    gap: "No requirement-specific implementation or runtime evidence established. See the companion claims file for remaining checks."
+    set_by: infra/terraform/modules/networking/ddos-protection
+    proven_by:
+      - architecture/runbooks/ddos-protection-operations.md
+      - infra/terraform/modules/networking/ddos-protection/tests/baseline.tftest.hcl
+    gap: "Verify deployed protection and alert tags against the approved cost catalogue."

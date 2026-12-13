@@ -1,0 +1,6 @@
+document: infra/terraform/modules/compute/app-service/README.md
+claims:
+- id: C1
+  claim: App Service lets operators disable both SCM and FTP basic publishing credentials.
+  url: https://learn.microsoft.com/en-us/azure/app-service/configure-basic-auth-disable
+  quote: Select Off for SCM Basic Auth Publishing Credentials, FTP Basic Auth Publishing Credentials, or both

@@ -16,6 +16,8 @@ requirements:
     waf:
       - RE:09
       - OE:11
+    proven_by:
+      - architecture/runbooks/netapp-files-operations.md
     gap: No revert approval or rehearsal is recorded.
     source: https://learn.microsoft.com/en-us/azure/azure-netapp-files/snapshots-revert-volume
     when: Operators plan an in-place revert.
@@ -28,6 +30,8 @@ requirements:
     basis: our-choice
     waf:
       - RE:09
+    proven_by:
+      - architecture/runbooks/netapp-files-operations.md
     gap: No backup restore or remount test exists.
     source: https://learn.microsoft.com/en-us/azure/azure-netapp-files/backup-restore-new-volume
     when: The volume uses vaulted backup.
@@ -40,6 +44,8 @@ requirements:
     basis: our-choice
     waf:
       - RE:09
+    proven_by:
+      - architecture/runbooks/netapp-files-operations.md
     gap: No protection inventory covers required data.
   - id: ANF-STD-004
     topic: network
@@ -50,6 +56,8 @@ requirements:
     basis: our-choice
     waf:
       - SE:06
+    proven_by:
+      - architecture/runbooks/netapp-files-operations.md
     gap: No test covers delegated subnet paths.
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-netapp-files
     exception: Record any GR-001 exception with compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
@@ -62,6 +70,8 @@ requirements:
     basis: our-choice
     waf:
       - SE:05
+    proven_by:
+      - architecture/runbooks/netapp-files-operations.md
     gap: No root access test exists.
     source: https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-configure-export-policy
     when: The export offers a Root Access setting.
@@ -79,6 +89,8 @@ requirements:
     basis: our-choice
     waf:
       - SE:05
+    proven_by:
+      - architecture/runbooks/netapp-files-operations.md
     gap: No cross-protocol permissions test exists.
     when: Clients share the volume over multiple protocols.
   - id: ANF-STD-007
@@ -90,6 +102,8 @@ requirements:
     basis: our-choice
     waf:
       - SE:07
+    proven_by:
+      - architecture/runbooks/netapp-files-operations.md
     gap: No client negotiation evidence exists.
     source: https://learn.microsoft.com/en-us/azure/azure-netapp-files/understand-data-encryption
     when: The volume serves NFS clients.
@@ -108,6 +122,8 @@ requirements:
     basis: our-choice
     waf:
       - SE:07
+    proven_by:
+      - architecture/runbooks/netapp-files-operations.md
     gap: No SMB encryption test exists.
     source: https://learn.microsoft.com/en-us/azure/azure-netapp-files/understand-data-encryption
     when: The volume serves SMB clients.
@@ -127,6 +143,8 @@ requirements:
     waf:
       - RE:05
       - RE:08
+    proven_by:
+      - architecture/runbooks/netapp-files-operations.md
     gap: No zone recovery test exists.
     source: https://learn.microsoft.com/en-us/azure/azure-netapp-files/manage-availability-zone-volume-placement
     when: The workload must survive a zone outage.
@@ -140,6 +158,8 @@ requirements:
     waf:
       - OE:07
       - RE:10
+    proven_by:
+      - architecture/runbooks/netapp-files-operations.md
     gap: No capacity alert tests exist.
   - id: ANF-STD-011
     topic: threat
@@ -150,6 +170,8 @@ requirements:
     basis: microsoft-recommends
     waf:
       - SE:10
+    proven_by:
+      - architecture/runbooks/netapp-files-operations.md
     gap: No file access event has been verified.
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-netapp-files
     when: The selected protocol supports file access logging on a critical volume.
@@ -167,6 +189,8 @@ requirements:
     basis: our-choice
     waf:
       - OE:11
+    proven_by:
+      - architecture/runbooks/netapp-files-operations.md
     gap: No replacement guard has been demonstrated.
   - id: ANF-STD-013
     topic: change
@@ -178,6 +202,8 @@ requirements:
     waf:
       - OE:09
       - PE:06
+    proven_by:
+      - architecture/runbooks/netapp-files-operations.md
     gap: No tier comparison exists.
   - id: ANF-STD-014
     topic: cost
@@ -188,4 +214,7 @@ requirements:
     basis: our-choice
     waf:
       - CO:03
-    gap: No cost report ties file service charges to approved tag values.
+    proven_by:
+      - architecture/runbooks/netapp-files-operations.md
+      - infra/terraform/modules/data/netapp-files/tests/baseline.tftest.hcl
+    gap: "The test covers account and pool tags. Verify volume tags and reconcile actual charges with approved values separately."

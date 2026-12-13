@@ -1,0 +1,6 @@
+document: infra/terraform/modules/data/netapp-files/README.md
+claims:
+- id: C1
+  claim: Restoring a NetApp Files backup requires a new volume.
+  url: https://learn.microsoft.com/en-us/azure/azure-netapp-files/backup-restore-new-volume
+  quote: You can restore a backup only to a new volume.

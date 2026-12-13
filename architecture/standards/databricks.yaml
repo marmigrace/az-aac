@@ -18,7 +18,11 @@ requirements:
     waf: ["SE:06"]
     source: "https://learn.microsoft.com/en-us/azure/databricks/security/"
     exception: "Where private access is unsupported or public access is essential, obtain the GR-001 exception with compensating controls, approver and review date."
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    set_by: infra/terraform/modules/data/databricks
+    proven_by:
+      - architecture/runbooks/databricks-operations.md
+      - infra/terraform/modules/data/databricks/tests/baseline.tftest.hcl
+    gap: "Verify private API access and the separate browser authentication path. Policy enforcement remains unverified."
   - id: DBX-STD-002
     topic: "network"
     level: "must"
@@ -27,6 +31,8 @@ requirements:
     verify: "Inspect compute network design, effective rules and denied egress tests."
     basis: "our-choice"
     waf: ["SE:06"]
+    proven_by:
+      - architecture/runbooks/databricks-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: DBX-STD-003
     topic: "network"
@@ -42,6 +48,8 @@ requirements:
       input: "serverless_approved"
       source: "our-choice"
       note: "Proposed starting configuration for the stated scope, subject to documented applicability."
+    proven_by:
+      - architecture/runbooks/databricks-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: DBX-STD-004
     topic: "identity"
@@ -51,6 +59,8 @@ requirements:
     verify: "Export catalog, schema and object permissions and test denied access."
     basis: "our-choice"
     waf: ["SE:05"]
+    proven_by:
+      - architecture/runbooks/databricks-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: DBX-STD-005
     topic: "identity"
@@ -60,6 +70,8 @@ requirements:
     verify: "Inspect access connectors, storage grants and authentication logs."
     basis: "our-choice"
     waf: ["SE:05","SE:09"]
+    proven_by:
+      - architecture/runbooks/databricks-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: DBX-STD-006
     topic: "encryption"
@@ -69,6 +81,8 @@ requirements:
     verify: "Inspect data locations, encryption settings and key recovery obligations."
     basis: "our-choice"
     waf: ["SE:07"]
+    proven_by:
+      - architecture/runbooks/databricks-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: DBX-STD-007
     topic: "resilience"
@@ -78,6 +92,8 @@ requirements:
     verify: "Review region and zone design, capacity and failure tests."
     basis: "our-choice"
     waf: ["RE:05","PE:02"]
+    proven_by:
+      - architecture/runbooks/databricks-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: DBX-STD-008
     topic: "recovery"
@@ -87,6 +103,8 @@ requirements:
     verify: "Recreate a representative workload and verify data access and results."
     basis: "our-choice"
     waf: ["RE:09"]
+    proven_by:
+      - architecture/runbooks/databricks-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: DBX-STD-009
     topic: "monitoring"
@@ -96,6 +114,8 @@ requirements:
     verify: "Verify audit events, job metrics and tested alert delivery."
     basis: "our-choice"
     waf: ["OE:07","SE:10"]
+    proven_by:
+      - architecture/runbooks/databricks-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: DBX-STD-010
     topic: "threat"
@@ -105,6 +125,8 @@ requirements:
     verify: "Inspect detection rules, tested alerts and investigation ownership."
     basis: "our-choice"
     waf: ["SE:10"]
+    proven_by:
+      - architecture/runbooks/databricks-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: DBX-STD-011
     topic: "lifecycle"
@@ -114,6 +136,8 @@ requirements:
     verify: "Inspect compute policies, runtime inventory and lifecycle review."
     basis: "our-choice"
     waf: ["SE:08","OE:02"]
+    proven_by:
+      - architecture/runbooks/databricks-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: DBX-STD-012
     topic: "change"
@@ -123,6 +147,8 @@ requirements:
     verify: "Inspect code review, release evidence and rollback or restore test."
     basis: "our-choice"
     waf: ["OE:11","OE:05"]
+    proven_by:
+      - architecture/runbooks/databricks-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: DBX-STD-013
     topic: "cost"
@@ -132,4 +158,6 @@ requirements:
     verify: "Inspect cluster and warehouse policies, usage attribution and performance metrics."
     basis: "our-choice"
     waf: ["CO:12","PE:05"]
+    proven_by:
+      - architecture/runbooks/databricks-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."

@@ -1,0 +1,10 @@
+document: architecture/patterns/data/redis-managed.md
+claims:
+- id: C1
+  claim: Persistence alone cannot provide point-in-time recovery.
+  url: https://learn.microsoft.com/en-us/azure/redis/how-to-persistence
+  quote: it is not a data backup or point in time recovery (PITR) feature
+- id: C2
+  claim: Microsoft recommends private endpoints for this service.
+  url: https://learn.microsoft.com/en-us/azure/redis/private-link
+  quote: Using private endpoint to connect to a virtual network is the recommended solution

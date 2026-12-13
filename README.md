@@ -55,7 +55,7 @@ Follow one Event Hubs requirement from the design to the deployed namespace.
 <!-- coverage-summary:start -->
 | Resources mapped | Reference architectures | Patterns | Terraform modules | Resource standards | Runbooks | Tested in Azure |
 | :--------------: | :---------------------: | :------: | :---------------: | :----------------: | :------: | :-------------: |
-|        74        |            74           |    30    |         31        |         74         |    25    |        9        |
+|        74        |            74           |    75    |         60        |         74         |    74    |        9        |
 
 <sub>Counts as of 13 December 2026, generated from [Coverage](COVERAGE.md) by `python scripts/check_resource_coverage.py --write`. Present does not mean complete, reviewed or approved. Only the Tested in Azure column comes from a recorded Azure test run.</sub>
 <!-- coverage-summary:end -->
@@ -88,7 +88,7 @@ each Azure resource.
 A standard is the minimum. A pattern adds design choices to it, so one resource
 can have several patterns.
 [How they fit together](START-HERE.md#how-standards-and-patterns-fit-together).
-A script finds missing lines, but not yet in every pattern.
+The [inheritance check](scripts/check_pattern_standards.py) compares each registered pattern with its standard. Owners still review the decisions and live evidence.
 
 Principles:
 
@@ -191,7 +191,7 @@ Run `python scripts/check.py` to run the offline checks together.
 
 | Check | What it compares |
 | --- | --- |
-| `scripts/check_pattern_standards.py` | Each pattern records every requirement of its standard. It flags a missing line and a reworded one. It cannot tell that "Inherited" is true, and some patterns are not checked yet |
+| `scripts/check_pattern_standards.py` | Each pattern records every requirement of its standard. It flags a missing line and a reworded one. It cannot establish that an inherited setting works in Azure |
 | `scripts/check_traceability.py` | A requirement a module sets has a test named after it that reads the planned value. Other requirements are cited in the runbook or pattern. The [DNS component](infra/terraform/modules/networking/private-dns-zone/README.md) checks a prerequisite. Client resolution still needs a live test |
 | `scripts/check_guardrail_coverage.py` | Each module states, for each guardrail, whether controls exist. Where it says some do, the Checkov check, the OPA policy with tests and the Azure Policy definition must exist and match the guardrail ID |
 | `scripts/check_as_built.py` | A deployed resource against its standard, one pass or fail per requirement. It is not part of the offline checks. The Azure test runs it |

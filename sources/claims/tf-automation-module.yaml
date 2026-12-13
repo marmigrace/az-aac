@@ -1,0 +1,6 @@
+document: infra/terraform/modules/management/automation/README.md
+claims:
+- id: C1
+  claim: Disabling local authentication affects webhooks and automatic source control sync.
+  url: https://learn.microsoft.com/en-us/azure/automation/disable-local-authentication
+  quote: it impacts starting a runbook using a webhook, source control auto sync

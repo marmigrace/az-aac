@@ -337,7 +337,7 @@ Design assessment only, not certification.
 | Reliability | PLS-REQ-005, PLS-DEC-005 | Regional endpoints cost more; DNS failover untested. |
 | Security | PLS-REQ-003/004, PLS-DEC-003/004 | Private access does not replace identity; no tests. |
 | Cost Optimization | PLS-REQ-006, PLS-DEC-001/006 | Each endpoint is charged and cross-region traffic costs extra ([storage failover and private endpoints](https://learn.microsoft.com/azure/storage/common/storage-failover-private-endpoints)). Prices not checked. |
-| Operational Excellence | PLS-REQ-006, PLS-DEC-006 | Central DNS adds coordination; no runbook. |
+| Operational Excellence | PLS-REQ-006, PLS-DEC-006 | Central DNS needs coordination. Follow the [operating procedure](../../runbooks/private-connectivity-operations.md). |
 | Performance Efficiency | PLS-REQ-001, PLS-DEC-004 | Inspection paths may add latency; not measured. |
 
 Cost drivers to price. Apart from the endpoint and cross-region charges cited
@@ -466,7 +466,7 @@ All gates are open.
 | PLS-OPEN-002 | Verify SKUs or tiers, prices, service level, retirements and the per-subscription limit. The retirement search was not exhaustive. | Evidence verifier |
 | PLS-OPEN-003 | Check Azure DNS Private Resolver limits, regions and cost before choosing a forwarder. | Network owner |
 | PLS-OPEN-004 | Review both examples, endpoint ownership, guardrail controls and the required subnet policy input. Test the integrated path. | Engineering and policy owners |
-| PLS-OPEN-005 | Decide alerting for connection state and resolution failures; write a runbook. | Operations owner |
+| PLS-OPEN-005 | Agree alerts for connection state and resolution failures. Rehearse DNS restoration. | Operations owner |
 | PLS-OPEN-006 | Verify forwarding target, inspection routes, default rules, flow logging, role actions, target restriction by policy and the regional DNS choice. | Evidence verifier and network owner |
 
 ## Related artefacts and sources

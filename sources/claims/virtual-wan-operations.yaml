@@ -1,0 +1,6 @@
+document: architecture/runbooks/virtual-wan-operations.md
+claims:
+- id: C1
+  claim: Standard cannot be downgraded to Basic.
+  url: https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about
+  quote: can't revert from Standard back to Basic.

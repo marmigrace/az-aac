@@ -1,0 +1,6 @@
+document: architecture/runbooks/elastic-san-operations.md
+claims:
+- id: C1
+  claim: Volume group networking applies to its member volumes.
+  url: https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-planning
+  quote: all volumes in the group inherit the configuration

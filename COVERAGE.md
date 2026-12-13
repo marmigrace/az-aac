@@ -4,7 +4,7 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 
 ✓ present, ○ outline only, – none. Present does not mean complete, reviewed or approved. Each `component` counts as a module. Its `offline` example covers only that component. Charts count each resource once per layer, even if it has several modules. `partial` policy checks are listed in [guardrail coverage](architecture/standards/all-resources/coverage.yaml). Standard is the [resource standard](architecture/standards/README.md): what you must have and, where compared, what Microsoft also advises. Ownership and approval are the adopting organisation's, so they are not tracked here.
 
-**74 resources:** 74 full, 0 outline and 0 missing reference architectures, 30 patterns, 31 Terraform modules across 27 resources, 12 with policy checks, 74 resource standards, 25 runbooks, 9 tested in Azure.
+**74 resources:** 74 full, 0 outline and 0 missing reference architectures, 75 patterns, 60 Terraform modules across 56 resources, 12 with policy checks, 74 resource standards, 74 runbooks, 9 tested in Azure.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/coverage/summary-dark.svg">
@@ -24,27 +24,12 @@ Only resources marked deployable are counted here. The programme is a subset. A 
 
 | Scope | Resources | No pattern | No module or component | No policy checks | No runbook | No Azure test record |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| All deployable resources | 58 | 28 | 31 | 46 | 33 | 49 |
-| Deployable programme topics | 27 | 0 | 2 | 17 | 4 | 20 |
-
-### Deployable resources without a pattern
-
-| Domain | Count | Resources |
-| --- | ---: | --- |
-| [AI](#ai) | 1 | AI services |
-| [Compute](#compute) | 5 | App Service, Functions, Batch, VM Image Builder, DevTest Labs |
-| [Data](#data) | 12 | SQL Server and Oracle on VMs, MySQL, Managed Redis, Database Migration Service, Data Lake Storage, Data Explorer, Databricks, Managed Disks, Elastic SAN, Container Storage, NetApp Files, Managed Lustre |
-| [Integration](#integration) | 2 | API Center, App Configuration |
-| [Management](#management) | 3 | Network Watcher, Automation, Chaos Studio |
-| [Networking](#networking) | 5 | Regional traffic management, Bastion, NAT Gateway, Virtual WAN, DDoS Protection |
+| All deployable resources | 58 | 0 | 2 | 46 | 0 | 49 |
+| Deployable programme topics | 27 | 0 | 2 | 17 | 0 | 20 |
 
 ### Patterns without a registered module or component
 
-Hub-spoke platform, Event Grid, Site Recovery.
-
-### Patterns without a registered runbook
-
-Network security and inspection (incl. NSG), Private connectivity (Private Link, DNS), Blob Storage, Event Grid, Service Bus.
+Hub-spoke platform, Site Recovery.
 
 ## Programme
 
@@ -79,11 +64,11 @@ The programme is the set of platform and technology topics agreed for delivery o
 | – | Microsoft Foundry | AI | yes | built, not tested in Azure |
 | – | AI Search | AI | yes | built, not tested in Azure |
 | – | AI gateway | AI | yes | built, not tested in Azure |
-| – | Defender for Cloud | Security | no | reference architecture only |
+| – | Defender for Cloud | Security | no | pattern guidance, no dedicated module |
 | – | Backup | Management | yes | built, not tested in Azure |
 | – | Site Recovery | Management | yes | pattern guidance, no dedicated module |
-| – | Azure Policy | Governance | no | reference architecture only |
-| – | Cost Management | Governance | no | reference architecture only |
+| – | Azure Policy | Governance | no | pattern guidance, no dedicated module |
+| – | Cost Management | Governance | no | pattern guidance, no dedicated module |
 
 ## Networking
 
@@ -91,15 +76,15 @@ The programme is the set of platform and technology topics agreed for delivery o
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Virtual Network (hub-spoke landing zone) | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | 2026-12-11 |
 | Hub-spoke platform | ✓ | 1 | – | – | – | ✓ | – | ✓ | 2026-12-10 | 2026-12-11 |
-| Network security and inspection (incl. NSG) | ✓ | 1 | 4 components | 4 offline | – | ✓ | – | – | – | – |
-| Private connectivity (Private Link, DNS) | ✓ | 1 | 2 components | 2 offline | – | ✓ | – | – | – | – |
+| Network security and inspection (incl. NSG) | ✓ | 1 | 4 components | 4 offline | – | ✓ | – | ✓ | – | – |
+| Private connectivity (Private Link, DNS) | ✓ | 1 | 2 components | 2 offline | – | ✓ | – | ✓ | – | – |
 | Hybrid connectivity (incl. ExpressRoute) | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | Edge traffic management | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
-| Regional traffic management | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Bastion | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| NAT Gateway | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Virtual WAN | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| DDoS Protection | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Regional traffic management | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Bastion | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| NAT Gateway | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Virtual WAN | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| DDoS Protection | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 
 ## Containers
 
@@ -109,7 +94,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Kubernetes Service (AKS) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
 | Container Apps | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | Container Instances | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
-| GitHub Container Registry | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| GitHub Container Registry | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
 
 ## Data
 
@@ -117,51 +102,51 @@ The programme is the set of platform and technology topics agreed for delivery o
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | PostgreSQL | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | 2026-12-11 |
 | Azure SQL (incl. Managed Instance) | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
-| SQL Server and Oracle on VMs | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Oracle Database@Azure | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Blob Storage | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | – | – | – |
+| SQL Server and Oracle on VMs | ✓ | 1 | component | offline | – | ✓ | – | ✓ | – | – |
+| Oracle Database@Azure | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
+| Blob Storage | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
 | Azure Files | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
-| MySQL | ✓ | – | – | – | – | ✓ | – | – | 2026-12-08 | – |
-| Managed Redis | ✓ | – | – | – | – | ✓ | – | – | 2026-12-08 | – |
-| SQL Server enabled by Arc | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Database Migration Service | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Data Lake Storage | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Data Explorer | ✓ | – | – | – | – | ✓ | – | – | 2026-12-08 | – |
-| Databricks | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Fabric | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Managed Disks | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Elastic SAN | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Container Storage | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| NetApp Files | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Managed Lustre | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| MySQL | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | 2026-12-08 | – |
+| Managed Redis | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | 2026-12-08 | – |
+| SQL Server enabled by Arc | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
+| Database Migration Service | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Data Lake Storage | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Data Explorer | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | 2026-12-08 | – |
+| Databricks | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Fabric | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
+| Managed Disks | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Elastic SAN | ✓ | 1 | component | offline | – | ✓ | – | ✓ | – | – |
+| Container Storage | ✓ | 1 | component | offline | – | ✓ | – | ✓ | – | – |
+| NetApp Files | ✓ | 1 | component | offline | – | ✓ | – | ✓ | – | – |
+| Managed Lustre | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 
 ## Compute
 
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| App Service | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Functions | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| App Service | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Functions | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | Virtual Machines | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | VM Scale Sets | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | Virtual Desktop | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
-| Batch | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Arc-enabled servers | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| VM Image Builder | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| DevTest Labs | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Batch | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Arc-enabled servers | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
+| VM Image Builder | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| DevTest Labs | ✓ | 1 | component | offline | – | ✓ | – | ✓ | – | – |
 
 ## Integration
 
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Event Hubs | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
-| Event Grid | ✓ | 1 | – | – | – | ✓ | – | – | – | – |
-| Service Bus | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | – | – | – |
+| Event Grid | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Service Bus | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
 | API Management | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
-| API Center | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Application communication | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Workflow and data movement (Logic Apps, Data Factory) | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| App Configuration | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Power Platform | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| API Center | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Application communication | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
+| Workflow and data movement (Logic Apps, Data Factory) | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
+| App Configuration | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Power Platform | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
 
 ## AI
 
@@ -170,36 +155,36 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Microsoft Foundry | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
 | AI Search | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
 | AI gateway | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
-| AI services | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| AI services | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 
 ## Security
 
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Identity and access (incl. managed identities) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
+| Identity and access (incl. managed identities) | ✓ | 2 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
 | Secrets and keys (Key Vault) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
-| Defender for Cloud | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Entra External ID | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Defender for Cloud | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
+| Entra External ID | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
 
 ## Management
 
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Azure Monitor (incl. Application Insights) | ✓ | 1 | ✓ | – | – | ✓ | – | ✓ | 2026-12-10 | – |
+| Azure Monitor (incl. Application Insights) | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | 2026-12-10 | – |
 | Log Analytics workspace | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
 | Backup | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | Site Recovery | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
-| Network Watcher | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Automation | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Chaos Studio | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Portal dashboards | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Database watcher (retiring) | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| ARM and Bicep deployment | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Network Watcher | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Automation | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Chaos Studio | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Portal dashboards | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
+| Database watcher (retiring) | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
+| ARM and Bicep deployment | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
 
 ## Governance
 
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Azure Policy | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Cost Management | ✓ | – | – | – | – | ✓ | – | – | – | – |
-| Management groups and subscriptions | ✓ | – | – | – | – | ✓ | – | – | – | – |
+| Azure Policy | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
+| Cost Management | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
+| Management groups and subscriptions | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |

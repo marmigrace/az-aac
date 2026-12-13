@@ -1,0 +1,6 @@
+document: architecture/runbooks/chaos-studio-operations.md
+claims:
+- id: C1
+  claim: The Workspaces model is replacing the legacy Experiments model.
+  url: https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-overview
+  quote: Workspaces is replacing Experiments (classic), the legacy resource model.

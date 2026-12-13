@@ -1,0 +1,6 @@
+document: architecture/runbooks/application-communication-operations.md
+claims:
+- id: C1
+  claim: New SignalR workloads should choose Default or Serverless.
+  url: https://learn.microsoft.com/en-us/azure/azure-signalr/concept-service-mode
+  quote: Use Default or Serverless for new applications

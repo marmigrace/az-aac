@@ -1,0 +1,6 @@
+document: infra/terraform/modules/compute/devtest-labs/README.md
+claims:
+- id: C1
+  claim: An auto-shutdown policy can schedule all lab VMs in one time zone.
+  url: https://learn.microsoft.com/en-us/azure/devtest-labs/devtest-lab-set-lab-policy
+  quote: specify the time and time zone to shut down all lab VMs.

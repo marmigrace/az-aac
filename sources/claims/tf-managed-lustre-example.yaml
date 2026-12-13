@@ -1,0 +1,6 @@
+document: infra/terraform/examples/managed-lustre/README.md
+claims:
+- id: C1
+  claim: Enabling virtual network encryption can still permit cleartext traffic.
+  url: https://learn.microsoft.com/en-us/azure/azure-managed-lustre/vnet-encryption
+  quote: Unencrypted traffic is still allowed, even when virtual network encryption is enabled.

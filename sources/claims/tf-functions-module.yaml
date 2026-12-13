@@ -1,0 +1,6 @@
+document: infra/terraform/modules/compute/functions/README.md
+claims:
+- id: C1
+  claim: Flex Consumption supports user-assigned identities for deployment storage.
+  url: https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-how-to
+  quote: Accepted values include StorageAccountConnectionString, UserAssignedIdentity, and SystemAssignedIdentity.

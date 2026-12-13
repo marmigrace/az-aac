@@ -1,0 +1,6 @@
+document: infra/terraform/modules/data/data-lake-storage/README.md
+claims:
+- id: C1
+  claim: An upgrade to a hierarchical namespace cannot be reversed.
+  url: https://learn.microsoft.com/en-us/azure/storage/blobs/upgrade-to-data-lake-storage-gen2
+  quote: An upgrade is one-way.

@@ -1,0 +1,6 @@
+document: infra/terraform/modules/ai/ai-services/README.md
+claims:
+- id: C1
+  claim: Document Intelligence supports private endpoint connectivity.
+  url: https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/authentication/managed-identities-secured-access
+  quote: access to the Document Intelligence resource and create a private endpoint.

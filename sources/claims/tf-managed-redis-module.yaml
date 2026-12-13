@@ -1,0 +1,14 @@
+document: infra/terraform/modules/data/managed-redis/README.md
+claims:
+- id: C1
+  claim: Azure Managed Redis uses the redisEnterprise group and the private Redis zone.
+  url: https://learn.microsoft.com/azure/private-link/private-endpoint-dns
+  quote: Azure Managed Redis (Microsoft.Cache/RedisEnterprise) redisEnterprise privatelink.redis.azure.net
+- id: C2
+  claim: Clients need private DNS for TLS to the managed cache.
+  url: https://learn.microsoft.com/en-us/azure/redis/private-link
+  quote: The private DNS zone is vital for establishing the TLS connection with the private endpoint.
+- id: C3
+  claim: Keep the regional cache hostname on port 10000 when connecting privately.
+  url: https://learn.microsoft.com/en-us/azure/redis/private-link
+  quote: Your application should connect to <cachename>.<region>.redis.azure.net on port 10000.

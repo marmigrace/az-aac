@@ -1,0 +1,6 @@
+document: infra/terraform/modules/compute/batch/README.md
+claims:
+- id: C1
+  claim: Microsoft recommends Entra ID for Batch authentication.
+  url: https://learn.microsoft.com/en-us/azure/batch/account-key-rotation
+  quote: The preferred authentication mechanism is through Microsoft Entra ID.

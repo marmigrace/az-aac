@@ -1,0 +1,10 @@
+document: architecture/patterns/data/mysql-standard.md
+claims:
+- id: C1
+  claim: The initial network mode constrains later changes.
+  url: https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-networking
+  quote: you can't modify the connectivity mode
+- id: C2
+  claim: Microsoft recommends secure transport.
+  url: https://learn.microsoft.com/en-us/azure/mysql/security/security-overview
+  quote: Keep `require_secure_transport` enabled

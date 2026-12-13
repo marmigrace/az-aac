@@ -1,0 +1,6 @@
+document: architecture/runbooks/azure-policy-operations.md
+claims:
+- id: C1
+  claim: The policy rule determines resources evaluated within assignment scope.
+  url: https://learn.microsoft.com/en-us/azure/governance/policy/overview
+  quote: The policy rule determines which resources in the scope of the assignment get evaluated.

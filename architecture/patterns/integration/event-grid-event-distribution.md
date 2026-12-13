@@ -11,7 +11,7 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance only, no Terraform yet; no policy-as-code or tests exist |
+| Maturity | Guidance. Offline tests cover the namespace and topic. No live evidence or service-specific policy checks. |
 | Version | 0.1 |
 | Domain | Integration |
 | Owner | Integration platform owner (recommended role; not appointed) |
@@ -67,8 +67,15 @@ Illustrative, none tested:
 
 ## Logical diagram
 
+The first view isolates the application event path. The consumer must pull from a separately configured subscription.
+
+![An application publishes to a namespace topic and a private client pulls events.](../../diagrams/integration-eventgrid-standard-logical.drawio.svg)
+
+[Editable namespace view](../../diagrams/integration-eventgrid-standard-logical.drawio). The example creates the namespace and topic. Connections remain external.
+The following view compares both delivery models.
+
 **Event distribution with Azure Event Grid, logical view.** Maturity: guidance; not deployed. Version 0.1,
-2026-12-08; owner as above. [Source](../../diagrams/event-grid-event-distribution-logical.mmd).
+2026-12-13, owner as above. [Source](../../diagrams/event-grid-event-distribution-logical.mmd).
 
 ```mermaid
 flowchart LR
@@ -78,7 +85,7 @@ flowchart LR
     topic["Not in code: custom topic and event subscription"]
   end
   subgraph pull["Variant B: pull, Event Grid namespace"]
-    nstopic["Not in code: namespace topic and queue subscription"]
+    nstopic["Terraform namespace topic, external queue subscription"]
   end
   handler["External: push destination, reached by public endpoint"]
   consumer["External: pull consumer in a private network"]
@@ -137,35 +144,22 @@ public address space.
 
 ## Golden component and parameters
 
-| Field | Value |
-| --- | --- |
-| Implementation status | Guidance only, no Terraform yet |
-| Terraform component | Gap; no Event Grid module exists |
-| Version or revision | Gap: no code |
-| Preconfigured baseline | Recommended, not in code: dead-lettering on, managed identity, public network access disabled where the resource supports it, GR-003 tags |
+The [Terraform module](../../../infra/terraform/modules/integration/event-grid/README.md) creates one Standard namespace and a CloudEvents topic.
+It disables public network access and enables a system-assigned identity. The consumer owns the subscription, acknowledgement and dead-letter path.
 
 ### Deployment entrypoint
 
-Gap for every field: root configuration or deployment mechanism, prerequisites, state and migration, deployment steps
-and verification evidence. Nothing has been run. Parameter types, defaults and
-validation below are not designed.
-
-| Parameter | Type and default | Allowed values / constraints | Required operator input and reason |
-| --- | --- | --- | --- |
-| Name, location, resource group, tags | Required | Not designed | Placement and cost allocation |
-| Delivery model | Required | Push or pull | Network and source need |
-| Dead-letter container and identity | Required | Blob Storage | Retain undelivered events |
-| Retry settings | No value chosen | Service limits by model | Handler recovery time |
-| Event filters and schema | Required | CloudEvents 1.0 preferred; namespace topics require it | Consumer contract |
-
-No outputs exist in code. A change to the baseline above needs architecture review.
+1. Review the [example input contract](../../../infra/terraform/examples/event-grid/variables.tf). Size capacity and event retention for peak arrivals and the consumer recovery window.
+2. From the [example root](../../../infra/terraform/examples/event-grid/README.md) run `terraform init -backend=false -lockfile=readonly`, `terraform validate` and `terraform test`.
+3. Use private state for an authorised test. Reject plans that omit tags or enable public access. Keep the namespace and topic IDs with the deployment record.
+4. Configure private access, subscription permissions, filtering, retention and dead-letter storage separately before allowing a publisher. Exercise the failure path below.
 
 ## Implementation variants
 
 | Variant | When it fits | Zone failure and recovery behaviour | Status and impact |
 | --- | --- | --- | --- |
 | A: basic push | Azure or partner events; handlers that accept push | Zone and region behaviour not assessed; unverified | Guidance only, no Terraform yet |
-| B: namespace pull | Private consumption of application events | Zone and region behaviour not assessed; unverified | Guidance only, no Terraform yet |
+| B: namespace pull | Private consumption of application events | Zone and region behaviour still need verification | Namespace and topic in Terraform. Supply the delivery path separately. |
 | Namespace push to Event Hubs | Stream onward from namespace topics | Unverified | Not designed |
 | MQTT broker | Device messaging | Unverified | Out of scope |
 
@@ -194,7 +188,7 @@ for private endpoints.
 
 The table assigns work to the design and operating teams. The
 [guardrail register](../../standards/all-resources/coverage.yaml) records
-automated checks. No Event Grid implementation or runtime test exists here.
+automated checks. The [mock plans](../../../infra/terraform/modules/integration/event-grid/tests/requirements.tftest.hcl) check settings. Live tests remain outstanding.
 
 | ID | Disposition | Responsibility and evidence to collect |
 | --- | --- | --- |
@@ -227,7 +221,7 @@ automated checks. No Event Grid implementation or runtime test exists here.
 | [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): encrypted transport and managed identity | Missing | Policy and tests missing | No definition or assignment | Gap; security and policy owners |
 | [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): four required tags | Missing | Policy and tests missing | No definition or assignment | Gap; governance and policy owners |
 
-No check runs at any stage. Runtime compliance, drift monitoring and exception
+No service-specific policy runs. Runtime compliance, drift monitoring and exception
 handling are not set up; follow each guardrail's exception rules.
 
 ## Tests and validation
@@ -252,11 +246,11 @@ handling are not set up; follow each guardrail's exception rules.
   maximum retry period (configurable, up to two days), the event is dropped.
 
 Name an owner to review, replay and purge dead-lettered events.
-No runbook exists (gap).
+Use the [operating procedure](../../runbooks/event-grid-operations.md) to trace delivery and recovery.
 
 ## Known limitations
 
-- No component, entrypoint, controls or tests.
+- No Basic push module, delivery subscription or automated guardrail suite.
 - Push delivery cannot meet a private-only path.
 - Namespace topics cannot take Azure system or partner events.
 - Publisher and consumer authentication, and dead-letter storage network

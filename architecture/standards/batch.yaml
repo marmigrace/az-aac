@@ -22,7 +22,11 @@ requirements:
       source: "our-choice"
       note: "Proposed starting configuration for the stated scope, subject to documented applicability."
     exception: "Where private access is unsupported or public access is essential, obtain the GR-001 exception with compensating controls, approver and review date."
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    set_by: infra/terraform/modules/compute/batch
+    proven_by:
+      - architecture/runbooks/batch-operations.md
+      - infra/terraform/modules/compute/batch/tests/requirements.tftest.hcl
+    gap: "Test private submission, node connectivity and public access denial. Policy enforcement remains unverified."
   - id: BT-STD-002
     topic: "network"
     level: "must"
@@ -37,6 +41,8 @@ requirements:
       input: "node_communication_mode"
       source: "our-choice"
       note: "Proposed starting configuration for the stated scope, subject to documented applicability."
+    proven_by:
+      - architecture/runbooks/batch-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: BT-STD-003
     topic: "network"
@@ -52,6 +58,8 @@ requirements:
       source: "our-choice"
       note: "Proposed starting configuration for the stated scope, subject to documented applicability."
     exception: "Where private access is unsupported or public access is essential, obtain the GR-001 exception with compensating controls, approver and review date."
+    proven_by:
+      - architecture/runbooks/batch-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: BT-STD-004
     topic: "identity"
@@ -62,7 +70,11 @@ requirements:
     basis: "our-choice"
     waf: ["SE:05"]
     source: "https://learn.microsoft.com/en-us/azure/batch/security-best-practices"
-    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+    set_by: infra/terraform/modules/compute/batch
+    proven_by:
+      - architecture/runbooks/batch-operations.md
+      - infra/terraform/modules/compute/batch/tests/requirements.tftest.hcl
+    gap: "Test Entra sign-in and key rejection from a client. Policy enforcement remains unverified."
   - id: BT-STD-005
     topic: "identity"
     level: "must"
@@ -71,6 +83,8 @@ requirements:
     verify: "Inspect pool identity, scoped roles and evidence of credential-free access."
     basis: "our-choice"
     waf: ["SE:05","SE:09"]
+    proven_by:
+      - architecture/runbooks/batch-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: BT-STD-006
     topic: "encryption"
@@ -80,6 +94,8 @@ requirements:
     verify: "Inspect encryption capabilities for the selected pool and storage configuration."
     basis: "our-choice"
     waf: ["SE:07"]
+    proven_by:
+      - architecture/runbooks/batch-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: BT-STD-007
     topic: "resilience"
@@ -89,6 +105,8 @@ requirements:
     verify: "Review quota headroom, node availability and retry or checkpoint tests."
     basis: "our-choice"
     waf: ["RE:06","PE:02"]
+    proven_by:
+      - architecture/runbooks/batch-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: BT-STD-008
     topic: "recovery"
@@ -99,6 +117,8 @@ requirements:
     basis: "our-choice"
     waf: ["RE:09"]
     source: "https://learn.microsoft.com/en-us/azure/batch/nodes-and-pools"
+    proven_by:
+      - architecture/runbooks/batch-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: BT-STD-009
     topic: "monitoring"
@@ -108,6 +128,8 @@ requirements:
     verify: "Inspect recent task failures, pool health and alert delivery."
     basis: "our-choice"
     waf: ["OE:07","RE:10"]
+    proven_by:
+      - architecture/runbooks/batch-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: BT-STD-010
     topic: "threat"
@@ -117,6 +139,8 @@ requirements:
     verify: "Confirm eligibility by allocation mode and inspect security coverage or approved alternative."
     basis: "our-choice"
     waf: ["SE:10"]
+    proven_by:
+      - architecture/runbooks/batch-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: BT-STD-011
     topic: "lifecycle"
@@ -126,6 +150,8 @@ requirements:
     verify: "Compare pool inventory against current Batch and OS lifecycle guidance."
     basis: "our-choice"
     waf: ["SE:08"]
+    proven_by:
+      - architecture/runbooks/batch-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: BT-STD-012
     topic: "change"
@@ -135,6 +161,8 @@ requirements:
     verify: "Inspect a representative task run, validated results and rollback procedure."
     basis: "our-choice"
     waf: ["OE:11"]
+    proven_by:
+      - architecture/runbooks/batch-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
   - id: BT-STD-013
     topic: "cost"
@@ -144,4 +172,6 @@ requirements:
     verify: "Inspect pool scaling, job cost allocation, utilisation and completion metrics."
     basis: "our-choice"
     waf: ["CO:12","PE:05"]
+    proven_by:
+      - architecture/runbooks/batch-operations.md
     gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."

@@ -1,0 +1,6 @@
+document: architecture/runbooks/data-explorer-operations.md
+claims:
+- id: C1
+  claim: Public access can be disabled separately.
+  url: https://learn.microsoft.com/en-us/azure/data-explorer/security-network-private-endpoint
+  quote: you also can disable public access to the cluster

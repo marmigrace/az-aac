@@ -14,6 +14,8 @@ Recheck decisions before use.
 
 ## Integration
 
+Start with the [catalogue completion and Claude handover](completion.md) for the remaining profiles, test boundaries and unresolved owner decisions.
+
 Use the [combined review and Claude handover](reconciliation.md) for the three registered batches and the remaining live checks.
 
 One integrator reconciles shared catalogues, coverage, references, ownership

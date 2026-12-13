@@ -1,0 +1,6 @@
+document: infra/terraform/modules/integration/api-center/README.md
+claims:
+- id: C1
+  claim: The API Center service supports the 2024-03-01 template contract.
+  url: https://learn.microsoft.com/en-us/azure/templates/microsoft.apicenter/2024-03-01/services
+  quote: Microsoft.ApiCenter/services@2024-03-01

@@ -1,0 +1,6 @@
+document: architecture/runbooks/api-center-operations.md
+claims:
+- id: C1
+  claim: Removing the integration deletes synchronised APIs.
+  url: https://learn.microsoft.com/en-us/azure/api-center/synchronize-api-management-apis
+  quote: The synchronized APIs in your API center inventory are deleted

@@ -1,0 +1,10 @@
+document: architecture/patterns/data/databricks-standard.md
+claims:
+- id: C1
+  claim: Private workspace user access is documented.
+  url: https://learn.microsoft.com/en-us/azure/databricks/security/
+  quote: Set up private connections for users accessing Azure Databricks workspaces.
+- id: C2
+  claim: The Azure Databricks account is the top-level construct across the organisation.
+  url: https://learn.microsoft.com/azure/databricks/getting-started/high-level-architecture
+  quote: is the top-level construct that you use to manage Azure Databricks across your organization.

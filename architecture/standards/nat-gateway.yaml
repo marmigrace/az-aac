@@ -16,6 +16,8 @@ requirements:
     verify: "Inspect subnet associations against the approved egress topology."
     basis: "our-choice"
     waf: ["SE:06","RE:02"]
+    proven_by:
+      - architecture/runbooks/nat-gateway-operations.md
     gap: "Scope: Standard and StandardV2 NAT Gateway with attached subnet egress and inspected egress integration. Not an inbound load balancer or firewall. Sampled source review only. Full factual review, independent acceptance and implementation verification remain open."
   - id: NAT-STD-002
     topic: "network"
@@ -26,6 +28,8 @@ requirements:
     basis: "our-choice"
     waf: ["SE:06","RE:02"]
     source: "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview"
+    proven_by:
+      - architecture/runbooks/nat-gateway-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: NAT-STD-003
     topic: "network"
@@ -35,6 +39,8 @@ requirements:
     verify: "Run permitted and denied destination tests through the actual filtering path."
     basis: "our-choice"
     waf: ["SE:06","SE:11"]
+    proven_by:
+      - architecture/runbooks/nat-gateway-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: NAT-STD-004
     topic: "network"
@@ -45,7 +51,11 @@ requirements:
     basis: "our-choice"
     waf: ["RE:02","OE:11"]
     source: "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-sku"
-    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+    set_by: infra/terraform/modules/networking/nat-gateway
+    proven_by:
+      - architecture/runbooks/nat-gateway-operations.md
+      - infra/terraform/modules/networking/nat-gateway/tests/baseline.tftest.hcl
+    gap: "Verify the deployed IP association and confirm the observed egress address."
   - id: NAT-STD-005
     topic: "identity"
     level: "must"
@@ -54,6 +64,8 @@ requirements:
     verify: "Review role assignments on gateways, subnets, public IPs and routes."
     basis: "our-choice"
     waf: ["SE:05"]
+    proven_by:
+      - architecture/runbooks/nat-gateway-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: NAT-STD-006
     topic: "encryption"
@@ -63,6 +75,8 @@ requirements:
     verify: "Confirm negotiated encryption or a documented GR-002 exception."
     basis: "our-choice"
     waf: ["SE:07"]
+    proven_by:
+      - architecture/runbooks/nat-gateway-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: NAT-STD-007
     topic: "resilience"
@@ -79,7 +93,11 @@ requirements:
       input: "nat_gateway_sku"
       source: "our-choice"
       note: "Prefer zone redundancy where compatible."
-    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+    set_by: infra/terraform/modules/networking/nat-gateway
+    proven_by:
+      - architecture/runbooks/nat-gateway-operations.md
+      - infra/terraform/modules/networking/nat-gateway/tests/baseline.tftest.hcl
+    gap: "Check regional support and test recovery with the selected gateway and address SKU."
   - id: NAT-STD-008
     topic: "resilience"
     level: "must"
@@ -89,6 +107,8 @@ requirements:
     basis: "our-choice"
     waf: ["RE:05","PE:02"]
     source: "https://learn.microsoft.com/en-us/azure/reliability/reliability-nat-gateway"
+    proven_by:
+      - architecture/runbooks/nat-gateway-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: NAT-STD-009
     topic: "recovery"
@@ -98,6 +118,8 @@ requirements:
     verify: "Confirm associations, allowlists, observed addresses and application reconnection."
     basis: "our-choice"
     waf: ["RE:09"]
+    proven_by:
+      - architecture/runbooks/nat-gateway-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: NAT-STD-010
     topic: "monitoring"
@@ -107,6 +129,8 @@ requirements:
     verify: "Verify supported metrics, connection demand, thresholds and tested alert delivery."
     basis: "our-choice"
     waf: ["PE:04","RE:10","OE:07"]
+    proven_by:
+      - architecture/runbooks/nat-gateway-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: NAT-STD-011
     topic: "threat"
@@ -116,6 +140,8 @@ requirements:
     verify: "Demonstrate detection and investigation of a configuration change."
     basis: "our-choice"
     waf: ["SE:10"]
+    proven_by:
+      - architecture/runbooks/nat-gateway-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: NAT-STD-012
     topic: "lifecycle"
@@ -126,6 +152,8 @@ requirements:
     basis: "our-choice"
     waf: ["OE:11","PE:03"]
     source: "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-sku"
+    proven_by:
+      - architecture/runbooks/nat-gateway-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: NAT-STD-013
     topic: "change"
@@ -146,4 +174,6 @@ requirements:
     verify: "Compare measured connections, IP allocation and processed data with the estimate."
     basis: "our-choice"
     waf: ["CO:02","CO:03","PE:02"]
+    proven_by:
+      - architecture/runbooks/nat-gateway-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."

@@ -15,6 +15,8 @@ requirements:
   - RE:09
   source: https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container
   when: The web app writes data it must keep.
+  proven_by:
+    - architecture/runbooks/app-service-operations.md
   gap: No App Service recovery exercise is recorded.
 - id: APP-STD-002
   topic: network
@@ -33,6 +35,8 @@ requirements:
     input: use_private_endpoint
     source: our-choice
     note: Keep release traffic inside approved networks.
+  proven_by:
+    - architecture/runbooks/app-service-operations.md
   gap: No App Service network test is recorded.
 - id: APP-STD-003
   topic: network
@@ -51,7 +55,11 @@ requirements:
     input: public_network_access
     source: our-choice
     note: Reduce exposure to unauthorised clients.
-  gap: No App Service network test is recorded.
+  set_by: infra/terraform/modules/compute/app-service
+  proven_by:
+    - architecture/runbooks/app-service-operations.md
+    - infra/terraform/modules/compute/app-service/tests/requirements.tftest.hcl
+  gap: "Verify refused access to the live origin from outside the permitted network."
 - id: APP-STD-004
   topic: network
   level: must
@@ -61,6 +69,8 @@ requirements:
   basis: our-choice
   waf:
   - SE:06
+  proven_by:
+    - architecture/runbooks/app-service-operations.md
   gap: No App Service network test is recorded.
 - id: APP-STD-005
   topic: identity
@@ -77,7 +87,11 @@ requirements:
     input: basic_publishing_auth
     source: our-choice
     note: Prevent password-based releases.
-  gap: No App Service access test is recorded.
+  set_by: infra/terraform/modules/compute/app-service
+  proven_by:
+    - architecture/runbooks/app-service-operations.md
+    - infra/terraform/modules/compute/app-service/tests/requirements.tftest.hcl
+  gap: "Test rejection of basic publishing credentials at both FTP and SCM endpoints."
 - id: APP-STD-006
   topic: identity
   level: must
@@ -89,7 +103,11 @@ requirements:
   - SE:05
   source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/app-service-web-apps
   when: The destination supports managed identity.
-  gap: No App Service access test is recorded.
+  set_by: infra/terraform/modules/compute/app-service
+  proven_by:
+    - architecture/runbooks/app-service-operations.md
+    - infra/terraform/modules/compute/app-service/tests/requirements.tftest.hcl
+  gap: "Check deployed identity isolation and verify effective privileges for each dependency."
 - id: APP-STD-007
   topic: encryption
   level: must
@@ -104,7 +122,11 @@ requirements:
     value: '1.2'
     input: minimum_tls_version
     source: https://learn.microsoft.com/en-us/azure/app-service/overview-security
-  gap: No App Service encryption check is recorded.
+  set_by: infra/terraform/modules/compute/app-service
+  proven_by:
+    - architecture/runbooks/app-service-operations.md
+    - infra/terraform/modules/compute/app-service/tests/requirements.tftest.hcl
+  gap: "Verify rejection of older TLS versions on application and deployment endpoints."
 - id: APP-STD-008
   topic: encryption
   level: must
@@ -119,7 +141,11 @@ requirements:
     input: https_only
     source: our-choice
     note: Require an encrypted application connection.
-  gap: No App Service encryption check is recorded.
+  set_by: infra/terraform/modules/compute/app-service
+  proven_by:
+    - architecture/runbooks/app-service-operations.md
+    - infra/terraform/modules/compute/app-service/tests/requirements.tftest.hcl
+  gap: "Test HTTP handling and the HTTPS response at the deployed origin."
 - id: APP-STD-009
   topic: resilience
   level: must
@@ -136,7 +162,11 @@ requirements:
     input: zone_redundant
     source: our-choice
     note: Keep workers available during a zone outage.
-  gap: No App Service resilience test is recorded.
+  set_by: infra/terraform/modules/compute/app-service
+  proven_by:
+    - architecture/runbooks/app-service-operations.md
+    - infra/terraform/modules/compute/app-service/tests/requirements.tftest.hcl
+  gap: "Verify regional and plan support, available capacity and behaviour during a zone outage."
 - id: APP-STD-010
   topic: resilience
   level: must
@@ -158,6 +188,8 @@ requirements:
   basis: our-choice
   waf:
   - RE:09
+  proven_by:
+    - architecture/runbooks/app-service-operations.md
   gap: No App Service recovery exercise is recorded.
 - id: APP-STD-012
   topic: monitoring
@@ -169,6 +201,8 @@ requirements:
   waf:
   - RE:10
   - OE:07
+  proven_by:
+    - architecture/runbooks/app-service-operations.md
   gap: No App Service alert test is recorded.
 - id: APP-STD-013
   topic: threat
@@ -186,6 +220,8 @@ requirements:
     input: defender_enabled
     source: our-choice
     note: Detect suspicious activity against the web app.
+  proven_by:
+    - architecture/runbooks/app-service-operations.md
   gap: No App Service threat detection test is recorded.
 - id: APP-STD-014
   topic: lifecycle
@@ -199,6 +235,8 @@ requirements:
   - SE:08
   source: https://learn.microsoft.com/en-us/azure/app-service/language-support-policy
   when: The app uses a platform runtime.
+  proven_by:
+    - architecture/runbooks/app-service-operations.md
   gap: No App Service lifecycle check is recorded.
 - id: APP-STD-015
   topic: change
@@ -209,6 +247,8 @@ requirements:
   basis: our-choice
   waf:
   - OE:11
+  proven_by:
+    - architecture/runbooks/app-service-operations.md
   gap: No App Service release check is recorded.
 - id: APP-STD-016
   topic: cost
@@ -220,7 +260,11 @@ requirements:
   waf:
   - CO:03
   when: The resource supports tags.
-  gap: No App Service cost check is recorded.
+  set_by: infra/terraform/modules/compute/app-service
+  proven_by:
+    - architecture/runbooks/app-service-operations.md
+    - infra/terraform/modules/compute/app-service/tests/requirements.tftest.hcl
+  gap: "Verify deployed app and plan tags against the approved cost catalogue."
 - id: APP-STD-017
   topic: cost
   level: should
@@ -230,4 +274,6 @@ requirements:
   basis: our-choice
   waf:
   - CO:12
+  proven_by:
+    - architecture/runbooks/app-service-operations.md
   gap: No App Service cost check is recorded.

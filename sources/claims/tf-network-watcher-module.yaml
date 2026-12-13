@@ -1,0 +1,6 @@
+document: infra/terraform/modules/management/network-watcher/README.md
+claims:
+- id: C1
+  claim: VNet flow logs cover supported workloads in the network.
+  url: https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview
+  quote: Traffic through all supported workloads within a virtual network is recorded.

@@ -1,0 +1,6 @@
+document: infra/terraform/modules/data/mysql/README.md
+claims:
+- id: C1
+  claim: The initial public or virtual network integration mode cannot be switched after deployment.
+  url: https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-networking
+  quote: you can't modify the connectivity mode

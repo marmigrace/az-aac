@@ -1,0 +1,6 @@
+document: architecture/runbooks/sql-server-enabled-by-arc-operations.md
+claims:
+- id: C1
+  claim: Arc connected machine network requirements apply.
+  url: https://learn.microsoft.com/en-us/sql/sql-server/azure-arc/prerequisites
+  quote: Verify Arc connected machine agent network requirements.

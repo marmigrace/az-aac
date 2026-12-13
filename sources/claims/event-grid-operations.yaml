@@ -1,0 +1,6 @@
+document: architecture/runbooks/event-grid-operations.md
+claims:
+- id: C1
+  claim: Namespace subscriptions use Blob Storage for dead letters.
+  url: https://learn.microsoft.com/en-us/azure/event-grid/dead-letter-event-subscriptions-namespace-topics
+  quote: Azure Blob Storage is the only supported dead-letter destination.

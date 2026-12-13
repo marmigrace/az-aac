@@ -20,6 +20,8 @@ requirements:
     input: dead_letter_enabled
     source: our-choice
     note: Preserve failed deliveries for recovery.
+  proven_by:
+    - architecture/runbooks/event-grid-operations.md
   gap: No Event Grid recovery exercise is recorded.
 - id: EG-STD-002
   topic: recovery
@@ -37,6 +39,8 @@ requirements:
     input: namespace_dead_letter_enabled
     source: our-choice
     note: Keep rejected events available for investigation.
+  proven_by:
+    - architecture/runbooks/event-grid-operations.md
   gap: No Event Grid recovery exercise is recorded.
 - id: EG-STD-003
   topic: network
@@ -55,6 +59,8 @@ requirements:
     input: use_private_endpoint
     source: our-choice
     note: Restrict access to approved networks.
+  proven_by:
+    - architecture/runbooks/event-grid-operations.md
   gap: No Event Grid network test is recorded.
 - id: EG-STD-004
   topic: network
@@ -72,7 +78,11 @@ requirements:
     input: public_network_access
     source: our-choice
     note: Reduce exposure to unauthorised clients.
-  gap: No Event Grid network test is recorded.
+  set_by: infra/terraform/modules/integration/event-grid
+  proven_by:
+    - architecture/runbooks/event-grid-operations.md
+    - infra/terraform/modules/integration/event-grid/tests/requirements.tftest.hcl
+  gap: "An external client must still demonstrate that the namespace rejects public access."
 - id: EG-STD-005
   topic: network
   level: must
@@ -84,6 +94,8 @@ requirements:
   - SE:06
   source: https://learn.microsoft.com/en-us/azure/event-grid/consume-private-endpoints
   when: Event Grid pushes events to the destination.
+  proven_by:
+    - architecture/runbooks/event-grid-operations.md
   gap: No Event Grid network test is recorded.
 - id: EG-STD-006
   topic: identity
@@ -96,6 +108,8 @@ requirements:
   - SE:05
   source: https://learn.microsoft.com/en-us/azure/event-grid/managed-service-identity
   when: The destination supports managed identity for this operation.
+  proven_by:
+    - architecture/runbooks/event-grid-operations.md
   gap: No Event Grid access test is recorded.
 - id: EG-STD-007
   topic: identity
@@ -108,6 +122,8 @@ requirements:
   - SE:05
   source: https://learn.microsoft.com/en-us/azure/event-grid/security-authentication
   when: A webhook receives events.
+  proven_by:
+    - architecture/runbooks/event-grid-operations.md
   gap: No Event Grid access test is recorded.
 - id: EG-STD-008
   topic: encryption
@@ -123,6 +139,8 @@ requirements:
     value: '1.2'
     input: minimum_tls_version
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-grid
+  proven_by:
+    - architecture/runbooks/event-grid-operations.md
   gap: No Event Grid encryption check is recorded.
 - id: EG-STD-009
   topic: resilience
@@ -133,6 +151,8 @@ requirements:
   basis: our-choice
   waf:
   - RE:07
+  proven_by:
+    - architecture/runbooks/event-grid-operations.md
   gap: No Event Grid resilience test is recorded.
 - id: EG-STD-010
   topic: resilience
@@ -145,6 +165,8 @@ requirements:
   - RE:07
   source: https://learn.microsoft.com/en-us/azure/event-grid/pull-delivery-overview
   when: A consumer pulls events from a namespace.
+  proven_by:
+    - architecture/runbooks/event-grid-operations.md
   gap: No Event Grid resilience test is recorded.
 - id: EG-STD-011
   topic: resilience
@@ -157,6 +179,8 @@ requirements:
   - RE:05
   source: https://learn.microsoft.com/en-us/azure/reliability/reliability-event-grid
   when: The route must survive a zone outage.
+  proven_by:
+    - architecture/runbooks/event-grid-operations.md
   gap: No Event Grid resilience test is recorded.
 - id: EG-STD-012
   topic: recovery
@@ -167,6 +191,8 @@ requirements:
   basis: our-choice
   waf:
   - RE:09
+  proven_by:
+    - architecture/runbooks/event-grid-operations.md
   gap: No Event Grid recovery exercise is recorded.
 - id: EG-STD-013
   topic: monitoring
@@ -178,6 +204,8 @@ requirements:
   waf:
   - RE:10
   - OE:07
+  proven_by:
+    - architecture/runbooks/event-grid-operations.md
   gap: No Event Grid alert test is recorded.
 - id: EG-STD-014
   topic: threat
@@ -189,6 +217,8 @@ requirements:
   waf:
   - SE:10
   when: Client applications publish directly to the topic.
+  proven_by:
+    - architecture/runbooks/event-grid-operations.md
   gap: No Event Grid threat detection test is recorded.
 - id: EG-STD-015
   topic: lifecycle
@@ -200,6 +230,8 @@ requirements:
   waf:
   - SE:03
   - CO:10
+  proven_by:
+    - architecture/runbooks/event-grid-operations.md
   gap: No Event Grid lifecycle check is recorded.
 - id: EG-STD-016
   topic: change
@@ -210,6 +242,8 @@ requirements:
   basis: our-choice
   waf:
   - OE:11
+  proven_by:
+    - architecture/runbooks/event-grid-operations.md
   gap: No Event Grid release check is recorded.
 - id: EG-STD-017
   topic: resilience
@@ -221,6 +255,8 @@ requirements:
   waf:
   - PE:06
   - RE:06
+  proven_by:
+    - architecture/runbooks/event-grid-operations.md
   gap: No Event Grid resilience test is recorded.
 - id: EG-STD-018
   topic: cost
@@ -232,7 +268,11 @@ requirements:
   waf:
   - CO:03
   when: The resource supports tags.
-  gap: No Event Grid cost check is recorded.
+  set_by: infra/terraform/modules/integration/event-grid
+  proven_by:
+    - architecture/runbooks/event-grid-operations.md
+    - infra/terraform/modules/integration/event-grid/tests/requirements.tftest.hcl
+  gap: "Verify deployed namespace tags against the approved cost catalogue."
 - id: EG-STD-019
   topic: cost
   level: should
@@ -242,6 +282,8 @@ requirements:
   basis: our-choice
   waf:
   - CO:02
+  proven_by:
+    - architecture/runbooks/event-grid-operations.md
   gap: No Event Grid cost check is recorded.
 - id: EG-STD-020
   topic: identity
@@ -254,4 +296,6 @@ requirements:
   - SE:05
   source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-grid
   when: An application publishes or receives events directly.
+  proven_by:
+    - architecture/runbooks/event-grid-operations.md
   gap: No Event Grid access test is recorded.

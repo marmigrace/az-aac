@@ -16,6 +16,8 @@ requirements:
     verify: "Record listener protocol, routing and web inspection requirements."
     basis: "our-choice"
     waf: ["SE:06","PE:03"]
+    proven_by:
+      - architecture/runbooks/regional-traffic-management-operations.md
     gap: "Scope: Application Gateway WAF v2 for applicable HTTP(S) inspection and Standard Load Balancer for transport-layer distribution. Sampled source review only. Full factual review, independent acceptance and implementation verification remain open."
   - id: RT-STD-002
     topic: "network"
@@ -31,7 +33,11 @@ requirements:
       source: "our-choice"
       note: "Prefer private ingress where compatible."
     exception: "A documented public ingress requirement has GR-001 approval, network filtering and a DDoS assessment."
-    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+    set_by: infra/terraform/modules/networking/regional-traffic-management
+    proven_by:
+      - architecture/runbooks/regional-traffic-management-operations.md
+      - infra/terraform/modules/networking/regional-traffic-management/tests/baseline.tftest.hcl
+    gap: "Verify private routes and authorised client reachability to the internal frontend."
   - id: RT-STD-003
     topic: "network"
     level: "must"
@@ -40,6 +46,8 @@ requirements:
     verify: "Test denied direct access for proxy ingress and permitted source paths for transport load balancers."
     basis: "our-choice"
     waf: ["SE:06","SE:11"]
+    proven_by:
+      - architecture/runbooks/regional-traffic-management-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: RT-STD-004
     topic: "network"
@@ -49,6 +57,8 @@ requirements:
     verify: "Review required probe sources, listener ports and separate platform management rules. Test healthy probe and permitted client connectivity."
     basis: "our-choice"
     waf: ["SE:06","RE:07"]
+    proven_by:
+      - architecture/runbooks/regional-traffic-management-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: RT-STD-005
     topic: "identity"
@@ -58,6 +68,8 @@ requirements:
     verify: "Review assignments and separation of security policy ownership."
     basis: "our-choice"
     waf: ["SE:05"]
+    proven_by:
+      - architecture/runbooks/regional-traffic-management-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: RT-STD-006
     topic: "encryption"
@@ -67,6 +79,8 @@ requirements:
     verify: "Test client and backend legs for proxies or endpoint encryption for pass-through traffic."
     basis: "our-choice"
     waf: ["SE:07"]
+    proven_by:
+      - architecture/runbooks/regional-traffic-management-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: RT-STD-007
     topic: "resilience"
@@ -89,6 +103,8 @@ requirements:
     waf: ["RE:07","RE:08"]
     source: "https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-custom-probe-overview"
     when: "Standard Load Balancer is deployed."
+    proven_by:
+      - architecture/runbooks/regional-traffic-management-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: RT-STD-009
     topic: "resilience"
@@ -98,6 +114,8 @@ requirements:
     verify: "Record zone support, backend placement, failure scenarios and load tests."
     basis: "our-choice"
     waf: ["RE:04","PE:02"]
+    proven_by:
+      - architecture/runbooks/regional-traffic-management-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: RT-STD-010
     topic: "recovery"
@@ -107,6 +125,8 @@ requirements:
     verify: "Record failure injection, drain or reconnection behaviour and measured recovery."
     basis: "our-choice"
     waf: ["RE:09","RE:08"]
+    proven_by:
+      - architecture/runbooks/regional-traffic-management-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: RT-STD-011
     topic: "monitoring"
@@ -116,6 +136,8 @@ requirements:
     verify: "Verify backend health, logs, metrics and tested alerts reach the approved destination."
     basis: "our-choice"
     waf: ["OE:07","RE:10"]
+    proven_by:
+      - architecture/runbooks/regional-traffic-management-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: RT-STD-012
     topic: "threat"
@@ -152,6 +174,8 @@ requirements:
     verify: "Record current support, provider compatibility and migration path."
     basis: "our-choice"
     waf: ["OE:11","SE:08"]
+    proven_by:
+      - architecture/runbooks/regional-traffic-management-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: RT-STD-015
     topic: "change"
@@ -161,6 +185,8 @@ requirements:
     verify: "Record reviewed diff, rollback steps, probes and allowed and denied tests."
     basis: "our-choice"
     waf: ["OE:11","RE:08"]
+    proven_by:
+      - architecture/runbooks/regional-traffic-management-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."
   - id: RT-STD-016
     topic: "cost"
@@ -170,4 +196,6 @@ requirements:
     verify: "Reconcile actual charges and load tests with the tier and scaling configuration."
     basis: "our-choice"
     waf: ["CO:02","CO:07","PE:02"]
+    proven_by:
+      - architecture/runbooks/regional-traffic-management-operations.md
     gap: "No requirement-specific implementation or runtime verification established in this candidate review."

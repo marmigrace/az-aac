@@ -30,7 +30,7 @@ Site Recovery has no module, so the script records only its pattern.
 - The four [reference architectures](../../../architecture/reference-architectures/) have 95 selected source excerpts.
   Quote matching covers the linked pages. Product review remains partial. Existing source approvals and dates are unchanged.
 - The scripts track requirement wording. Recheck changes to implementation and instructions even when the wording has stayed the same.
-  The existing Service Bus exclusion remains. Its 12 unresolved inheritance findings sit outside these batches.
+  At this revision, Service Bus still had 12 unresolved requirements. The [next delivery](completion.md) records all 12 and removes the exclusion.
 
 ## Workload evidence and decisions
 

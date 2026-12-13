@@ -17,6 +17,8 @@ requirements:
       - SE:06
       - OE:09
     exception: Document unsupported private paths under GR-001 with compensating controls, approver and expiry.
+    proven_by:
+      - architecture/runbooks/database-migration-service-operations.md
     gap: No end-to-end network test for this path.
   - id: DMS-STD-002
     topic: network
@@ -39,6 +41,8 @@ requirements:
     basis: our-choice
     waf:
       - SE:05
+    proven_by:
+      - architecture/runbooks/database-migration-service-operations.md
     gap: No effective access test for this role.
   - id: DMS-STD-004
     topic: identity
@@ -50,6 +54,8 @@ requirements:
     waf:
       - SE:09
     when: The migration cannot use managed identity.
+    proven_by:
+      - architecture/runbooks/database-migration-service-operations.md
     gap: No effective access test for this role.
   - id: DMS-STD-005
     topic: encryption
@@ -62,6 +68,8 @@ requirements:
       - SE:07
     source: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/azure-database-migration-service-security-baseline
     exception: An unsupported leg needs a GR-002 decision with safeguards, approver and expiry before migration.
+    proven_by:
+      - architecture/runbooks/database-migration-service-operations.md
     gap: No verification of the deployed encryption configuration.
   - id: DMS-STD-006
     topic: encryption
@@ -73,6 +81,8 @@ requirements:
     waf:
       - SE:07
     when: The migration uses staged files.
+    proven_by:
+      - architecture/runbooks/database-migration-service-operations.md
     gap: No verification of the deployed encryption configuration.
   - id: DMS-STD-007
     topic: resilience
@@ -84,6 +94,8 @@ requirements:
     waf:
       - RE:03
       - RE:08
+    proven_by:
+      - architecture/runbooks/database-migration-service-operations.md
     gap: No workload failure drill recorded.
   - id: DMS-STD-008
     topic: recovery
@@ -94,6 +106,8 @@ requirements:
     basis: our-choice
     waf:
       - RE:09
+    proven_by:
+      - architecture/runbooks/database-migration-service-operations.md
     gap: No recovery evidence for this workload.
   - id: DMS-STD-009
     topic: recovery
@@ -107,6 +121,8 @@ requirements:
       - RE:09
       - OE:09
     source: https://learn.microsoft.com/en-us/data-migration/sql-server/database/database-migration-service
+    proven_by:
+      - architecture/runbooks/database-migration-service-operations.md
     gap: No recovery evidence for this workload.
   - id: DMS-STD-010
     topic: monitoring
@@ -118,6 +134,8 @@ requirements:
     waf:
       - OE:07
       - RE:10
+    proven_by:
+      - architecture/runbooks/database-migration-service-operations.md
     gap: No test of the alert route for this signal.
   - id: DMS-STD-011
     topic: threat
@@ -129,6 +147,8 @@ requirements:
     waf:
       - SE:10
     when: The migration uses staged files.
+    proven_by:
+      - architecture/runbooks/database-migration-service-operations.md
     gap: No evidence of threat detection for this resource.
   - id: DMS-STD-012
     topic: lifecycle
@@ -141,6 +161,8 @@ requirements:
       - OE:02
       - SE:08
     source: https://learn.microsoft.com/en-us/azure/dms/resource-scenario-status
+    proven_by:
+      - architecture/runbooks/database-migration-service-operations.md
     gap: No automated lifecycle check for this resource.
   - id: DMS-STD-013
     topic: lifecycle
@@ -152,6 +174,8 @@ requirements:
     waf:
       - SE:05
       - OE:02
+    proven_by:
+      - architecture/runbooks/database-migration-service-operations.md
     gap: No automated lifecycle check for this resource.
   - id: DMS-STD-014
     topic: lifecycle
@@ -163,6 +187,8 @@ requirements:
     waf:
       - SE:03
       - CO:10
+    proven_by:
+      - architecture/runbooks/database-migration-service-operations.md
     gap: No automated lifecycle check for this resource.
   - id: DMS-STD-015
     topic: change
@@ -175,6 +201,8 @@ requirements:
       - OE:11
       - RE:03
     source: https://learn.microsoft.com/en-us/azure/dms/resource-scenario-status
+    proven_by:
+      - architecture/runbooks/database-migration-service-operations.md
     gap: No change rehearsal for this configuration.
   - id: DMS-STD-016
     topic: change
@@ -199,6 +227,8 @@ requirements:
     waf:
       - CO:02
       - PE:06
+    proven_by:
+      - architecture/runbooks/database-migration-service-operations.md
     gap: No measured cost record for this deployment.
   - id: DMS-STD-018
     topic: cost
@@ -210,4 +240,8 @@ requirements:
     basis: our-choice
     waf:
       - CO:03
+    set_by: infra/terraform/modules/data/database-migration-service
+    proven_by:
+      - architecture/runbooks/database-migration-service-operations.md
+      - infra/terraform/modules/data/database-migration-service/tests/baseline.tftest.hcl
     gap: No check confirms approved values against the adopter’s catalogue.
