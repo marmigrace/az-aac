@@ -1,4 +1,4 @@
-"""Tests for the shared runner in infra/tests/azure, for all five services, and
+"""Tests for the shared runner in infra/tests/azure, for all nine services, and
 for setup-groups.sh. Stub az, terraform, opa, checkov and as-built commands
 stand in for the real ones. Nothing here calls Azure.
 
@@ -20,6 +20,8 @@ from pathlib import Path
 
 import pytest
 import yaml
+
+from plan_guard_stub import install_guard_stub
 
 REPO = Path(__file__).resolve().parents[4]
 KIT = REPO / "infra/tests/azure"
@@ -442,6 +444,7 @@ def base_env(tmp_path, stubs):
 def kit(tmp_path):
     stubs = tmp_path / "stubs"
     stubs_in(stubs, {"az": AZ, "terraform": TERRAFORM, "opa": OPA, "checkov": CHECKOV, "as_built": AS_BUILT})
+    install_guard_stub(stubs)
     env = base_env(tmp_path, stubs)
     env["AS_BUILT_COMMAND"] = str(stubs / "as_built")
     return type("Kit", (), {"stubs": stubs, "work": tmp_path / "work", "env": env})
@@ -493,6 +496,168 @@ STEPS = {
 }
 
 
+APPLY_PURPOSES = {
+    "plan.tfplan": "create",
+    "apply-retry.tfplan": "retry",
+    "fix.tfplan": "repair",
+    "unlock.tfplan": "unlock",
+    "destroy.tfplan": "destroy",
+    "destroy-unlocked.tfplan": "destroy",
+    "destroy-retry.tfplan": "destroy-retry",
+}
+
+
+def assert_guarded_applies(kit, expected):
+    """Check the exact path and immediately preceding decision for every apply."""
+    log = calls(kit)
+    seen = []
+    for i, line in enumerate(log):
+        if line.startswith("terraform apply "):
+            name = Path(line).name
+            plan = kit.work / name
+            assert line.endswith(f" {plan}")
+            assert i > 0 and log[i - 1] == f"guard {APPLY_PURPOSES[name]} {plan}"
+            seen.append(name)
+    assert seen == expected
+
+
+def test_real_preflight_refuses_missing_authority_before_creating_anything(kit):
+    """Exercise the actual CLI with no scope, while retaining every cloud and Terraform stub."""
+    (kit.stubs / "python3").unlink()
+    kit.env = {k: v for k, v in kit.env.items() if k in ("PATH", "STUB_DIR", "AZURE_CONFIG_DIR", "LD_LIBRARY_PATH")}
+    # Reach the missing authority check even in a developer's dirty checkout.
+    git = kit.stubs / "git"
+    git.write_text(f"""#!/bin/sh
+case "$3" in
+    rev-parse) echo {"a" * 40} ;;
+    status) exit 0 ;;
+    *) exit 1 ;;
+esac
+""")
+    git.chmod(0o755)
+    done = run(kit, PG)
+    assert done.returncode == 1 and "STEP 0 preflight: FAIL" in done.stdout
+    record = (kit.work / "decisions.jsonl").read_text()
+    decision = json.loads(record)
+    assert decision["operation"] == "preflight" and decision["outcome"] == "hold"
+    assert decision["revision"] == "a" * 40 and decision["checks"] == []
+    assert "00000000-0000" not in record and "stub-subscription" not in record
+    assert all(line.startswith(("az account show ", "az group exists ")) for line in calls(kit))
+
+
+@pytest.mark.parametrize("service,hold,earlier", [
+    (PG, "preflight", []),
+    (PG, "prepare", []),
+    (PG, "create", []),
+    (PG, "retry", ["plan.tfplan"]),
+    ("event-hubs", "before-proof", ["plan.tfplan"]),
+    ("event-hubs", "before-drift", ["plan.tfplan"]),
+    (PG, "repair", ["plan.tfplan"]),
+    ("event-hubs", "unlock", ["plan.tfplan", "fix.tfplan"]),
+    ("event-hubs", "destroy", ["plan.tfplan", "fix.tfplan", "unlock.tfplan"]),
+    (PG, "destroy", ["plan.tfplan", "fix.tfplan"]),
+    (PG, "destroy-retry", ["plan.tfplan", "fix.tfplan", "destroy.tfplan"]),
+    ("container-registry", "group-cleanup", ["plan.tfplan", "fix.tfplan"]),
+])
+def test_plan_hold_stops_apply_and_fallback_deletion(kit, service, hold, earlier):
+    kit.env.update(SC_HOLD=hold, PG_WAIT_INTERVAL="0")
+    if hold == "retry":
+        kit.env["SC_APPLY_BUSY_ONCE"] = "1"
+    if hold == "destroy-retry":
+        kit.env["SC_DESTROY_FAILS_ONCE"] = "1"
+    done = run(kit, service)
+    assert done.returncode != 0, done.stdout + done.stderr
+    log = calls(kit)
+    held = [i for i, line in enumerate(log) if line.split()[:2] == ["guard", hold]]
+    assert len(held) == 1
+    assert_guarded_applies(kit, earlier)
+    later = log[held[0] + 1:]
+    assert not any(line.startswith(("terraform apply", "terraform destroy", "guard ")) for line in later)
+    assert not any(line.startswith("az ") and " delete " in line for line in later)
+    if hold in ("before-proof", "before-drift"):
+        assert all(line.startswith("az group exists ") for line in later)
+        assert sum("namespace delete " in line for line in log) == (1 if hold == "before-drift" else 0)
+        assert not any("namespace update " in line for line in log)
+    if hold == "preflight":
+        assert not any(" create " in line or line.startswith("terraform ") for line in log)
+    else:
+        assert "Recovery hold" in done.stderr
+        assert "STEP 8d delete-group: FAIL" in done.stdout
+        assert state(kit)["group"] is True
+
+
+@pytest.mark.parametrize("service,operation,remaining", [
+    ("virtual-network", "delete-empty-group", []),
+    ("container-registry", "delete-member", ["acr"]),
+])
+def test_cli_delete_rechecks_authority_after_cleanup_approval(kit, service, operation, remaining):
+    kit.env["SC_HOLD"] = operation
+    done = run(kit, service)
+    assert done.returncode != 0 and "STEP 8d delete-group: FAIL" in done.stdout
+    guards = [line.split()[1] for line in calls(kit) if line.startswith("guard ")]
+    assert guards[-2:] == ["group-cleanup", operation]
+    assert not deleted_anything(kit)
+    assert state(kit)["group"] is True and state(kit)["res"] == remaining
+
+
+def test_changed_saved_plan_after_guard_stops_apply_retry_and_cleanup(kit):
+    kit.env.update(SC_SWAP_AFTER_CHECK="create", PG_WAIT_INTERVAL="0")
+    done = run(kit, PG)
+    assert (kit.work / "plan.tfplan").read_bytes() == b"swapped"
+    assert done.returncode != 0 and "Recovery hold" in done.stderr
+    assert_guarded_applies(kit, [])
+    log = calls(kit)
+    assert [line.split()[1] for line in log if line.startswith("guard ")][-1] == "create"
+    assert not any("apply-retry.tfplan" in line for line in log)
+    assert not deleted_anything(kit) and state(kit)["group"] is True
+
+
+@pytest.mark.parametrize("operation", ["create", "group-cleanup"])
+def test_empty_guard_result_does_not_authorise_mutation(kit, operation):
+    kit.env["SC_EMPTY_REPLY"] = operation
+    done = run(kit, "container-registry")
+    assert done.returncode != 0 and "Recovery hold" in done.stderr
+    assert_guarded_applies(kit, [] if operation == "create" else ["plan.tfplan", "fix.tfplan"])
+    assert not deleted_anything(kit)
+    assert state(kit)["group"] is True
+
+
+def test_prior_run_material_is_never_reused_or_removed(kit):
+    kit.work.mkdir()
+    prior = kit.work / "plan.tfplan"
+    prior.write_text("stale synthetic plan")
+    done = run(kit, PG)
+    assert done.returncode == 2 and "fresh, empty work directory" in done.stderr
+    assert list(kit.work.iterdir()) == [prior] and prior.read_text() == "stale synthetic plan"
+    assert not any(" create " in line or line.startswith(("terraform ", "guard ")) for line in calls(kit))
+    assert not deleted_anything(kit)
+
+
+def test_failed_directory_listing_does_not_prove_a_fresh_work_directory(kit):
+    listing = kit.stubs / "ls"
+    listing.write_text("#!/bin/sh\nexit 1\n")
+    listing.chmod(0o755)
+    done = run(kit, PG)
+    assert done.returncode == 2 and "cannot verify work directory contents" in done.stderr
+    assert not any(" create " in line or line.startswith(("terraform ", "guard ")) for line in calls(kit))
+    assert not deleted_anything(kit)
+
+
+def test_retry_and_destroy_retry_check_their_own_saved_plans(kit):
+    kit.env.update(SC_APPLY_BUSY_ONCE="1", SC_DESTROY_FAILS_ONCE="1", PG_WAIT_INTERVAL="0")
+    done = run(kit, PG)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert_guarded_applies(kit, ["plan.tfplan", "apply-retry.tfplan", "fix.tfplan", "destroy.tfplan", "destroy-retry.tfplan"])
+
+
+def test_existing_group_is_kept_even_without_keep_flag(kit):
+    given(kit, PG)
+    done = run(kit, PG)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert state(kit)["group"] is True and state(kit)["res"] == []
+    assert not any(line.startswith("az group delete") for line in calls(kit))
+
+
 @pytest.mark.parametrize("ci", ["true", None])
 @pytest.mark.parametrize("service", SERVICES)
 def test_each_service_passes_every_step_and_leaves_nothing(kit, service, ci):
@@ -502,6 +667,12 @@ def test_each_service_passes_every_step_and_leaves_nothing(kit, service, ci):
     assert done.returncode == 0, done.stdout + done.stderr
     steps = ["%s %s" % m for m in re.findall(r"^STEP (\w+) [\w-]+: (\w+)", done.stdout, re.M)]
     assert steps == STEPS[service]
+    plans = ["plan.tfplan", "fix.tfplan"]
+    if service in ("event-hubs", MI):
+        plans.extend(["unlock.tfplan", "destroy-unlocked.tfplan"])
+    elif service != "container-registry":
+        plans.append("destroy.tfplan")
+    assert_guarded_applies(kit, plans)
     assert state(kit)["group"] is False
     evidence = (kit.work / "evidence.md").read_text()
     assert "Service: %s" % service in evidence
@@ -888,7 +1059,8 @@ def test_postgresql_destroy_that_fails_twice_is_a_fail_and_names_the_recovery_co
     done = run(kit, PG)
     assert done.returncode == 1, done.stdout + done.stderr
     assert "STEP 8c destroy: FAIL - terraform destroy failed, and failed again on one retry." in done.stdout
-    assert "teardown.sh %s eastus 001 <subscription> --remove-leftovers" % PG in done.stderr
+    assert "teardown.sh %s eastus 001 <subscription> --keep-group --remove-leftovers" % PG in done.stderr
+    assert not deleted_anything(kit)
 
 
 @pytest.mark.parametrize("service", SERVICES)
@@ -972,11 +1144,13 @@ def test_aks_test_network_avoids_ranges_aks_refuses():
 @pytest.mark.parametrize("extra,flags", [(["--keep-group"], "--keep-group --remove-leftovers"), ([], "--remove-leftovers")])
 def test_a_failed_destroy_names_the_command_that_removes_what_is_left(kit, extra, flags):
     kit.env["SC_DESTROY_FAILS"] = "1"
-    given(kit, AKS)
+    if extra:
+        given(kit, AKS)
     done = run(kit, AKS, *extra)
     assert done.returncode == 1, done.stdout + done.stderr
     assert "infra/tests/azure/teardown.sh %s eastus 001 <subscription> %s" % (AKS, flags) in done.stderr
     assert "stub-subscription %s" % flags not in done.stderr
+    assert not deleted_anything(kit)
 
 
 def test_a_second_registry_stops_the_run_deleting_anything(kit):

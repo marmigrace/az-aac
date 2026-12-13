@@ -141,6 +141,6 @@ svc_destroy_proof() {
   if ((rc == 0)) && [[ $(jq '.eventhubs_approved_removals | length' "$WORK/approved.json" 2>/dev/null) == "2" ]]; then
     record 8b approved-removal PASS "with approved.json (two entries with approver and change) OPA passed."
   else
-    record 8b approved-removal FAIL "OPA did not pass with the approved-removal file (exit $rc). Destroying anyway to clean up."
+    record 8b approved-removal FAIL "OPA did not pass with the approved-removal file (exit $rc). Stop for an ownership and recovery review."
   fi
 }

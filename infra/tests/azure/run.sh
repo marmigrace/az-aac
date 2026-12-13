@@ -21,12 +21,15 @@
 # group already holds a resource. For a service with a node group, also if that
 # group exists or cannot be read. Nothing is torn down after a refusal.
 #
-# Teardown always runs once anything exists, on a normal finish, a failure, or
+# Authorised teardown runs once anything exists, on a normal finish, a failure, or
 # Ctrl-C (INT), TERM or HUP. It ignores further INT, TERM and HUP while it runs.
 #
 # Exit codes: 0 all passed. 1 a step FAILED or the resource group remains.
 # 2 refused to start. 3 a FINDING and nothing else (the test found a defect).
 #
+# Supply a separately protected scope and digest as described in
+# scripts/plan_guard.py. Missing proof stops before prerequisites. If a later
+# decision fails, preserve the private work directory for authorised recovery.
 # Test hook: AS_BUILT_COMMAND replaces scripts/check_as_built.py.
 #
 # The service files and the traps call functions that ShellCheck cannot see.
@@ -77,7 +80,7 @@ WORK=$(cd "$probe" && pwd -P)${WORK#"$probe"}
 case "$WORK/" in "$REPO"/*) refuse "the work directory is inside the repository. Pick another." ;; esac
 case "$REPO/" in "$WORK"/*) refuse "the work directory holds the repository. Pick another." ;; esac
 
-for tool in az terraform opa jq rsync git; do
+for tool in az terraform opa jq rsync git python3; do
   command -v "$tool" >/dev/null 2>&1 || refuse "$tool is not installed or not on PATH."
 done
 
@@ -120,7 +123,14 @@ if [[ -n ${SVC_NODE_GROUP:-} ]]; then
   esac
 fi
 
-mkdir -p "$WORK"
+# Never inherit an earlier run's state, plans, inputs or decisions.
+umask 077
+mkdir -p "$WORK" || refuse "cannot create a private work directory."
+entries=$(ls -A "$WORK") || refuse "cannot verify work directory contents."
+[[ $(cd "$WORK" && pwd -P) == "$WORK" && -z $entries ]] || refuse "use a fresh, empty work directory."
+chmod 700 "$WORK" || refuse "cannot protect the work directory."
+[[ $exists == true || $exists == false ]] || refuse "cannot establish group ownership."
+if [[ $exists == true ]]; then keep_group=1; fi
 cd "$REPO" || exit 2
 
 if [[ -x $REPO/.venv/bin/python ]]; then PY=$REPO/.venv/bin/python; else PY=python3; fi
@@ -146,6 +156,40 @@ OWN_ID=""
 INTERRUPTED=0
 CLEANED=0
 PLAN_N=""
+HOLD=0
+PREFLIGHT=""
+PREPARED=""
+ORIGINAL=""
+VARS=()
+
+# Scope and dependency proof are external to the plan. Variable values travel
+# over a private pipe and never appear in the decision summary.
+guard() {
+  printf '%s\0' "$current_id" "$OWN_ID" ${VARS[@]+"${VARS[@]}"} |
+    python3 "$REPO/scripts/plan_guard.py" "$1" "$service" "$WORK" "$TFDIR" "$RG_NAME" \
+      "$CHECKOV" "$PREFLIGHT" "$PREPARED" "$ORIGINAL" "$keep_group" "${2:-}"
+}
+
+# No policy receipt is accepted from disk. Re-evaluate the exact saved file
+# even on a busy-server retry, then call Terraform without another planning step.
+guarded_apply() {
+  local op=$1 plan=$2 log=$3 digest
+  shift 3
+  HOLD=1
+  if ! digest=$(guard "$op" "$plan") || [[ ! $digest =~ ^[a-f0-9]{64}$ ]] ||
+    ! python3 -c 'import hashlib, pathlib, sys
+path = pathlib.Path(sys.argv[1])
+if path.is_symlink() or not path.is_file():
+    sys.exit(1)
+with path.open("rb") as stream:
+    sys.exit(hashlib.file_digest(stream, "sha256").hexdigest() != sys.argv[2])' "$plan" "$digest"; then
+    record guard "$op" FAIL "saved plan refused. No apply or fallback deletion."
+    return 1
+  fi
+  if [[ $op == create ]]; then ORIGINAL=$digest; fi
+  HOLD=0
+  tfq "$log" apply "$@" "$plan"
+}
 
 record() { # step name status note
   printf 'STEP %s %s: %s - %s\n' "$1" "$2" "$3" "$4"
@@ -237,11 +281,21 @@ step2() {
     record 2 plan FAIL "az account show could not read the subscription ID."
     return 1
   fi
+  if [[ $current_id != "$TF_VAR_subscription_id" ]]; then
+    HOLD=1
+    record 2 plan FAIL "the subscription changed."
+    return 1
+  fi
   export TF_VAR_subscription_id
   svc_vars
   if ! tfq "$WORK/step2-init.log" init -lockfile=readonly || ! grep -q 'successfully initialized' "$WORK/step2-init.log"; then
     show_tail "$WORK/step2-init.log"
     record 2 plan FAIL "terraform init did not report success."
+    return 1
+  fi
+  if ! PREPARED=$(guard prepare) || [[ ! $PREPARED =~ ^[a-f0-9]{64}$ ]]; then
+    HOLD=1
+    record 2 plan FAIL "cannot bind the effective inputs and runtime."
     return 1
   fi
   if ! tfq "$WORK/step2-plan.log" plan "${VARS[@]}" -out="$WORK/plan.tfplan"; then
@@ -311,7 +365,8 @@ step4() {
   APPLIED=1
   # SVC_APPLY_ARGS: extra terraform apply options a service sets in service.sh.
   # Unset for most services, so they apply as before.
-  if ! tfq "$log" apply ${SVC_APPLY_ARGS[@]+"${SVC_APPLY_ARGS[@]}"} "$WORK/plan.tfplan"; then
+  if ! guarded_apply create "$WORK/plan.tfplan" "$log" ${SVC_APPLY_ARGS[@]+"${SVC_APPLY_ARGS[@]}"}; then
+    if ((HOLD)); then return 1; fi
     show_tail "$log"
     # A service that defines svc_wait_ready gets one retry when Azure said the
     # server was busy. The saved plan is stale after a partial apply, so plan
@@ -328,7 +383,8 @@ step4() {
         return 1
       fi
       PLAN_N=$(sed -n 's/.*Plan: \([0-9][0-9]*\) to add, 0 to change, 0 to destroy\..*/\1/p' "$WORK/step4-retry-plan.log" | head -n 1)
-      if ! tfq "$log" apply ${SVC_APPLY_ARGS[@]+"${SVC_APPLY_ARGS[@]}"} "$WORK/apply-retry.tfplan"; then
+      if ! guarded_apply retry "$WORK/apply-retry.tfplan" "$log" ${SVC_APPLY_ARGS[@]+"${SVC_APPLY_ARGS[@]}"}; then
+        if ((HOLD)); then return 1; fi
         show_tail "$log"
         record 4 apply FAIL "terraform apply failed, and failed again on one retry. Teardown will destroy what was made."
         return 1
@@ -398,7 +454,7 @@ step7() {
     record 7 drift FAIL "the fix plan did not show '1 to change, 0 to destroy'."
     return 1
   fi
-  if ! tfq "$WORK/step7-fix-apply.log" apply "$WORK/fix.tfplan"; then
+  if ! guarded_apply repair "$WORK/fix.tfplan" "$WORK/step7-fix-apply.log"; then
     record 7 drift FAIL "applying the fix failed."
     return 1
   fi
@@ -426,16 +482,16 @@ step7() {
 # is not completed during teardown.
 destroy_resources() {
   local held plan=$WORK/destroy.tfplan done_note="terraform destroyed everything."
-  held=$(tf state list 2>/dev/null)
+  held=$(tf state list 2>/dev/null) || { record 8c destroy FAIL "cannot read state before teardown."; return 1; }
   if ((SVC_HAS_LOCK)) && [[ $held == *azurerm_management_lock.* ]]; then
     plan=$WORK/destroy-unlocked.tfplan
     done_note="removed the lock, then terraform destroyed everything."
-    # The unlock is a full apply, so after a partial first apply it can fail on
-    # the same resource. The lock may already be gone, so still try to destroy.
+    # Lock removal has separate authority. Never continue after a refusal.
     if ! { tfq "$WORK/step8-unlock-plan.log" plan "${VARS[@]}" -var lock=null -out="$WORK/unlock.tfplan" &&
-      tfq "$WORK/step8-unlock-apply.log" apply "$WORK/unlock.tfplan"; }; then
-      show_tail "$WORK/step8-unlock-apply.log"
-      echo "Removing the lock with lock=null failed. Trying the destroy anyway."
+      guarded_apply unlock "$WORK/unlock.tfplan" "$WORK/step8-unlock-apply.log"; }; then
+      HOLD=1
+      record 8c destroy FAIL "lock removal stopped. Check its current state before recovery."
+      return 1
     fi
     if ! tfq "$WORK/step8-destroy2-plan.log" plan -destroy "${VARS[@]}" -var lock=null -out="$plan"; then
       show_tail "$WORK/step8-destroy2-plan.log"
@@ -450,14 +506,16 @@ destroy_resources() {
   if declare -F svc_wait_ready >/dev/null; then
     svc_wait_ready 8c destroy || return 1
   fi
-  if ! tfq "$WORK/step8-destroy.log" apply "$plan"; then
+  if ! guarded_apply destroy "$plan" "$WORK/step8-destroy.log"; then
+    if ((HOLD)); then return 1; fi
     show_tail "$WORK/step8-destroy.log"
     if declare -F svc_wait_ready >/dev/null && svc_wait_ready 8c destroy; then
       echo "The destroy failed. The server is Ready again, so the kit plans and tries the destroy once more."
       if tfq "$WORK/step8-destroy-retry-plan.log" plan -destroy "${VARS[@]}" -out="$WORK/destroy-retry.tfplan" &&
-        tfq "$WORK/step8-destroy-retry.log" apply "$WORK/destroy-retry.tfplan"; then
+        guarded_apply destroy-retry "$WORK/destroy-retry.tfplan" "$WORK/step8-destroy-retry.log"; then
         done_note="$done_note The first destroy failed and the retry worked."
       else
+        if ((HOLD)); then return 1; fi
         show_tail "$WORK/step8-destroy-retry.log"
         record 8c destroy FAIL "terraform destroy failed, and failed again on one retry."
         return 1
@@ -468,7 +526,7 @@ destroy_resources() {
       return 1
     fi
   fi
-  held=$(tf state list 2>/dev/null)
+  held=$(tf state list 2>/dev/null) || { record 8c destroy FAIL "cannot verify empty state."; return 1; }
   if [[ -n $held ]]; then
     record 8c destroy FAIL "terraform state list still shows resources."
     return 1
@@ -497,10 +555,13 @@ terraform_teardown() {
   if ((FAILED || SKIP_PROOF || INTERRUPTED)); then proof=0; fi
   if ! tfq "$WORK/step8-plan.log" plan -destroy "${VARS[@]}" -out="$WORK/destroy.tfplan"; then
     show_tail "$WORK/step8-plan.log"
-    record 8a destroy-plan FAIL "the destroy plan failed. Destroy by hand with terraform destroy."
+    record 8a destroy-plan FAIL "the destroy plan failed. Stop and review ownership before authorised recovery."
     return 1
   fi
-  if ((proof)); then svc_destroy_proof; fi
+  if ((proof)); then
+    svc_destroy_proof || return 1
+    if ((FAILED)); then HOLD=1; return 1; fi
+  fi
   destroy_resources
 }
 
@@ -519,6 +580,12 @@ write_evidence() {
     echo "| --- | --- | --- | --- |"
     printf '%s' "$RESULTS"
     echo
+    if [[ -s $WORK/decisions.jsonl ]]; then
+      echo "## Saved plan decisions"
+      echo
+      echo 'See decisions.jsonl in the private work directory for operation, revision, checks and holds.'
+      echo
+    fi
     echo "## As-built output"
     echo
     if [[ -f $WORK/as-built.md ]]; then
@@ -537,17 +604,24 @@ write_evidence() {
 }
 
 cleanup() {
-  local status=$? left code
+  local status=$? left code receipt
   trap '' INT TERM HUP
   ((CLEANED)) && return
   CLEANED=1
   if ((CREATED)); then
     echo "Teardown starts." >&2
-    if ((APPLIED)); then terraform_teardown; fi
+    if ((APPLIED && !HOLD)) && ! terraform_teardown; then HOLD=1; fi
+    if ((!HOLD)); then
+      if ! receipt=$(guard group-cleanup) || [[ ! $receipt =~ ^[a-f0-9]{64}$ ]]; then HOLD=1; fi
+    fi
     keep_args=()
     if ((keep_group)); then keep_args=(--keep-group); fi
     if [[ -n $OWN_ID ]]; then keep_args+=(--only "$OWN_ID"); fi
-    if "$KIT/teardown.sh" "$service" "$location" "$suffix" "$expected" ${keep_args[@]+"${keep_args[@]}"} >"$WORK/step8-teardown.log" 2>&1; then
+    if ((HOLD)); then
+      record 8d delete-group FAIL "Recovery hold. No automatic deletion."
+      echo "Recovery hold. Preserve the private state and logs. Have the owner reconcile IDs, locks and charges before any manual action." >&2
+    elif "$KIT/teardown.sh" "$service" "$location" "$suffix" "$expected" ${keep_args[@]+"${keep_args[@]}"} \
+      --guarded-work "$WORK" "$PREFLIGHT" "$CHECKOV" >"$WORK/step8-teardown.log" 2>&1; then
       :
     else
       show_tail "$WORK/step8-teardown.log"
@@ -560,7 +634,7 @@ cleanup() {
       else
         record 8d empty-group FAIL "the kept group $RG_NAME is not empty or cannot be read."
         echo "WARNING: $RG_NAME still holds resources. List them: az resource list -g $RG_NAME" >&2
-        echo "Then remove what the test left: infra/tests/azure/teardown.sh $service $location $suffix <subscription> --keep-group --remove-leftovers" >&2
+        echo "Only after separate ownership review and approval: infra/tests/azure/teardown.sh $service $location $suffix <subscription> --keep-group --remove-leftovers" >&2
       fi
     else
       left=$(az group exists --name "$RG_NAME" --only-show-errors 2>/dev/null)
@@ -574,8 +648,8 @@ cleanup() {
       {
         echo "################################################################"
         echo "WARNING: the test resource group $RG_NAME STILL EXISTS and costs money."
-        echo "Remove what the test left: infra/tests/azure/teardown.sh $service $location $suffix <subscription> --remove-leftovers"
-        echo "If that refuses, read why before you delete the group: az group delete --name $RG_NAME --yes"
+        echo "Only after separate ownership review and approval: infra/tests/azure/teardown.sh $service $location $suffix <subscription> --remove-leftovers"
+        echo "If that refuses, stop. Confirm ownership and obtain separate recovery authority."
         echo "################################################################"
       } >&2
     fi
@@ -613,5 +687,18 @@ trap 'INTERRUPTED=1; FAILED=1; echo "Interrupted. Tearing down." >&2; exit 130' 
 trap 'INTERRUPTED=1; FAILED=1; echo "Terminated. Tearing down." >&2; exit 143' TERM
 trap 'INTERRUPTED=1; FAILED=1; echo "Hung up. Tearing down." >&2; exit 129' HUP
 
-step1 && step2 && step3 && step4 && step5 && svc_diagnostics && svc_step6 && step7
+if ! PREFLIGHT=$(guard preflight) || [[ ! $PREFLIGHT =~ ^[a-f0-9]{64}$ ]]; then
+  record 0 preflight FAIL "missing or incomplete inventory, runtime or operation authority. Nothing created."
+  exit 1
+fi
+before_change() {
+  local receipt
+  if ! receipt=$(guard "$1") || [[ ! $receipt =~ ^[a-f0-9]{64}$ ]]; then
+    HOLD=1
+    record guard "$1" FAIL "operation authority or ownership could not be confirmed."
+    return 1
+  fi
+}
+step1 && step2 && step3 && step4 && step5 && svc_diagnostics &&
+  before_change before-proof && svc_step6 && before_change before-drift && step7
 exit 0

@@ -46,9 +46,17 @@ fi
 keep_group=0
 leftovers=0
 only=""
+guard_work=""
 positional=()
 while (($#)); do
   case $1 in
+    --guarded-work)
+      [[ -n ${2:-} && -n ${3:-} && -n ${4:-} ]] || exit 2
+      guard_work=$2
+      preflight=$3
+      checkov=$4
+      shift 3
+      ;;
     --keep-group) keep_group=1 ;;
     --remove-leftovers) leftovers=1 ;;
     --only)
@@ -96,6 +104,18 @@ else
 fi
 
 rg=$SVC_RG
+
+# run.sh has already checked state and ownership. Recheck the exact ID
+# returned by this later listing, or require an empty group before deletion.
+# Standalone recovery has separate authority and is never a runner fallback.
+if [[ -n $guard_work ]] && ((leftovers)); then exit 2; fi
+confirm_removal() {
+  local receipt
+  [[ -n $guard_work ]] || return 0
+  receipt=$(printf '%s\0' "$current_id" "${2:-}" | python3 "$KIT/../../../scripts/plan_guard.py" \
+    "$1" "$service" "$guard_work" "$guard_work/terraform" "$rg" "$checkov" "$preflight" "" "" "$keep_group" "")
+  [[ $receipt =~ ^[a-f0-9]{64}$ ]]
+}
 
 # Every successful exit goes through here. A service with a node group has not
 # finished while that group remains. It is never deleted here: Azure made it.
@@ -208,11 +228,12 @@ if [[ -n $only ]]; then
   fi
   if [[ -n $mine ]]; then
     echo "Removing $SVC_PRIMARY_LABEL ${mine##*/}" >&2
+    confirm_removal delete-member "$mine"
     az resource delete --ids "$mine" --only-show-errors
   fi
 fi
 
-if ((keep_group || leftovers)) || [[ -n $only ]]; then
+if ((keep_group || leftovers)) || [[ -n $only || -n $guard_work ]]; then
   # With --only the list below finds nothing: the one resource is already gone.
   [[ -n $only ]] || echo "Deleting every resource in $rg." >&2
   # Order matters, and each service.sh lists it.
@@ -223,6 +244,7 @@ if ((keep_group || leftovers)) || [[ -n $only ]]; then
     while IFS= read -r id; do
       [[ -n $id ]] || continue
       echo "Removing ${type##*/} ${id##*/}" >&2
+      confirm_removal delete-member "$id"
       az resource delete --ids "$id" --only-show-errors
     done <<<"$ids"
   done
@@ -239,6 +261,7 @@ if ((keep_group || leftovers)) || [[ -n $only ]]; then
 fi
 
 echo "Deleting $rg (waits until it finishes)." >&2
+confirm_removal delete-empty-group
 az group delete --name "$rg" --yes --only-show-errors
 echo "Deleted. Confirm with: az group exists --name $rg" >&2
 finish
