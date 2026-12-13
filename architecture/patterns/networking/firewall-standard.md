@@ -9,7 +9,7 @@ review_by: '2027-03-13'
 
 Guidance, version 0.1, 13 December 2026. The proposed owner is the network security platform owner.
 The [pattern catalogue](../../pattern-catalogue.md) lists this as `networking-firewall-standard`.
-Four Terraform examples cover parts of the design. No root joins them into an inspection path. There is no saved deployment plan or Azure test result.
+Four Terraform examples cover parts of the design. The landing zone joins them for offline testing. Forwarding remains blocked. There is no saved deployment plan or Azure test result.
 
 ## Use this pattern?
 
@@ -35,7 +35,7 @@ Estimate firewall hours and processing, peering traffic, log collection, storage
 
 ### What you supply
 
-The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) builds networks and peerings only. These inputs describe the proposed composition.
+The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) builds networks and peerings by default. Its optional inspection input binds both workload subnets to the firewall path.
 
 | Input | What to give | From |
 | --- | --- | --- |
@@ -116,7 +116,7 @@ Keep the existing checks in place until the model, engineering inputs and contro
 | Spoke onboarding | Spoke owner | Before peering, sign off the flow list, address allocation and named spoke owner together (HUB-STD-024). |
 | Route and peering ownership | Platform owner | Name one owner per route table. Give each managed table and peering exactly one Terraform state writer (HUB-STD-028 and HUB-STD-029). |
 | [Foundation model](../../models/hub-spoke-foundation.yaml) and [overlay](../../../schemas/organisation-overlay.schema.json) | Architecture owner | The model excludes a hub firewall and route tables. The flow schema lacks per-flow protocol and owner. The [validator](../../../scripts/check_overlay.py) rejects spoke-to-spoke flows and emits no subnet inputs. |
-| [Peering settings](../../../infra/terraform/environments/reference-landing-zone/main.tf) and [plan control](../../../infra/policy-as-code/opa/vnet/HUB_STD_007.rego) | Engineering and policy owners | One flag controls both directions for all spokes. Open Policy Agent requires `allow_forwarded_traffic` to be known and false on each retained peering. |
+| [Peering settings](../../../infra/terraform/environments/reference-landing-zone/main.tf) and [plan control](../../../infra/policy-as-code/opa/vnet/HUB_STD_007.rego) | Engineering and policy owners | Inspection selects two spokes. Leave the separate global switch off. Open Policy Agent requires `allow_forwarded_traffic` to be known and false on each retained peering. |
 | [Private connectivity](../../standards/private-connectivity.yaml) | Endpoint owner | For an endpoint extension, check private name resolution, [subnet policies, the endpoint route and SNAT](https://learn.microsoft.com/azure/private-link/inspect-traffic-with-azure-firewall). The VNet wrapper exposes no endpoint policy setting. |
 
 For inspected private endpoints, Microsoft recommends application rules where supported.
@@ -143,12 +143,12 @@ Keep that check and the plan policy in force. The present baseline cannot deploy
 Use the policy ID on the firewall and its private IP as the next hop in both tables.
 The subnet owner maps each table and NSG ID to the correct workload subnet.
 Keep the firewall subnet separate. Check for circular dependencies before connecting
-module outputs. The current root cannot produce this plan. Do not deploy the examples.
+module outputs. The root includes a mock example for this plan. Do not deploy the examples.
 
 1. **Confirm the boundary.** From the repository root, run `python3 scripts/check_overlay.py overlay/example`. Expect `BLOCKED` for missing inputs. Never deploy the synthetic overlay.
 2. **Reconcile the path.** Map each approved flow to both subnet filters, the firewall policy, both [user-defined routes](https://learn.microsoft.com/azure/well-architected/service-guides/azure-firewall) and required peering directions. Reject unowned flows, route gaps and unrelated forwarding changes.
 3. **Check rule order.** Review [Azure Virtual Network Manager security admin rules](https://learn.microsoft.com/azure/virtual-network-manager/concept-security-admins) first. An Always Allow rule can bypass NSG denies. Put narrow approved NSG allows first. Deny other peer traffic by peer prefix before default allows. Preserve approved local and platform traffic (HUB-STD-004).
-4. **Test the NSG component separately.** Give each rule a flow reference. Mock a permitted case. Reject ambiguous priorities, unapproved broad access and missing ownership. Check the association in the future integrated plan. A component pass covers only the tested inputs.
+4. **Test the NSG component separately.** Give each rule a flow reference. Mock a permitted case. Reject ambiguous priorities, unapproved broad access and missing ownership. Check the association in the integrated plan. A component pass covers only the tested inputs.
 5. **Test the composition offline.** Require failures for a missing return route, a direct bypass, a missing firewall policy and a changed unrelated spoke. Check that the approved case passes without disabling existing controls.
 6. **Save and check the plan.** Record the root, input revision, module versions, policy results and plan digest. Reject unexpected replacements, wider access or unknown route targets. Only the authorised operator may apply that reviewed plan later.
 7. **Test the path in an authorised environment.** Use the cases below. Capture the revision, timestamp, flow ID, expected and observed outcomes and sanitised evidence. Keep private inputs, raw logs and plans outside the public repository.

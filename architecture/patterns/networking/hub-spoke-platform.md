@@ -37,11 +37,9 @@ Recommended. The adopting organisation decides whether to accept this design.
 The [Terraform root](../../../infra/terraform/environments/reference-landing-zone/main.tf)
 calls the [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md)
 for every network in one subscription and one region. It can associate existing network
-security groups (NSGs) and route tables with subnets. It creates no rules, routes or alerts.
+security groups (NSGs) and route tables with subnets. The default inputs create no rules, routes or alerts.
 
-Supply a separate design for inspection, gateway services, name resolution (DNS),
-private endpoints or network address translation (NAT). Exclude gateway and firewall
-subnets from this configuration. The root accepts subnet inputs but does not expose every module option.
+The [optional network paths](../../../infra/terraform/environments/reference-landing-zone/README.md#optional-network-paths) cover a two-spoke inspection example and registry endpoints with private DNS. Forwarding remains blocked. Keep both paths disabled for the base topology. The root accepts subnet inputs but does not expose every module option.
 
 Use it when several separately managed networks need the same shared services and one team can run them. See the
 [reference architecture](../../reference-architectures/networking/hub-spoke-platform.md) and the
@@ -267,7 +265,7 @@ and its dependencies.
 ### Controls outside the root
 
 - **HUB-STD-012.** The root sets no roles. No repository deny policy prevents someone removing a deny rule or detaching a route table. Require operator-only writes and the security owner's written risk decision with an end date. Limit emergency access to a named person, reason and expiry. Stop if the controls or decision are missing.
-- **HUB-STD-016.** The root can attach route tables but cannot rebuild them. Require separate code and protected state. Stop if these are missing unless the network owner explicitly accepts a dated record of the exact commands or an ARM or Bicep export until a stated replacement date. Compare the interim record with the live resources and resolve every difference. Record any exception separately.
+- **HUB-STD-016.** The root can attach external route tables but cannot rebuild those external tables. Require separate code and protected state. Stop if these are missing unless the network owner explicitly accepts a dated record of the exact commands or an ARM or Bicep export until a stated replacement date. Compare the interim record with the live resources and resolve every difference. Record any exception separately.
 - Confirm service targets, the recovery design, monitoring coverage and evidence retention before adopting this pattern. Use the [routing guide](https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview) to distinguish the default route limit from the higher limit with Azure Virtual Network Manager routing configuration. Check which applies.
 
 ### What the checks cover

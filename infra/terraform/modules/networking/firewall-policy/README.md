@@ -9,8 +9,15 @@ previous configuration and agree a rollback and client test with each owner.
 
 ## Overview
 
-This proposal creates one policy. It creates no firewall, association, parent
-policy, rule collection group, traffic grant, role assignment or alert destination.
+By default the module creates one policy without user rules. Set
+`network_rules` to add one priority 100 network collection group. Each key
+identifies a reviewed flow between two IPv4 hosts on one TCP or UDP port.
+Removing a flow withdraws its allow rule. Removing the last one removes the
+group. Check new sessions in both directions after each change.
+
+The [landing zone](../../../environments/reference-landing-zone/README.md)
+uses the same matrix for the workload security groups. The policy module
+creates no firewall, association, parent policy, role assignment or alert destination.
 The service has [built-in infrastructure allowances](https://learn.microsoft.com/azure/firewall/rule-processing#infrastructure-rule-collection).
 An empty user rule set does not establish that every packet is denied.
 
@@ -30,7 +37,7 @@ Module release. See the [provider implementation](https://github.com/hashicorp/t
 1. Confirm the security owner has reviewed the proposed protections and the
    required traffic matrix. This module cannot establish that approval.
 2. Choose an existing resource group and a supported region. Check that the new
-   policy name is unused. Keep rules and firewall associations separately owned.
+   policy name is unused. Assign one owner to each rule group and firewall association.
 3. Plan detections, log retention, operator notifications and response procedures
    before any association. The module configures none of these.
 

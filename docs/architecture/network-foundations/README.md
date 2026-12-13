@@ -6,9 +6,23 @@ DNS component. [Issue 213](https://github.com/marmigrace/az-aac/issues/213)
 adds five independent components. See the [delivery briefs](../pattern-delivery/README.md)
 for the other workstreams.
 
-**Keep forwarding off.** The current landing zone cannot implement the
-inspection path. Private registry access has a separate test plan. Neither
-path has an integrated deployment root or live evidence.
+**Keep forwarding off in Azure.** The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
+now combines the components for offline testing. The policy still blocks inspection.
+Neither path has live evidence. Keep both coverage rows as supporting components
+until the owners resolve the policy and verify the service paths.
+
+## Integrated coverage
+
+Run `terraform init -backend=false`, `terraform validate` and `terraform test`
+in the landing zone. Check [the mock scenarios](../../../infra/terraform/environments/reference-landing-zone/tests/network_composition.tftest.hcl)
+alongside the component tests.
+
+| Requirement | Configuration checked | Evidence still needed |
+| --- | --- | --- |
+| NSI-STD-001, NSI-STD-002 | Named firewall flows and the two subnet security group bindings | Approved matrix, effective rules and denied sessions |
+| NSI-STD-004, HUB-STD-007 | Both tables point to the firewall. Forwarding is limited to the selected pair in the inspection example. | Policy decision, effective routes and symmetric traversal |
+| PSC-STD-001, PSC-STD-002, PSC-STD-005 | Registry request, subnet and zone group | Target approval and private pulls |
+| PSC-STD-004, PSC-STD-006 | Selected links for new and existing zones, subnet policies enabled | Resolution from each client and effective access controls |
 
 ## What you can test now
 
@@ -54,7 +68,7 @@ blocked provider process leaves the mock plans unverified. The separate
 
 The [hub standard](../../../architecture/standards/hub-spoke-platform.yaml)
 allows a recorded appliance path. The [landing zone](../../../infra/terraform/environments/reference-landing-zone/main.tf)
-uses one switch for both directions on every spoke. The
+retains the global switch and adds a two-spoke inspection option. The
 [plan policy](../../../infra/policy-as-code/opa/vnet/HUB_STD_007.rego)
 requires a known false value for every retained peering.
 

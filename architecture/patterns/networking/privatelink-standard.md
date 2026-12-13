@@ -11,7 +11,7 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Status and version | Design, 0.2. Guidance with separate DNS and registry endpoint examples. The private path has no integrated policy checks or Azure proof. |
+| Status and version | Design, 0.2. The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) combines the DNS and registry endpoint examples for offline tests. The private path has no integrated policy checks or Azure proof. |
 | Catalogue name | `networking-privatelink-standard` |
 | Domain | Networking; dependencies on security, management and governance |
 | Owner | Network platform owner (recommended role; not appointed) |
