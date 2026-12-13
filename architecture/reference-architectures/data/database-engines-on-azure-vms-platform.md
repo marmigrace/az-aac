@@ -7,6 +7,12 @@ review_by: 2027-06-08
 
 # SQL Server and Oracle Database on Azure VMs platform
 
+## Terraform coverage
+
+The [module](../../../infra/terraform/modules/data/database-engines-on-vms/README.md) and [example](../../../infra/terraform/examples/database-engines-on-vms/README.md) include an optional `host` input. Register an existing Windows SQL Server VM or build a private Linux host for SQL Server or Oracle. Use an approved image and SSH public key. The database owner installs the engine, confirms licensing and tests backup and restore.
+
+The profile covers one configuration. The service owner still needs to verify the deployed controls and recovery steps.
+
 ## Document information
 
 Design 0.1, 2026-12-08. Data domain, with compute, networking, security and

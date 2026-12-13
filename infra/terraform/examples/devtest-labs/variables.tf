@@ -10,7 +10,7 @@ variable "subscription_id" {
 }
 
 variable "name" {
-  description = "Existing lab name using the profile naming rule of 3 to 32 lowercase letters, digits or internal hyphens."
+  description = "Lab name using the profile naming rule of 3 to 32 lowercase letters, digits or internal hyphens."
   type        = string
   nullable    = false
 }
@@ -37,4 +37,22 @@ variable "tags" {
   description = "Approved non-blank tags including owner, cost_centre, environment and data_classification."
   type        = map(string)
   nullable    = false
+}
+
+variable "new_lab" {
+  description = "Opt in only for a new disposable lab. Supply a reviewed Linux gallery image version, approved size and count, and a public SSH key."
+  type = object({
+    vm_name        = string
+    vm_size        = string
+    max_vms        = number
+    admin_username = string
+    ssh_public_key = string
+    image = object({
+      publisher = string
+      offer     = string
+      sku       = string
+      version   = string
+    })
+  })
+  default = null
 }

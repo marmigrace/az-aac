@@ -27,7 +27,9 @@ Estimate base capacity, additional capacity and measured throughput against expe
 
 ### What you supply
 
-Use the [module](../../../infra/terraform/modules/data/elastic-san/README.md) through its [example](../../../infra/terraform/examples/elastic-san/README.md). New volume group and endpoint on an existing SAN.
+Use the [module](../../../infra/terraform/modules/data/elastic-san/README.md) through its [example](../../../infra/terraform/examples/elastic-san/README.md). The steps below describe the original example.
+
+For the optional `managed_san` input, follow the example README and review the resulting plan separately. Use an existing SAN or create a zone-redundant SAN with public access disabled and named volumes. Verify the private endpoint and DNS before connecting clients. The owner must resolve the GR-002 transport exception before use.
 The [input contract](../../../infra/terraform/examples/elastic-san/variables.tf) defines types and constraints.
 Supply `name`, `resource_group_name`, `location`, `tags`, `elastic_san_id`, `transport_exception_ref`, `private_san_review_ref`, `private_endpoint_subnet_id`, `private_dns_zone_id`, `subscription_id` through protected inputs.
 

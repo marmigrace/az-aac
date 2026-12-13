@@ -7,6 +7,12 @@ review_by: 2027-06-08
 
 # Azure Container Storage platform reference architecture
 
+## Terraform coverage
+
+The [module](../../../infra/terraform/modules/data/container-storage/README.md) and [example](../../../infra/terraform/examples/container-storage/README.md) include an optional `nvme_pool` input. Install the extension on an existing AKS cluster and optionally add a dedicated NVMe node pool. Terraform renders a storage class and a disposable workload. The cluster owner applies them separately and checks recovery from an external checkpoint.
+
+The profile covers one configuration. The service owner still needs to verify the deployed controls and recovery steps.
+
 ## Document information
 
 | Field | Value |
@@ -219,7 +225,7 @@ Storage criteria. No separate requirement register exists for it.
 | S-REQ-003 | Durability, backup and recovery per class | Recovery objectives TBD. Restore tested | CS-D3, D5, D8 | Restore evidence missing |
 | S-REQ-004 | Capacity, performance and cost | Workload profile and allocation TBD | CS-D4, D9 | Benchmark missing |
 | S-REQ-005 | Install, upgrade and removal | Upgrade and removal runbooks agreed | CS-D6 | Runbooks missing |
-| S-REQ-006 | Implementation and control traceability | Tested revision recorded | CS-D6 | No component or controls |
+| S-REQ-006 | Implementation and control traceability | Tested revision recorded | CS-D6 | Deployment controls unverified |
 
 | Source ID | Source | Verification status |
 | --- | --- | --- |
@@ -766,7 +772,7 @@ disk snapshot charge for exports [E-SNAP].
 
 | Building block | Platform role and requirement IDs | Interface or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| Cluster extension and CSI driver | Provisioning, S-REQ-001, 005 | AKS, egress, version updates | Cluster owner. No component |
+| Cluster extension and CSI driver | Provisioning, S-REQ-001, 005 | AKS, egress, version updates | Cluster owner. Profile unverified |
 | StorageClass | Offered variant and policy, S-REQ-001–003 | Kubernetes API | Storage owner. Unverified |
 | Local NVMe | Node-local volumes, S-REQ-004 | Node VM size | Cluster owner. Unverified |
 | Elastic SAN | Durable volumes, S-REQ-003, 004 | [Elastic SAN platform](azure-elastic-san-platform.md) | Storage owner. Unverified |
@@ -815,7 +821,7 @@ certification.
 | Reliability | S-REQ-003, CS-D1, D3, D5, D8 | Match variant to durability. External recovery | No orchestrator SLA. Backup unproven |
 | Security | S-REQ-002, CS-D2, D7 | Private access, narrow roles, no default classes | No transport encryption or iSCSI authentication on Elastic SAN. No threat model |
 | Cost Optimization | S-REQ-004, CS-D4, D9 | Allocate node and SAN cost | Pricing unchecked |
-| Operational Excellence | S-REQ-005, CS-D6 | Decided upgrade setting, ordered removal | No component or runbooks |
+| Operational Excellence | S-REQ-005, CS-D6 | Decided upgrade setting, ordered removal | Operating checks unverified |
 | Performance Efficiency | S-REQ-004, CS-D1, D4, D9 | Local NVMe for suitable workloads. Benchmark | No measurements |
 
 ## Operating model and consumer lifecycle

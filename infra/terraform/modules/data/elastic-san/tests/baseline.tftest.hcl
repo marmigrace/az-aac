@@ -1,4 +1,8 @@
+mock_provider "azapi" {}
 mock_provider "azurerm" {
+  mock_data "azurerm_client_config" {
+    defaults = { subscription_id = "00000000-0000-0000-0000-000000000000" }
+  }
 }
 
 variables {
@@ -83,4 +87,105 @@ run "refuse_private_dns_zone_id" {
   command = plan
   variables { private_dns_zone_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Network/privateDnsZones/example.org" }
   expect_failures = [var.private_dns_zone_id]
+}
+
+run "ESAN_STD_016_managed_capacity" {
+  command = plan
+  variables {
+    elastic_san_id = null
+    managed_san = {
+      name              = "sanexample"
+      base_size_tib     = 1
+      extended_size_tib = 1
+      volumes_gib       = { journal = 256, payload = 1024 }
+    }
+  }
+  assert {
+    condition     = output.provisioned_volumes_gib["journal"] == 256 && output.provisioned_volumes_gib["payload"] == 1024 && length(output.provisioned_volumes_gib) == 2
+    error_message = "Provision the named volumes with their exact requested sizes."
+  }
+  assert {
+    condition     = azapi_resource.san[0].body.properties.baseSizeTiB == 1 && azapi_resource.san[0].body.properties.extendedCapacitySizeTiB == 1 && azapi_resource.san[0].tags == var.tags
+    error_message = "Preserve separate base and extended capacity and ownership tags."
+  }
+}
+
+run "ESAN_STD_003_private_by_creation" {
+  command = plan
+  variables {
+    elastic_san_id = null
+    managed_san    = { name = "sanexample", base_size_tib = 1, volumes_gib = { journal = 16 } }
+  }
+  assert {
+    condition     = azapi_resource.san[0].body.properties.publicNetworkAccess == "Disabled" && azapi_resource.san[0].body.properties.sku.name == "Premium_ZRS" && azapi_resource.san[0].body.properties.extendedCapacitySizeTiB == 0
+    error_message = "Create a private zone-redundant SAN without unrequested extra capacity."
+  }
+}
+
+run "existing_parent_remains_external" {
+  command = plan
+  assert {
+    condition     = length(azapi_resource.san) == 0 && length(azurerm_elastic_san_volume.this) == 0 && output.san_id == var.elastic_san_id
+    error_message = "The existing SAN profile cannot create or take over parent storage."
+  }
+}
+
+run "refuse_two_parents" {
+  command = plan
+  variables {
+    managed_san = { name = "sanexample", base_size_tib = 1, volumes_gib = { journal = 128 } }
+  }
+  expect_failures = [var.managed_san]
+}
+
+run "refuse_no_parent" {
+  command = plan
+  variables {
+    elastic_san_id = null
+  }
+  expect_failures = [var.managed_san]
+}
+
+run "refuse_oversubscribed" {
+  command = plan
+  variables {
+    elastic_san_id = null
+    managed_san    = { name = "sanexample", base_size_tib = 1, volumes_gib = { journal = 800, payload = 512 } }
+  }
+  expect_failures = [var.managed_san]
+}
+
+run "refuse_fractional" {
+  command = plan
+  variables {
+    elastic_san_id = null
+    managed_san    = { name = "sanexample", base_size_tib = 1, volumes_gib = { journal = 3.5 } }
+  }
+  expect_failures = [var.managed_san]
+}
+
+run "refuse_no_volumes" {
+  command = plan
+  variables {
+    elastic_san_id = null
+    managed_san    = { name = "sanexample", base_size_tib = 1, volumes_gib = {} }
+  }
+  expect_failures = [var.managed_san]
+}
+
+run "reject_foreign_provider_subscription" {
+  command = plan
+  override_data {
+    target = data.azurerm_client_config.current
+    values = { subscription_id = "00000000-0000-0000-0000-000000000099" }
+  }
+  expect_failures = [data.azurerm_client_config.current]
+}
+
+run "reject_foreign_existing_san" {
+  command = plan
+  variables {
+    elastic_san_id = "/subscriptions/00000000-0000-0000-0000-000000000099/resourceGroups/rg-example/providers/Microsoft.ElasticSan/elasticSans/san-example"
+  }
+  expect_failures = [data.azurerm_client_config.current]
 }

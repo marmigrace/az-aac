@@ -3,7 +3,11 @@ resource "azurerm_netapp_account" "this" {
   resource_group_name = var.resource_group_name
   location            = var.location
   tags                = var.tags
-
+  # The directory owner manages this connection separately. Never store
+  # directory credentials in this module or remove their connection on refresh.
+  lifecycle {
+    ignore_changes = [active_directory]
+  }
 }
 
 resource "azurerm_netapp_pool" "capacity" {

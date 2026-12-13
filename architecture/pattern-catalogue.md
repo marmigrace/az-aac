@@ -257,7 +257,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 - **When to apply:** Several teams need self-service development, test or training VMs within central limits, after comparing the alternatives.
 - **When not to apply:** You have production workloads or durable data, or need a managed desktop service.
 - **You supply:** shutdown_utc
-- **Notes:** Shutdown schedule only. Apply a daily UTC shutdown schedule within an existing isolated lab. Keep machine provisioning and network configuration under the lab owner.
+- **Notes:** Schedule shutdown in an existing lab or create a lab with its own network, size and count policies and a disposable Linux VM without a public IP. Check effective policies and private administration before admitting users.
 - **Source:** <https://learn.microsoft.com/azure/devtest-labs/devtest-lab-overview>, <https://learn.microsoft.com/azure/devtest-labs/devtest-lab-shared-ip>
 
 ### containers-acr-private
@@ -337,7 +337,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 - **When to apply:** A vendor certifies SQL Server but not Managed Instance, or needs Oracle only or existing PL/SQL without a funded rebuild.
 - **When not to apply:** A managed SQL option passes compatibility checks, or Oracle RAC is needed, which is not certified or supported on Azure VMs for Enterprise Edition.
 - **You supply:** virtual_machine_id, licence_review_ref
-- **Notes:** SQL VM registration only. Register one existing Windows SQL Server VM using a reviewed pay-as-you-go licence choice. Keep guest installation and database protection under database operations.
+- **Notes:** Register an existing Windows SQL Server VM or build a private Linux host for SQL Server or Oracle. Use an approved image and SSH public key. The database owner installs the engine, confirms licensing and tests backup and restore.
 - **Source:** <https://learn.microsoft.com/en-us/sql/sql-server/end-of-support/sql-server-end-of-support-overview>, <https://learn.microsoft.com/en-us/azure/azure-sql/virtual-machines/windows/performance-guidelines-best-practices-storage>
 
 ### data-oracle-managed
@@ -467,7 +467,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 - **When to apply:** You have many input and output intensive workloads or top-tier databases that could share storage.
 - **When not to apply:** You need mandatory encryption in transit with no exception, per-host authentication, a managed file share or built-in cross-region replication.
 - **You supply:** elastic_san_id, transport_exception_ref, private_san_review_ref, private_endpoint_subnet_id, private_dns_zone_id
-- **Notes:** New volume group and endpoint on an existing SAN. Create a separate volume group on an existing private Elastic SAN. Use a dedicated private endpoint and leave volume allocation and host configuration with storage operations.
+- **Notes:** Use an existing SAN or create a zone-redundant SAN with public access disabled and named volumes. Verify the private endpoint and DNS before connecting clients. The owner must resolve the GR-002 transport exception before use.
 - **Source:** <https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-introduction>, <https://learn.microsoft.com/en-us/azure/reliability/reliability-elastic-san>
 
 ### data-containerstorage-standard
@@ -477,7 +477,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 - **When to apply:** Stateful AKS workloads can use Elastic SAN, or local NVMe where the application tolerates data loss or replicates its own data.
 - **When not to apply:** You need read-write-many volumes, Windows nodes, non-x86-64 volume node pools or Azure Disks backing.
 - **You supply:** cluster_id, upgrade_rehearsal_ref, workload_class
-- **Notes:** AKS installer only. Prepare the Azure Container Storage installer on an existing AKS cluster. Limit the consuming design to disposable local NVMe data and an external checkpoint.
+- **Notes:** Install the extension on an existing AKS cluster and optionally add a dedicated NVMe node pool. Terraform renders a storage class and a disposable workload. The cluster owner applies them separately and checks recovery from an external checkpoint.
 - **Source:** <https://learn.microsoft.com/en-us/azure/storage/container-storage/container-storage-introduction>, <https://learn.microsoft.com/en-us/azure/storage/container-storage/use-container-storage-with-local-disk>
 
 ### data-netappfiles-standard
@@ -487,7 +487,7 @@ Generated from [pattern-catalogue.yaml](pattern-catalogue.yaml) by `python scrip
 - **When to apply:** You need high throughput and low latency, are migrating from on-premises NetApp, or need SMB and NFS on the same data.
 - **When not to apply:** Azure Files meets the requirements, or you need internet access or IPv6.
 - **You supply:** pool_name, pool_size_tib
-- **Notes:** Account and pool only. Create a NetApp account and a Premium pool with automatic quality of service. Provision volumes and protocol-specific access under a separate change.
+- **Notes:** Create an account and pool first. After the directory owner prepares Kerberos, add NFSv4.1 volumes, restricted exports and daily vaulted backups. Check subnet delegation, mount permissions and a restore before use.
 - **Source:** <https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-introduction>, <https://learn.microsoft.com/en-us/azure/azure-netapp-files/volume-delete>
 
 ### data-lustre-managed

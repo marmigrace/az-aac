@@ -27,7 +27,9 @@ Estimate NVMe-capable nodes, warm spare capacity and checkpoint storage against 
 
 ### What you supply
 
-Use the [module](../../../infra/terraform/modules/data/container-storage/README.md) through its [example](../../../infra/terraform/examples/container-storage/README.md). AKS installer only.
+Use the [module](../../../infra/terraform/modules/data/container-storage/README.md) through its [example](../../../infra/terraform/examples/container-storage/README.md). The steps below describe the original example.
+
+For the optional `nvme_pool` input, follow the example README and review the resulting plan separately. Install the extension on an existing AKS cluster and optionally add a dedicated NVMe node pool. Terraform renders a storage class and a disposable workload. The cluster owner applies them separately and checks recovery from an external checkpoint.
 The [input contract](../../../infra/terraform/examples/container-storage/variables.tf) defines types and constraints.
 Supply `cluster_id`, `upgrade_rehearsal_ref`, `workload_class`, `subscription_id` through protected inputs.
 

@@ -10,7 +10,7 @@ variables {
 run "private_registration" {
   command = plan
   assert {
-    condition     = azurerm_mssql_virtual_machine.this.virtual_machine_id == var.virtual_machine_id && azurerm_mssql_virtual_machine.this.sql_connectivity_type == "PRIVATE" && azurerm_mssql_virtual_machine.this.sql_connectivity_port == 1433
+    condition     = azurerm_mssql_virtual_machine.this[0].virtual_machine_id == var.virtual_machine_id && azurerm_mssql_virtual_machine.this[0].sql_connectivity_type == "PRIVATE" && azurerm_mssql_virtual_machine.this[0].sql_connectivity_port == 1433
     error_message = "Register the nominated VM with the private SQL profile."
   }
 }
@@ -18,7 +18,7 @@ run "private_registration" {
 run "pay_as_you_go" {
   command = plan
   assert {
-    condition     = azurerm_mssql_virtual_machine.this.sql_license_type == "PAYG" && !azurerm_mssql_virtual_machine.this.r_services_enabled
+    condition     = azurerm_mssql_virtual_machine.this[0].sql_license_type == "PAYG" && !azurerm_mssql_virtual_machine.this[0].r_services_enabled
     error_message = "Keep pay-as-you-go billing and leave R services disabled."
   }
 }
@@ -26,7 +26,7 @@ run "pay_as_you_go" {
 run "DBVM_STD_020_require_cost_tags" {
   command = plan
   assert {
-    condition     = azurerm_mssql_virtual_machine.this.tags == var.tags
+    condition     = azurerm_mssql_virtual_machine.this[0].tags == var.tags
     error_message = "Tag all resources in scope with the agreed allocation and classification."
   }
 }

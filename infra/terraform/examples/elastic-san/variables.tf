@@ -24,7 +24,7 @@ variable "tags" {
 
 variable "elastic_san_id" {
   type        = string
-  nullable    = false
+  default     = null
   description = "Use the existing private Elastic SAN resource ID in this subscription."
 }
 
@@ -61,11 +61,22 @@ variable "subscription_id" {
     error_message = "Supply a subscription GUID."
   }
   validation {
-    condition     = startswith(lower(var.elastic_san_id), "/subscriptions/${lower(var.subscription_id)}/")
+    condition     = var.elastic_san_id == null ? true : startswith(lower(var.elastic_san_id), "/subscriptions/${lower(var.subscription_id)}/")
     error_message = "Use elastic_san_id in the deployment subscription."
   }
   validation {
     condition     = startswith(lower(var.private_endpoint_subnet_id), "/subscriptions/${lower(var.subscription_id)}/")
     error_message = "Use private_endpoint_subnet_id in the deployment subscription."
   }
+}
+
+variable "managed_san" {
+  description = "Create a private Premium_ZRS SAN and new volumes in the endpoint group instead of attaching to an existing SAN. Volume names are stable keys."
+  type = object({
+    name              = string
+    base_size_tib     = number
+    extended_size_tib = optional(number, 0)
+    volumes_gib       = map(number)
+  })
+  default = null
 }

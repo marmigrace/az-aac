@@ -10,20 +10,20 @@ variable "tags" {
 
 variable "virtual_machine_id" {
   type        = string
-  nullable    = false
-  description = "Supply the resource ID of an existing private Windows SQL Server VM."
+  default     = null
+  description = "Choose either an existing private Windows SQL Server VM ID or a new Linux host."
   validation {
-    condition     = can(regex("(?i)^/subscriptions/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/resourceGroups/[a-z0-9_.()-]+/providers/Microsoft[.]Compute/virtualMachines/[a-z0-9_.-]+$", var.virtual_machine_id))
-    error_message = "Supply the resource ID of an existing private Windows SQL Server VM."
+    condition     = var.virtual_machine_id == null ? var.host != null : var.host == null && can(regex("(?i)^/subscriptions/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/resourceGroups/[a-z0-9_.()-]+/providers/Microsoft[.]Compute/virtualMachines/[a-z0-9_.-]+$", var.virtual_machine_id))
+    error_message = "Choose either an existing private Windows SQL Server VM ID or a new Linux host."
   }
 }
 
 variable "licence_review_ref" {
   type        = string
   nullable    = false
-  description = "Give a PAYG licence review reference of 4 to 64 letters, digits, dots, dashes or underscores."
+  description = "Give an engine and host licence review reference of 4 to 64 letters, digits, dots, dashes or underscores."
   validation {
     condition     = can(regex("^[A-Za-z0-9][A-Za-z0-9._-]{3,63}$", var.licence_review_ref))
-    error_message = "Give a PAYG licence review reference of 4 to 64 letters, digits, dots, dashes or underscores."
+    error_message = "Give an engine and host licence review reference of 4 to 64 letters, digits, dots, dashes or underscores."
   }
 }

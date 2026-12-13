@@ -17,3 +17,13 @@ output "id" {
   description = "Azure resource ID of the managed object."
   value       = module.service.id
 }
+
+output "volume_quotas_gib" {
+  description = "Configured protected volume quotas by volume name."
+  value       = module.service.volume_quotas_gib
+}
+
+output "volume_ids" {
+  description = "Volume IDs for the monitoring and recovery inventory."
+  value       = module.service.volume_ids
+}

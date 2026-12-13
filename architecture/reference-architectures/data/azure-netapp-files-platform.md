@@ -15,6 +15,12 @@ more than a general file share gives: see [Applicability](#applicability).
 2. Make [decisions NF-D1 to NF-D9](#variants-and-key-decisions).
 3. Follow the [first deployment](#first-deployment) steps.
 
+## Terraform coverage
+
+The [module](../../../infra/terraform/modules/data/netapp-files/README.md) and [example](../../../infra/terraform/examples/netapp-files/README.md) include an optional `volume_profile` input. Create an account and pool first. After the directory owner prepares Kerberos, add NFSv4.1 volumes, restricted exports and daily vaulted backups. Check subnet delegation, mount permissions and a restore before use.
+
+The profile covers one configuration. The service owner still needs to verify the deployed controls and recovery steps.
+
 ## Document information
 
 | Field | Value |
@@ -745,7 +751,7 @@ transferred between regions is metered [COST], [REL]. Prices were not checked.
 
 | Building block or service | Platform role and requirement IDs | Interface or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| Account, pools and volumes | File service. NF-REQ-001, 004 | NFS, SMB, management API | Platform owner. No component |
+| Account, pools and volumes | File service. NF-REQ-001, 004 | NFS, SMB, management API | Platform owner. Profile unverified |
 | Delegated subnet and routes | Client path. NF-REQ-002 | Virtual network | Network owner. Unverified |
 | Active Directory, LDAP, DNS | Authentication and mapping. NF-REQ-001, 002 | AD connection | Directory owner. Unverified |
 | Snapshots, backup, replication | Recovery. NF-REQ-003 | Policies and vault | Platform and data owners. Unverified |

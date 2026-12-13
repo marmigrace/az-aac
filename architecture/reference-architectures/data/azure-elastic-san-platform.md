@@ -18,6 +18,12 @@ that runs over the network. Nothing here has been deployed or tested.
 - **What to do next:** read the [risks](#data-loss-and-deployment-risks), get the
   encryption exception decided, then follow the [build order](#build-order).
 
+## Terraform coverage
+
+The [module](../../../infra/terraform/modules/data/elastic-san/README.md) and [example](../../../infra/terraform/examples/elastic-san/README.md) include an optional `managed_san` input. Use an existing SAN or create a zone-redundant SAN with public access disabled and named volumes. Verify the private endpoint and DNS before connecting clients. The owner must resolve the GR-002 transport exception before use.
+
+The profile covers one configuration. The service owner still needs to verify the deployed controls and recovery steps.
+
 ## Document information
 
 | Field | Value |
@@ -171,7 +177,7 @@ criteria. No separate requirement register exists for Elastic SAN.
 | S-REQ-003 | Protection against deletion, zone and region loss | Recovery objectives TBD; restore tested | ES-D3, D5, D7 | Restore evidence missing |
 | S-REQ-004 | Shared capacity, performance and cost | Demand profile and allocation TBD | ES-D4 | Benchmark missing |
 | S-REQ-005 | Safe change and removal | Delete order and runbooks agreed | ES-D4, D5 | Runbooks missing |
-| S-REQ-006 | Implementation and control traceability | Tested revision recorded | None yet | No component or controls |
+| S-REQ-006 | Implementation and control traceability | Tested revision recorded | None yet | Deployment controls unverified |
 
 | Source ID | Source | Verification status |
 | --- | --- | --- |
@@ -639,7 +645,7 @@ recovered transaction with the RPO. No rehearsal evidence is available.
 
 | Building block | Platform role and requirement IDs | Interface or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| SAN | Capacity and performance; S-REQ-001, 004 | Azure management plane | Storage owner; no component |
+| SAN | Capacity and performance; S-REQ-001, 004 | Azure management plane | Storage owner; profile unverified |
 | Volume group | Network and key boundary; S-REQ-002 | Private endpoint, Key Vault | Storage, network and security; unverified |
 | Volume | Block device; S-REQ-001, 003 | iSCSI, host multipath | Storage and host owners; unverified |
 | Backup and exported snapshots | Durable copies; S-REQ-003 | Azure Backup, managed disks | Recovery owner; unverified |
@@ -697,7 +703,7 @@ five pillars. It is not a certification.
 | Reliability | S-REQ-003; ES-D3, D5, D7 | Verify host reconnection and restore an exported snapshot | Single region. Recovery targets unverified |
 | Security | S-REQ-002; ES-D2, D6, D8 | Network isolation, restricted management | No transport encryption or iSCSI authentication |
 | Cost Optimization | S-REQ-004; ES-D1, D4 | Size base from performance; allocate shared cost | Allocation model unagreed |
-| Operational Excellence | S-REQ-005; ES-D3, D4 | Delete order, naming, host standard | No component or runbooks |
+| Operational Excellence | S-REQ-005; ES-D3, D4 | Delete order, naming, host standard | Operating checks unverified |
 | Performance Efficiency | S-REQ-004; ES-D4 | Benchmark mixed hosts and contention | No per-volume metrics; no measurements |
 
 ## Operating model and consumer lifecycle
@@ -757,7 +763,7 @@ Each item states the expected result. None has been run.
 | Item ID | Related IDs | Gap or risk | Owner | Status |
 | --- | --- | --- | --- | --- |
 | ES-OPEN-001 | ES-D2, ES-D6, ES-T1 | Connectivity, DNS and key vault network path unvalidated; GR-002 encryption-in-transit exception not decided or approved | Host, network and security owners | Open |
-| ES-OPEN-002 | ES-D3, S-REQ-006 | Backup and deployment unvalidated; no component or controls | Recovery and engineering owners | Open |
+| ES-OPEN-002 | ES-D3, S-REQ-006 | Backup and deployment unvalidated; deployment controls unverified | Recovery and engineering owners | Open |
 | ES-OPEN-003 | ES-D4, ES-D8 | Host standard, Windows digest setup, thresholds and runbooks missing | Compute and operations owners | Open |
 | ES-OPEN-004 | ES-T1–T4 | Threat model pending or risk acceptance; exported snapshot keys unverified | Security owner | Open |
 | ES-OPEN-005 | ES-D7 | Regional recovery not designed or tested | Recovery owner | Open |

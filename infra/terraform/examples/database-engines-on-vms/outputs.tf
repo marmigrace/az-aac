@@ -17,3 +17,8 @@ output "id" {
   description = "Azure resource ID of the managed object."
   value       = module.service.id
 }
+
+output "host_profile" {
+  description = "Planned Linux host configuration. Null for an existing Windows registration."
+  value       = module.service.host_profile
+}
