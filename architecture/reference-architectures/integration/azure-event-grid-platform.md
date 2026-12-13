@@ -120,21 +120,39 @@ replace the acceptance criteria above.
 
 ## Platform architecture and decisions
 
-The logical view separates publisher, service, consumer and operator trust boundaries.
-Placement and regions remain adopter inputs. The platform architect owns this proposed view, version 0.1, 13 December 2026.
+The logical view separates publisher, service, consumer and operator responsibilities. It shows Basic push and namespace pull as alternative examples. Namespace push destinations are outside this view, not excluded by the service.
+Placement and regions remain adopter inputs. The platform architect owns this proposed view, version 0.2, 13 December 2026.
 [Editable Mermaid source](../../diagrams/azure-event-grid-platform-trust.mmd). Solid arrows show data operations. Dashed arrows show administration and telemetry.
 
 ```mermaid
 flowchart TB
-  pub["Publisher identity"] -->|"Authorised publication"| grid["Topic and subscriptions"]
-  grid -->|"Push to approved destination"| handler["Handler identity"]
-  handler -->|"Pull and settle on namespace only"| grid
-  grid -->|"Failed delivery"| store["Protected dead-letter storage"]
-  replay["Replay identity"] -->|"Read authorised events"| store
-  replay -->|"Republish reviewed events"| grid
+  pub["External: publisher identity"]
+  subgraph basic["Example variant: Basic push"]
+    topic["Basic topic and subscription"]
+  end
+  subgraph namespace["Example variant: namespace pull"]
+    queue["Namespace topic and queue subscription"]
+  end
+  handler["External: push handler endpoint"]
+  consumer["External: pull consumer identity"]
+  store["External: protected Blob dead-letter storage"]
+  replay["External: replay identity"]
+  ops["External: platform operator"]
+  monitor["External: monitoring owner"]
+  pub -->|"Authorised publication to chosen variant"| topic
+  pub -->|"Authorised publication to chosen variant"| queue
+  topic -->|"Push over approved delivery path"| handler
+  consumer -->|"Receive, acknowledge, release or reject"| queue
+  topic -->|"Undeliverable events if configured"| store
+  queue -->|"Expired or rejected events if configured"| store
+  replay -->|"Read authorised retained events"| store
+  replay -->|"Republish reviewed events to chosen variant"| topic
+  replay -->|"Republish reviewed events to chosen variant"| queue
+  ops -.->|"Manage routes and permissions"| topic
+  ops -.->|"Manage routes and permissions"| queue
   ops -.->|"Manage replay permissions"| store
-  ops["Platform operator"] -.->|"Management permissions"| grid
-  grid -.->|"Delivery and security signals"| monitor["Monitoring owner"]
+  topic -.->|"Delivery and security signals"| monitor
+  queue -.->|"Delivery and security signals"| monitor
   store -.->|"Write failures and retention"| monitor
 ```
 

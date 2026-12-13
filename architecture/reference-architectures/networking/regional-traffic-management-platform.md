@@ -1,8 +1,8 @@
 ---
 type: reference-architecture
 maturity: guidance
-sources_checked: null
-review_by: 2027-06-08
+sources_checked: 2026-12-13
+review_by: 2027-06-13
 ---
 
 # Regional traffic management platform
@@ -50,7 +50,7 @@ end-to-end justification.
 | Audience | Platform architects |
 | Status | A recommendation, not a deployment or approval |
 | Accountable owner and baseline deployment | Unverified |
-| Sources | Microsoft Learn pages read on 2026-12-08. The repository claim check has not been run. |
+| Sources | Product-source review on 2026-12-13 opened all 19 original pages and four supplemental pages. Native quotation retrieval failed. See the [verification boundary](#source-verification-boundary). |
 
 ## Business need, scope and contract
 
@@ -175,7 +175,7 @@ they can break backend health, logs and metrics.
 [Private deployment](https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-private-deployment)
 (network isolation) relaxes the NSG and route rules:
 
-- It needs the Network Isolated deployment tier or a feature registration.
+- For this WAF v2 design, use the Network Isolated deployment tier or the network isolation feature registration. The [Accelerated preview tier](https://learn.microsoft.com/en-us/azure/application-gateway/deployment-tier) does not currently support WAF.
 - The subnet must be delegated to `Microsoft.Network/applicationGateways`.
 - The only required NSG rule is inbound from `AzureLoadBalancer`. Client and
   backend traffic still need to be allowed if you add deny rules.
@@ -342,7 +342,7 @@ them as sensitive.
 | Service | Collect | Alert at least on |
 | --- | --- | --- |
 | Application Gateway | Access log, WAF firewall log and metrics | Unhealthy host count, failed requests, 4xx and 5xx responses, response time, capacity, and the Advisor Key Vault recommendation |
-| Standard Load Balancer | Metrics and health event logs | Data path availability, health probe status, and for public frontends SNAT failed connections and used ports |
+| Standard Load Balancer | Metrics and health event logs | [Data path availability, health probe status, and for public frontends SNAT failed connections and used ports](https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-standard-diagnostics) |
 
 Also alert on activity log changes to the frontend, rules, NSG and WAF policy.
 Thresholds are adopter inputs.
@@ -395,10 +395,10 @@ described in
 
 | Cost driver | Fixed or usage based |
 | --- | --- |
-| Application Gateway hourly fixed charge. It applies even with a minimum instance count of 0. It excludes the public IP address. | Fixed while running. A stopped gateway does not incur gateway cost. |
+| Application Gateway hourly fixed charge. It applies even with a minimum instance count of 0. It excludes the public IP address. | Fixed while running. A [stopped gateway](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-application-gateway#cost-optimization) does not incur gateway cost. |
 | Application Gateway reserved capacity units, 10 for each instance in the minimum instance count | Fixed while running. Higher with a higher minimum. |
 | Application Gateway consumed capacity units above the reserved amount, bandwidth, WAF tier | Capacity and bandwidth are usage based. Confirm how the WAF tier changes both rates. |
-| Load Balancer rules and data processed | Rules follow configuration. Data is usage based. |
+| [Load Balancer rules and data processed](https://azure.microsoft.com/en-us/pricing/details/load-balancer/) | Configured load-balancing and outbound rules are charged. Inbound NAT rules are free. Data is usage based. |
 | Public IP addresses, DDoS protection, NAT gateway | Charging model not checked here. |
 | Log ingestion and retention | Usage based. |
 
@@ -480,7 +480,7 @@ appropriate. All reviewers, outcomes and evidence remain unverified.
 | Open item | Owner and action |
 | --- | --- |
 | RT-OPEN-001 | Network and consumers agree requirements, contract, SLOs, region and owners. |
-| RT-OPEN-002 | Product behaviour, combinations, SKUs, limits and regional availability remain unverified for the intended context. The network owner verifies them. A person runs the source check. |
+| RT-OPEN-002 | Product-source support was reviewed on 2026-12-13. The network owner still verifies combinations, SKUs, limits and regional availability for the intended context. Native quotation retrieval needs a successful rerun. |
 | RT-OPEN-003 | Security and consumer complete the threat model, flow, certificate, WAF and failure tests, and accept residual risks. |
 | RT-OPEN-004 | Engineering, policy and operations verify the existing TCP profile and establish separate Application Gateway and live acceptance evidence. |
 | RT-OPEN-005 | Engineering verifies that the virtual network module, which turns default outbound access off, works for a gateway subnet. Unverified. |
@@ -498,7 +498,8 @@ verification was performed.
 
 ## Source verification boundary
 
-The [existing claim record](../../../sources/claims/regional-traffic-management.yaml) samples the resource standard.
-It does not establish complete independent verification of every material RA claim.
-The evidence verifier must extend that record with affected RA claims, checked conditions, source support and unresolved items.
-Keep the source-check date unset until that contract is met. Quotation checks and architecture approval remain separate.
+The [RA claim record](../../../sources/claims/regional-traffic-management-platform.yaml) records the independent product-source review and unresolved conditions for this architecture.
+The [standard claim record](../../../sources/claims/regional-traffic-management.yaml) has a separate scope.
+All 19 originally cited pages and four supplemental pages were opened and reviewed on 13 December 2026.
+Native quotation retrieval was unavailable. A successful native quotation check is not claimed.
+Source support, quotation matching, architecture approval and live verification are separate.

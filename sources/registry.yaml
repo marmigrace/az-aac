@@ -103,6 +103,7 @@ sources:
       - architecture/runbooks/hub-spoke-platform.md
       - architecture/standards/hub-spoke-platform.yaml
       - sources/claims/pattern-hub-spoke-platform.yaml
+      - sources/claims/edge-connectivity-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources"
     approved_by: Marmi
     approved_on: "2026-12-12"
@@ -147,6 +148,7 @@ sources:
       - architecture/standards/managed-identity.yaml
       - architecture/standards/service-bus.md
       - infra/terraform/modules/containers/container-registry/README.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging"
     approved_by: Marmi
     approved_on: "2026-12-12"
@@ -265,6 +267,8 @@ sources:
       - infra/terraform/examples/virtual-network/README.md
       - infra/terraform/modules/networking/virtual-network/README.md
       - sources/claims/pattern-hub-spoke-platform.yaml
+      - sources/claims/regional-traffic-management-platform.yaml
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview"
     approved_by: Marmi
     approved_on: "2026-12-12"
@@ -297,6 +301,7 @@ sources:
       - architecture/standards/network-security-inspection.yaml
       - sources/claims/network-security-inspection.yaml
       - sources/claims/pattern-hub-spoke-platform.yaml
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/well-architected/pillars"
     approved_by: Marmi
     approved_on: "2026-12-12"
@@ -349,6 +354,8 @@ sources:
       - architecture/reference-architectures/security/cloud-security-posture-threat-protection-platform.md
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
       - template/reference-architecture-template.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
+      - sources/claims/edge-connectivity-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/well-architected/security/identity-access"
     approved_by: Marmi
     approved_on: "2026-12-12"
@@ -597,6 +604,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/active-directory-b2c/faq"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/azure/advisor/advisor-how-to-use-service-upgrade-retirement-recommendations"
     cited_in:
       - sources/claims/containerapps-standard.yaml
@@ -1042,10 +1050,12 @@ candidates:
     checked_on: 2026-12-12
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+      - sources/claims/regional-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/application-gateway/application-gateway-private-deployment"
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
       - architecture/reference-architectures/networking/virtual-wan-platform.md
+      - sources/claims/regional-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/application-gateway/application-gateway-probe-overview"
     checked_on: 2026-12-13
     cited_in:
@@ -1053,28 +1063,35 @@ candidates:
       - architecture/standards/regional-traffic-management.md
       - architecture/standards/regional-traffic-management.yaml
       - sources/claims/regional-traffic-management.yaml
+      - sources/claims/regional-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/application-gateway/configuration-infrastructure"
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
       - architecture/reference-architectures/networking/virtual-wan-platform.md
+      - sources/claims/regional-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/application-gateway/key-vault-certs"
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+      - sources/claims/regional-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/application-gateway/overview"
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
       - architecture/tech-select-guide/technology-selection-guide-networking.md
+      - sources/claims/regional-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/application-gateway/ssl-overview"
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+      - sources/claims/regional-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/application-gateway/tcp-tls-proxy-overview"
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
       - architecture/tech-select-guide/technology-selection-guide-networking.md
+      - sources/claims/regional-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/application-gateway/understanding-pricing"
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+      - sources/claims/regional-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/architecture"
     cited_in:
       - template/reference-architecture-template.md
@@ -1125,6 +1142,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
       - architecture/reference-architectures/networking/virtual-wan-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/architecture/operator-guides/aks/aks-upgrade-practices"
     cited_in:
       - architecture/patterns/containers/private-aks.md
@@ -1640,6 +1658,7 @@ candidates:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
       - architecture/runbooks/azure-monitor.md
       - architecture/standards/azure-monitor.yaml
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-activity-log-alert-rule"
     cited_in:
       - architecture/standards/hub-spoke-platform.md
@@ -1837,6 +1856,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-monitor/reference/tables/microsoftazurebastionauditlogs"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/reference/tables/ntanetanalytics"
     checked_on: 2026-12-12
     cited_in:
@@ -2046,6 +2066,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-portal/supportability/how-to-create-azure-support-request"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/azure-resource-manager/bicep/deploy-what-if"
     cited_in:
       - architecture/reference-architectures/management/arm-bicep-deployment-platform.md
@@ -2657,15 +2678,18 @@ candidates:
   - url: "https://learn.microsoft.com/azure/bastion/bastion-connect-vm-rdp-windows"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/bastion/bastion-entra-id-authentication"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/bastion/bastion-faq"
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/compute/azure-devtest-labs-platform.md
       - architecture/reference-architectures/networking/azure-bastion-platform.md
       - architecture/reference-architectures/networking/virtual-wan-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/bastion/bastion-nsg"
     checked_on: 2026-12-13
     cited_in:
@@ -2674,17 +2698,21 @@ candidates:
       - architecture/standards/bastion.md
       - architecture/standards/bastion.yaml
       - sources/claims/bastion.yaml
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/bastion/bastion-overview"
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/bastion/bastion-sku-comparison"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/bastion/bastion-vm-copy-paste"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/bastion/configuration-settings"
     checked_on: 2026-12-13
     cited_in:
@@ -2696,27 +2724,34 @@ candidates:
       - architecture/standards/bastion.md
       - architecture/standards/bastion.yaml
       - sources/claims/bastion.yaml
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/bastion/configure-host-scaling"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/bastion/connect-ip-address"
     cited_in:
       - architecture/reference-architectures/networking/virtual-wan-platform.md
   - url: "https://learn.microsoft.com/azure/bastion/cost-optimization"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/bastion/create-host-cli"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/bastion/design-architecture"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/bastion/monitor-bastion"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/bastion/monitor-bastion-reference"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/bastion/private-only-deployment"
     checked_on: 2026-12-13
     cited_in:
@@ -2726,15 +2761,19 @@ candidates:
       - architecture/standards/bastion.md
       - architecture/standards/bastion.yaml
       - sources/claims/bastion.yaml
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/bastion/quickstart-host-portal"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/bastion/secure-bastion"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/bastion/session-monitoring"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/bastion/session-recording"
     checked_on: 2026-12-13
     cited_in:
@@ -2742,12 +2781,15 @@ candidates:
       - architecture/standards/bastion.md
       - architecture/standards/bastion.yaml
       - sources/claims/bastion.yaml
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/bastion/vnet-peering"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/bastion/whats-new"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/batch/accounts"
     cited_in:
       - architecture/reference-architectures/compute/azure-batch-platform.md
@@ -3676,31 +3718,39 @@ candidates:
       - architecture/standards/ddos-protection.md
       - architecture/standards/ddos-protection.yaml
       - sources/claims/ddos-protection.yaml
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-custom-policy-overview"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-faq"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-optimization-guide"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-protection-features"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-protection-nat-gateway-standardv2"
     checked_on: 2026-12-12
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
       - architecture/reference-architectures/networking/nat-gateway-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-protection-overview"
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/networking/ddos-protection-platform.md
       - architecture/reference-architectures/networking/hub-spoke-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-protection-reference-architectures"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-protection-sku-comparison"
     checked_on: 2026-12-13
     cited_in:
@@ -3713,45 +3763,59 @@ candidates:
       - architecture/standards/ddos-protection.md
       - architecture/standards/ddos-protection.yaml
       - sources/claims/ddos-protection.yaml
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-rapid-response"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-response-strategy"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-switch-ddos-protection-tier"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/ddos-view-diagnostic-logs"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/fundamental-best-practices"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/manage-ddos-protection"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/manage-ddos-protection-powershell-ip"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/manage-permissions"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/monitor-ddos-protection"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/monitor-ddos-protection-reference"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/policy-reference"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/secure-ddos-protection"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/ddos-protection/test-through-simulations"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/defender-for-cloud/alert-validation"
     checked_on: 2026-12-13
     cited_in:
@@ -4384,6 +4448,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/firewall/secured-hub-customer-public-ip"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions"
     cited_in:
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
@@ -4481,6 +4546,7 @@ candidates:
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - sources/claims/edge-connectivity-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/frontdoor/front-door-caching"
     checked_on: 2026-12-13
     cited_in:
@@ -4488,20 +4554,25 @@ candidates:
       - architecture/standards/edge-traffic-management.md
       - architecture/standards/edge-traffic-management.yaml
       - sources/claims/edge-traffic-management.yaml
+      - sources/claims/edge-connectivity-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/frontdoor/front-door-overview"
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - sources/claims/edge-connectivity-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/frontdoor/front-door-routing-limits"
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - sources/claims/edge-connectivity-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/frontdoor/health-probes"
     checked_on: 2026-12-12
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - sources/claims/edge-connectivity-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/frontdoor/high-availability"
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - sources/claims/edge-connectivity-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/frontdoor/origin-security"
     checked_on: 2026-12-13
     cited_in:
@@ -4509,15 +4580,19 @@ candidates:
       - architecture/standards/edge-traffic-management.md
       - architecture/standards/edge-traffic-management.yaml
       - sources/claims/edge-traffic-management.yaml
+      - sources/claims/edge-connectivity-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/frontdoor/private-link"
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - sources/claims/edge-connectivity-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/frontdoor/secure-front-door"
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - sources/claims/edge-connectivity-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/frontdoor/understanding-pricing"
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - sources/claims/edge-connectivity-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/governance/blueprints/blueprint-retirement"
     cited_in:
       - architecture/pattern-catalogue.md
@@ -4598,6 +4673,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/governance/azure-policy-governance-platform.md
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/governance/policy/overview"
     cited_in:
       - architecture/patterns/governance/policy-standard.md
@@ -4693,6 +4769,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/key-vault/general/rbac-access-policy"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/key-vault/general/rbac-guide"
     cited_in:
       - sources/claims/guardrail-gr-005-least-privilege.yaml
@@ -4764,6 +4841,7 @@ candidates:
     checked_on: 2026-12-12
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+      - sources/claims/regional-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/load-balancer/load-balancer-custom-probe-overview"
     checked_on: 2026-12-13
     cited_in:
@@ -4777,19 +4855,23 @@ candidates:
       - architecture/standards/regional-traffic-management.md
       - architecture/standards/regional-traffic-management.yaml
       - sources/claims/regional-traffic-management.yaml
+      - sources/claims/regional-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/load-balancer/load-balancer-outbound-connections"
     checked_on: 2026-12-12
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+      - sources/claims/regional-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/load-balancer/load-balancer-overview"
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
       - architecture/tech-select-guide/technology-selection-guide-networking.md
+      - sources/claims/regional-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/load-balancer/outbound-rules"
     checked_on: 2026-12-12
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+      - sources/claims/regional-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/logic-apps/logic-apps-limits-and-config"
     cited_in:
       - architecture/reference-architectures/integration/azure-workflow-data-movement-platform.md
@@ -5039,6 +5121,7 @@ candidates:
       - architecture/standards/network-security-inspection.md
       - architecture/standards/network-security-inspection.yaml
       - sources/claims/network-security-inspection.yaml
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/network-watcher/packet-capture-overview"
     cited_in:
       - architecture/reference-architectures/management/network-watcher-platform.md
@@ -5086,6 +5169,7 @@ candidates:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
       - architecture/reference-architectures/networking/nat-gateway-platform.md
       - architecture/reference-architectures/networking/virtual-wan-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/notification-hubs/create-notification-hub-portal"
     cited_in:
       - architecture/reference-architectures/integration/azure-application-communication-platform.md
@@ -5497,6 +5581,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/reliability/reliability-bastion"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/reliability/reliability-batch"
     cited_in:
       - architecture/reference-architectures/compute/azure-batch-platform.md
@@ -5553,6 +5638,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/reliability/reliability-ddos-protection"
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/reliability/reliability-dns-private"
     cited_in:
       - architecture/patterns/networking/privatelink-standard.md
@@ -5586,7 +5672,7 @@ candidates:
       - sources/claims/search-standard.yaml
   - url: "https://learn.microsoft.com/azure/reliability/reliability-front-door"
     cited_in:
-      - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - sources/claims/edge-connectivity-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/reliability/reliability-functions"
     cited_in:
       - architecture/reference-architectures/compute/azure-functions-platform.md
@@ -5840,6 +5926,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/security/fundamentals/subdomain-takeover"
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - sources/claims/edge-connectivity-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/service-bus-messaging/automate-update-messaging-units"
     checked_on: 2026-12-08
     cited_in:
@@ -6310,6 +6397,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/storage/common/storage-sas-overview"
     cited_in:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/storage/common/storage-service-encryption"
     cited_in:
       - architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
@@ -6622,6 +6710,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/templates/microsoft.azureactivedirectory/ciamdirectories"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/azure/templates/microsoft.azurearcdata/sqlserverinstances"
     checked_on: 2026-12-08
     cited_in:
@@ -6704,6 +6793,7 @@ candidates:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
       - docs/architecture/connectivity-desktop-ai/evidence-review.md
       - sources/claims/evidence-review.yaml
+      - sources/claims/edge-connectivity-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/traffic-manager/traffic-manager-how-it-works"
     checked_on: 2026-12-13
     cited_in:
@@ -6715,6 +6805,7 @@ candidates:
       - docs/architecture/connectivity-desktop-ai/evidence-review.md
       - sources/claims/edge-global.yaml
       - sources/claims/evidence-review.yaml
+      - sources/claims/edge-connectivity-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/traffic-manager/traffic-manager-monitoring"
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
@@ -6722,9 +6813,11 @@ candidates:
       - docs/architecture/connectivity-desktop-ai/evidence-review.md
       - sources/claims/edge-global.yaml
       - sources/claims/evidence-review.yaml
+      - sources/claims/edge-connectivity-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/traffic-manager/traffic-manager-overview"
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - sources/claims/edge-connectivity-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/update-manager/overview"
     cited_in:
       - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
@@ -7178,6 +7271,7 @@ candidates:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
       - architecture/reference-architectures/networking/hybrid-connectivity-platform.md
       - architecture/reference-architectures/networking/nat-gateway-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-network/manage-route-table"
     cited_in:
       - architecture/reference-architectures/networking/hub-spoke-platform.md
@@ -7195,6 +7289,7 @@ candidates:
       - architecture/reference-architectures/networking/network-security-inspection-platform.md
       - architecture/patterns/networking/hub-spoke-platform.md
       - sources/claims/pattern-hub-spoke-platform.yaml
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-network/update-virtual-network-peering-address-space"
     cited_in:
       - architecture/patterns/networking/hub-spoke-platform.md
@@ -7419,9 +7514,11 @@ candidates:
   - url: "https://learn.microsoft.com/azure/web-application-firewall/afds/afds-overview"
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - sources/claims/edge-connectivity-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/web-application-firewall/afds/waf-faq"
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - sources/claims/edge-connectivity-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/web-application-firewall/ag/ag-overview"
     checked_on: 2026-12-13
     cited_in:
@@ -7429,9 +7526,11 @@ candidates:
       - architecture/standards/regional-traffic-management.md
       - architecture/standards/regional-traffic-management.yaml
       - sources/claims/regional-traffic-management.yaml
+      - sources/claims/regional-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/web-application-firewall/ag/application-gateway-crs-rulegroups-rules"
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+      - sources/claims/regional-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/well-architected"
     cited_in:
       - docs/standards/authoring-standards.md
@@ -8518,6 +8617,8 @@ candidates:
       - architecture/reference-architectures/networking/azure-bastion-platform.md
       - architecture/reference-architectures/networking/ddos-protection-platform.md
       - architecture/reference-architectures/networking/nat-gateway-platform.md
+      - sources/claims/ddos-protection-platform.yaml
+      - sources/claims/azure-bastion-platform.yaml
   - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-api-management"
     cited_in:
       - sources/claims/azure-api-management-platform.yaml
@@ -8529,6 +8630,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-application-gateway"
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+      - sources/claims/regional-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-blob-storage"
     checked_on: 2026-12-13
     cited_in:
@@ -8588,6 +8690,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-front-door"
     cited_in:
       - architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+      - sources/claims/edge-connectivity-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-kubernetes-service"
     cited_in:
       - sources/claims/aks.yaml
@@ -8600,6 +8703,7 @@ candidates:
   - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-load-balancer"
     cited_in:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+      - sources/claims/regional-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-managed-redis"
     checked_on: 2026-12-13
     cited_in:
@@ -8641,6 +8745,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/networking/ddos-protection-platform.md
       - architecture/reference-architectures/networking/virtual-wan-platform.md
+      - sources/claims/ddos-protection-platform.yaml
   - url: "https://learn.microsoft.com/azure/well-architected/service-guides/postgresql"
     cited_in:
       - sources/claims/postgresql.yaml
@@ -8722,12 +8827,15 @@ candidates:
       - architecture/standards/entra-external-id.md
       - architecture/standards/entra-external-id.yaml
       - sources/claims/entra-external-id.yaml
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/architecture/recoverability-overview"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/architecture/recoverability-tenant"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/backup/backup-difference-report-recovery-model"
     checked_on: 2026-12-13
     cited_in:
@@ -8735,30 +8843,39 @@ candidates:
       - architecture/standards/entra-external-id.md
       - architecture/standards/entra-external-id.yaml
       - sources/claims/entra-external-id.yaml
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/concept-authentication-methods-customers"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/concept-choose-authentication-approach"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/concept-custom-url-domain"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/concept-multifactor-authentication-customers"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/concept-security-customers"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/concept-supported-features-customers"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/enable-external-id-high-scale-compatibility-mode"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/how-to-azure-monitor"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/how-to-create-external-tenant-portal"
     checked_on: 2026-12-13
     cited_in:
@@ -8771,12 +8888,15 @@ candidates:
       - architecture/standards/entra-external-id.md
       - architecture/standards/entra-external-id.yaml
       - sources/claims/entra-external-id.yaml
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/how-to-custom-url-domain"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/how-to-manage-admin-accounts"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/how-to-multifactor-authentication-customers"
     checked_on: 2026-12-13
     cited_in:
@@ -8784,49 +8904,64 @@ candidates:
       - architecture/standards/entra-external-id.md
       - architecture/standards/entra-external-id.yaml
       - sources/claims/entra-external-id.yaml
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/how-to-register-ciam-app"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/how-to-sign-in-with-passkey"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/how-to-test-user-flows"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/how-to-user-flow-add-application"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/how-to-user-flow-sign-up-sign-in-customers"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/overview-customers-ciam"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/plan-your-migration-from-b2c-to-external-id"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/customers/reference-service-limits"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/external-identities-overview"
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/external-identities-pricing"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/external-id/what-is-b2b"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/fundamentals/data-protection-considerations"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/fundamentals/data-residency"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/fundamentals/users-restore"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/id-governance/licensing-fundamentals"
     cited_in:
       - architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
@@ -8834,9 +8969,11 @@ candidates:
   - url: "https://learn.microsoft.com/entra/identity-platform/custom-extension-overview"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/identity-platform/custom-extension-troubleshoot"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/identity/authentication/concept-mandatory-multifactor-authentication"
     cited_in:
       - architecture/pattern-catalogue.md
@@ -8887,6 +9024,7 @@ candidates:
   - url: "https://learn.microsoft.com/entra/identity/monitoring-health/reference-sla-performance"
     cited_in:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+      - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/entra/identity/role-based-access-control/security-emergency-access"
     cited_in:
       - architecture/reference-architectures/security/platform-identity-access.md
@@ -10370,3 +10508,30 @@ candidates:
   - url: "https://learn.microsoft.com/azure/azure-monitor/reference/supported-logs/microsoft-operationalinsights-workspaces-logs"
     cited_in:
       - sources/claims/log-analytics.yaml
+  - url: "https://learn.microsoft.com/azure/frontdoor/front-door-rules-engine-actions"
+    cited_in:
+      - sources/claims/microsoft-entra-external-id-platform.yaml
+      - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+  - url: "https://learn.microsoft.com/azure/frontdoor/front-door-http-headers-protocol"
+    cited_in:
+      - sources/claims/microsoft-entra-external-id-platform.yaml
+      - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+  - url: "https://learn.microsoft.com/entra/fundamentals/how-to-get-support"
+    cited_in:
+      - sources/claims/microsoft-entra-external-id-platform.yaml
+      - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+  - url: "https://learn.microsoft.com/azure/application-gateway/deployment-tier"
+    cited_in:
+      - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+      - sources/claims/regional-traffic-management-platform.yaml
+  - url: "https://learn.microsoft.com/azure/load-balancer/load-balancer-standard-diagnostics"
+    cited_in:
+      - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+      - sources/claims/regional-traffic-management-platform.yaml
+  - url: "https://azure.microsoft.com/en-us/pricing/details/load-balancer"
+    cited_in:
+      - architecture/reference-architectures/networking/regional-traffic-management-platform.md
+      - sources/claims/regional-traffic-management-platform.yaml
+  - url: "https://learn.microsoft.com/azure/application-gateway/application-gateway-faq"
+    cited_in:
+      - sources/claims/regional-traffic-management-platform.yaml
