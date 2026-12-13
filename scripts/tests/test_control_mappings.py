@@ -103,7 +103,7 @@ def test_reject_broken_references_and_overclaims(pilot, defect, problem):
     elif defect == "source":
         data["controls"]["AC-2"]["source"] = "https://example.org/obsolete"
     elif defect == "coverage":
-        coverage["containers/container-registry"]["GR-002"]["status"] = "none"
+        coverage["containers/container-registry"]["GR-002"]["status"] = "partial"
     elif defect == "missing":
         data["mappings"].remove(row)
     else:
@@ -148,6 +148,10 @@ def test_real_v2_migration_with_alias(pilot):
         item = dict(id=row["id"], topic="network", level="must", basis="our-choice",
                     rationale="Synthetic migration", verify="Inspect the property.", waf=row["waf"],
                     statement=row.get("must", row.get("statement")))
+        if row.get("checked_by"):
+            item["checked_by"] = row["checked_by"]
+        if "proven_by" in row:
+            item["proven_by"] = row["proven_by"]
         if "replaces" in row:
             item["replaces"] = row["replaces"]
         if item["id"] == "ACR-REQ-012":
@@ -250,3 +254,70 @@ def test_report_overview_is_derived(inputs):
     report = check.report(*inputs)
     assert "24 aspects" in report and "34 partial" in report and "25 rejected" in report
     assert "none (none, none)" not in report
+
+
+@pytest.mark.parametrize("key,aspect,suffix", [
+    ("ACR-STD-004", "local-admin", "admin"),
+    ("ACR-STD-005", "anonymous-pull", "anonymous-pull"),
+])
+def test_registry_identity_has_separate_policy_and_mock(inputs, key, aspect, suffix):
+    data, standards, coverage = inputs
+    row = case(data, key, aspect)
+    assert row["assessment"]["method"] == "requirement"
+    assert row["assessment"]["check"] == key
+    assert row["assessment"]["proof"].endswith("containers/container-registry/tests/baseline.tftest.hcl")
+    assert row["live"]["status"] == "historical"
+    assert coverage["containers/container-registry"]["GR-002"]["status"] == "none"
+    section = check.report(*inputs).split(f"## {key} / {aspect}")[1].split("## ")[0]
+    stem = key.replace("-", "_")
+    for expected in [f"CKV_AAC_{stem}", f"checkov/acr/{stem}.py", f"opa/acr/{stem}.rego",
+                     f"opa/acr/{stem}_test.rego", f"azure-policy-requirements/acr/{key}-{suffix}.json"]:
+        assert expected in section
+    assert ("CKV_AAC_ACR_002" in section) == (aspect == "local-admin")
+    assert ("GR_002_acr_admin.py" in section) == (aspect == "local-admin")
+    assert all("SC-8" not in link for link in check.aligns(data, standards)[key])
+
+
+@pytest.mark.parametrize("key", ["ACR-STD-004", "ACR-STD-005"])
+@pytest.mark.parametrize("defect", ["other-id", "guardrail", "wrong-mock", "checkov", "opa", "opa_test", "azure"])
+def test_registry_identity_rejects_incomplete_or_crossed_bindings(pilot, key, defect):
+    data, standards, _ = pilot
+    identity = next(r for r in check.requirements(standards["container-registry"]) if r["id"] == key)
+    assessment = next(row["assessment"] for row in data["mappings"] if row["requirement"] == key)
+    if defect == "other-id":
+        assessment["check"] = "ACR-STD-005" if key == "ACR-STD-004" else "ACR-STD-004"
+    elif defect == "guardrail":
+        identity["checked_by"] = "GR-002"
+    elif defect == "wrong-mock":
+        assessment["proof"] = "infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl"
+    else:
+        stem = key.replace("-", "_")
+        pattern = {"checkov": f"/{stem}.py", "opa": f"/{stem}.rego",
+                   "opa_test": f"/{stem}_test.rego", "azure": f"/{key}-"}[defect]
+        identity["proven_by"] = [p for p in identity["proven_by"] if pattern not in p]
+    assert any(key in error for error in check.errors(*pilot))
+
+
+def test_registry_identity_cannot_drop_parallel_admin_check(pilot):
+    pilot[2]["containers/container-registry"]["GR-002"].pop("opa_test")
+    assert any("ACR-STD-004" in error and "coverage" in error for error in check.errors(*pilot))
+
+
+def test_registry_public_access_cannot_lose_guardrail(pilot):
+    pilot[1]["container-registry"]["musts"][2]["checked_by"] = None
+    assert any("ACR-STD-003" in error and "GR-001" in error for error in check.errors(*pilot))
+
+
+@pytest.mark.parametrize("engine", ["checkov", "opa", "opa_test", "azure_policy"])
+def test_registry_rule_must_name_the_exact_requirement(inputs, monkeypatch, engine):
+    key = "ACR-STD-005"
+    path = check.ROOT / check.identity_files(key)[engine]
+    marker = "CKV_AAC_ACR_STD_005" if engine == "checkov" else key
+    read_text = Path.read_text
+
+    def substitute(file, *args, **kwargs):
+        text = read_text(file, *args, **kwargs)
+        return text.replace(marker, marker + "0") if file == path else text
+
+    monkeypatch.setattr(Path, "read_text", substitute)
+    assert any(key in error and path.name in error for error in check.errors(*inputs))

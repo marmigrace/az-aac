@@ -43,8 +43,28 @@ registry_address(registry) := address if {
 	address != ""
 } else := "<unknown address>"
 
-deny contains msg if {
+# Each rule emits its own result, including a successful evaluation. Never infer
+# execution of a rule from an empty denial set or a list of expected IDs.
+flag_result(registry, id, field, label) := result if {
+	failures := {sprintf("%s must be explicitly disabled", [label]) |
+		object.get(registry_values(registry), field, null) != false
+	}
+	result := {"address": registry_address(registry), "id": id, "failures": failures}
+}
+
+results contains result if {
 	some registry in registries
-	object.get(registry_values(registry), "public_network_access_enabled", null) != false
-	msg := sprintf("GR-001 %s: public network access must be explicitly disabled", [registry_address(registry)])
+	result := flag_result(registry, "GR-001", "public_network_access_enabled", "public network access")
+}
+
+# Preserve the original deny query for callers that consume findings.
+deny contains msg if {
+	some result in results
+	some failure in result.failures
+	msg := sprintf("%s %s: %s", [result.id, result.address, failure])
+}
+
+decision := {
+	"deny": sort(deny),
+	"evaluations": sort([{"address": r.address, "id": r.id, "passed": count(r.failures) == 0} | some r in results]),
 }

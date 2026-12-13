@@ -422,11 +422,13 @@ mappings:
       detail: admin_enabled = false.
       path: infra/terraform/modules/containers/container-registry/main.tf
     assessment:
-      method: guardrail
+      method: requirement
       provider: azurerm
       resource: azurerm_container_registry
-      detail: CKV_AAC_ACR_002 and OPA test the admin flag only. GR-002 is a historical identity mismatch.
-      check: GR-002
+      detail: Checkov and OPA require admin_enabled to be false. The Terraform mock tests the same flag.
+        The parallel GR-002 administrator check gives no encryption or TLS evidence.
+      check: ACR-STD-004
+      proof: infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
     live:
       status: historical
       record: infra/tests/azure/container-registry/evidence-2026-12-11.md
@@ -456,10 +458,12 @@ mappings:
       detail: anonymous_pull_enabled = false.
       path: infra/terraform/modules/containers/container-registry/main.tf
     assessment:
-      method: mock
+      method: requirement
       provider: azurerm
       resource: azurerm_container_registry
-      detail: Mock assertion only. The policy scanner omits this field.
+      detail: Checkov and OPA require anonymous_pull_enabled to be false. The Terraform mock tests this flag
+        separately from administrator access.
+      check: ACR-STD-005
       proof: infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
     live:
       status: historical

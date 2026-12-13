@@ -1,36 +1,29 @@
 # Container Registry policy handover for issue #228
 
-Keep the existing local administrator protection active. It checks identity and gives no encryption or TLS evidence.
-Keep public access disabled under GR-001. Separate anonymous pulls from the administrator account.
-No policy, assignment, enforcement or exception has changed.
+Use [the five checks](../../../infra/policy-as-code/ACR.md) on every planned Azure Container Registry (ACR) instance.
+They cover public access, two identity settings and tags. The administrator flag has two IDs during migration.
+The [pilot mapping](pilot.yaml) retains all 59 decisions from #225. A passing rule cannot establish full NIST compliance.
 
-## Before starting
+## Preserve the transition
 
-1. Confirm the owner has reviewed the [mapping](pilot.yaml) and accepted the revision linked from issue #225.
-   Confirm the integrated register from #222 and obtain approval for protected policy, identity and infrastructure paths.
-   Leave #228 blocked until its prerequisites are met.
-2. Compare current [requirements](../container-registry.yaml), [guardrail coverage](../all-resources/coverage.yaml)
-   and the [scanner contract](../../../infra/policy-as-code/ACR.md) with the [mapping report](guide.md#run-the-offline-checks).
-   Recheck aliases ACR-REQ-002, 008, 009 and 020 against the current standard.
-3. Ask the owner to choose the identity guardrail identifier, history transition and built-in or custom definitions.
-   Make assignment, deny and remediation separate later decisions. Keep the pilot in audit mode.
-4. Recount `infra/terraform/modules/*/*/` on integrated main. There were 31 module directories at `0d64bd1`.
-   For each approved global guardrail, cover every module or record a reasoned gap.
-   Agree edits with #108 and #109. Preserve #140 delivery order.
+The change starts with the #228 revision recorded on [the issue](https://github.com/marmigrace/az-aac/issues/228).
+The original 31 module directories grew to 60 at integrated base `5970160` after #233.
+The pilot adds no global guardrail. It changes only the registry GR-002 coverage entry.
+The [standard](../container-registry.yaml) uses `checked_by` for global guardrails and `proven_by` for requirement-specific checks.
 
-## Preserve the current protection
-
-| Requirement | Current boundary | Decision for the implementer |
+| Current ID | Earlier ID | What the operator can conclude |
 | --- | --- | --- |
-| ACR-STD-002 and ACR-REQ-012 | The registry example has no endpoint. The separate private endpoint module tests a request and zone group. | Leave approval, DNS and client tests to #109. Never infer them from GR-001. |
-| ACR-STD-003 | `CKV_AAC_ACR_001`, Open Policy Agent (OPA) GR-001 and Azure definition GR-001 check public exposure. | Require explicit `public_network_access_enabled = false`. Keep selected addresses as a separate approved exception case. |
-| ACR-STD-004 | `CKV_AAC_ACR_002`, OPA GR-002 and Azure definition GR-002 inspect only `admin_enabled` or `adminUserEnabled`. | Preserve the exact false test. Record the old ID, replacement, effective revision and covered aspect in the transition. Reject SC-8 credit. |
-| ACR-STD-005 | Terraform sets `anonymous_pull_enabled = false`. The mock and historical drift test do not provide a policy check. | Add a separate identity check and distinct expected IDs for all engines. Never infer it from the administrator setting. |
-| ACR-STD-006 | The example has no diagnostic wiring. The temporary test could not establish delivery. | Assess the target, destination and categories separately. Leave event proof to #156. |
+| ACR-STD-002 | ACR-REQ-002 | The registry example has no endpoint. ACR-REQ-012 still needs private DNS evidence. |
+| ACR-STD-003 | ACR-REQ-008 | GR-001 requires public access disabled. Selected public addresses require separate exception handling. |
+| ACR-STD-004 | ACR-REQ-009 | Require both the new identity result and the legacy GR-002 result for the same administrator flag. Preserve older findings under their original ID. |
+| ACR-STD-005 | ACR-REQ-020 | Require its own anonymous-pull result. A disabled administrator account cannot establish this. |
+| ACR-STD-006 | No replacement | Check diagnostic settings and actual event delivery separately. The example has no diagnostic wiring. |
 
-Keep the historical GR-002 label on earlier findings. Add parallel assertions for the replacement before retiring any old association.
-Run both identifiers against the same safe and unsafe fixtures. Reconcile the standard, scanner, Checkov, OPA tests, Azure definition, guardrail text and coverage together.
-Retain the old path if outcomes differ. Keep ACR-REQ-003 and ACR-REQ-013 open for actual encryption and transport evidence.
+[Coverage](../all-resources/coverage.yaml) retains the GR-002 files for traceability with zero registry encryption coverage.
+Leave ACR-REQ-003 and ACR-REQ-013 open. Never count administrator evidence towards SC-8.
+Keep both administrator IDs active until consumers migrate and the owner reviews separate retirement evidence.
+Stop if the results diverge. For rollback, restore the previous scanner, fixtures and rules together.
+Retain the legacy check and report anonymous-pull coverage as missing on the earlier revision.
 
 ## Compare Microsoft's definitions
 
@@ -39,12 +32,12 @@ and the registry policy reference in the [source catalogue](pilot.yaml).
 Find the first five files under `policyDefinitions/Container Registry/` and the last under `policyDefinitions/Monitoring/`.
 All six use `Indexed` mode for `Microsoft.ContainerRegistry/registries`. Recheck aliases, API versions and omitted values before relying on the comparison.
 
-| File and version | Default and condition | Proposed disposition |
+| File and version | Default and condition | Pilot decision |
 | --- | --- | --- |
-| `ACR_PublicNetworkAccess_AuditDeny.json` 1.0.0 | Audit if `publicNetworkAccess` differs from `Disabled`. | Closest match. Prefer reuse after verifying scope and missing-value behaviour. |
+| `ACR_PublicNetworkAccess_AuditDeny.json` 1.0.0 | Audit if `publicNetworkAccess` differs from `Disabled`. | Reuse this condition. Prefer the built-in for a future assignment after scope and omission tests. Keep GR-001 as the repository comparison. |
 | `ACR_NetworkRulesExist_AuditDeny.json` 2.0.0 | Audit when public access is enabled or absent and the network default is Allow or missing. | Reject as a substitute. It can permit selected public access. |
 | `ACR_AdminAccountDisabled_AuditDeny.json` 1.0.1 | Audit when `adminUserEnabled` equals true. | Preserve the repository's `notEquals false` predicate. The expressions differ for potentially absent values. Test Azure semantics later. |
-| `ACR_AnonymousPullDisabled_AuditDeny.json` 1.0.0 | Audit when `anonymousPullEnabled` equals true. | Require explicit false offline. Compare an audit-only custom predicate if the built-in leaves omissions unresolved. |
+| `ACR_AnonymousPullDisabled_AuditDeny.json` 1.0.0 | Audit when `anonymousPullEnabled` equals true. | Use the custom audit-only `notEquals false` condition to express the explicit-false rule. Verify omissions in Azure. |
 | `ACR_PrivateEndpointEnabled_Audit.json` 1.0.1 | Audit when fewer than one private endpoint connection has status Approved. | Candidate for connection status only. Verify the intended endpoint, DNS and path independently. |
 | `DS_LA_containerregistry-registries_DINE.json` 1.1.0 | Defaults to DeployIfNotExists and the audit category group. Filters locations and checks both category group counts and workspace. | Exclude deployment. Compare explicit AuditIfNotExists with `allLogs`, target workspace and individual category settings. Check mode and actual rows separately. |
 
@@ -57,40 +50,60 @@ Compare these snapshots under `policySetDefinitions/Regulatory Compliance/` at t
 Initiative membership changes. The Learn catalogue also lists Microsoft cloud security benchmark 57.60.0 and its separate v2 initiative 1.8.0.
 These are initiative versions. Confirm definition references, parameters, exemptions, ownership and evaluation scope for each adoption.
 
-## Prove equivalent coverage offline
+The [ACR policy reference](https://learn.microsoft.com/azure/container-registry/policy-reference) lists the built-ins.
+The three flag aliases use the prefix `Microsoft.ContainerRegistry/registries/`.
+The versioned definitions above establish their spelling. Only live tests can establish API coverage and defaulting.
+The proposed identity rules use literal Audit. The public and legacy rules retain their Audit default.
+Do not assign both the built-in and its mirror as independent evidence.
 
-Use [the scanner](../../../infra/policy-as-code/acr/scan_plan.py) before interpreting either engine.
-Supply independent expected addresses for managed `azurerm_container_registry` instances, including nested modules.
-Keep the scanner's complete-plan, provider and duplicate-key checks. Use a single validated snapshot for both engines.
+## Reproduce the offline comparison
 
-Extend `FIELDS`, both plan views, unknown checks, boolean type checks and `CHECKS` for anonymous pull.
-Preserve `CKV_AAC_ACR_003` for tags. Require exactly one Checkov result for each expected address and ID.
-OPA currently returns denials. Require evidence of each expected evaluation before treating an empty denial list as success.
+Run these from the repository root with the repository dependencies, Checkov and Open Policy Agent (OPA).
 
-| Synthetic case | Expected offline response | Azure question for later |
+```sh
+python3 -m pytest -q infra/policy-as-code/acr/tests infra/policy-as-code/checkov/tests/test_acr.py
+python3 -m pytest -q scripts/tests/test_check_overlay.py -k acr
+opa test infra/policy-as-code/opa
+python3 scripts/check_guardrail_coverage.py
+python3 scripts/check_control_mappings.py
+python3 scripts/check.py
+```
+
+The [comparison](../../../infra/policy-as-code/acr/tests/test_policy_comparison.py) runs both engines on the same synthetic snapshot.
+Its 11 targets give 55 expected results per engine. The mandatory scanner rejects incomplete inputs before either engine runs.
+Only the comparison deliberately bypasses that precondition to expose the limits below.
+
+| Input | Checkov and OPA on the raw fixture | Scanner or separate disposition |
 | --- | --- | --- |
-| All three flags explicitly false, valid tags, full inventory | All expected IDs per target. No denial. | Does the intended definition apply to each resource? |
-| Set one flag true at a time | Fail exactly the matching identity or network check. Preserve the other results. | Which definition flags each unsafe setting? |
-| Missing, null, string, unknown, deferred or conflicting values | Reject incomplete input before credit. Test the direct engines separately and record differences. | Does the API omit, normalise or default the field? |
-| Wrong provider, empty inventory, missing nested target or extra address | Fail the scan. An unmatched engine result cannot pass. | Is resource type or mode excluding a target? |
-| Partial, duplicated, skipped or undefined result, tool error | Reject any incomplete set. Retain per-engine diagnostics. | Is the result missing, stale or outside scope? |
-| Approved, scoped, current exception | Report separately with owner, reason, compensation and expiry. The current scanner rejects skips. | What exact exemption and evaluation scope would apply? |
-| Expired, absent or mismatched exception | Fail the unsafe fixture at a fixed evaluation date. | Does evaluation resume after expiry? |
+| Safe registry | All five IDs pass. | Accept only exact inventory and complete reports. |
+| Public access enabled or absent | GR-001 fails. | Reject. Missing input stops before evaluation. |
+| Administrator enabled or absent | GR-002 and ACR-STD-004 fail together. | Reject. Keep both results and count one failed setting. |
+| Anonymous pulls enabled or absent | Only ACR-STD-005 fails. | Reject. |
+| Wrong provider or a false value contradicted by an unknown marker | Both engines can pass all five IDs. | Reject in preflight. Neither raw result detects these two fixture defects. |
+| Empty or partial inventory, duplicate or missing evaluations, skip or error | No trustworthy complete result. | Reject. Never use an empty denial list as proof. |
+| Current or expired synthetic exception for anonymous pulls | Both raw checks still flag the unsafe setting. Neither consumes approval records. | A separate [overlay test](../../../scripts/tests/test_check_overlay.py) checks requirement membership and expiry at 2026-12-12. A current record remains visible. An expired record fails. |
 
-Run `python3 -m pytest -q infra/policy-as-code/acr/tests infra/policy-as-code/checkov/tests/test_acr.py`,
-`opa test infra/policy-as-code/opa`, the new comparison tests, both mapping and guardrail validators and `python3 scripts/check.py`.
-Capture expected and observed IDs per engine, address, input and revision. Record Azure as unevaluated.
+The operator supplies the complete expected inventory separately from the plan.
+Record the owner, reason, scope, compensation, approval evidence and expiry.
+The operator verifies that the approval covers the exact registry. The overlay cannot match free-text scope to a resource address.
+Review a current exception separately from a failed scan.
+A scope mismatch or expiry leaves the requirement in force. No rule here creates an exemption or permits a skip.
 
-## Reserve live tests for separate authorisation
+## Live acceptance remains open
 
-| Issue | Required observation | Stop and restore |
+Each live kit needs separate authorisation. Stay within its $20 limit.
+Record the revision, tested target, time window, expected and observed result, cost and cleanup evidence without credentials or raw plans.
+Stop on unexpected scope or cost. Restore safe values and remove temporary resources even after failure.
+
+| Owner and boundary | Acceptance case | Failure and rollback |
 | --- | --- | --- |
-| #108 | In an isolated approved kit compare safe and one-flag unsafe resources under Audit. Capture evaluation time, scope, definition version and results for every target. Expect an unsafe finding, with no policy denial under Audit. | Stop on unexpected scope or missing state. Remove test assignments and definitions, restore safe values and confirm cleanup. |
-| #109 | Verify the approved connection and private records for registry and data names against the same endpoint. Resolve from intended clients. Pull a known digest with the permitted identity. Expect denial from an excluded network. On a reachable path, separately verify anonymous and local-admin denial. | Distinguish network refusal from failed authentication. Keep the public path disabled. Remove temporary clients, grants, links and test resources. |
-| #156 | Verify settings first. Generate a permitted private login and repository action. Query `ContainerRegistryLoginEvents` and `ContainerRegistryRepositoryEvents` by resource, operation and time. Check the relevant category and table mode. | Record missing rows as inconclusive until the event, route and query are verified. Remove temporary settings and access. Keep the existing evidence of the blocked attempt. |
+| Policy owner, [#108](https://github.com/marmigrace/az-aac/issues/108) | In an isolated group evaluate the existing GR-001, legacy GR-002 and GR-003 definitions under Audit. First verify the safe registry. Then vary public access, admin or a missing tag individually. Record the matching finding, definition version, scope and evaluation delay for each target. | Audit should report an unsafe resource without denying its creation. Missing state is inconclusive. Restore safe settings, remove test assignments and definitions, then delete the group. |
+| Additional policy cases outside #108 | Obtain approval before testing new definitions. Compare each identity built-in and proposal independently on omitted, false and true values per API version. Include selected public addresses, an applicable exemption and expiry. | Record requests rejected by the service separately from policy findings. Preserve differences, remove temporary exemptions and assignments, then restore and clean up. |
+| Network owner, [#109](https://github.com/marmigrace/az-aac/issues/109) | Verify the approved connection and compare each registry and data DNS record with its corresponding private endpoint address from the same run. | Reject a missing or mismatched record. Capture the mismatch and remove temporary links, records and endpoint. Keep public access disabled. |
+| Additional client cases outside #109 | From a permitted private client resolve registry and data names. Pull a known digest with an authorised identity. From the same reachable path verify anonymous and local-admin denial separately. Verify network refusal from an excluded client with otherwise valid access. | Distinguish network refusal from authentication denial. Stop on unexpected access. Remove test grants, credentials and clients. |
+| Logging owner, [#156](https://github.com/marmigrace/az-aac/issues/156) | Read back the resource, categories, destination and table mode. Generate a permitted login and repository operation. Query the intended workspace for matching resource, time, operation and outcome. For resource-specific tables use `ContainerRegistryLoginEvents` and `ContainerRegistryRepositoryEvents`. | A configured destination or refused login cannot prove arrival. Preserve the earlier blocked result. Investigate missing rows before credit. Remove temporary settings and grants. Preserve the shared workspace. |
 
-Use the approved cost and teardown limits for each kit. Record cleanup even after failure.
-For a later service pilot, compare Key Vault's AzAPI vault shape, public flag and standalone role and purge rules.
-Then compare Blob's AzureRM account checks, separate Shared Key and anonymous access, and the two TLS predicates.
-The Blob Azure definition uses a less-than comparison. Checkov and OPA use an explicit allow-list.
-Keep both services outside the #228 implementation.
+For a later Key Vault pilot, compare the AzAPI vault body, public access, role assignments and purge settings independently.
+For Blob Storage, separate AzureRM public access, Shared Key and anonymous access.
+Test the Azure minimum TLS comparison against the offline allow-list, including missing and unrecognised values.
+Both services remain outside this implementation.

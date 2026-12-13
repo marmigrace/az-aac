@@ -3,10 +3,13 @@
 Use the [pilot](pilot.yaml) to find what a resource setting can contribute and what the owner still needs to test.
 Start with the requirement and aspect. A guardrail number alone can mislead.
 
-For example, the registry administrator check carries GR-002, the encryption and Transport Layer Security (TLS) identifier.
-The check reads one account flag. It provides no evidence about encryption.
-Keep the check until a replacement has proved equivalent coverage.
-See the [policy handover](acr-handover.md) for the proposed transition.
+For Azure Container Registry, use ACR-STD-004 for local administrator access and ACR-STD-005 for anonymous pulls.
+The [standard](../container-registry.yaml) lists their Checkov, Open Policy Agent (OPA), test and proposed Azure Policy files under `proven_by`.
+These checks use requirement IDs. The `checked_by` field stays empty because it accepts only global guardrails.
+
+The legacy GR-002 administrator check runs alongside ACR-STD-004. Count the account flag once.
+Neither check provides evidence for encryption or Transport Layer Security (TLS).
+See the [policy handover](acr-handover.md) for the transition and outstanding live tests.
 
 ## Run the offline checks
 

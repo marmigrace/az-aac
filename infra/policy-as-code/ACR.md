@@ -1,16 +1,23 @@
-# ACR-scoped guardrail checks
+# Azure Container Registry plan checks
 
-These controls are **partial**, independent ACR controls, not implementations
-of the entire guardrails. They target managed `azurerm_container_registry`
-resources in Terraform/plan JSON and `Microsoft.ContainerRegistry/registries`
-in Azure Policy. They do not scan other services. No policy is assigned here.
-Checkov and OPA do not match registries declared with `azapi` or other tools.
+Run [the scanner](acr/scan_plan.py) against the complete, independently expected
+Azure Container Registry (ACR) inventory. It requires **five results per registry
+from each engine**. Two results cover the same administrator flag during migration.
+No Azure policy is assigned or evaluated here.
 
-| Guardrail | Checkov ID | OPA denial | Azure definition | Checked aspect only |
+Checkov and Open Policy Agent (OPA) target managed `azurerm_container_registry` instances.
+The Azure definitions target `Microsoft.ContainerRegistry/registries`.
+The scanner rejects unsupported AzAPI registries. Neither engine verifies external deployments.
+
+| Requirement | Checkov ID | OPA result | Azure definition | Checked aspect only |
 | --- | --- | --- | --- | --- |
-| GR-001 | `CKV_AAC_ACR_001` | `GR-001` | `GR-001-acr-public-access.json` | Public network access disabled. |
-| GR-002 | `CKV_AAC_ACR_002` | `GR-002` | `GR-002-acr-admin.json` | Local admin account disabled, supporting identity-based access. |
-| GR-003 | `CKV_AAC_ACR_003` | `GR-003` | `GR-003-acr-tags.json` | Four required tag keys and values; whitespace-only values are checked only by Terraform, Checkov and OPA. |
+| ACR-STD-003 | `CKV_AAC_ACR_001` | `GR-001` | [Public access](azure-policy/acr/GR-001-acr-public-access.json) | Public access explicitly disabled, even when selected networks are configured. |
+| ACR-STD-004 | `CKV_AAC_ACR_STD_004` | `ACR-STD-004` | [Administrator](azure-policy-requirements/acr/ACR-STD-004-admin.json) | Local administrator explicitly disabled. |
+| ACR-STD-004, historical alias | `CKV_AAC_ACR_002` | `GR-002` | [Legacy administrator](azure-policy/acr/GR-002-acr-admin.json) | Same flag. Preserve prior findings. Count the objective once. |
+| ACR-STD-005 | `CKV_AAC_ACR_STD_005` | `ACR-STD-005` | [Anonymous pull](azure-policy-requirements/acr/ACR-STD-005-anonymous-pull.json) | Anonymous pulls explicitly disabled, independent of the administrator flag. |
+| ACR-STD-008 | `CKV_AAC_ACR_003` | `GR-003` | [Tags](azure-policy/acr/GR-003-acr-tags.json) | Four required tag keys and values. Only Terraform, Checkov and OPA check whitespace-only values. |
+
+## What the checks leave open
 
 GR-001 does not verify private endpoint existence, connection approval,
 private DNS, routing, firewall rules, ingress, egress, access paths or
@@ -45,8 +52,9 @@ and check all other taggable resources.
 ## Inputs and operation
 
 Checkov external Python checks require the `acr` directory and its
-`__init__.py`. They fail on missing, unresolved or unknown values, even where
-a provider might default to a safe value. Checkov also conservatively rejects
+`__init__.py`. They require explicit false booleans.
+Only the scanner checks that both views agree and rejects a conflicting
+`after_unknown` flag even if a raw engine sees a safe value. Checkov also conservatively rejects
 tag strings containing `${` as potentially unresolved; OPA treats known
 strings literally. Scanning the module's source alone
 fails GR-003 because `var.tags` is unresolved. Use the plan scan below or
@@ -65,10 +73,17 @@ or an inventory mismatch. It also rejects an `azapi_resource` or
 because neither engine checks them. It checks managed ACRs in nested planned modules
 against the corresponding resource changes, including known, consistent
 policy values. Only after validation does it run both engines on the same
-private temporary snapshot. It requires all three Checkov checks to pass
-for every expected ACR, no skipped or failed checks, and no OPA denials.
-It exits non-zero if a tool is unavailable, reports an error, or gives an
-unexpected result. Checkov uses `--skip-download`.
+private temporary snapshot. Both plan views must agree on tags and the three
+boolean flags `public_network_access_enabled`, `admin_enabled` and `anonymous_pull_enabled`.
+The scanner refuses unknown values, including flags marked in `after_unknown`.
+
+Checkov runs first with `--skip-download`. A failed process stops the scan.
+The scanner checks the Terraform plan report, parsing diagnostics, counts
+and exact address and ID pairs. OPA must return one
+`data.acr.guardrails.decision` with no denials. Every rule supplies its own
+address, ID and boolean result from its evaluation. Each expected address
+and ID pair must appear once and pass. Missing, duplicate, unexpected,
+failed or skipped results stop the scan.
 
 In particular, direct evaluation of `data.acr.guardrails.deny` can produce
 an empty denial set for a missing or empty registry inventory, malformed
@@ -115,43 +130,37 @@ For local unit and source-fixture checks, separately run:
 ```sh
 python3 -m unittest discover -s infra/policy-as-code/acr/tests -v
 python -m unittest discover -s infra/policy-as-code/checkov/tests -v
-checkov -d infra/policy-as-code/checkov/tests/fixtures/pass --framework terraform --external-checks-dir infra/policy-as-code/checkov/acr --check CKV_AAC_ACR_001,CKV_AAC_ACR_002,CKV_AAC_ACR_003 --skip-download
+checkov -d infra/policy-as-code/checkov/tests/fixtures/pass --framework terraform --external-checks-dir infra/policy-as-code/checkov/acr --check CKV_AAC_ACR_001,CKV_AAC_ACR_002,CKV_AAC_ACR_003,CKV_AAC_ACR_STD_004,CKV_AAC_ACR_STD_005 --skip-download
 opa test infra/policy-as-code/opa/acr -v
 ```
 
 The Checkov `fail` fixture intentionally returns a non-zero status. Run with
 the same source-fixture command and substitute its path. The `whitespace`
-fixture also intentionally fails GR-003. These controls are not integrated
-into a workflow.
+fixture also intentionally fails GR-003. The pull request workflow runs the
+synthetic checks through `scripts/check.py`. They provide no decision for a
+real deployment plan.
 
-## Azure Policy status and evidence
+## Exceptions and live verification
 
-The definition JSON uses the standard `properties` envelope, `Indexed` mode
-and configurable Audit/Deny/Disabled effect (default Audit). These files are
-definitions only: an authorised owner must independently review, deploy,
-scope and assign them, manage exceptions, and test actual behaviour before
-relying on them. There has been no Azure deployment or evaluation.
+Keep approved, scoped exceptions in a separate record with the requirement,
+resource, reason, owner, approval evidence, compensation and expiry.
+The scanner accepts no exception input. A skip or an unsafe flag fails the
+scan even with a current exception. Escalate to the policy owner for a
+separate disposition. Expired or mismatched exceptions confer no relief.
+Never change a finding to a pass. The [Azure exemption process](https://learn.microsoft.com/azure/governance/policy/concepts/exemption-structure)
+is separate and needs its own authorisation.
 
-Microsoft's built-ins verify the
-[`publicNetworkAccess` alias and Disabled comparison](https://github.com/Azure/azure-policy/blob/master/built-in-policies/policyDefinitions/Container%20Registry/ACR_PublicNetworkAccess_AuditDeny.json)
-and the [`adminUserEnabled` alias](https://github.com/Azure/azure-policy/blob/master/built-in-policies/policyDefinitions/Container%20Registry/ACR_AdminAccountDisabled_AuditDeny.json).
-Our admin definition uses `notEquals false` to also address absent values;
-Microsoft's built-in uses `equals true`. Missing-property behaviour of this
-custom expression is **unverified in Azure**. The
-[policy rule documentation](https://learn.microsoft.com/azure/governance/policy/concepts/definition-structure-policy-rule)
-documents tag field syntax, `exists`, `equals` and `notEquals`, but evaluation
-of these specific tag expressions, empty strings, casing, and API versions
-has not been verified in Azure. The custom definitions have not been
-validated against an Azure Policy service/schema. Consult the
-[ACR policy reference](https://learn.microsoft.com/azure/container-registry/policy-reference)
-and current aliases and run non-production tests before assignment.
+The three legacy definitions use `Indexed` mode and default to Audit.
+The two new identity definitions use `Indexed` mode and allow only Audit.
+The [policy handover](../../architecture/standards/control-mappings/acr-handover.md)
+compares Microsoft predicates, explains the GR-002 transition and lists
+the live tests. The comparison suite runs both engines independently so
+a Checkov failure cannot hide OPA results. Its Azure assertions compare
+JSON structure only. The service has yet to validate the definitions,
+aliases, API versions and omitted values.
 
-## Decisions needed for further enforcement
-
-The owner needs to decide how to establish and evidence the required private
-connection, DNS and reachability (GR-001); which service capabilities, client
-paths and identity controls to verify for encryption and TLS (GR-002); and
-who owns the approved tag-value catalogue and its enforcement (GR-003).
-GR-003 also needs authorised Azure testing of tag expression and whitespace
-behaviour before choosing a runtime control. Those decisions and verification
-are not supplied by these partial checks.
+The [Azure kit](../tests/azure/run.sh) uses a separate scan with aggregate
+counts and OPA denials. Its historical results cannot establish all five
+evaluations per registry. The kit owner must address that gap separately.
+Policy owners retain scope, exemption, rollout and rollback decisions.
+No offline result establishes enforcement, client behaviour or NIST compliance.

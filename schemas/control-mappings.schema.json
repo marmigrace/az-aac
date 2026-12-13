@@ -62,7 +62,7 @@
           "type": "object", "additionalProperties": false,
           "required": ["method", "provider", "resource", "detail"],
           "properties": {
-            "method": {"enum": ["guardrail", "opa", "mock", "none"]},
+            "method": {"enum": ["guardrail", "requirement", "opa", "mock", "none"]},
             "provider": {"enum": ["azurerm", "azapi", "none"]},
             "resource": {"$ref": "#/$defs/text"},
             "check": {"$ref": "#/$defs/text"},
@@ -70,8 +70,8 @@
             "detail": {"$ref": "#/$defs/text"}
           },
           "allOf": [
-            {"if": {"properties": {"method": {"enum": ["opa", "guardrail"]}}}, "then": {"required": ["check"]}, "else": {"not": {"required": ["check"]}}},
-            {"if": {"properties": {"method": {"enum": ["opa", "mock"]}}}, "then": {"required": ["proof"]}, "else": {"not": {"required": ["proof"]}}}
+            {"if": {"properties": {"method": {"enum": ["opa", "guardrail", "requirement"]}}}, "then": {"required": ["check"]}, "else": {"not": {"required": ["check"]}}},
+            {"if": {"properties": {"method": {"enum": ["opa", "mock", "requirement"]}}}, "then": {"required": ["proof"]}, "else": {"not": {"required": ["proof"]}}}
           ]
         },
         "live": {

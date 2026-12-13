@@ -17,6 +17,7 @@
           "values": {
             "public_network_access_enabled": false,
             "admin_enabled": false,
+            "anonymous_pull_enabled": false,
             "tags": {
               "cost_centre": "shared",
               "owner": "team",
@@ -41,6 +42,7 @@
         "after": {
           "public_network_access_enabled": false,
           "admin_enabled": false,
+          "anonymous_pull_enabled": false,
           "tags": {
             "cost_centre": "shared",
             "owner": "team",

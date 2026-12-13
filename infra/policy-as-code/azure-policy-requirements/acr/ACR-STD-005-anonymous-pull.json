@@ -1,0 +1,21 @@
+{
+  "properties": {
+    "displayName": "ACR-STD-005 Container Registry anonymous pull disabled",
+    "description": "Audit the anonymous pull flag only. Verify missing values in Azure before use. This check gives no evidence of network paths or effective permissions.",
+    "mode": "Indexed",
+    "metadata": {
+      "category": "Container Registry",
+      "requirementIds": ["ACR-STD-005"],
+      "aliasStatus": "unverified"
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          { "field": "type", "equals": "Microsoft.ContainerRegistry/registries" },
+          { "field": "Microsoft.ContainerRegistry/registries/anonymousPullEnabled", "notEquals": false }
+        ]
+      },
+      "then": { "effect": "Audit" }
+    }
+  }
+}

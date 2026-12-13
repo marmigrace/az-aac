@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 import unittest
 
@@ -19,11 +20,16 @@ class AcrChecks(unittest.TestCase):
         for name, key in [
             ("GR_001_acr_public_access", "public_network_access_enabled"),
             ("GR_002_acr_admin", "admin_enabled"),
+            ("ACR_STD_004", "admin_enabled"),
+            ("ACR_STD_005", "anonymous_pull_enabled"),
         ]:
             check = load(name)
+            self.assertEqual(check.scan_resource_conf({}), CheckResult.FAILED)
             for value, expected in [
                 ([False], CheckResult.PASSED),
                 ([True], CheckResult.FAILED),
+                ([None], CheckResult.FAILED),
+                (["true_after_unknown"], CheckResult.FAILED),
                 ([0], CheckResult.FAILED),
                 ([0.0], CheckResult.FAILED),
                 (["false"], CheckResult.FAILED),
@@ -34,6 +40,42 @@ class AcrChecks(unittest.TestCase):
             ]:
                 with self.subTest(name=name, value=value):
                     self.assertEqual(check.scan_resource_conf({key: value}), expected)
+
+    def test_identity_checks_are_independent(self):
+        admin = load("ACR_STD_004")
+        pull = load("ACR_STD_005")
+        self.assertEqual(admin.id, "CKV_AAC_ACR_STD_004")
+        self.assertEqual(pull.id, "CKV_AAC_ACR_STD_005")
+        for check, field in [(admin, "admin_enabled"), (pull, "anonymous_pull_enabled")]:
+            with self.subTest(field=field):
+                conf = {"admin_enabled": [True], "anonymous_pull_enabled": [True]}
+                conf[field] = [False]
+                self.assertEqual(check.scan_resource_conf(conf), CheckResult.PASSED)
+                self.assertEqual(check.supported_resources, ("azurerm_container_registry",))
+
+    def test_identity_definition_structure_only(self):
+        # No alias or Azure evaluation is implied by a local JSON comparison.
+        folder = ROOT.parents[1] / "azure-policy-requirements" / "acr"
+        resource = "Microsoft.ContainerRegistry/registries"
+        for requirement, suffix, alias in [
+            ("ACR-STD-004", "admin", "adminUserEnabled"),
+            ("ACR-STD-005", "anonymous-pull", "anonymousPullEnabled"),
+        ]:
+            with self.subTest(requirement=requirement):
+                path = folder / f"{requirement}-{suffix}.json"
+                properties = json.loads(path.read_text(encoding="utf-8"))["properties"]
+                self.assertEqual(properties["mode"], "Indexed")
+                self.assertEqual(properties["metadata"]["requirementIds"], [requirement])
+                self.assertEqual(properties["metadata"]["aliasStatus"], "unverified")
+                self.assertNotIn("guardrail", properties["metadata"])
+                self.assertEqual(properties["policyRule"], {
+                    "if": {"allOf": [
+                        {"field": "type", "equals": resource},
+                        {"field": f"{resource}/{alias}", "notEquals": False},
+                    ]},
+                    "then": {"effect": "Audit"},
+                })
+                self.assertIs(properties["policyRule"]["if"]["allOf"][1]["notEquals"], False)
 
     def test_tags(self):
         check = load("GR_003_acr_tags")
