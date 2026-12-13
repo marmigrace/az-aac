@@ -25,6 +25,11 @@
             "uniqueItems": true,
             "items": { "$ref": "#/properties/resources/items/properties/supporting_module" }
           },
+          "composition": {
+            "description": "Existing cross-domain deployment root. Counts as resource coverage without adding a module.",
+            "type": "string",
+            "pattern": "^infra/terraform/environments/reference-landing-zone$"
+          },
           "domain": { "type": "string", "minLength": 1 },
           "deployable": { "type": "boolean" },
           "test_group": { "type": ["string", "null"], "pattern": "^[a-z][a-z0-9]{1,6}$" },
@@ -43,6 +48,9 @@
           }
         },
         "allOf": [
+          { "not": { "required": ["composition", "module"] } },
+          { "not": { "required": ["composition", "supporting_module"] } },
+          { "not": { "required": ["composition", "supporting_modules"] } },
           { "not": { "required": ["module", "supporting_modules"] } },
           { "not": { "required": ["supporting_module", "supporting_modules"] } },
           { "not": { "required": ["module", "supporting_module"] } },

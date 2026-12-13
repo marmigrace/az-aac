@@ -10,7 +10,8 @@ review_by: '2027-03-13'
 ## Scope
 
 This is a draft for the [single-region decision](../patterns/management/management-siterecovery-standard.md). **All Azure actions are blocked and untested.**
-Use only for a future authorised exercise after topology, provider path and targets are approved.
+The [Terraform example](../../infra/terraform/examples/site-recovery/) configures replication against existing dependencies.
+Use this runbook only for a future authorised exercise after topology, provider path and targets are approved.
 A test failover does not authorise production failover, commit or failback.
 
 ## Data loss and one-way choices

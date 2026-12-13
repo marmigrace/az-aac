@@ -11,7 +11,7 @@ REGISTER = "architecture/resource-coverage.yaml"
 SCHEMA = "resource-coverage.schema.json"
 OUTPUT = "COVERAGE.md"
 CHARTS_DIR = "assets/coverage"
-SINGLE = ("architecture", "module", "standard", "runbook")
+SINGLE = ("architecture", "module", "composition", "standard", "runbook")
 HEADINGS = (
     "Resource", "RA", "Patterns", "Terraform", "Deploy root", "Policy checks",
     "Standard", "ADRs", "Runbook",
@@ -53,11 +53,13 @@ def errors(register, root):
         if row.get("architecture") in listed:
             found.append(f"{row['architecture']}: listed more than once")
         for path in paths(row):
-            if path.startswith("infra/terraform/modules/") and path in listed:
+            if path.startswith("infra/terraform/") and path in listed:
                 found.append(f"{path}: listed more than once")
             listed.add(path)
             if not (root / path).exists():
                 found.append(f"{row['name']}: missing {path}")
+        if row.get("composition") and not (root / row["composition"] / "main.tf").is_file():
+            found.append(f"{row['name']}: composition needs main.tf")
     for pattern in GLOBS:
         for item in sorted(root.glob(pattern)):
             path = item.relative_to(root).as_posix()
@@ -92,6 +94,8 @@ def row_cells(row, coverage, root):
         code = "component" if len(support) == 1 else f"{len(support)} components"
         if examples:
             roots = "offline" if len(support) == 1 else f"{examples} offline"
+    if row.get("composition"):
+        code, roots = "composition", tick((root / row["composition"] / "main.tf").is_file())
     patterns = row.get("patterns") or []
     proof = row.get("azure_proof")
     return [
@@ -160,7 +164,7 @@ def gap_lines(register, cells):
 def status(row, proof):
     if proof:
         return f"tested in Azure {proof['date']}"
-    if row.get("module"):
+    if row.get("module") or row.get("composition"):
         return "built, not tested in Azure"
     if supporting_modules(row):
         return "supporting component only, no service proof"
@@ -209,7 +213,7 @@ SUMMARY_HEADINGS = [
 
 def module_count(cells):
     """Count components individually. The charts count resources with any code."""
-    return sum(int(c[3].split()[0]) if c[3].endswith(" components") else 1 for c in cells if c[3] != "–")
+    return sum(int(c[3].split()[0]) if c[3].endswith(" components") else 1 for c in cells if c[3] not in ("–", "composition"))
 
 
 def summary_values(cells):
@@ -322,7 +326,8 @@ def render(register, coverage, root):
         "`python scripts/check_resource_coverage.py --write`. Do not edit by hand.",
         "",
         "✓ present, ○ outline only, – none. Present does not mean complete, reviewed or "
-        "approved. Each `component` counts as a module. Its `offline` example covers only that component. "
+        "approved. A `composition` is an existing deployment root and adds no module to the count. "
+        "Each `component` counts as a module. Its `offline` example covers only that component. "
         "Charts count each resource once per layer, even if it has several modules. "
         "`partial` policy checks are listed in "
         "[guardrail coverage](architecture/standards/all-resources/coverage.yaml). Standard is the "
@@ -333,6 +338,8 @@ def render(register, coverage, root):
         f"**{len(cells)} resources:** {count(1, '✓')} full, {count(1, '○')} outline and "
         f"{count(1, '–')} missing reference architectures, "
         f"{sum(int(c[2]) for c in cells if c[2] != '–')} patterns, {module_count(cells)} Terraform modules "
+        + (f"and {sum(c[3] == 'composition' for c in cells)} composition(s) " if any(c[3] == "composition" for c in cells) else "")
+        +
         f"across {count(3)} {'resource' if count(3) == 1 else 'resources'}, "
         f"{count(5)} with policy checks, {count(6)} resource standards, "
         f"{count(8)} runbooks, {count(10)} tested in Azure.",

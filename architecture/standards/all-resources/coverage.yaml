@@ -1453,3 +1453,22 @@ services:
     GR-010: *data-boundary
     GR-011: *integrity
     GR-012: *drift
+  management/site-recovery:
+    GR-001:
+      status: none
+      gaps: Terraform sets separate test network placement. No independent policy checks or effective network isolation proof. Cache and vault paths require adopter review.
+    GR-002:
+      status: none
+      gaps: Explicit cache and optional target disk encryption set mapping only. Transport, cache encryption, key access and recovered host encryption remain externally verified.
+    GR-003:
+      status: none
+      gaps: This module creates no taggable parent resources. Verify tags and costs on existing vault, cache, Automation account and future replica or recovery resources.
+    GR-004: *identity
+    GR-005: *privileges
+    GR-006: *secrets
+    GR-007: *logging
+    GR-008: *recovery
+    GR-009: *configuration
+    GR-010: *data-boundary
+    GR-011: *integrity
+    GR-012: *drift

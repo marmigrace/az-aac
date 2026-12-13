@@ -46,6 +46,7 @@ resources:
   runbook: architecture/runbooks/virtual-network.md
   standard: architecture/standards/virtual-network.yaml
 - name: Hub-spoke platform
+  composition: infra/terraform/environments/reference-landing-zone
   domain: Networking
   deployable: true
   test_group: vnet
@@ -897,6 +898,7 @@ resources:
   runbook: architecture/runbooks/backup-operations.md
   module: infra/terraform/modules/management/backup
 - name: Site Recovery
+  module: infra/terraform/modules/management/site-recovery
   domain: Management
   deployable: true
   test_group: asr
