@@ -12,7 +12,7 @@ const summary = name => ({
   standards: 'resource standards: OK', coverage: 'resource coverage: OK',
   'generate-coverage': 'resource coverage: OK', claims: 'claims: OK',
   links: 'links: OK', 'public-safety': 'public safety: OK', docs: 'documents: OK',
-  'plain-writing': 'plain writing: OK', offline: '23 of 23 checks passed',
+  'plain-writing': 'plain writing: OK', offline: '24 of 24 checks passed',
 })[name.split(':')[0]];
 const cmd = (name, command, exitCode = 0, status = 'PASS', output = summary(name)) => ({ name, command, exitCode, status, output });
 const claim = slug => `python3 scripts/check_claims.py architecture/standards/${slug}.md`;
@@ -202,8 +202,8 @@ test('contradictory, incomplete or unexpected command receipts block at every ga
     ['write', 'generate', 'resource coverage: OK'],
     ['validate', 'claims', 'claims: FAIL, 1 error(s)\nclaims: OK'],
     ['validate', 'standards', 'resource standards: OK ...'],
-    ['register', 'offline', '22 of 23 checks passed'],
-    ['register', 'offline', 'SKIPPED: OPA policy tests\n23 of 23 checks passed'],
+    ['register', 'offline', '23 of 24 checks passed'],
+    ['register', 'offline', 'SKIPPED: OPA policy tests\n24 of 24 checks passed'],
     ['register', 'offline', '1 of 1 checks passed'],
     ['register', 'claims:network-fixture', 'claims: FAIL, 1 error(s)'],
     ['register', 'docs', 'OK'],
