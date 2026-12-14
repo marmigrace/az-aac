@@ -15,8 +15,8 @@ upstream:
   licence: MIT
   source_inspection: read
 public_lock:
-  reference: https://github.com/marmigrace/engineering-standards/blob/2191164640b53d1477125727a5303d609c8027a9/capabilities/azure-skills.lock.json
-  sha256: 690a1c6fcc3aab9a0cf5a86431e286aeb95b6b9ad18aa81d758df79c7a4451ff
+  reference: https://github.com/marmigrace/engineering-standards/blob/8bde2b50b270ca20aa5beac23d173f14fb35718a/capabilities/azure-skills.lock.json
+  sha256: 4482760c88528a28a092b16e1c0f030390f2922bd31e32489c58a65d0fbf79b7
   policy: pilot-docs-only
 standard: architecture/standards/event-hubs.yaml
 reviewed_requirements:
