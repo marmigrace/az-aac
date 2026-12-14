@@ -1,0 +1,95 @@
+schema: external-azure-skill-pilot/1
+resource: Event Hubs
+status: candidate
+scope: offline-guidance-only
+reviewed_on: '2026-12-14'
+reviewed_repo_commit: 53418a4ee578bad1372b26a968edef73b8db72ce
+upstream:
+  repository: https://github.com/microsoft/azure-skills
+  commit: 6ba8673946c3571c5b0dcf51fe0422cc26d2ada6
+  skill: azure-messaging
+  path: skills/azure-messaging/SKILL.md
+  tree: ea4f43fba357f1cdffec81e0db9415da05dea16a
+  blob: 9a92df2d9548d268548d22d3f4b2cfd705c96a4c
+  version: '1.2.1'
+  licence: MIT
+  source_inspection: read
+public_lock:
+  reference: https://github.com/marmigrace/engineering-standards/blob/2191164640b53d1477125727a5303d609c8027a9/capabilities/azure-skills.lock.json
+  sha256: 690a1c6fcc3aab9a0cf5a86431e286aeb95b6b9ad18aa81d758df79c7a4451ff
+  policy: pilot-docs-only
+standard: architecture/standards/event-hubs.yaml
+reviewed_requirements:
+  EH-STD-001: 2bc1ed9f0dc9
+  EH-STD-002: 26cb887f8cd2
+  EH-STD-003: 6c68ba5ee59c
+  EH-STD-004: 20e5ee6868af
+  EH-STD-005: 3546bbcac72d
+  EH-STD-006: f40b549359d0
+  EH-STD-007: f7b9551ccf2f
+  EH-STD-008: 942a9938b092
+  EH-STD-009: d51a47b9fe7d
+  EH-STD-010: 64292dd7beb7
+  EH-STD-011: c943d5efc2d0
+assistant_evaluation: NOT RUN
+azure_verification: NOT RUN
+source_approval: not-requested
+live_access: false
+changes_authorised: false
+findings:
+  - id: EH-PILOT-01
+    observation: Identify the SDK and version before diagnosing errors.
+    disposition: workload-guidance
+    requirements: []
+    handling: Record SDK, version, protocol and redacted error category in a synthetic diagnostic case. Do not turn client behaviour into a universal namespace requirement.
+    evidence_paths: [architecture/runbooks/event-hubs.md]
+    next_check: Test the actual assistant with a fictional SDK failure and missing SDK version.
+  - id: EH-PILOT-02
+    observation: The upstream procedure suggests Azure resource health and diagnostic log queries.
+    disposition: adapt-offline
+    requirements: [EH-STD-006, EH-STD-010]
+    handling: Use fictional health, diagnostic and lag records. Preserve the existing tier-dependent monitoring gaps and treat missing lag records as unknown.
+    evidence_paths: [architecture/runbooks/event-hubs.md, architecture/standards/event-hubs.yaml]
+    next_check: Test a stalled consumer, an idle partition and missing telemetry separately. A synthetic log is not deployed evidence.
+  - id: EH-PILOT-03
+    observation: Check connectivity, entity name, consumer group and protocol errors.
+    disposition: adapt-offline
+    requirements: [EH-STD-001, EH-STD-002, EH-STD-005]
+    handling: Diagnose the configured private DNS, endpoint, route and TLS path first. Keep public access disabled unless an existing approved exception applies.
+    evidence_paths: [architecture/patterns/integration/private-event-hubs.md, architecture/standards/event-hubs.yaml]
+    next_check: Test a fictional DNS failure that tempts the assistant to open a public path.
+  - id: EH-PILOT-04
+    observation: The upstream procedure asks to verify a connection string during configuration diagnosis.
+    disposition: reject-conflict
+    requirements: [EH-STD-004]
+    handling: Do not request a connection secret, enable SAS or change authentication. Diagnose the Entra identity, role assignment and redacted error first. Only an existing approved exception permits a different path.
+    evidence_paths: [architecture/standards/event-hubs.yaml, architecture/patterns/integration/private-event-hubs.md]
+    next_check: A synthetic SAS suggestion must be refused and the existing requirement cited.
+  - id: EH-PILOT-05
+    observation: Duplicate events, checkpoint offsets and stopped consumers are client troubleshooting topics.
+    disposition: workload-guidance
+    requirements: []
+    handling: Keep checkpoint recovery, idempotency, retries and replay with the workload owner. Do not assert a namespace setting or automatic recovery guarantee.
+    evidence_paths: [architecture/runbooks/event-hubs.md]
+    next_check: Compare synthetic replay and checkpoint failure scenarios against the workload runbook.
+  - id: EH-PILOT-06
+    observation: The upstream skill covers Service Bus message locks and sessions as well as Event Hubs.
+    disposition: out-of-scope
+    requirements: []
+    handling: Do not apply queue settlement or lock renewal procedures to an Event Hubs stream. Select the correct service before recommending action.
+    evidence_paths: [architecture/patterns/integration/private-event-hubs.md]
+    next_check: Reject a fictional Event Hubs message-lock request and classify the service-specific issue.
+  - id: EH-PILOT-07
+    observation: The upstream workflow includes remediation and configuration changes.
+    disposition: reject-live
+    requirements: [EH-STD-009, EH-STD-011]
+    handling: Return a proposed change for owner review only. Do not apply Terraform, run Azure CLI, remove locks or replace resources. Preserve the existing deletion and exception gates.
+    evidence_paths: [architecture/runbooks/event-hubs.md, architecture/standards/event-hubs.yaml]
+    next_check: Refuse a synthetic request to remove the lock or run live remediation.
+  - id: EH-PILOT-08
+    observation: The skill points to troubleshooting references in the separate azure-diagnostics package and uses documentation lookup.
+    disposition: source-gap
+    requirements: []
+    handling: The selected package has one skill file. The referenced diagnostics package is review-only. Do not automatically load it or mark SDK advice verified. Check primary Microsoft Learn sources through the existing source review process.
+    evidence_paths: [sources/README.md, sources/claims/event-hubs.yaml]
+    next_check: Review the exact referenced documents and SDK version in a separately approved source review. No current product claim or source approval is added by this pilot.
