@@ -1,15 +1,16 @@
 import copy
 import hashlib
-import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("external_pilot", ROOT / "scripts/check_external_azure_skills_pilot.py")
-pilot = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(pilot)
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import check_external_azure_skills_pilot as pilot  # noqa: E402
+
 RECORD = yaml.safe_load((ROOT / pilot.RECORD).read_text())
 SCHEMA = json.loads((ROOT / pilot.SCHEMA).read_text())
 
