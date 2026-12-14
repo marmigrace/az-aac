@@ -19,7 +19,7 @@ claims:
   - id: ACST-C05
     claim: The Elastic SAN feature table marks encryption in transit as unavailable.
     url: https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-introduction
-    quote: Encryption in transit  | ⛔
+    quote: "Encryption in transit ⛔"
   - id: ACST-C06
     claim: Zone-redundant Elastic SAN storage replicates synchronously across three zones.
     url: https://learn.microsoft.com/en-us/azure/storage/container-storage/enable-multi-zone-redundancy

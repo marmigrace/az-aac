@@ -15,7 +15,7 @@ claims:
 - id: C4
   claim: The reduced audit category omits get and list events.
   url: https://learn.microsoft.com/azure/aks/monitor-aks
-  quote: Enable collection from kube-audit-admin , which excludes the get and list audit events.
+  quote: "Enable collection from kube-audit-admin, which excludes the get and list audit events."
 - id: C5
   claim: For a baseline policy, deny blocks new violations while audit reports them.
   url: https://learn.microsoft.com/azure/aks/use-azure-policy

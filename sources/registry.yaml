@@ -85,7 +85,7 @@ sources:
     approved_by: Marmi
     approved_on: "2026-12-12"
     review_by: "2027-06-12"
-    checked_on: 2026-12-08
+    checked_on: 2026-12-15
     cited_in:
       - architecture/standards/hub-spoke-platform.md
       - sources/claims/hub-spoke-platform.yaml
@@ -104,6 +104,7 @@ sources:
       - architecture/standards/hub-spoke-platform.yaml
       - sources/claims/pattern-hub-spoke-platform.yaml
       - sources/claims/edge-connectivity-traffic-management-platform.yaml
+      - sources/claims/azure-devtest-labs-platform.yaml
   - url: "https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources"
     approved_by: Marmi
     approved_on: "2026-12-12"
@@ -189,7 +190,7 @@ sources:
     approved_by: Marmi
     approved_on: "2026-12-12"
     review_by: "2027-06-12"
-    checked_on: 2026-12-08
+    checked_on: 2026-12-15
     cited_in:
       - infra/terraform/examples/data-explorer/README.md
       - infra/terraform/examples/databricks/README.md
@@ -491,23 +492,27 @@ candidates:
       - architecture/standards/control-mappings/pilot.yaml
       - sources/claims/managed-identity.yaml
   - url: "https://learn.microsoft.com/azure/foundry/responsible-ai/openai/data-privacy"
-    checked_on: 2026-12-12
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
       - docs/architecture/connectivity-desktop-ai/evidence-review.md
       - sources/claims/evidence-review.yaml
+      - sources/claims/microsoft-foundry-platform.yaml
   - url: "https://learn.microsoft.com/azure/search/agentic-retrieval-network-security"
-    checked_on: 2026-12-12
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-search-platform.md
+      - sources/claims/azure-ai-search-platform.yaml
   - url: "https://learn.microsoft.com/azure/search/search-query-access-control-rbac-enforcement"
-    checked_on: 2026-12-12
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-search-platform.md
+      - sources/claims/azure-ai-search-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-desktop/rdp-shortpath"
-    checked_on: 2026-12-12
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
+      - sources/claims/azure-virtual-desktop-platform.yaml
   - url: "https://azure.github.io/AppService/2025/04/01/Docker-compose-migration.html"
     cited_in:
       - architecture/reference-architectures/compute/azure-app-service-platform.md
@@ -608,6 +613,7 @@ candidates:
       - architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
       - sources/claims/microsoft-entra-external-id-platform.yaml
   - url: "https://learn.microsoft.com/azure/advisor/advisor-how-to-use-service-upgrade-retirement-recommendations"
+    checked_on: 2026-12-15
     cited_in:
       - sources/claims/containerapps-standard.yaml
       - architecture/patterns/containers/containerapps-standard.md
@@ -630,6 +636,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-services-platform.md
   - url: "https://learn.microsoft.com/azure/ai-services/computer-vision/overview-image-analysis"
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-services-platform.md
   - url: "https://learn.microsoft.com/azure/ai-services/content-safety/how-to/encrypt-data-at-rest"
@@ -747,6 +754,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
   - url: "https://learn.microsoft.com/azure/aks/monitor-aks"
+    checked_on: 2026-12-15
     cited_in:
       - architecture/standards/aks.yaml
       - sources/claims/aks.yaml
@@ -966,6 +974,7 @@ candidates:
       - sources/claims/api-management.yaml
       - architecture/reference-architectures/integration/azure-api-management-platform.md
   - url: "https://learn.microsoft.com/azure/api-management/virtual-network-workspaces-resources"
+    checked_on: 2026-12-15
     cited_in:
       - sources/claims/api-management.yaml
   - url: "https://learn.microsoft.com/azure/api-management/workspaces-overview"
@@ -1675,6 +1684,7 @@ candidates:
       - architecture/patterns/networking/hub-spoke-platform.md
       - sources/claims/pattern-hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-log-alert-rule"
+    checked_on: 2026-12-15
     cited_in:
       - architecture/standards/azure-monitor.md
       - sources/claims/azure-monitor.yaml
@@ -2842,6 +2852,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/compute/azure-batch-platform.md
   - url: "https://learn.microsoft.com/azure/batch/security-best-practices"
+    checked_on: 2026-12-15
     cited_in:
       - architecture/patterns/compute/batch-standard.md
       - architecture/runbooks/batch-operations.md
@@ -2954,7 +2965,7 @@ candidates:
     cited_in:
       - architecture/tech-select-guide/technology-selection-guide-app-communication.md
   - url: "https://learn.microsoft.com/azure/container-apps/authentication"
-    checked_on: 2026-12-08
+    checked_on: 2026-12-15
     cited_in:
       - sources/claims/azure-container-apps-platform.yaml
       - sources/claims/container-apps.yaml
@@ -3010,7 +3021,7 @@ candidates:
       - sources/claims/containerapps-standard.yaml
       - architecture/patterns/containers/containerapps-standard.md
   - url: "https://learn.microsoft.com/azure/container-apps/ingress-environment-configuration"
-    checked_on: 2026-12-08
+    checked_on: 2026-12-15
     cited_in:
       - sources/claims/azure-container-apps-platform.yaml
       - sources/claims/containerapps-standard.yaml
@@ -3018,7 +3029,7 @@ candidates:
       - architecture/patterns/containers/containerapps-standard.md
       - architecture/reference-architectures/containers/azure-container-apps-platform.md
   - url: "https://learn.microsoft.com/azure/container-apps/ingress-overview"
-    checked_on: 2026-12-08
+    checked_on: 2026-12-15
     cited_in:
       - sources/claims/azure-container-apps-platform.yaml
       - sources/claims/containerapps-standard.yaml
@@ -3093,6 +3104,7 @@ candidates:
       - sources/claims/containerapps-standard.yaml
       - architecture/patterns/containers/containerapps-standard.md
   - url: "https://learn.microsoft.com/azure/container-apps/scale-app"
+    checked_on: 2026-12-15
     cited_in:
       - sources/claims/azure-container-apps-platform.yaml
       - sources/claims/containerapps-standard.yaml
@@ -3114,6 +3126,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/containers/azure-container-registry-platform.md
   - url: "https://learn.microsoft.com/azure/container-apps/workload-profiles-overview"
+    checked_on: 2026-12-15
     cited_in:
       - sources/claims/containerapps-standard.yaml
       - architecture/patterns/containers/containerapps-standard.md
@@ -3941,7 +3954,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/security/cloud-security-posture-threat-protection-platform.md
   - url: "https://learn.microsoft.com/azure/defender-for-cloud/posture-for-serverless-containers"
-    checked_on: 2026-12-08
+    checked_on: 2026-12-15
     cited_in:
       - architecture/patterns/containers/containerapps-standard.md
       - architecture/runbooks/container-apps.md
@@ -4055,7 +4068,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/compute/azure-devtest-labs-platform.md
   - url: "https://learn.microsoft.com/azure/dms/dms-overview"
-    checked_on: 2026-12-08
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/data/azure-database-migration-service-platform.md
   - url: "https://learn.microsoft.com/azure/dms/faq"
@@ -4501,6 +4514,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
   - url: "https://learn.microsoft.com/azure/foundry/concepts/instant-models"
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-gateway-platform.md
       - architecture/reference-architectures/ai/azure-ai-services-platform.md
@@ -4532,6 +4546,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
   - url: "https://learn.microsoft.com/azure/foundry/guardrails/how-to-create-guardrails"
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
       - architecture/patterns/ai/foundry-standard.md
@@ -4917,6 +4932,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/integration/azure-workflow-data-movement-platform.md
   - url: "https://learn.microsoft.com/azure/logic-apps/secure-single-tenant-workflow-virtual-network-private-endpoint"
+    checked_on: 2026-12-15
     cited_in:
       - architecture/patterns/integration/workflow-standard.md
       - architecture/runbooks/workflow-data-movement-operations.md
@@ -4937,7 +4953,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/management/azure-portal-dashboards-platform.md
   - url: "https://learn.microsoft.com/azure/mysql/concepts-version-policy"
-    checked_on: 2026-12-08
+    checked_on: 2026-12-15
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/data/azure-database-for-mysql-platform.md
@@ -4958,7 +4974,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/data/azure-database-for-mysql-platform.md
   - url: "https://learn.microsoft.com/azure/mysql/flexible-server/concepts-limitations"
-    checked_on: 2026-12-08
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/data/azure-database-for-mysql-platform.md
   - url: "https://learn.microsoft.com/azure/mysql/flexible-server/concepts-maintenance"
@@ -5007,7 +5023,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/data/azure-database-for-mysql-platform.md
   - url: "https://learn.microsoft.com/azure/mysql/flexible-server/overview"
-    checked_on: 2026-12-08
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/data/azure-database-for-mysql-platform.md
   - url: "https://learn.microsoft.com/azure/mysql/flexible-server/quickstart-create-terraform"
@@ -5477,7 +5493,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/data/azure-managed-redis-platform.md
   - url: "https://learn.microsoft.com/azure/redis/best-practices-memory-management"
-    checked_on: 2026-12-13
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/data/azure-managed-redis-platform.md
       - architecture/standards/managed-redis.md
@@ -5627,7 +5643,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/management/azure-chaos-studio-platform.md
   - url: "https://learn.microsoft.com/azure/reliability/reliability-container-apps"
-    checked_on: 2026-12-08
+    checked_on: 2026-12-15
     cited_in:
       - architecture/runbooks/container-apps.md
       - sources/claims/azure-container-apps-platform.yaml
@@ -5830,6 +5846,7 @@ candidates:
       - architecture/patterns/networking/hub-spoke-platform.md
       - sources/claims/pattern-hub-spoke-platform.yaml
   - url: "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/ai-machine-learning"
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-services-platform.md
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
@@ -6370,7 +6387,7 @@ candidates:
       - sources/claims/blob-standard.yaml
       - architecture/patterns/data/blob-standard.md
   - url: "https://learn.microsoft.com/azure/storage/common/shared-key-authorization-prevent"
-    checked_on: 2026-12-13
+    checked_on: 2026-12-15
     cited_in:
       - sources/claims/azure-files-platform.yaml
       - architecture/patterns/data/blob-standard.md
@@ -6502,7 +6519,7 @@ candidates:
       - architecture/standards/container-storage.yaml
       - sources/claims/container-storage.yaml
   - url: "https://learn.microsoft.com/azure/storage/container-storage/use-container-storage-with-local-disk"
-    checked_on: 2026-12-13
+    checked_on: 2026-12-15
     cited_in:
       - architecture/patterns/data/containerstorage-standard.md
       - architecture/runbooks/container-storage-operations.md
@@ -6513,6 +6530,8 @@ candidates:
       - architecture/standards/container-storage.md
       - architecture/standards/container-storage.yaml
       - sources/claims/container-storage.yaml
+      - sources/claims/tf-container-storage-example.yaml
+      - sources/claims/tf-container-storage-module.yaml
   - url: "https://learn.microsoft.com/azure/storage/container-storage/volume-snapshot-restore"
     cited_in:
       - architecture/reference-architectures/data/azure-container-storage-platform.md
@@ -6562,7 +6581,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/data/azure-elastic-san-platform.md
   - url: "https://learn.microsoft.com/azure/storage/elastic-san/elastic-san-introduction"
-    checked_on: 2026-12-13
+    checked_on: 2026-12-15
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/data/azure-container-storage-platform.md
@@ -6738,6 +6757,7 @@ candidates:
       - architecture/reference-architectures/data/azure-files-platform.md
       - architecture/tech-select-guide/technology-selection-guide-storage.md
   - url: "https://learn.microsoft.com/azure/templates/microsoft.app/managedenvironments"
+    checked_on: 2026-12-15
     cited_in:
       - sources/claims/containerapps-standard.yaml
       - architecture/patterns/containers/containerapps-standard.md
@@ -6798,7 +6818,7 @@ candidates:
     cited_in:
       - infra/terraform/modules/security/key-vault/README.md
   - url: "https://learn.microsoft.com/azure/templates/microsoft.kusto/2023-05-02/clusters"
-    checked_on: 2026-12-08
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/data/azure-data-explorer-platform.md
   - url: "https://learn.microsoft.com/azure/templates/microsoft.kusto/clusters/principalassignments"
@@ -6885,6 +6905,7 @@ candidates:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-desktop/prerequisites"
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-desktop/private-link-overview"
@@ -6922,6 +6943,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-desktop/set-up-mfa"
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-desktop/start-virtual-machine-connect"
@@ -8676,7 +8698,7 @@ candidates:
       - architecture/reference-architectures/networking/regional-traffic-management-platform.md
       - sources/claims/regional-traffic-management-platform.yaml
   - url: "https://learn.microsoft.com/azure/well-architected/service-guides/azure-blob-storage"
-    checked_on: 2026-12-13
+    checked_on: 2026-12-15
     cited_in:
       - architecture/runbooks/blob-storage-operations.md
       - sources/claims/blob-storage-operations.yaml
@@ -9104,7 +9126,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/data/microsoft-fabric-platform.md
   - url: "https://learn.microsoft.com/fabric/admin/retention-recovery"
-    checked_on: 2026-12-08
+    checked_on: 2026-12-15
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/data/microsoft-fabric-platform.md
@@ -9228,7 +9250,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/data/microsoft-fabric-platform.md
   - url: "https://learn.microsoft.com/fabric/security/reliability-fabric"
-    checked_on: 2026-12-08
+    checked_on: 2026-12-15
     cited_in:
       - architecture/patterns/data/fabric-standard.md
       - sources/claims/fabric-standard.yaml
@@ -9266,7 +9288,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/data/microsoft-fabric-platform.md
   - url: "https://learn.microsoft.com/fabric/security/workspace-outbound-access-protection-overview"
-    checked_on: 2026-12-08
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/data/microsoft-fabric-platform.md
   - url: "https://learn.microsoft.com/fslogix/how-to-configure-profile-container-entra-id-hybrid"
@@ -9302,7 +9324,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/data/azure-data-explorer-platform.md
   - url: "https://learn.microsoft.com/kusto/management/manage-database-security-roles"
-    checked_on: 2026-12-08
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/data/azure-data-explorer-platform.md
   - url: "https://learn.microsoft.com/kusto/management/retention-policy"
@@ -9450,7 +9472,7 @@ candidates:
       - architecture/standards/api-management.yaml
       - architecture/standards/api-management.md
   - url: "https://learn.microsoft.com/security/benchmark/azure/baselines/azure-container-apps-security-baseline"
-    checked_on: 2026-12-08
+    checked_on: 2026-12-15
     cited_in:
       - sources/claims/container-apps.yaml
       - architecture/standards/container-apps.yaml
@@ -9469,7 +9491,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/integration/azure-application-communication-platform.md
   - url: "https://learn.microsoft.com/security/benchmark/azure/baselines/service-bus-security-baseline"
-    checked_on: 2026-12-08
+    checked_on: 2026-12-15
     cited_in:
       - sources/claims/service-bus.yaml
       - architecture/standards/service-bus.yaml
@@ -9553,7 +9575,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/data/azure-database-migration-service-platform.md
   - url: "https://learn.microsoft.com/sql/sql-server/azure-arc/overview"
-    checked_on: 2026-12-08
+    checked_on: 2026-12-15
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
@@ -9856,7 +9878,7 @@ candidates:
       - architecture/standards/arc-enabled-servers.yaml
       - sources/claims/arc-enabled-servers.yaml
   - url: "https://learn.microsoft.com/azure/defender-for-cloud/support-matrix-defender-for-storage"
-    checked_on: 2026-12-13
+    checked_on: 2026-12-15
     cited_in:
       - architecture/patterns/data/files-standard.md
       - sources/claims/files-standard.yaml
@@ -10161,6 +10183,7 @@ candidates:
       - docs/architecture/connectivity-desktop-ai/evidence-review.md
       - sources/claims/evidence-review.yaml
   - url: "https://learn.microsoft.com/azure/api-management/api-management-using-with-internal-vnet"
+    checked_on: 2026-12-15
     cited_in:
       - architecture/patterns/integration/apim-standard.md
       - sources/claims/apim-standard.yaml
@@ -10590,13 +10613,19 @@ candidates:
     cited_in:
       - architecture/runbooks/acr.md
   - url: "https://learn.microsoft.com/azure/storage/container-storage/manage-local-container-storage-interface-driver-placement"
+    checked_on: 2026-12-15
     cited_in:
       - infra/terraform/examples/container-storage/README.md
       - infra/terraform/modules/data/container-storage/README.md
+      - sources/claims/tf-container-storage-example.yaml
+      - sources/claims/tf-container-storage-module.yaml
   - url: "https://learn.microsoft.com/azure/templates/microsoft.elasticsan/2025-09-01/elasticsans"
+    checked_on: 2026-12-15
     cited_in:
       - infra/terraform/examples/elastic-san/README.md
       - infra/terraform/modules/data/elastic-san/README.md
+      - sources/claims/tf-elastic-san-example.yaml
+      - sources/claims/tf-elastic-san-module.yaml
   - url: "https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/elastic_san_volume"
     cited_in:
       - infra/terraform/examples/elastic-san/README.md

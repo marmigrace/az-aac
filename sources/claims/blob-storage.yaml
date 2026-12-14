@@ -3,7 +3,7 @@ claims:
 - id: C1
   claim: Microsoft lists separate container and blob deletion protection in its recovery guidance.
   url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
-  quote: enable the container soft delete , blob soft delete , versioning
+  quote: "As a part of your backup and recovery strategy, enable the container soft delete, blob soft delete, versioning, and point-in-time restore options."
 - id: C2
   claim: ZRS writes synchronously across at least three availability zones.
   url: https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy

@@ -15,7 +15,7 @@ claims:
   - id: C4
     claim: The feature table marks transport encryption unavailable.
     url: https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-introduction
-    quote: Encryption in transit | ⛔
+    quote: "Encryption in transit ⛔"
   - id: C5
     claim: Volume performance is shared across a storage area network.
     url: https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-introduction

@@ -15,7 +15,7 @@ claims:
 - id: C4
   claim: A log search alert can evaluate the count of returned rows.
   url: https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-log-alert-rule
-  quote: 'Table rows : You can use the number of returned rows to work with events'
+  quote: "Table rows: You can use the number of returned rows to work with events"
 - id: C5
   claim: An alert can invoke its configured action group.
   url: https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-overview

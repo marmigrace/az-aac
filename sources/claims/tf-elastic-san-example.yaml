@@ -8,3 +8,7 @@ claims:
   claim: Elastic SAN volume groups use the private Blob DNS zone.
   url: https://learn.microsoft.com/azure/private-link/private-endpoint-dns
   quote: Azure Elastic SAN (Microsoft.ElasticSan/elasticSans) volumegroup privatelink.blob.core.windows.net
+- id: C3
+  claim: "The 2025-09-01 Elastic SAN API supports setting publicNetworkAccess to Disabled or Enabled on the resource."
+  url: https://learn.microsoft.com/azure/templates/microsoft.elasticsan/2025-09-01/elasticsans
+  quote: "publicNetworkAccess Allow or disallow public network access to ElasticSan. Value is optional but if passed in, must be 'Enabled' or 'Disabled'. 'Disabled' 'Enabled'"

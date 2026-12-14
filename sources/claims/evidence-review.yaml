@@ -164,7 +164,7 @@ claims:
   - id: C41
     claim: "The internal virtual network article covers these classic tiers."
     url: "https://learn.microsoft.com/en-us/azure/api-management/api-management-using-with-internal-vnet"
-    quote: "APPLIES TO: Developer Premium"
+    quote: "APPLIES TO: Developer | Premium"
   - id: C42
     claim: "Inheritance order depends on where each section places its base element."
     url: "https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-policies"

@@ -303,8 +303,8 @@ network work.
 
 **Outbound protection is all or nothing for a workspace.** Admins cannot enable
 it while the workspace holds an unsupported item, and cannot add one afterwards.
-Power BI items other than semantic models and interactive reports are
-unsupported ([outbound protection][oap]). Check the supported item list during
+Power BI items other than semantic models, interactive reports and paginated
+reports are unsupported ([outbound protection][oap]). Check the supported item list during
 workspace design, and put unsupported items in a separate workspace. That
 workspace has no outbound protection, so record the gap. Outbound protection
 also blocks Git integration until an admin allows it ([CI/CD security][cicd-sec]).

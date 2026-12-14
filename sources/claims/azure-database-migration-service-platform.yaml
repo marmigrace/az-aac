@@ -271,7 +271,7 @@ claims:
   - id: C68
     claim: "The feature table on the service overview page shows no TDE support."
     url: https://learn.microsoft.com/azure/dms/dms-overview
-    quote: "TDE support | No"
+    quote: "TDE support No Migrate databases encrypted with TDE."
   - id: C69
     claim: "The runtime uploads backups from the share to storage on 443 to *.core.windows.net."
     url: https://learn.microsoft.com/data-migration/sql-server/virtual-machines/database-migration-service-online
