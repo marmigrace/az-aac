@@ -9,6 +9,8 @@ and what it aligns to. People and assistants follow this page.
 | Topic | Standard |
 | --- | --- |
 | Azure content | [Microsoft Learn](https://learn.microsoft.com/azure/) and the [Well-Architected Framework](https://learn.microsoft.com/azure/well-architected/) |
+| Writing style | [Microsoft Writing Style Guide](https://learn.microsoft.com/style-guide/welcome) ([MicrosoftDocs/microsoft-style-guide](https://github.com/MicrosoftDocs/microsoft-style-guide)) and [Vale Microsoft ruleset](https://github.com/errata-ai/Microsoft) |
+| Documentation structure and art | [Microsoft Learn Contributor Guide](https://learn.microsoft.com/contribute) ([MicrosoftDocs/Contribute](https://github.com/MicrosoftDocs/Contribute)), [Azure Architecture Center](https://github.com/MicrosoftDocs/architecture-center) and [Style Guide: Art](https://learn.microsoft.com/style-guide/art) |
 | Shared assistant instructions | [AGENTS.md](https://agents.md/) |
 | Skills | [Agent Skills specification](https://agentskills.io/specification), [Claude Code skills](https://code.claude.com/docs/en/skills) |
 | Claude Code agents and memory | [Subagents](https://code.claude.com/docs/en/sub-agents), [memory](https://code.claude.com/docs/en/memory) |
