@@ -61,7 +61,7 @@ const summaries = {
   standards: 'resource standards: OK', coverage: 'resource coverage: OK',
   'generate-coverage': 'resource coverage: OK', claims: 'claims: OK',
   links: 'links: OK', 'public-safety': 'public safety: OK', docs: 'documents: OK',
-  'plain-writing': 'plain writing: OK', offline: '23 of 23 checks passed',
+  'plain-writing': 'plain writing: OK', offline: '24 of 24 checks passed',
 }
 const commandIs = (entry, name, command, provisional = false) => {
   if (!entry || entry.name !== name || entry.command !== command || !text(entry.output)) return false
