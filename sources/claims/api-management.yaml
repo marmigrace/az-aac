@@ -123,7 +123,7 @@ claims:
 - id: C31
   claim: A workspace gateway can have private inbound access by injection.
   url: https://learn.microsoft.com/en-us/azure/api-management/virtual-network-workspaces-resources
-  quote: 'Virtual network injection : private inbound access, private outbound access'
+  quote: "Virtual network injection: private inbound access, private outbound access"
 - id: C32
   claim: Workspace gateway networking is set at creation.
   url: https://learn.microsoft.com/en-us/azure/api-management/virtual-network-workspaces-resources

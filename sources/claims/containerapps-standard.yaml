@@ -19,15 +19,15 @@ claims:
   - id: C5
     claim: "The Consumption profile offers 0.25 to 4 vCPU and 0.5 to 8 GiB per replica in all supported regions."
     url: https://learn.microsoft.com/azure/container-apps/workload-profiles-overview
-    quote: "**Consumption** | 0.25-4 | 0.5-8 GiB |  | All supported regions | per replica"
+    quote: "Consumption 0.25-4 0.5-8 GiB All supported regions per replica"
   - id: C6
     claim: "Zone redundancy is chosen when the environment is created and cannot be changed later."
     url: https://learn.microsoft.com/azure/reliability/reliability-container-apps
-    quote: "Enable zone redundancy during environment creation.** This setting can't be changed after the environment is created."
+    quote: "Enable zone redundancy during environment creation. This setting can't be changed after the environment is created."
   - id: C7
     claim: "Zone redundancy needs the environment in a virtual network in a zonal region."
     url: https://learn.microsoft.com/azure/reliability/reliability-container-apps
-    quote: "Deploy a Container Apps environment in a virtual network.** The virtual network must be in a region that supports availability zones."
+    quote: "Deploy a Container Apps environment in a virtual network. The virtual network must be in a region that supports availability zones."
   - id: C8
     claim: "At least two minimum replicas are needed to spread an app across zones."
     url: https://learn.microsoft.com/azure/reliability/reliability-container-apps
@@ -131,7 +131,7 @@ claims:
   - id: C33
     claim: "Each revision defaults to a maximum of 10 replicas, configurable up to 1,000."
     url: https://learn.microsoft.com/azure/container-apps/scale-app
-    quote: "Maximum number of replicas per revision | 10 | 1 | Maximum replicas configurable are 1,000."
+    quote: "Maximum number of replicas per revision 10 1 Maximum replicas configurable are 1,000."
   - id: C34
     claim: "Default quotas vary by subscription age, type and usage, so check them before production."
     url: https://learn.microsoft.com/azure/container-apps/quotas
@@ -139,11 +139,11 @@ claims:
   - id: C35
     claim: "HTTP requests time out after 240 seconds."
     url: https://learn.microsoft.com/azure/container-apps/ingress-overview
-    quote: "A fully qualified domain name (FQDN)\n- Request time out is 240 seconds"
+    quote: "A fully qualified domain name (FQDN) Request time out is 240 seconds"
   - id: C36
     claim: "Vertical scaling is not supported and replica counts are not guaranteed."
     url: https://learn.microsoft.com/azure/container-apps/scale-app
-    quote: "Vertical scaling isn't supported.\n- Replica quantities are a target amount, not a guarantee."
+    quote: "Vertical scaling isn't supported. Replica quantities are a target amount, not a guarantee."
   - id: C37
     claim: "Data in ephemeral storage is deleted when a container or replica shuts down."
     url: https://learn.microsoft.com/azure/reliability/reliability-container-apps
@@ -163,11 +163,11 @@ claims:
   - id: C41
     claim: "The Advisor retirement list includes Service Connector on Container Apps."
     url: https://learn.microsoft.com/azure/advisor/advisor-how-to-use-service-upgrade-retirement-recommendations
-    quote: "Microsoft App Container App | Service Connector on ACA | ✅"
+    quote: "Microsoft App Container App Service Connector on ACA ✅"
   - id: C42
     claim: "The Advisor retirement list includes Container Apps add-ons (public preview)."
     url: https://learn.microsoft.com/azure/advisor/advisor-how-to-use-service-upgrade-retirement-recommendations
-    quote: "Microsoft App Container App | Azure Container Apps - Add-ons (public preview)"
+    quote: "Microsoft App Container App Azure Container Apps - Add-ons (public preview)"
   - id: C43
     claim: "The environment resource type is Microsoft.App/managedEnvironments, which Terraform can create with AzAPI."
     url: https://learn.microsoft.com/azure/templates/microsoft.app/managedenvironments
@@ -175,7 +175,7 @@ claims:
   - id: C44
     claim: "An Azure Verified Module for Terraform exists for the environment."
     url: https://learn.microsoft.com/azure/templates/microsoft.app/managedenvironments
-    quote: "[App Managed Environment](https://github.com/Azure/terraform-azurerm-avm-res-app-managedenvironment) | AVM Resource Module for App Managed Environment"
+    quote: "App Managed Environment AVM Resource Module for App Managed Environment"
   - id: C45
     claim: "The internal property needs an infrastructure subnet."
     url: https://learn.microsoft.com/azure/templates/microsoft.app/managedenvironments
@@ -203,7 +203,7 @@ claims:
   - id: C51
     claim: "Premium ingress allows an idle request timeout of 4 to 30 minutes, with a default of 4."
     url: https://learn.microsoft.com/azure/container-apps/ingress-environment-configuration
-    quote: "Idle request timeout | Idle request timeouts in minutes. | 4 | 30 | 4"
+    quote: "Idle request timeout Idle request timeouts in minutes. 4 30 4"
   - id: C52
     claim: "The Flexible workload profile is in preview."
     url: https://learn.microsoft.com/azure/container-apps/workload-profiles-overview

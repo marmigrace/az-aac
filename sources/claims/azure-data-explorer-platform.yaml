@@ -143,11 +143,11 @@ claims:
   - id: C36
     claim: "The limit is 20 clusters per region per subscription."
     url: https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits
-    quote: "| Clusters per region per subscription | 20 |"
+    quote: "Clusters per region per subscription 20"
   - id: C37
     claim: "A cluster can hold up to 10,000 databases."
     url: https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits
-    quote: "| Number of databases in a cluster | 10,000 |"
+    quote: "Number of databases in a cluster 10,000"
   - id: C38
     claim: "The default concurrent query limit is cores per node multiplied by 10."
     url: https://learn.microsoft.com/kusto/concepts/query-limits
@@ -163,7 +163,7 @@ claims:
   - id: C41
     claim: "The private endpoint subresource is cluster and needs the regional Kusto zone plus blob, queue and table zones."
     url: https://learn.microsoft.com/azure/private-link/private-endpoint-dns
-    quote: "| Azure Data Explorer (Microsoft.Kusto/Clusters) | cluster | privatelink.{regionName}.kusto.windows.net privatelink.blob.core.windows.net privatelink.queue.core.windows.net privatelink.table.core.windows.net |"
+    quote: "Azure Data Explorer (Microsoft.Kusto/Clusters) cluster privatelink.{regionName}.kusto.windows.net privatelink.blob.core.windows.net privatelink.queue.core.windows.net privatelink.table.core.windows.net"
   - id: C42
     claim: "By default a cluster is reachable on public URLs by any valid identity."
     url: https://learn.microsoft.com/azure/data-explorer/security-network-overview
@@ -219,7 +219,7 @@ claims:
   - id: C55
     claim: "An Azure Verified Module for Terraform is listed for Microsoft.Kusto/clusters."
     url: https://learn.microsoft.com/azure/templates/microsoft.kusto/2023-05-02/clusters
-    quote: "| [Kusto Clusters](https://github.com/Azure/terraform-azurerm-avm-res-kusto-cluster) | AVM Resource Module for Kusto Clusters |"
+    quote: "Kusto Clusters AVM Resource Module for Kusto Clusters"
   - id: C56
     claim: "Scope: a fully managed analytics platform for near real-time analysis of high-volume data."
     url: https://learn.microsoft.com/azure/data-explorer/data-explorer-overview
@@ -239,7 +239,7 @@ claims:
   - id: C60
     claim: "The database ingestors role can ingest but not query."
     url: https://learn.microsoft.com/kusto/management/manage-database-security-roles
-    quote: "| `ingestors` | Ingest data to the database without access to query. |"
+    quote: "ingestors Ingest data to the database without access to query."
   - id: C61
     claim: "The viewer role cannot be limited to only some tables in a database."
     url: https://learn.microsoft.com/kusto/management/manage-database-security-roles

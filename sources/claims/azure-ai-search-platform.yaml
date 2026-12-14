@@ -128,3 +128,11 @@ claims:
     claim: "There is no built-in backup and restore for indexes."
     url: https://learn.microsoft.com/en-us/azure/search/search-faq-frequently-asked-questions
     quote: "there's no built-in support for backing up and restoring indexes."
+  - id: C32
+    claim: "Evaluate each agentic retrieval traffic path separately because the trusted Azure services exception does not admit agent MCP tool calls."
+    url: https://learn.microsoft.com/azure/search/agentic-retrieval-network-security
+    quote: "The trusted Azure services exception doesn't admit these tool calls, even when the project's managed identity has the required Search roles."
+  - id: C33
+    claim: "SharePoint, ADLS Gen2 and standard Blob permission filtering are generally available in the 2026-10-01 data plane REST API."
+    url: https://learn.microsoft.com/azure/search/search-query-access-control-rbac-enforcement
+    quote: "SharePoint ACL permission filtering, ADLS Gen2 ACL/RBAC filtering, standard Blob container RBAC filtering, and elevated read are generally available with the 2026-10-01 data plane REST API."

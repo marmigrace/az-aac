@@ -87,7 +87,7 @@ claims:
 - id: C22
   claim: Managed API webhooks do not work with private endpoints.
   url: https://learn.microsoft.com/en-us/azure/logic-apps/secure-single-tenant-workflow-virtual-network-private-endpoint
-  quote: Managed API webhook triggers ( push triggers) and actions won't work
+  quote: "Managed API webhook triggers (push triggers) and actions won't work"
 - id: C23
   claim: Inputs and outputs not visible from outside the VNet.
   url: https://learn.microsoft.com/en-us/azure/logic-apps/secure-single-tenant-workflow-virtual-network-private-endpoint

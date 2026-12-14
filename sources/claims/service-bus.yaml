@@ -54,9 +54,7 @@ claims:
 - id: C12
   claim: The security baseline lists no Microsoft Defender plan for Service Bus.
   url: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/service-bus-security-baseline
-  quote: Service has an offering-specific Microsoft Defender solution to monitor and alert on security
-    issues. Learn more . Supported Enabled By Default Configuration Responsibility False Not Applicable
-    Not Applicable
+  quote: "Service has an offering-specific Microsoft Defender solution to monitor and alert on security issues. Learn more. Supported Enabled By Default Configuration Responsibility False Not Applicable Not Applicable"
 - id: C13
   claim: Premium namespaces do not support express entities.
   url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-premium-messaging

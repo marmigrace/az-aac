@@ -11,7 +11,7 @@ claims:
   - id: C3
     claim: Permission to list account keys gives access to those keys.
     url: https://learn.microsoft.com/en-us/azure/storage/common/shared-key-authorization-prevent
-    quote: Microsoft.Storage/storageAccounts/listkeys/action , which grants access to the account access keys
+    quote: "However, they include the Microsoft.Storage/storageAccounts/listkeys/action, which grants access to the account access keys."
   - id: C4
     claim: Azure Files supports several layers of protection.
     url: https://learn.microsoft.com/en-us/azure/storage/files/files-data-protection-overview

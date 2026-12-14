@@ -63,7 +63,7 @@ claims:
   - id: C16
     claim: 'Classic communication retirement date.'
     url: https://learn.microsoft.com/azure/batch/security-best-practices
-    quote: 'The classic node communication model will be [retired on March 31, 2026]'
+    quote: "The classic node communication model will be retired on March 31, 2026."
   - id: C17
     claim: 'ADE for pools retires.'
     url: https://learn.microsoft.com/azure/batch/security-best-practices

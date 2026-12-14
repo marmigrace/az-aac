@@ -43,7 +43,7 @@ claims:
   - id: C11
     claim: The Defender for Storage support matrix lists Server Message Block file shares.
     url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/support-matrix-defender-for-storage
-    quote: Azure File Standard (SMB) | Azure File Premium Provisioned v1/v2 (SMB)
+    quote: "Azure File Standard (SMB) Azure File Premium Provisioned v1/v2 (SMB) Activity Monitoring Supported Supported Supported Supported Not supported Supported Supported"
   - id: C12
     claim: The soft delete guidance covers classic shares in storage accounts.
     url: https://learn.microsoft.com/en-us/azure/storage/files/storage-files-prevent-file-share-deletion

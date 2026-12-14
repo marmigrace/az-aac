@@ -352,6 +352,10 @@ claims:
     claim: "An environment is a collection of resources defined by an ARM template."
     url: https://learn.microsoft.com/azure/devtest-labs/devtest-lab-concepts
     quote: "A DevTest Labs environment is a collection of Azure platform-as-a-service (PaaS) resources"
+  - id: DTL-089
+    claim: "A subscription defaults to 250 standard-endpoint storage accounts per region, expandable to 1,000 by request."
+    url: https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits
+    quote: "Maximum number of storage accounts with standard endpoints per region per subscription, including standard and premium storage accounts. 250 by default, 1000 by request"
 unverified:
   - "Whether a VM expiry date can be changed after creation."
   - "Whether a shared or peered Azure Bastion works with the lab Connect via Bastion feature."
