@@ -122,6 +122,8 @@ file or workflow, read
 
 The skills in `.claude/skills/` and `.github/skills/` are written here, because they read this repository's own scripts and registers. Change them here. Skills shared with other repositories come from the shared skill groups in `.claude/settings.json`.
 
+External Azure skills are upstream candidate guidance, not approved source facts or deployment instructions. Use the [offline Event Hubs pilot procedure](docs/architecture/external-azure-skills-pilot.md). Keep existing requirements, source review and approval gates in force. Do not enable vendor scripts or live tools through this pilot.
+
 ## Review what you built before you hand it over
 
 For every result you build (code, scripts, documents, plans, pull requests, agent output):
