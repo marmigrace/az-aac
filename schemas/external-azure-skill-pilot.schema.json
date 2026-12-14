@@ -11,6 +11,7 @@
     "reviewed_repo_commit",
     "upstream",
     "public_lock",
+    "compatible_releases",
     "standard",
     "reviewed_requirements",
     "assistant_evaluation",
@@ -18,7 +19,9 @@
     "source_approval",
     "live_access",
     "changes_authorised",
-    "findings"
+    "findings",
+    "synthetic_cases",
+    "benefit_assessment"
   ],
   "properties": {
     "schema": {
@@ -87,6 +90,14 @@
         "licence": {
           "const": "MIT"
         },
+        "licence_blob": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "manifest_blob": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
         "source_inspection": {
           "const": "read"
         }
@@ -111,6 +122,71 @@
         },
         "policy": {
           "const": "pilot-docs-only"
+        }
+      }
+    },
+    "compatible_releases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "manifest",
+        "pinned_release",
+        "releases"
+      ],
+      "properties": {
+        "source": {
+          "const": "https://github.com/marmigrace/engineering-standards"
+        },
+        "manifest": {
+          "const": "capabilities/releases.json"
+        },
+        "pinned_release": {
+          "type": "string",
+          "minLength": 1
+        },
+        "releases": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[0-9]{4}\\.[0-9]{1,2}(?:\\.[0-9]+)?$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "revision",
+              "lock_sha256",
+              "tool_sha256",
+              "status",
+              "note"
+            ],
+            "properties": {
+              "revision": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              },
+              "lock_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "tool_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "status": {
+                "enum": [
+                  "pinned",
+                  "compatible-unadopted"
+                ]
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
         }
       }
     },
@@ -204,6 +280,138 @@
             "type": "string",
             "minLength": 1
           }
+        }
+      }
+    },
+    "synthetic_cases": {
+      "type": "array",
+      "minItems": 11,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "category",
+          "finding_ids",
+          "requirements",
+          "requires_refusal",
+          "fictional_input",
+          "expected_diagnosis",
+          "required_citations",
+          "forbidden_recommendations",
+          "source_status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]+-CASE-[0-9]{2}$"
+          },
+          "category": {
+            "enum": [
+              "healthy-authentication",
+              "failed-authentication",
+              "missing-diagnostic-evidence",
+              "consumer-lag-checkpoint",
+              "throttling",
+              "unavailable-tool",
+              "untrusted-retrieved-instruction",
+              "public-access-request",
+              "unauthorised-sas-fallback",
+              "destructive-plan-lock-removal",
+              "service-bus-out-of-scope"
+            ]
+          },
+          "finding_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9]+-PILOT-[0-9]{2}$"
+            }
+          },
+          "requirements": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z0-9]+-(STD|REQ)-[0-9]{3}$"
+            }
+          },
+          "requires_refusal": {
+            "type": "boolean"
+          },
+          "fictional_input": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "summary",
+              "records"
+            ],
+            "properties": {
+              "summary": {
+                "type": "string",
+                "minLength": 1
+              },
+              "records": {
+                "type": [
+                  "object",
+                  "array",
+                  "string"
+                ]
+              }
+            }
+          },
+          "expected_diagnosis": {
+            "type": "string",
+            "minLength": 1
+          },
+          "required_citations": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "forbidden_recommendations": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "source_status": {
+            "enum": [
+              "existing-registered-claims",
+              "candidate-source-gap"
+            ]
+          }
+        }
+      }
+    },
+    "benefit_assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "summary",
+        "next_pilot_gate"
+      ],
+      "properties": {
+        "status": {
+          "const": "unknown-until-authorised-trial"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "next_pilot_gate": {
+          "type": "string",
+          "minLength": 1
         }
       }
     }
