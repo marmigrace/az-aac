@@ -1129,6 +1129,9 @@ candidates:
       - architecture/tech-select-guide/technology-selection-guide-storage.md
   - url: "https://learn.microsoft.com/azure/architecture/icons"
     cited_in:
+      - .claude/skills/azure-architecture-diagrams/SKILL.md
+      - .github/skills/readme-and-diagrams/references/drawio.md
+      - architecture/diagrams/README.md
       - icons/README.md
   - url: "https://learn.microsoft.com/azure/architecture/networking/architecture/hub-spoke"
     cited_in:
@@ -7578,6 +7581,8 @@ candidates:
       - architecture/standards/decisions/README.md
   - url: "https://learn.microsoft.com/azure/well-architected/architect-role/design-diagrams"
     cited_in:
+      - .claude/skills/azure-architecture-diagrams/SKILL.md
+      - .github/skills/readme-and-diagrams/references/drawio.md
       - architecture/diagrams/README.md
   - url: "https://learn.microsoft.com/azure/well-architected/cost-optimization"
     cited_in:
@@ -8856,6 +8861,9 @@ candidates:
       - sources/claims/database-migration-service.yaml
   - url: "https://learn.microsoft.com/entra/architecture/architecture-icons"
     cited_in:
+      - .claude/skills/azure-architecture-diagrams/SKILL.md
+      - .github/skills/readme-and-diagrams/references/drawio.md
+      - architecture/diagrams/README.md
       - icons/README.md
   - url: "https://learn.microsoft.com/entra/architecture/deployment-external-operations"
     checked_on: 2026-12-13
@@ -10651,3 +10659,39 @@ candidates:
   - url: "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/mysql_flexible_server"
     cited_in:
       - sources/claims/azure-database-for-mysql-platform.yaml
+  - url: "https://learn.microsoft.com/contribute"
+    cited_in:
+      - .claude/skills/plain-writing/SKILL.md
+      - .github/skills/readme-and-diagrams/SKILL.md
+      - docs/standards/authoring-standards.md
+  - url: "https://learn.microsoft.com/fabric/fundamentals/icons"
+    cited_in:
+      - .claude/skills/azure-architecture-diagrams/SKILL.md
+      - .github/skills/readme-and-diagrams/references/drawio.md
+      - architecture/diagrams/README.md
+  - url: "https://learn.microsoft.com/microsoft-365/solutions/architecture-icons-templates"
+    cited_in:
+      - .claude/skills/azure-architecture-diagrams/SKILL.md
+      - .github/skills/readme-and-diagrams/references/drawio.md
+      - architecture/diagrams/README.md
+  - url: "https://learn.microsoft.com/power-platform/guidance/icons"
+    cited_in:
+      - .claude/skills/azure-architecture-diagrams/SKILL.md
+      - .github/skills/readme-and-diagrams/references/drawio.md
+      - architecture/diagrams/README.md
+  - url: "https://learn.microsoft.com/style-guide/art"
+    cited_in:
+      - .claude/skills/azure-architecture-diagrams/SKILL.md
+      - .github/skills/readme-and-diagrams/SKILL.md
+      - .github/skills/readme-and-diagrams/references/drawio.md
+      - architecture/diagrams/README.md
+      - docs/standards/authoring-standards.md
+  - url: "https://learn.microsoft.com/style-guide/color-patterns-text-graphics"
+    cited_in:
+      - .claude/skills/azure-architecture-diagrams/SKILL.md
+      - architecture/diagrams/README.md
+  - url: "https://learn.microsoft.com/style-guide/welcome"
+    cited_in:
+      - .claude/skills/plain-writing/SKILL.md
+      - .github/skills/readme-and-diagrams/SKILL.md
+      - docs/standards/authoring-standards.md

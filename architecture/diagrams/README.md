@@ -26,12 +26,21 @@ in a single diagram.
   Do not place an Azure PaaS service inside a subnet merely because its
   private endpoint is there.
 - Use consistent shape, line and border meanings. Include a legend when their
-  meaning is not obvious. Use sufficient contrast and do not rely on colour
-  alone to convey meaning.
+  meaning is not obvious. Use sufficient contrast, pair colour with labels or
+  patterns and follow
+  [Microsoft Colors and patterns](https://learn.microsoft.com/style-guide/color-patterns-text-graphics)
+  and the [Fluent 2 Design System](https://fluent2.microsoft.design).
 - Use current official product names and appropriate official icons. Follow
-  the [icon catalogue and terms](../../icons/README.md): do not crop, rotate,
-  flip, distort or recolour Microsoft icons, or use them as logos for another
-  product. Use generic shapes for conceptual or external systems.
+  the [icon catalogue and terms](../../icons/README.md) across
+  [Azure](https://learn.microsoft.com/azure/architecture/icons),
+  [Microsoft Entra](https://learn.microsoft.com/entra/architecture/architecture-icons),
+  [Microsoft 365](https://learn.microsoft.com/microsoft-365/solutions/architecture-icons-templates),
+  [Microsoft Fabric](https://learn.microsoft.com/fabric/fundamentals/icons),
+  [Power Platform](https://learn.microsoft.com/power-platform/guidance/icons)
+  and [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons):
+  do not crop, rotate, flip, distort or recolour Microsoft icons, or use them
+  as logos for another product. Use generic shapes for conceptual or external
+  systems.
 - Distinguish recommended, optional, external and implemented components; a
   diagram is not evidence that a control, configuration or deployment exists.
   Do not include private addresses, identifiers, secrets or organisation-specific
@@ -43,8 +52,12 @@ Keep editable source under `architecture/diagrams/`, named for its architecture
 and view, and link it from the related document. Draw.io `.drawio` is the
 preferred format for icon-based diagrams; embed the icons in the source so it
 does not depend on local file paths. Keep a rendered SVG or PNG alongside the
-source when the diagram is published, and provide a concise text description
-for accessibility.
+source when the diagram is published, pair each architecture diagram with
+numbered workflow steps per
+[Azure Architecture Center](https://github.com/MicrosoftDocs/architecture-center)
+and provide concise alt text (150 characters or fewer, without "Image of" or
+"Diagram of" prefixes) per
+[Microsoft Writing Style Guide: Art](https://learn.microsoft.com/style-guide/art).
 
 Check the source and rendered view against the architecture, its patterns and
 controls. Review labels, boundaries, arrows, accessibility and icon terms.
