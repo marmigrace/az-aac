@@ -161,6 +161,16 @@
       "id": "VNET-STD-006",
       "level": "must",
       "reason": "The model has no firewall or user-defined routes."
+    },
+    {
+      "id": "VNET-STD-007",
+      "level": "must",
+      "reason": "Flow log storage needs a storage account and network watcher this model does not include."
+    },
+    {
+      "id": "VNET-STD-008",
+      "level": "must",
+      "reason": "Flow log retention needs a storage account and network watcher this model does not include."
     }
   ],
   "pillars": {
@@ -977,7 +987,7 @@
     "model": {
       "id": "hub-spoke-foundation",
       "path": "architecture/models/hub-spoke-foundation.yaml",
-      "sha256": "f6840c035acf8398b6f92b48f4c6b0c3a28c9bffd7d408e48e1e599796d7da51",
+      "sha256": "1c52a261cb7735ca895d11eab39192e42d450dc3f4e7fbefd27143383cb3dcf3",
       "version": 1
     },
     "overlay": {

@@ -44,6 +44,42 @@ claims:
   claim: A fresh connection is needed to test a changed security rule.
   url: https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview
   quote: Network security group rules only affect new connections
+- id: C17
+  claim: Address ranges in one virtual network cannot overlap.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/manage-virtual-network
+  quote: can't overlap with other address ranges within the same virtual network
+- id: C18
+  claim: An IP address management tool reserves non-overlapping address space.
+  url: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/plan-for-ip-addressing
+  quote: reserving non-overlapping IP address spaces
+- id: C19
+  claim: Flow logs have a storage retention rule limit.
+  url: https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview
+  quote: a storage account supports 100 rules
+- id: C20
+  claim: Treat rule updates as design changes that need evidence before deployment.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-network
+  quote: Treat NSG and Azure Virtual Network Manager rule updates as design changes
+- id: C21
+  claim: Keep the network perimeter rules up to date.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-network
+  quote: Keep your network perimeter up to date
+- id: C22
+  claim: A private endpoint name must resolve to the private IP address.
+  url: https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview
+  quote: must resolve to the private IP address of the private endpoint
+- id: C23
+  claim: Components throughout the estate are grouped by area, workload and owner.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/security/segmentation
+  quote: grouped based on their functional areas, workloads, and ownership
+- id: C24
+  claim: Egress is outbound traffic that leaves the workload.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/security/networking
+  quote: Egress is outbound traffic that flows away from a workload or its components
+- id: C25
+  claim: TLS is the standard transport for data in transit between client and server.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/security/encryption
+  quote: TLS is the industry standard for exchanging data between client and server endpoints
 unverified:
 - Confirm deployment API versions, managed subnet exclusions and workload-specific flow capture limitations.
 - Source sampling does not establish the complete mapping of every requirement or recommendation. Independent specialist review is outstanding.

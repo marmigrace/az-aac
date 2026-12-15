@@ -39,7 +39,7 @@ For AI workloads also apply the [nine AI guardrails](all-resources/ai-profile.md
 
 | Resource | Standard |
 | --- | --- |
-| Virtual Network (hub-spoke landing zone) | [23 musts](virtual-network.md) |
+| Virtual Network (hub-spoke landing zone) | [25 musts](virtual-network.md) |
 | Hub-spoke platform | [17 musts, 17 shoulds](hub-spoke-platform.md) |
 | Network security and inspection (incl. NSG) | [15 musts, 2 shoulds](network-security-inspection.md) |
 | Private connectivity (Private Link, DNS) | [14 musts, 2 shoulds](private-connectivity.md) |
@@ -93,7 +93,7 @@ For AI workloads also apply the [nine AI guardrails](all-resources/ai-profile.md
 | AI gateway | [12 musts](ai-gateway.md) |
 | AI services | [12 musts](ai-services.md) |
 | Identity and access (incl. managed identities) | [12 musts, 7 shoulds](managed-identity.md) |
-| Secrets and keys (Key Vault) | [19 musts](key-vault.md) |
+| Secrets and keys (Key Vault) | [20 musts](key-vault.md) |
 | Defender for Cloud | [14 musts, 1 should](defender-for-cloud.md) |
 | Entra External ID | [16 musts, 1 should](entra-external-id.md) |
 | Azure Monitor (incl. Application Insights) | [7 musts, 21 shoulds](azure-monitor.md) |
