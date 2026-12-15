@@ -4,7 +4,7 @@ Issue #109. This was not a run of `run.sh`: that script needs a protected plan s
 
 ## Result
 
-PASS for EH-STD-002. The check read the approved private endpoint connection, the endpoint's network interface address and the A record set in the private DNS zone. It found the record address matched the endpoint address. 
+PASS for EH-STD-002. The check read the approved private endpoint connection, the endpoint's network interface address and the A record set in the private DNS zone. It found the record address matched the endpoint address.
 
 | Step | Result |
 | --- | --- |
