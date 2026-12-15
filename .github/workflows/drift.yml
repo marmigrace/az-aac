@@ -1,0 +1,86 @@
+name: drift
+
+# DRAFT for issues #79 and #38. Weekly, read-only drift check of one long-lived
+# deployment: scripts/check_as_built_by_id.py reads the resource by its ID with
+# GET calls only, so the Reader role is enough. It records pass or fail per
+# requirement and no Azure IDs. A failing run fails the workflow and opens or
+# updates one issue. Nothing is changed in Azure.
+#
+# Off until the owner wires it. The job runs only when the repository variable
+# AAC_DRIFT_SERVICE is set (for example managed-identity). Still to do, by the
+# owner: a read-only federated identity with the Reader role on the one resource,
+# its sign-in step, and the secret AAC_DRIFT_RESOURCE_ID. See the marked step.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: drift
+  cancel-in-progress: false
+
+jobs:
+  drift:
+    if: vars.AAC_DRIFT_SERVICE != ''
+    permissions:
+      contents: read
+      issues: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SERVICE: ${{ vars.AAC_DRIFT_SERVICE }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # Only what the drift script imports, at the versions in scripts/requirements.txt.
+      - run: "pip install --only-binary=:all: jsonschema==4.26.0 pyyaml==6.0.4"
+      # OWNER DECISION, NOT DRAFTED: sign in with azure/login under the read-only
+      # identity here (needs id-token: write on this job and an environment or
+      # branch subject on the federated credential). Left out on purpose.
+      # Exit 0 passed, 1 drift, 2 the resource could not be read or the input was bad.
+      - name: Check the deployed resource
+        id: drift
+        env:
+          AAC_RESOURCE_ID: ${{ secrets.AAC_DRIFT_RESOURCE_ID }}
+        run: |
+          set -uo pipefail
+          code=0
+          python scripts/check_as_built_by_id.py "$SERVICE" --evidence "$RUNNER_TEMP/drift.md" > /dev/null || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ -f "$RUNNER_TEMP/drift.md" ]; then cat "$RUNNER_TEMP/drift.md" >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Open or update the drift issue
+        if: steps.drift.outputs.code == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: Drift detected on a deployed resource
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          {
+            echo "The weekly drift check failed for \`$SERVICE\`. Run: $RUN_URL"
+            echo
+            if [ -f "$RUNNER_TEMP/drift.md" ]; then
+              cat "$RUNNER_TEMP/drift.md"
+            else
+              echo "The resource could not be read. See the run log."
+            fi
+          } > issue.md
+          number=$(gh issue list --state open --search "in:title \"$TITLE\"" \
+            --json number,title --jq "map(select(.title == \"$TITLE\"))[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file issue.md
+          else
+            gh issue create --title "$TITLE" --body-file issue.md
+          fi
+      # Drift or a read error both fail the run. Only drift opens an issue.
+      - name: Fail the run unless the check passed
+        if: always() && steps.drift.outputs.code != '0'
+        run: exit 1
