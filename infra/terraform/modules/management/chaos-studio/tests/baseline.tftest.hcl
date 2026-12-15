@@ -42,6 +42,15 @@ run "single_test_scope" {
   }
 }
 
+run "template_types_match_what_azure_stores" {
+  command = plan
+
+  assert {
+    condition     = jsondecode(azurerm_resource_group_template_deployment.workspace.template_content).parameters.resourceTags.type == "Object" && jsondecode(azurerm_resource_group_template_deployment.workspace.template_content).outputs.workspaceId.type == "String"
+    error_message = "Azure returns the template types as String and Object. Write them that way, or the next plan shows a change to template_content."
+  }
+}
+
 run "reject_missing_tags" {
   command = plan
   variables { tags = { owner = "test" } }

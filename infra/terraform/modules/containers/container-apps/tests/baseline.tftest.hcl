@@ -2,6 +2,11 @@
 mock_provider "azurerm" {
   override_during = plan
 
+  # A mock fills an unset optional value with a placeholder, so a test can tell "unset" from "Dedicated".
+  mock_resource "azurerm_monitor_diagnostic_setting" {
+    defaults = { log_analytics_destination_type = "unset" }
+  }
+
   mock_resource "azurerm_container_app_environment" {
     defaults = {
       id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.App/managedEnvironments/cae-example"
@@ -126,8 +131,12 @@ run "CONTAINERAPPS_STD_008_console_and_system" {
     error_message = "Use Azure Monitor at environment scope."
   }
   assert {
-    condition     = azurerm_monitor_diagnostic_setting.this.log_analytics_workspace_id == var.log_analytics_workspace_id && azurerm_monitor_diagnostic_setting.this.log_analytics_destination_type == "Dedicated"
+    condition     = azurerm_monitor_diagnostic_setting.this.log_analytics_workspace_id == var.log_analytics_workspace_id
     error_message = "Send logs to the designated workspace."
+  }
+  assert {
+    condition     = azurerm_monitor_diagnostic_setting.this.log_analytics_destination_type == "unset"
+    error_message = "Leave the destination type unset. Azure does not keep Dedicated for these categories, so setting it shows as drift on the next plan."
   }
   assert {
     condition     = toset([for log in azurerm_monitor_diagnostic_setting.this.enabled_log : log.category]) == toset(["ContainerAppConsoleLogs", "ContainerAppSystemLogs"])

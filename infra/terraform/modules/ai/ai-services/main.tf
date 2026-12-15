@@ -10,9 +10,9 @@ resource "azurerm_cognitive_account" "this" {
   public_network_access_enabled      = false
   outbound_network_access_restricted = true
 
+  # Leave bypass unset. The provider accepts it only for kind OpenAI, AIServices or TextAnalytics, and this module uses FormRecognizer.
   network_acls {
     default_action = "Deny"
-    bypass         = "None"
   }
 
   identity {

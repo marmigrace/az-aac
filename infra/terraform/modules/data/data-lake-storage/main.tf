@@ -51,11 +51,11 @@ resource "azurerm_private_endpoint" "service" {
   }
 }
 
+# Leave log_analytics_destination_type unset: Azure drops Dedicated here, so it shows as drift.
 resource "azurerm_monitor_diagnostic_setting" "blob" {
-  name                           = "lake-operations"
-  target_resource_id             = "${azurerm_storage_account.this.id}/blobServices/default"
-  log_analytics_workspace_id     = var.log_analytics_workspace_id
-  log_analytics_destination_type = "Dedicated"
+  name                       = "lake-operations"
+  target_resource_id         = "${azurerm_storage_account.this.id}/blobServices/default"
+  log_analytics_workspace_id = var.log_analytics_workspace_id
   dynamic "enabled_log" {
     for_each = toset(["StorageRead", "StorageWrite", "StorageDelete"])
     content {

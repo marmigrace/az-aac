@@ -21,11 +21,11 @@ resource "azurerm_container_app_environment" "this" {
   tags = var.tags
 }
 
+# Leave log_analytics_destination_type unset: Azure drops Dedicated here, so it shows as drift.
 resource "azurerm_monitor_diagnostic_setting" "this" {
-  name                           = "diag-${var.environment_name}"
-  target_resource_id             = azurerm_container_app_environment.this.id
-  log_analytics_workspace_id     = var.log_analytics_workspace_id
-  log_analytics_destination_type = "Dedicated"
+  name                       = "diag-${var.environment_name}"
+  target_resource_id         = azurerm_container_app_environment.this.id
+  log_analytics_workspace_id = var.log_analytics_workspace_id
 
   enabled_log {
     category = "ContainerAppConsoleLogs"

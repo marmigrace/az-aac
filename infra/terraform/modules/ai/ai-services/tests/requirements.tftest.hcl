@@ -15,8 +15,8 @@ variables {
 run "AIS_STD_001_no_public_access" {
   command = plan
   assert {
-    condition     = !azurerm_cognitive_account.this.public_network_access_enabled && azurerm_cognitive_account.this.network_acls[0].default_action == "Deny" && azurerm_cognitive_account.this.network_acls[0].bypass == "None"
-    error_message = "Keep the account closed without a trusted-services bypass."
+    condition     = !azurerm_cognitive_account.this.public_network_access_enabled && azurerm_cognitive_account.this.network_acls[0].default_action == "Deny" && azurerm_cognitive_account.this.network_acls[0].bypass == null
+    error_message = "Keep the account closed. Leave bypass unset: the provider rejects it for FormRecognizer, and that kind has no trusted-services bypass."
   }
 }
 
