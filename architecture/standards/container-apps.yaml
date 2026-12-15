@@ -56,7 +56,7 @@ requirements:
       - architecture/patterns/containers/containerapps-standard.md
       - architecture/runbooks/container-apps.md
       - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
-    gap: The module requires a supplied infrastructure subnet and rejects the endpoint subnet as that subnet, proven only by a mock plan test. The module does not create the virtual network or check its region. No policy checks the network type. No test run is named CONTAINERAPPS_STD_nnn_ for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
+    gap: The module requires a supplied infrastructure subnet and rejects the endpoint subnet as that subnet, proven only by a mock plan test. The module does not create the virtual network or check its region. No policy checks the network type. No test run is named `CONTAINERAPPS_STD_nnn` for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
 
   - id: CONTAINERAPPS-STD-016
     topic: lifecycle
@@ -72,7 +72,7 @@ requirements:
       - architecture/patterns/containers/containerapps-standard.md
       - architecture/runbooks/container-apps.md
       - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
-    gap: The module creates a workload profiles environment with one explicit Consumption profile, proven only by a mock plan test. No policy checks the environment type. The reason for workload profiles is this repository's choice. Zone redundancy alone does not need them. No test run is named CONTAINERAPPS_STD_nnn_ for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
+    gap: The module creates a workload profiles environment with one explicit Consumption profile, proven only by a mock plan test. No policy checks the environment type. The reason for workload profiles is this repository's choice. Zone redundancy alone does not need them. No test run is named `CONTAINERAPPS_STD_nnn` for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
 
   - id: CONTAINERAPPS-STD-017
     topic: change
@@ -136,7 +136,7 @@ requirements:
       - architecture/patterns/containers/containerapps-standard.md
       - architecture/runbooks/container-apps.md
       - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
-    gap: The module creates a private endpoint for the environment with automatic approval and a private DNS zone group, proven only by a mock plan test. The network owner supplies the zone and the endpoint subnet. Client name resolution is not tested (see CONTAINERAPPS-STD-049). No test run is named CONTAINERAPPS_STD_nnn_ for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
+    gap: The module creates a private endpoint for the environment with automatic approval and a private DNS zone group, proven only by a mock plan test. The network owner supplies the zone and the endpoint subnet. Client name resolution is not tested (see CONTAINERAPPS-STD-049). No test run is named `CONTAINERAPPS_STD_nnn` for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
 
   - id: CONTAINERAPPS-STD-038
     topic: network
@@ -239,7 +239,7 @@ requirements:
       input: peer_to_peer_encryption_enabled
       source: our-choice
       note: Microsoft's default is off. This repository requires it on for GR-002. Microsoft's mutual TLS advice covers client certificates, which is a different feature.
-    gap: The module sets mutual_tls_enabled, which its comment says sets both peer authentication and peer encryption in AzureRM 4.81.0 while the provider reads back only the first. Read both properties in Azure. The setting is proven only by a mock plan test, and no policy checks it. No test run is named CONTAINERAPPS_STD_nnn_ for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work. Only the 003 run asserts mutual_tls_enabled.
+    gap: The module sets mutual_tls_enabled, which its comment says sets both peer authentication and peer encryption in AzureRM 4.81.0 while the provider reads back only the first. Read both properties in Azure. The setting is proven only by a mock plan test, and no policy checks it. No test run is named `CONTAINERAPPS_STD_nnn` for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work. Only the 003 run asserts mutual_tls_enabled.
 
   - id: CONTAINERAPPS-STD-021
     topic: encryption
@@ -289,7 +289,7 @@ requirements:
       - architecture/patterns/containers/containerapps-standard.md
       - architecture/runbooks/container-apps.md
       - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
-    gap: The module takes a user-assigned identity for the pull, proven only by a mock plan test. No policy checks it. No test run is named CONTAINERAPPS_STD_nnn_ for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
+    gap: The module takes a user-assigned identity for the pull, proven only by a mock plan test. No policy checks it. No test run is named `CONTAINERAPPS_STD_nnn` for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
 
   - id: CONTAINERAPPS-STD-023
     topic: identity
@@ -493,7 +493,7 @@ requirements:
       input: readiness_failure_threshold
       source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
       note: Microsoft recommends this failure threshold for readiness probes. The other settings are in the verify text.
-    gap: The module defines a readiness probe on port 8081, proven only by a mock plan test. It sets no thresholds, so the provider defaults apply and are not compared with Microsoft's starting settings. No test run is named CONTAINERAPPS_STD_nnn_ for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
+    gap: The module defines a readiness probe on port 8081, proven only by a mock plan test. It sets no thresholds, so the provider defaults apply and are not compared with Microsoft's starting settings. No test run is named `CONTAINERAPPS_STD_nnn` for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
 
   - id: CONTAINERAPPS-STD-034
     topic: resilience
@@ -517,7 +517,7 @@ requirements:
       input: startup_failure_threshold
       source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
       note: Microsoft recommends this failure threshold for startup probes. The other settings are in the verify text.
-    gap: The module defines a startup probe on port 8081 with a 5-second interval and 24 failures, proven only by a mock plan test. Those values are not compared with Microsoft's starting settings. No test run is named CONTAINERAPPS_STD_nnn_ for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
+    gap: The module defines a startup probe on port 8081 with a 5-second interval and 24 failures, proven only by a mock plan test. Those values are not compared with Microsoft's starting settings. No test run is named `CONTAINERAPPS_STD_nnn` for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
 
   - id: CONTAINERAPPS-STD-047
     topic: resilience
@@ -532,7 +532,7 @@ requirements:
     proven_by:
       - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
       - architecture/runbooks/container-apps.md
-    gap: The module sets an HTTP concurrency scale rule with explicit replica bounds, proven only by a mock plan test. The runbook describes a bounded load test, but no measured result exists. TCP and custom rules are outside the module. No test run is named CONTAINERAPPS_STD_nnn_ for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
+    gap: The module sets an HTTP concurrency scale rule with explicit replica bounds, proven only by a mock plan test. The runbook describes a bounded load test, but no measured result exists. TCP and custom rules are outside the module. No test run is named `CONTAINERAPPS_STD_nnn` for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
 
   - id: CONTAINERAPPS-STD-048
     topic: resilience
@@ -610,7 +610,7 @@ requirements:
       - architecture/patterns/containers/containerapps-standard.md
       - architecture/runbooks/container-apps.md
       - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
-    gap: The module uses the Azure Monitor destination with a diagnostic setting for both categories, proven only by a mock plan test. The workspace owner decides whether Private Link applies. No policy checks it. No test run is named CONTAINERAPPS_STD_nnn_ for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
+    gap: The module uses the Azure Monitor destination with a diagnostic setting for both categories, proven only by a mock plan test. The workspace owner decides whether Private Link applies. No policy checks it. No test run is named `CONTAINERAPPS_STD_nnn` for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
 
   - id: CONTAINERAPPS-STD-028
     topic: monitoring
