@@ -40,6 +40,19 @@ checks:
   - requirement: PG-STD-010
     path: properties.backup.backupRetentionDays
     equals: 7
+  # PG-STD-012 to 014 repeat reads listed above. No run has recorded them under
+  # these IDs.
+  - requirement: PG-STD-012
+    read: /firewallRules
+    path: value
+    equals: []
+  - requirement: PG-STD-013
+    read: /configurations/ssl_min_protocol_version
+    path: properties.value
+    in: [TLSv1.2, TLSv1.3]
+  - requirement: PG-STD-014
+    path: properties.authConfig.passwordAuth
+    equals: Disabled
 notes:
   PG-STD-001: the firewall rule read here goes through the REST API. The CLI refuses to list rules on a server without public access, so run.sh step 6 cannot prove the list empty by that path
   PG-STD-004: the Microsoft Entra administrator name must be 63 characters or fewer. Observed in one run, not checked against Microsoft Learn. The kit refuses a longer name in step 1
@@ -52,3 +65,11 @@ not_checked:
   PG-STD-007: the kit makes no lock and does not test lock behaviour. The module leaves the lock off by default
   PG-STD-009: the support window for a major version changes with time, so a person compares the version with Microsoft's version policy
   PG-STD-011: Defender for open-source relational databases is a subscription plan, which the test does not change
+  PG-STD-015: the kit creates no storage alert rule, and no read is defined for one
+  PG-STD-016: the kit creates no availability alert rule, and no read is defined for one
+  PG-STD-017: the requirement needs a dated decision record, which a server read cannot show
+  PG-STD-018: the kit sets no custom maintenance window, and no read is defined for one
+  PG-STD-019: the kit rehearses no restore
+  PG-STD-020: the requirement needs a dated decision record, which a server read cannot show
+  PG-STD-021: the kit does not turn on storage autogrow, and no read is defined for it yet
+  PG-STD-022: the kit deploys no application, so there is no application connection to read
