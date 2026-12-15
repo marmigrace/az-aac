@@ -1,70 +1,298 @@
 document: architecture/standards/azure-monitor.md
 claims:
 - id: C1
+  claim: For regional resources a Storage or Event Hubs destination must be in the monitored resource's
+    region.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings
+  quote: For regional resources, the destination must be in the same region as the monitored resource
+    (applies to Storage accounts and Event Hubs).
+- id: C2
+  claim: Trusted Microsoft services must be allowed to bypass the firewall on Storage and Event Hubs destinations.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings
+  quote: When virtual networks are enabled, you must allow trusted Microsoft services to bypass the firewall
+    for Storage accounts and Event Hubs.
+- id: C3
+  claim: Premium storage accounts and DNS zone endpoints are not supported destinations.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings
+  quote: Azure DNS zone endpoints (preview) and any Premium storage accounts aren't supported as destinations.
+- id: C4
+  claim: Streaming to Event Hubs needs Manage, Send and Listen.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings
+  quote: Streaming to event hubs requires Manage, Send, and Listen permissions.
+- id: C5
+  claim: A resource can have up to five diagnostic settings.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings
+  quote: Each resource can have up to five diagnostic settings.
+- id: C6
+  claim: Resource logs are collected only through a diagnostic setting.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings
+  quote: Create a diagnostic setting to collect resource logs.
+- id: C7
+  claim: Delete a resource's diagnostic settings before it is deleted, renamed or moved.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings
+  quote: Delete any diagnostic settings for a resource if you delete or rename that resource, or if you
+    migrate it across resource groups or subscriptions.
+- id: C8
+  claim: The allLogs category group covers all categories.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings
+  quote: 'allLogs: All categories for the resource.'
+- id: C9
+  claim: Category group membership changes automatically.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings
+  quote: If the categories in the group are updated, your log collection is modified automatically.
+- id: C10
+  claim: Collect only the categories needed.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings
+  quote: Collect only the log categories that you need for each service.
+- id: C11
+  claim: Expected delay after creating a setting.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings
+  quote: data should start flowing to your selected destinations within 90 minutes.
+- id: C12
+  claim: Application Insights diagnostic settings cannot target the resource's own workspace.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings
+  quote: The destination can't be the same Log Analytics workspace that your Application Insights resource
+    is based on.
+- id: C13
+  claim: Resource-specific mode is recommended for new diagnostic settings.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/logs/resource-logs
+  quote: Specify resource-specific mode for any new diagnostic settings because this mode makes the data
+    easier to manage.
+- id: C14
+  claim: Resource logs can lose small amounts of data.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/logs/resource-logs
+  quote: Resource Logs aren't completely lossless.
+- id: C15
+  claim: Switching mode leaves old rows in AzureDiagnostics.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/logs/resource-logs
+  quote: data that was already collected remains in the AzureDiagnostics table until it's removed according
+    to your retention setting for the workspace.
+- id: C16
+  claim: Monitoring Contributor includes all Monitoring Reader rights.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/roles-permissions-security
+  quote: Monitoring Contributor is a superset of Monitoring Reader.
+- id: C17
+  claim: ListKeys should be granted at resource or resource group scope, not subscription scope, for users
+    who need only monitoring access.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/roles-permissions-security
+  quote: Grant ListKeys at resource or resource group scope, never at subscription scope for users who
+    need only monitoring access.
+- id: C18
+  claim: Alert rules are not replicated automatically.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/logs/workspace-replication
+  quote: Replication of alert rules across regions isn't done automatically as part of workspace replication,
+    but can be done by the user
+- id: C19
+  claim: Log search alert rules keep working after a switch unless the Alerts service or rules are unavailable.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/logs/workspace-replication
+  quote: Log search alert rules continue to work when you switch between regions unless the Alerts service
+    in the active region isn't working properly or the alert rules aren't available.
+- id: C20
+  claim: A Global action group is stored in at least two regions.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups
+  quote: The action group is persisted in at least two regions to ensure regional resiliency.
+- id: C21
+  claim: Service Health alerts need a Global action group.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups
+  quote: For Action groups to properly function in response to a Service Health Alert, the region of the
+    action group must be set to Global.
+- id: C22
+  claim: An alert rule can use up to five action groups.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups
+  quote: You can add up to five action groups to a single alert rule.
+- id: C23
+  claim: Email receivers must be verified within 30 minutes.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups
+  quote: Email addresses must be verified through a one-time passcode (OTP) within 30 minutes of saving
+    the action group.
+- id: C24
+  claim: The portal test checks an action group before production use.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups
+  quote: The tests provide a way to check that your action group works as expected before you enable it
+    in a production environment.
+- id: C25
+  claim: Fired alerts are kept for 30 days.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-overview
+  quote: Alerts are stored for 30 days and are deleted after the 30-day retention period.
+- id: C26
+  claim: Duplicate alert rules are not detected.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-overview
+  quote: There is no validation to check if there is another alert configured for the same conditions.
+- id: C27
+  claim: Log search alert query range is capped at two days.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-create-log-alert-rule
+  quote: The alert time range is limited to a maximum of two days.
+- id: C28
+  claim: A rule without a managed identity inherits the last editor's permissions.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-create-log-alert-rule
+  quote: If you don't use a managed identity, the alert rule will inherit the permissions of the last
+    user or service principal who edited it, based on their permissions at the time of that edit.
+- id: C29
+  claim: A managed identity is recommended for log search alert rules.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-create-log-alert-rule
+  quote: Use a managed identity to help you avoid a case where the rule doesn't work as expected because
+    the user who last edited the rule didn't have permissions for all the resources added to the scope
+    of the rule.
+- id: C30
+  claim: Suppression wins over adding action groups.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-processing-rules
+  quote: The suppression action has a higher priority over the Apply action groups action.
+- id: C31
+  claim: A suppression rule removes all action groups from affected alerts.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-processing-rules
+  quote: 'Suppression: This action removes all the action groups from the affected fired alerts.'
+- id: C32
+  claim: A processing rule takes up to 30 minutes to take effect.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-processing-rules
+  quote: After you create or update an alert processing rule, it can take up to 30 minutes for the rule
+    to take effect and start processing newly fired alerts.
+- id: C33
+  claim: Start with a single workspace.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/logs/workspace-design
+  quote: Your design should always start with a single workspace to reduce the complexity of managing
+    multiple workspaces and in querying data from them.
+- id: C34
+  claim: Most resources send only to a workspace in the same tenant.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/logs/workspace-design
+  quote: Most resources can only send monitoring data to a workspace in the same Microsoft Entra tenant.
+- id: C35
+  claim: Alerts are charged by signal type and number, frequency and notification type.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/cost-usage
+  quote: Alerts are charged based on the type and number of signals used by the alert rule, its frequency,
+    and the type of notification configured through an action group.
+- id: C36
+  claim: Platform logs to a workspace are charged on ingestion.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/cost-usage
+  quote: There's no direct charge when this data is sent to a Log Analytics workspace, but there's a charge
+    for the workspace data ingestion and collection.
+- id: C37
+  claim: Cross-region diagnostic settings have no transfer charge.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/cost-usage
+  quote: Data sent to a different region using diagnostic settings doesn't incur data transfer charges.
+- id: C38
+  claim: The Log Analytics agent can stop uploading at any time.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-migration
+  quote: After March 2, 2026, data upload from the Log Analytics agent can stop at any time without further
+    notice.
+- id: C39
+  claim: Classic Application Insights is retired.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/app/create-workspace-resource
+  quote: Classic Application Insights resources have been retired.
+- id: C40
+  claim: Disable local authentication after enabling Entra authentication.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/app/azure-ad-authentication
+  quote: After you enable Microsoft Entra authentication, disable local authentication.
+- id: C41
+  claim: Built-in policy name that blocks local authentication.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/app/azure-ad-authentication
+  quote: Application Insights components should block non-Azure Active Directory based ingestion
+- id: C42
+  claim: Senders need Monitoring Metrics Publisher at the resource scope.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/app/azure-ad-authentication
+  quote: add the Monitoring Metrics Publisher role to the expected identity, service principal, or Azure
+    user account by setting the target Application Insights resource as the role scope.
+- id: C43
+  claim: The page lists SDKs and features that do not support Entra authenticated ingestion.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/app/azure-ad-authentication
+  quote: The following Software Development Kits (SDKs) and features don't support use with Microsoft Entra
+    authenticated ingestion
+- id: C44
+  claim: Updating a diagnostic setting to stream to Event Hubs needs ListKey on the authorization rule.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings
+  quote: To update the diagnostic setting to include streaming, you must have the ListKey permission on
+    that Event Hubs authorization rule.
+- id: C45
+  claim: The Java 2.x SDK does not support Entra authentication.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/app/azure-ad-authentication
+  quote: Application Insights Java 2.x SDK. Microsoft Entra authentication is only available for Application
+    Insights Java Agent greater than or equal to 3.2.0.
+- id: C46
+  claim: The Azure Diagnostics extension is retired and no longer supported.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/agents/diagnostics-extension-overview
+  quote: was retired on March 31, 2026 and is no longer supported. Don't use new deployments of the extension.
+- id: C47
+  claim: The page names Azure Monitor Logs data export as the option for Event Hubs senders.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/agents/diagnostics-extension-overview
+  quote: Azure Monitor Logs data export capability
+- id: C48
+  claim: Support for the HTTP Data Collector API ended while ingestion continues.
+  url: https://learn.microsoft.com/en-us/previous-versions/azure/azure-monitor/logs/data-collector-api
+  quote: although ingestion continues to function.
+- id: C49
+  claim: The HTTP Data Collector API does not support Azure Monitor Private Link Scope.
+  url: https://learn.microsoft.com/en-us/previous-versions/azure/azure-monitor/logs/data-collector-api
+  quote: If your Log Analytics workspace uses AMPLS/private link, migrate to the DCR-based Log Ingestion API instead.
+- id: C50
+  claim: Microsoft Entra authentication is not available for GraalVM native applications.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/app/azure-ad-authentication
+  quote: Microsoft Entra ID authentication isn't available for GraalVM Native applications.
+- id: C51
+  claim: Microsoft says to disable local authentication after enabling Entra authentication, and that this affects API key access.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/app/azure-ad-authentication
+  quote: After you enable Microsoft Entra authentication, disable local authentication.
+- id: C52
   claim: The Log Analytics agent retired in August 2024.
   url: https://learn.microsoft.com/azure/azure-monitor/agents/azure-monitor-agent-migration
   quote: Log Analytics agent was retired on August 31, 2024
-- id: C2
+- id: C53
   claim: Legacy agent upload can stop without further notice after 2 March 2026.
   url: https://learn.microsoft.com/azure/azure-monitor/agents/azure-monitor-agent-migration
   quote: After March 2, 2026, data upload from the Log Analytics agent can stop at any time
-- id: C3
+- id: C54
   claim: The portal allows an action group test after creation or update.
   url: https://learn.microsoft.com/azure/azure-monitor/alerts/action-groups
   quote: When you create or update an action group in the Azure portal, you can test the action group.
-- id: C4
+- id: C55
   claim: A log search alert can evaluate the count of returned rows.
   url: https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-log-alert-rule
-  quote: "Table rows: You can use the number of returned rows to work with events"
-- id: C5
+  quote: 'Table rows: You can use the number of returned rows to work with events'
+- id: C56
   claim: An alert can invoke its configured action group.
   url: https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-overview
   quote: The alert initiates the associated action group and updates the state of the alert.
-- id: C6
-  claim: Configure diagnostic settings to collect resource logs.
-  url: https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings
-  quote: Create a diagnostic setting to collect resource logs.
-- id: C7
+- id: C57
   claim: Network-restricted storage and Event Hubs destinations need the trusted-services bypass.
   url: https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings
   quote: allow trusted Microsoft services to bypass the firewall for Storage accounts and Event Hubs
-- id: C8
+- id: C58
   claim: Ingestion is typically the largest Azure Monitor cost.
   url: https://learn.microsoft.com/azure/azure-monitor/fundamentals/cost-usage
   quote: Log data ingestion is the largest component of Azure Monitor charges for most customers.
-- id: C9
+- id: C59
   claim: Monitoring Reader and Monitoring Contributor differ in write access.
   url: https://learn.microsoft.com/azure/azure-monitor/fundamentals/roles-permissions-security
   quote: Monitoring Reader and Monitoring Contributor for read and write permissions, respectively
-- id: C10
+- id: C60
   claim: For Storage and Event Hubs, a diagnostic setting also needs ListKeys at the destination.
   url: https://learn.microsoft.com/azure/azure-monitor/fundamentals/roles-permissions-security
   quote: requires the ListKeys permission on the target resource
-- id: C11
+- id: C61
   claim: Resource-specific collection creates separate tables by log category.
   url: https://learn.microsoft.com/azure/azure-monitor/logs/resource-logs
   quote: individual tables in the selected workspace are created for each log category selected in the diagnostic setting
-- id: C12
+- id: C62
   claim: Many environments can use a single workspace.
   url: https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design
   quote: A single Log Analytics workspace might be sufficient for many environments
-- id: C13
+- id: C63
   claim: Workspace replication excludes earlier ingestion.
   url: https://learn.microsoft.com/azure/azure-monitor/logs/workspace-replication
   quote: Logs you ingest to the workspace before you enable workspace replication aren't copied over.
-- id: C14
+- id: C64
   claim: Auxiliary tables are excluded from workspace replication.
   url: https://learn.microsoft.com/azure/azure-monitor/logs/workspace-replication
   quote: doesn't replicate data in tables with the Auxiliary log plan
-- id: C15
-  claim: "The diagnostics extension retired in March 2026."
+- id: C65
+  claim: The diagnostics extension retired in March 2026.
   url: https://learn.microsoft.com/azure/azure-monitor/agents/diagnostics-extension-overview
-  quote: "Azure Diagnostics extension was retired on March 31, 2026"
-- id: C16
-  claim: "Support for the legacy collector API ended in September 2026."
+  quote: Azure Diagnostics extension was retired on March 31, 2026
+- id: C66
+  claim: Support for the legacy collector API ended in September 2026.
   url: https://learn.microsoft.com/azure/azure-monitor/logs/custom-logs-migrate
-  quote: "Support ended for the legacy Data Collector API September 14, 2026"
+  quote: Support ended for the legacy Data Collector API September 14, 2026
 unverified:
+- Nothing was deployed or tested in Azure by this change.
+- Quotes were read from the pages on 2026-12-12 with the Microsoft Learn fetch tool. The check script could not reach learn.microsoft.com from this session.
 - AZMON-STD-001 needs correction for network-restricted Storage and Event Hubs. Their trusted-services bypass requirement does not apply to every destination.
 - AZMON-STD-006 and 007 require evidence of each selected category reaching its intended table. The AKS audit result does not prove registry sign-in delivery.
 - For AZMON-STD-011, test missing and silent sources. A log search example does not prove alert delivery. For AZMON-STD-018, verify that senders have migrated.

@@ -46,8 +46,8 @@ For AI workloads also apply the [nine AI guardrails](all-resources/ai-profile.md
 | Hybrid connectivity (incl. ExpressRoute) | [13 musts, 2 shoulds](hybrid-connectivity.md) |
 | Edge traffic management | [14 musts, 1 should](edge-traffic-management.md) |
 | Regional traffic management | [14 musts, 2 shoulds](regional-traffic-management.md) |
-| Container Registry | [26 musts](container-registry.md) |
-| Kubernetes Service (AKS) | [11 musts](aks.md) |
+| Container Registry | [36 musts, 5 shoulds](container-registry.md) |
+| Kubernetes Service (AKS) | [27 musts, 10 shoulds](aks.md) |
 | Container Apps | [12 musts](container-apps.md) |
 | Container Instances | [16 musts, 1 should](container-instances.md) |
 | GitHub Container Registry | [16 musts, 1 should](github-container-registry.md) |
@@ -96,8 +96,8 @@ For AI workloads also apply the [nine AI guardrails](all-resources/ai-profile.md
 | Secrets and keys (Key Vault) | [19 musts](key-vault.md) |
 | Defender for Cloud | [14 musts, 1 should](defender-for-cloud.md) |
 | Entra External ID | [16 musts, 1 should](entra-external-id.md) |
-| Azure Monitor (incl. Application Insights) | [6 musts, 17 shoulds](azure-monitor.md) |
-| Log Analytics workspace | [13 musts, 15 shoulds](log-analytics.md) |
+| Azure Monitor (incl. Application Insights) | [7 musts, 21 shoulds](azure-monitor.md) |
+| Log Analytics workspace | [13 musts, 18 shoulds](log-analytics.md) |
 | Backup | [17 musts, 1 should](backup.md) |
 | Site Recovery | [14 musts, 2 shoulds](site-recovery.md) |
 | Network Watcher | [12 musts, 2 shoulds](network-watcher.md) |

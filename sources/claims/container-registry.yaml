@@ -1,94 +1,429 @@
 document: architecture/standards/container-registry.md
 claims:
 - id: C1
+  claim: Private endpoints need the Premium tier.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
+  quote: Private endpoints require the Premium service tier.
+- id: C2
+  claim: The admin account is one registry-wide credential set and is disabled by default.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
+  quote: The admin account is a single set of registry-wide credentials with full permissions and is disabled by default.
+- id: C3
+  claim: Anonymous pull applies to every repository and should be enabled only for deliberately public registries.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
+  quote: Anonymous pull applies to every repository in the registry and lets unauthenticated clients pull any image, so enable it only for registries that host deliberately public content.
+- id: C4
+  claim: Resource logs reach Azure Monitor through a diagnostic setting.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
+  quote: Create a diagnostic setting that routes registry resource logs and metrics to Azure Monitor so that authentication and repository activity is retained for detection and investigation.
+- id: C5
+  claim: The security page names the two audit tables.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
+  quote: Review the ContainerRegistryLoginEvents table to investigate authentication status, the identity used, and the source IP address of sign-in attempts.
+- id: C6
+  claim: The security page also names the repository events table.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
+  quote: Review the ContainerRegistryRepositoryEvents table to audit push, pull, untag, and delete operations against your repositories.
+- id: C7
+  claim: Microsoft advises a CanNotDelete or ReadOnly lock on the registry resource.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
+  quote: Add a CanNotDelete or ReadOnly lock to the registry resource so that a misconfiguration or accidental command can't delete the registry and its images.
+- id: C8
+  claim: Public network access should be disabled once private connectivity is in place.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
+  quote: After private connectivity is in place, set public network access to disabled so the registry is reachable only through its private endpoints.
+- id: C9
+  claim: Trusted-services bypass should be enabled only for services in use.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
+  quote: Enable it only for services you actually use, such as Azure Container Instances, Microsoft Defender for Cloud, or Machine Learning.
+- id: C10
+  claim: ACR-scoped tokens are required by disabling the authentication-as-ARM policy.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
+  quote: Disable the authentication-as-ARM policy so the registry rejects broadly scoped Azure Resource Manager tokens during az acr login and accepts only ACR-scoped tokens.
+- id: C11
+  claim: Customer-managed keys need Premium and must be set at creation.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
+  quote: Customer-managed keys require the Premium service tier and must be configured at registry creation.
+- id: C12
+  claim: Registry content is encrypted at rest by default.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
+  quote: Registry content is encrypted at rest by default.
+- id: C13
+  claim: Docker Content Trust is removed on 31 March 2028.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
+  quote: Docker Content Trust is deprecated and will be removed from Azure Container Registry on March 31, 2028.
+- id: C14
+  claim: Tags should record owner, environment and data classification.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
+  quote: Apply tags that record owner, environment, and data classification so that you can inventory, attribute, and prioritize registries during audits and investigations.
+- id: C15
+  claim: Defender for Containers scanning of registry images is advised.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
+  quote: Enable Microsoft Defender for Containers to scan images in the registry and surface vulnerability findings for remediation before the images are deployed.
+- id: C16
+  claim: The security page names ABAC repository conditions and the ABAC roles.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
+  quote: Enable Microsoft Entra attribute-based access control (ABAC) and add repository conditions to roles such as Container Registry Repository Reader and Container Registry Repository Writer so an identity can reach only named repositories.
+- id: C17
+  claim: Tags are key-value metadata on Azure resources. The four keys and the must are repository rules (GR-003).
+  url: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  quote: "Azure resource tags add metadata to your Azure resources through key-value pairs (tag name: tag value)."
+- id: C18
+  claim: The best practices page suggests Standard for most production applications and Premium for hyper-scale.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-best-practices
+  quote: Basic for getting started, Standard for most production applications, and Premium for hyper-scale performance and geo-replication
+- id: C19
+  claim: The reliability page recommends Premium for production.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-registry
+  quote: Use the Premium tier of Container Registry, which provides the most comprehensive reliability features.
+- id: C20
+  claim: The reliability page recommends a region with availability zones.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-registry
+  quote: Provision your Container Registry in a region that supports availability zones.
+- id: C21
+  claim: Geo-replication is not an independent recovery point.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-registry
+  quote: Geo-replication improves the availability of registry content, but it doesn't create an independent recovery point for deleted or corrupted artifacts.
+- id: C22
+  claim: Deployments should use unique tags.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-tag-version
+  quote: Use unique tags for deployments, especially in an environment that could scale on multiple nodes.
+- id: C23
+  claim: Deployed image tags should be locked.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-tag-version
+  quote: we recommend that you lock any deployed image tag, by setting its write-enabled attribute to false.
+- id: C24
+  claim: Soft delete and the retention policy cannot both be enabled.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-soft-delete-policy
+  quote: Azure Container Registry doesn't allow enabling both the retention policy and the soft delete policy.
+- id: C25
+  claim: Soft delete does not support geo-replicated registries.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-soft-delete-policy
+  quote: The soft delete policy doesn't support registries configured for geo-replication or artifact cache.
+- id: C26
+  claim: The introduction page says private endpoints are preview, while other pages do not.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-intro
+  quote: Security features of the Premium service tier include content trust for image tag signing, and private endpoints (preview) to restrict access to the registry.
+- id: C27
+  claim: Transfers use HTTPS and TLS is supported, but no minimum version is stated.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-intro
+  quote: Azure Container Registry transfers container images over HTTPS, and it supports TLS to help secure client connections.
+- id: C28
+  claim: Private endpoints are a Premium feature.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-endpoints
+  quote: This feature is available in the Premium container registry service tier (SKU), with a maximum of 200 private endpoints.
+- id: C29
+  claim: Azure DevOps managed agents do not support private endpoints.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-endpoints
+  quote: Private endpoints aren't currently supported with agents managed by Azure DevOps. You need to use a self-hosted agent with network line of sight to the private endpoint.
+- id: C30
+  claim: Clients must allow the registry endpoint and all data endpoints.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-endpoints
+  quote: clients must allow access to the registry REST endpoint and all data endpoints.
+- id: C31
+  claim: An imported image has at most 50 manifests.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-import-images
+  quote: The maximum number of manifests for an imported image is 50.
+- id: C32
+  claim: Import to or from a network-restricted registry needs the trusted-services bypass.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-import-images
+  quote: To import to or from a network-restricted Azure container registry, the restricted registry must allow access by trusted services to bypass the network.
+- id: C33
+  claim: Triggering an import needs the Data Importer and Data Reader role.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-import-images
+  quote: your identity must have permissions to trigger imports on the target registry (Container Registry Data Importer and Data Reader role).
+- id: C34
+  claim: A Managed HSM key store for a registry needs purge protection.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/tutorial-enable-customer-managed-keys
+  quote: Azure Container Registry requires purge protection for the Managed HSM.
+- id: C35
+  claim: The admin account is needed for some portal deployments.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-authentication
+  quote: the admin account is needed when you use the Azure portal to deploy a container image from a registry directly to Azure Container Instances or Azure Container Apps.
+- id: C36
+  claim: The admin account is meant for single-user testing.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-authentication
+  quote: The admin account is designed for a single user to access the registry, mainly for testing purposes.
+- id: C37
+  claim: Roles and their behaviour depend on the role assignment permissions mode.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-built-in-roles-overview
+  quote: "The applicable built-in roles and role behavior depend on the registry's Role assignment permissions mode"
+- id: C38
+  claim: The ABAC data roles do not grant catalog listing.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-built-in-roles-overview
+  quote: Doesn't grant repository catalog list permissions to list any repositories in the registry.
+- id: C39
+  claim: The Data Importer role triggers imports and reads imported content.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-built-in-roles-overview
+  quote: Grants control plane access to trigger image imports using az acr import, and data plane access to validate import success
+- id: C40
+  claim: All SKUs have zone redundancy by default in supported regions.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-skus
+  quote: all SKUs have zone redundancy enabled by default in supported regions.
+- id: C41
+  claim: Premium adds private link with private endpoints.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-skus
+  quote: private link with private endpoints to restrict access to the registry
+- id: C42
+  claim: A registry resource lock does not protect repository data.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-lock
+  quote: Locking a registry resource doesn't prevent you from creating, updating, or deleting data in repositories.
+- id: C43
+  claim: Tag and manifest attributes are managed separately.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-lock
+  quote: setting attribute deleteEnabled=false for the tag won't set the same for the corresponding manifest.
+- id: C44
+  claim: Legacy roles are not honoured in an ABAC-enabled registry.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-abac-repository-permissions
+  quote: the AcrPull, AcrPush, and AcrDelete roles aren't honored in an ABAC-enabled registry.
+- id: C45
+  claim: A role assigned without conditions covers every repository.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-abac-repository-permissions
+  quote: If you assign an ABAC-enabled role without ABAC conditions, the role assignment isn't scoped to repositories.
+- id: C46
+  claim: Switching mode invalidates credentials issued in the old mode.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-abac-repository-permissions
+  quote: a credential issued in RBAC-only mode is rejected with an authentication error (HTTP 401) after the switch
+- id: C47
+  claim: ACR Transfer does not support ABAC-mode registries.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-abac-repository-permissions
+  quote: ACR Transfer currently doesn't support registries that use RBAC Registry + ABAC Repository Permissions.
+- id: C48
+  claim: The catalog lister role takes no ABAC condition.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-abac-repository-permissions
+  quote: This separate role doesn't support ABAC conditions, so it always has permissions to list all repositories in a registry.
+- id: C49
+  claim: The trusted-services setting is on by default in a new registry.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/allow-access-trusted-services
+  quote: By default, the allow trusted services setting is enabled in a new Azure container registry.
+- id: C50
+  claim: The retention policy is a Premium preview feature.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-retention-policy
+  quote: A retention policy for untagged manifests is currently a preview feature of container registries with the Premium pricing plan.
+- id: C51
+  claim: Do not set the retention policy where systems pull by digest.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-retention-policy
+  quote: If you have systems that pull images by manifest digest (as opposed to image name), don't set a retention policy for untagged manifests.
+- id: C52
+  claim: The retention policy does not support OCI manifests.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-retention-policy
+  quote: Untagged manifests that use OCI media types like application/vnd.oci.image.manifest.v1+json or application/vnd.oci.image.index.v1+json aren't supported by the retention policy.
+- id: C53
+  claim: Docker Content Trust retires on 31 March 2028.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-content-trust-deprecation
+  quote: Azure Container Registry will retire Docker Content Trust (DCT) on March 31, 2028.
+- id: C54
+  claim: Registry-side scanning covers pushed, imported and recently pulled images.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/scan-images-defender
+  quote: Microsoft Defender for Cloud scans images that are pushed to a registry, imported into a registry, or any images pulled within the last 30 days.
+- id: C55
+  claim: Registry-side scanning needs the trusted-services setting on a network-restricted registry.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/scan-images-defender
+  quote: be sure to enable the network setting to allow trusted Microsoft services to access the registry.
+- id: C56
+  claim: The Defender for Cloud CLI scans in pipelines.
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-cli-overview
+  quote: orchestrates security scans in CI/CD pipelines and on developer terminals.
+- id: C57
+  claim: The CLI has exit codes for pipeline gating, with no failure behaviour stated.
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-cli-overview
+  quote: consistent output and exit codes that optimize pipeline gating and automation.
+- id: C58
+  claim: The documented break option is described as exiting non-zero if critical issues are found; no other threshold is documented on the page.
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-cli-syntax
+  quote: Exit with a non-zero code if critical issues are found
+- id: C59
+  claim: The CLI image scan uses Defender Vulnerability Management.
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-cli-syntax
+  quote: scan container images for vulnerabilities using Microsoft Defender Vulnerability Management (MDVM).
+- id: C60
+  claim: ABAC registries need the Repository Reader role instead of AcrPull for image pull permissions.
+  url: https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration
+  quote: ABAC-enabled ACR registries require the Container Registry Repository Reader role instead of the AcrPull role for granting image pull permissions.
+- id: C61
+  claim: Anonymous pull is disabled by default.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/anonymous-pull-access
+  quote: By default, anonymous pull is disabled in the registry.
+- id: C62
+  claim: The Azure DevOps sample sets break to false, so it does not fail the build on findings.
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/ci-cd-pipeline-scanning-with-defender-cli
+  quote: "break: false"
+- id: C63
+  claim: The GitHub sample continues on error, so it does not fail the build on a scan failure.
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/ci-cd-pipeline-scanning-with-defender-cli
+  quote: "continue-on-error: true"
+- id: C64
+  claim: The network troubleshooting page says Defender for Cloud cannot scan a network-restricted registry.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-troubleshoot-access
+  quote: Microsoft Defender for Cloud can't perform image vulnerability scanning in a registry that restricts access to private endpoints, selected subnets, or IP addresses.
+- id: C65
+  claim: The login events table may help diagnose a blocked connection attempt; the page does not say that refused requests are logged.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-troubleshoot-access
+  quote: Registry resource logs in the ContainerRegistryLoginEvents table may help diagnose an attempted connection that is blocked.
+- id: C66
+  claim: Docker Content Trust cannot be enabled on new registries or on registries that had not enabled it, from 31 May 2026.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-content-trust
+  quote: Starting May 31, 2026, Docker Content Trust cannot be enabled on new container registries or registries that haven't enabled it previously.
+- id: C67
+  claim: AcrPull in RBAC Registry Permissions mode allows pull and repository list.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-abac-repository-permissions
+  quote: an AcrPull role assignment (which allows pull and repository list permissions)
+- id: C68
+  claim: Container Apps managed identity pulls need the registry to allow ARM audience tokens.
+  url: https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull
+  quote: Your Azure Container Registry must allow ARM audience tokens for authentication in order to use managed identity to pull images.
+- id: C69
+  claim: Selected-network rules need the Premium tier.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
+  quote: Selected-network rules require the Premium service tier.
+- id: C70
+  claim: A registry lock affects only management operations such as deleting replications or the registry.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-lock
+  quote: Locking a registry only affects management operations such as adding or deleting replications, or deleting the registry itself.
+- id: C71
+  claim: Without geo-replication, data might be unavailable during a region outage.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-registry
+  quote: If you don't enable geo-replication, then your data might become unavailable during a region outage.
+- id: C72
+  claim: The control plane runs in the home region and is unavailable if that region is down.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-registry
+  quote: If the home region is unavailable, control plane operations are unavailable, and you might not be able to modify the registry's configuration.
+- id: C73
+  claim: Microsoft does not notify the customer when a region is down.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-registry
+  quote: Microsoft doesn't automatically notify you when a region is down.
+- id: C74
+  claim: Registry availability metrics can be monitored in Azure Monitor.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-registry
+  quote: You can also monitor registry availability metrics in Azure Monitor.
+- id: C75
+  claim: Container vulnerability assessment is available through Defender for Containers.
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-containers-va-acr
+  quote: Container vulnerability assessment is available through Defender for Containers and, for supported scenarios, Defender CSPM.
+- id: C76
+  claim: Registry vulnerability assessment requires registry access to be enabled.
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-containers-va-acr
+  quote: Registry vulnerability assessment requires Registry access to be enabled.
+- id: C77
+  claim: Customer-managed key encryption cannot be disabled once enabled on a registry.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/tutorial-customer-managed-keys
+  quote: You can't disable the encryption after you enable a customer-managed key on a registry.
+- id: C78
+  claim: Test compatibility in a nonproduction environment before enforcing ACR-scoped tokens, because some integrations rely on ARM-scoped credentials.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
+  quote: so test compatibility in a nonproduction environment before you enforce this setting.
+- id: C79
+  claim: The AKS attach-acr integration is not supported for ABAC-enabled registries.
+  url: https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration
+  quote: isn't supported for ABAC-enabled ACR registries
+- id: C80
+  claim: Service Health alerts can be set up to notify you of region problems.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-registry
+  quote: you can set up Service Health alerts to notify you of problems.
+- id: C81
+  claim: Registry tasks always run in the home region and do not run if it is unavailable.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-registry
+  quote: Tasks always run in the home region. If the home region is unavailable, the task doesn't run.
+- id: C82
+  claim: Each geo-replicated region is billed separately at Premium pricing.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-registry
+  quote: Each geo-replicated region is billed separately according to Premium tier pricing for the respective region.
+- id: C83
+  claim: The Data Importer role also reads images in all repositories in the registry.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-built-in-roles-overview
+  quote: It also grants permissions to read images in all repositories in the registry.
+- id: C84
+  claim: The Jenkins sample runs the scan command with no break option and no continue-on-error setting.
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/ci-cd-pipeline-scanning-with-defender-cli
+  quote: "sh './defender scan image ${IMAGE_NAME}'"
+- id: C85
   claim: Tags carry key-value metadata. The four required keys are a repository decision.
   url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
   quote: Azure resource tags add metadata to your Azure resources through key-value pairs
-- id: C2
+- id: C86
   claim: The registry administrator account is off by default.
   url: https://learn.microsoft.com/azure/container-registry/container-registry-authentication
   quote: Each container registry includes an admin user account, which is disabled by default.
-- id: C3
+- id: C87
   claim: Microsoft recommends placing a registry near the workloads that use it.
   url: https://learn.microsoft.com/azure/container-registry/container-registry-best-practices
   quote: Create your container registry in the same Azure region in which you deploy containers.
-- id: C4
+- id: C88
   claim: Image protection must account for both the tag and its manifest.
   url: https://learn.microsoft.com/azure/container-registry/container-registry-image-lock
   quote: The changeable attributes of tags and manifest are managed separately.
-- id: C5
+- id: C89
   claim: A registry resource lock protects management operations.
   url: https://learn.microsoft.com/azure/container-registry/container-registry-image-lock
   quote: Locking a registry only affects management operations
-- id: C6
+- id: C90
   claim: Microsoft recommends unique tags for releases.
   url: https://learn.microsoft.com/azure/container-registry/container-registry-image-tag-version
   quote: Use unique tags for deployments
-- id: C7
+- id: C91
   claim: An import can identify an exact image by digest.
   url: https://learn.microsoft.com/azure/container-registry/container-registry-import-images
   quote: identify an image by its manifest digest instead of by tag
-- id: C8
+- id: C92
   claim: A restricted registry used for import needs the trusted-services bypass.
   url: https://learn.microsoft.com/azure/container-registry/container-registry-import-images
   quote: the restricted registry must allow access by trusted services to bypass the network
-- id: C9
+- id: C93
   claim: Azure Container Registry stores container images and associated artefacts.
   url: https://learn.microsoft.com/azure/container-registry/container-registry-intro
   quote: store and manage your container images and related artifacts
-- id: C10
+- id: C94
   claim: ACR private connectivity uses Premium.
   url: https://learn.microsoft.com/azure/container-registry/container-registry-private-endpoints
   quote: This feature is available in the Premium container registry service tier
-- id: C11
+- id: C95
   claim: Dedicated data endpoints need an address for each replica.
   url: https://learn.microsoft.com/azure/container-registry/container-registry-private-endpoints
   quote: 1 private IP address per geo-replica for the data endpoint
-- id: C12
+- id: C96
   claim: Repository Reader grants pull access.
   url: https://learn.microsoft.com/azure/container-registry/container-registry-rbac-built-in-roles-overview
   quote: 'Container Registry Repository Reader Purpose: Grants data plane read-only access to pull images and artifacts'
-- id: C13
-  claim: Private Link restricts registry access through private endpoints.
-  url: https://learn.microsoft.com/azure/container-registry/container-registry-skus
-  quote: private link with private endpoints to restrict access to the registry
-- id: C14
-  claim: Geo-replication and artifact cache are incompatible with soft delete.
-  url: https://learn.microsoft.com/azure/container-registry/container-registry-soft-delete-policy
-  quote: The soft delete policy doesn't support registries configured for geo-replication or artifact cache.
-- id: C15
+- id: C97
   claim: Soft delete and the retention policy cannot both be enabled.
   url: https://learn.microsoft.com/azure/container-registry/container-registry-soft-delete-policy
   quote: doesn't allow enabling both the retention policy and the soft delete policy
-- id: C16
+- id: C98
   claim: Microsoft recommends closing the public path after private access is established.
   url: https://learn.microsoft.com/azure/container-registry/secure-container-registry
   quote: After private connectivity is in place, set public network access to disabled
-- id: C17
+- id: C99
   claim: Microsoft recommends sending registry logs to a workspace.
   url: https://learn.microsoft.com/azure/container-registry/secure-container-registry
   quote: Send registry resource logs to a Log Analytics workspace
-- id: C18
+- id: C100
   claim: The service encrypts stored content by default.
   url: https://learn.microsoft.com/azure/container-registry/tutorial-customer-managed-keys
   quote: Azure automatically encrypts the registry content at rest
-- id: C19
+- id: C101
   claim: Choose customer-managed encryption during registry creation.
   url: https://learn.microsoft.com/azure/container-registry/tutorial-customer-managed-keys
   quote: enable a customer-managed key only while creating a registry
-- id: C20
+- id: C102
   claim: The CLI supports security scans in build pipelines.
   url: https://learn.microsoft.com/azure/defender-for-cloud/defender-cli-overview
   quote: orchestrates security scans in CI/CD pipelines
-- id: C21
+- id: C103
   claim: Container image analysis is an example of an engine the CLI can invoke.
   url: https://learn.microsoft.com/azure/defender-for-cloud/defender-cli-overview
   quote: container image analysis and more as they become available
-- id: C22
+- id: C104
   claim: In a supported region, new registries use zone redundancy automatically.
   url: https://learn.microsoft.com/azure/reliability/reliability-container-registry
   quote: When you create a registry in a supported region, it's automatically zone-redundant.
 unverified:
+- Nothing was deployed or tested in Azure.
+- The pages read show no scan by image digest (ACR-STD-011); this absence is not backed by a claim row.
+- The Defender for Containers plan at subscription level (ACR-STD-022) rests on C75 and C76, which do not use the words 'subscription level'. The plan scope is not separately verified.
+- That a team without alerts first learns of an outage from failed builds (ACR-STD-023) is our inference.
+- C17 repeats the quote already used in sources/claims/service-bus.yaml for the same page. It was not reopened in this pass; check_claims.py must confirm it.
+- The sentence "may help diagnose an attempted connection that is blocked" is on the network troubleshooting page (C65). It says "may help" only; it does not show that requests refused by network rules are logged.
+- Whether the Azure provider default for a new registry is ABAC mode, the minimum TLS version for cloud ACR, the exit code of the Defender for Cloud CLI on scanner failure, and how network_rule_bypass_option None maps to the trusted-services setting are not verified.
 - ACR-STD-006 remains unproved. The 12 December 2026 registry kit recorded no ContainerRegistryLoginEvents row. A denied network request does not establish an authentication event.
 - Check trusted-service bypass and permissions before relying on registry import for ACR-REQ-015. Compare the resulting digest and verify both lock attributes independently for ACR-REQ-010.
 - Confirm the TLS floor, the selected scan threshold and exit behaviour, delivery of repository event logs and recovery of deleted content. The sources do not verify this implementation.
