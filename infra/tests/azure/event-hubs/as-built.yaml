@@ -52,8 +52,8 @@ not_checked:
   EH-STD-006: the test deploys no log destination, pattern step 6 proves it
   EH-STD-010: alerts are pattern step 7, the test deploys none
   EH-STD-011: a plan-time control, proved by the policy step on the real plan
-  EH-STD-012: the module opens no public path, so the test deploys none
-  EH-STD-013: the module opens no public path, so the test deploys none
+  EH-STD-012: the module opens no public path and the test applies no network rules. The read of /networkRuleSets/default covers only publicNetworkAccess and trustedServiceAccessEnabled, not defaultAction
+  EH-STD-013: the module opens no public path and the test applies no network rules. The read of /networkRuleSets/default does not read IP or virtual network rules
   EH-STD-014: no check written for the DNS zone group, the virtual network link or name resolution
   EH-STD-015: the test deploys no role assignments, pattern step 5 is manual
   EH-STD-016: the test deploys no log destination, pattern step 6 is manual

@@ -1438,11 +1438,11 @@ BUILT = {
     (AKS, lambda d: d["tags"].pop("owner"), "AKS-STD-008"),
     (AKS, lambda d: [p.update(enableNodePublicIP=True) for p in d["properties"]["agentPoolProfiles"]], "AKS-STD-009"),
     (PG, lambda d: d[""]["properties"]["network"].update(publicNetworkAccess="Enabled"), "PG-STD-001"),
-    (PG, lambda d: d["/firewallRules"]["value"].append({"name": "rule"}), ["PG-STD-001", "PG-STD-012"]),
+    (PG, lambda d: d["/firewallRules"]["value"].append({"name": "rule"}), "PG-STD-001"),
     (PG, lambda d: d["/privateEndpointConnections"]["value"].clear(), "PG-STD-002"),
     (PG, lambda d: d["/configurations/require_secure_transport"]["properties"].update(value="off"), "PG-STD-003"),
-    (PG, lambda d: d["/configurations/ssl_min_protocol_version"]["properties"].update(value="TLSv1.1"), ["PG-STD-003", "PG-STD-013"]),
-    (PG, lambda d: d[""]["properties"]["authConfig"].update(passwordAuth="Enabled"), ["PG-STD-004", "PG-STD-014"]),
+    (PG, lambda d: d["/configurations/ssl_min_protocol_version"]["properties"].update(value="TLSv1.1"), "PG-STD-003"),
+    (PG, lambda d: d[""]["properties"]["authConfig"].update(passwordAuth="Enabled"), "PG-STD-004"),
     (PG, lambda d: d[""]["tags"].pop("owner"), "PG-STD-008"),
     (PG, lambda d: d[""]["properties"]["backup"].update(backupRetentionDays=35), "PG-STD-010"),
     (MI, lambda d: d[""]["tags"].pop("owner"), "MI-STD-019"),
@@ -1462,8 +1462,7 @@ def test_as_built_passes_the_baseline_and_fails_a_change(service, change, requir
 
     assert failed() == []
     change(built)
-    # PG-STD-012 to 014 repeat the reads under PG-STD-001, 003 and 004, so those changes fail both.
-    assert failed() == ([requirement] if isinstance(requirement, str) else requirement)
+    assert failed() == [requirement]
 
 
 # ---------------------------------------------------------------- setup-groups.sh

@@ -67,7 +67,7 @@ not_checked:
   PG-STD-011: Defender for open-source relational databases is a subscription plan, which the test does not change
   PG-STD-015: the kit creates no storage alert rule, and no read is defined for one
   PG-STD-016: the kit creates no availability alert rule, and no read is defined for one
-  PG-STD-017: the requirement needs a dated decision record, which a server read cannot show
+  PG-STD-017: the dated decision record is not read, and no read is defined for backup.geoRedundantBackup
   PG-STD-018: the kit sets no custom maintenance window, and no read is defined for one
   PG-STD-019: the kit rehearses no restore
   PG-STD-020: the requirement needs a dated decision record, which a server read cannot show

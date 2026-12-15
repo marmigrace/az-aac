@@ -74,8 +74,10 @@ Record each result, or why the check does not apply.
 | --- | --- | --- |
 | EH-STD-012 | An approved GR-001 exception opens a public path | Network owner: the network rules default action is `Deny`. |
 | EH-STD-013 | An approved GR-001 exception opens a public path | Network owner: the rule set lists at least one IP or virtual network rule. |
+| EH-STD-014 | Always | Network owner: a private DNS zone for Event Hubs, such as `privatelink.servicebus.windows.net`, is linked to the client virtual network, the endpoint has a DNS zone group, and the namespace name resolves to the private endpoint address from a client. |
 | EH-STD-015 | Always | Identity and security owner: clients hold only Data Sender or Data Receiver, at event hub or consumer group scope. Applications do not hold Data Owner. |
 | EH-STD-016 | Premium or Dedicated | Monitoring owner: the diagnostic setting includes `RuntimeAuditLogs`. |
+| EH-STD-017 | Always | Platform owner: the private endpoint holds a non-blank value for each of the four tag keys. |
 | EH-STD-018 | Always | Monitoring owner: a metric alert on `ThrottledRequests` uses your threshold and notifies an action group. |
 | EH-STD-019 | Premium or Dedicated | Monitoring owner: a log alert fires when no `ConsumerLag` record arrives within your window. Record any consumer group that is idle by design. |
 | EH-STD-020 | Standard | Monitoring owner: a dated record names the lag check that compensates, and its owner. |
