@@ -180,6 +180,71 @@ run "SQL_STD_012_cost_and_ownership" {
   }
 }
 
+# Requirements added for traceability. Each run reads the planned resource.
+
+run "SQL_STD_014_private_endpoint_and_proxy_policy" {
+  command = plan
+  assert {
+    condition     = azurerm_private_endpoint.this.private_service_connection[0].private_connection_resource_id == azurerm_mssql_server.this.id && one(azurerm_private_endpoint.this.private_service_connection[0].subresource_names) == "sqlServer"
+    error_message = "SQL-STD-014: a private endpoint must connect to the logical server."
+  }
+  assert {
+    condition     = azurerm_private_endpoint.this.subnet_id == var.private_endpoint_subnet_id
+    error_message = "SQL-STD-014: the private endpoint must use the subnet supplied."
+  }
+  assert {
+    condition     = azurerm_mssql_server.this.connection_policy == "Proxy"
+    error_message = "SQL-STD-014: the connection policy must be Proxy or Redirect, not Default."
+  }
+}
+
+run "SQL_STD_015_private_dns_zone_group" {
+  command = plan
+  assert {
+    condition     = length(azurerm_private_endpoint.this.private_dns_zone_group) == 1 && contains(azurerm_private_endpoint.this.private_dns_zone_group[0].private_dns_zone_ids, var.private_dns_zone_id)
+    error_message = "SQL-STD-015: the private endpoint must register in the private DNS zone supplied."
+  }
+}
+
+run "SQL_STD_018_database_diagnostic_setting" {
+  command = plan
+  assert {
+    condition     = azurerm_monitor_diagnostic_setting.database.target_resource_id == azurerm_mssql_database.this.id && azurerm_monitor_diagnostic_setting.database.log_analytics_workspace_id == var.log_analytics_workspace_id
+    error_message = "SQL-STD-018: the database needs a diagnostic setting that sends to the workspace supplied."
+  }
+  assert {
+    condition     = toset([for log in azurerm_monitor_diagnostic_setting.database.enabled_log : log.category]) == toset(["Errors", "Deadlocks", "Timeouts"]) && one(azurerm_monitor_diagnostic_setting.database.enabled_metric).category == "Basic"
+    error_message = "SQL-STD-018: send the Errors, Deadlocks and Timeouts logs and the Basic metrics."
+  }
+}
+
+run "SQL_STD_025_zone_redundant_backup_storage" {
+  command = plan
+  assert {
+    condition     = contains(["Zone", "GeoZone"], azurerm_mssql_database.this.storage_account_type)
+    error_message = "SQL-STD-025: backup storage redundancy must be Zone or GeoZone."
+  }
+  assert {
+    condition     = azurerm_mssql_database.this.zone_redundant
+    error_message = "SQL-STD-025: the database must be zone redundant."
+  }
+}
+
+run "SQL_STD_026_retention_and_redundancy_follow_targets" {
+  command = plan
+  variables {
+    backup_retention_days = 21
+  }
+  assert {
+    condition     = azurerm_mssql_database.this.short_term_retention_policy[0].retention_days == 21
+    error_message = "SQL-STD-026: point-in-time retention must follow the recorded target."
+  }
+  assert {
+    condition     = azurerm_mssql_database.this.storage_account_type == "Zone"
+    error_message = "SQL-STD-026: backup storage redundancy must be set, not left at the default."
+  }
+}
+
 run "SQL_STD_001_bad_server_name" {
   command = plan
   variables { server_name = "bad.server" }
