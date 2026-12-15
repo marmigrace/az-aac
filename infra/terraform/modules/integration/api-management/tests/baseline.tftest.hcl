@@ -107,6 +107,22 @@ run "APIM_STD_012_restrict_management" {
   }
 }
 
+run "APIM_STD_048_portal_requires_sign_in" {
+  command = plan
+  assert {
+    condition     = azurerm_api_management.this.sign_in[0].enabled
+    error_message = "Redirect anonymous developer portal users to sign in."
+  }
+}
+
+run "APIM_STD_049_portal_sign_up_off" {
+  command = plan
+  assert {
+    condition     = !azurerm_api_management.this.sign_up[0].enabled
+    error_message = "Turn off open sign-up to the developer portal."
+  }
+}
+
 run "APIM_STD_001_name_upper_boundary" {
   command = plan
   variables { name = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
