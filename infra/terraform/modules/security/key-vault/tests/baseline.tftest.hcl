@@ -69,6 +69,18 @@ run "KV_STD_002_private_endpoint_with_private_dns" {
   }
 }
 
+run "KV_STD_012_private_endpoint_in_supplied_subnet" {
+  command = apply
+  assert {
+    condition     = length(module.vault.private_endpoints) == 1
+    error_message = "KV-STD-012: expected exactly one private endpoint."
+  }
+  assert {
+    condition     = alltrue([for pe in values(module.vault.private_endpoints) : pe.subnet_id == var.private_endpoint_subnet_id])
+    error_message = "KV-STD-012: the private endpoint must sit in the subnet supplied."
+  }
+}
+
 run "KV_STD_007_private_endpoint_tagged" {
   command = apply
   assert {

@@ -406,6 +406,7 @@ Inherited with no further note: KV-STD-002, KV-STD-004.
 | --- | --- | --- |
 | KV-STD-001 | Inherited | You do it (step 1 and [Run it](#run-it)). The module creates one vault and cannot decide how vaults are divided. |
 | KV-STD-003 | Inherited | The module defaults the bypass to off. Keep it off unless an approved exception names a listed Azure service that needs it. |
+| KV-STD-012 | Inherited | The module takes a subnet and a private DNS zone as required inputs and creates one private endpoint with a DNS zone group, tested with mock providers. Nothing tests the connection state or the name lookup after apply. Check both ([runbook](../../runbooks/key-vault.md#vault-settings-check)). |
 | KV-STD-005 | Inherited | Keep purge protection enabled. The policy has no test vault exception. |
 | KV-STD-006 | Inherited | You do it (steps 3 and 6). The vault module creates no diagnostic setting by default and no alerts. |
 | KV-STD-007 | Inherited | The module rejects blank required tags and passes them to the vault and private endpoint. |

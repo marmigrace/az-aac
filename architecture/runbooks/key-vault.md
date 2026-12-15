@@ -158,7 +158,7 @@ Do this at each access review and after a vault recovery.
 
 2. Compare the response with the vault record. The private baseline requires
    public access `Disabled`, an `Approved` connection to the intended private
-   endpoint, bypass `None`, RBAC and purge protection enabled, and the agreed
+   endpoint (KV-STD-012), bypass `None`, RBAC and purge protection enabled, and the agreed
    retention period (KV-STD-002, KV-STD-003, KV-STD-004, KV-STD-005 and KV-STD-009). A trusted
    service can bypass the firewall even with public access disabled.
    Check any deviation against the specific approved exception. Stop on an
@@ -173,7 +173,7 @@ Do this at each access review and after a vault recovery.
    Confirm the lock ID belongs to the intended vault and its level is
    `CanNotDelete`. Restore a missing lock through the reviewed plan.
 4. From each client network, resolve the vault hostname and compare the
-   address with the intended private endpoint. Read a dummy secret with the
+   address with the intended private endpoint (KV-STD-012). Read a dummy secret with the
    authorised consumer identity, recording only its version ID. Repeat with
    an identity that lacks the data role on the same path. Confirm the vault
    refuses that identity for lack of permission. A DNS failure or timeout
