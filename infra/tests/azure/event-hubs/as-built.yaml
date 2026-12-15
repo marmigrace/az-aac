@@ -18,6 +18,12 @@ checks:
     any:
       path: properties.privateLinkServiceConnectionState.status
       equals: Approved
+  - requirement: EH-STD-002
+    read: /privateEndpointConnections
+    path: value
+    private_dns:
+      zone: "{group}/providers/Microsoft.Network/privateDnsZones/privatelink.servicebus.windows.net"
+      records: ["{name}"]
   - requirement: EH-STD-003
     read: /networkRuleSets/default
     path: properties.trustedServiceAccessEnabled
@@ -46,7 +52,7 @@ checks:
           starts_with: "{resource}/providers/Microsoft.Authorization/locks/"
 notes:
   EH-STD-001: public access is off on the namespace and its rule set, the default action is not read back because it has no effect then
-  EH-STD-002: approved connection only, DNS resolution is not read back
+  EH-STD-002: approved connection, and the private DNS record set read back and compared with the endpoint address. Resolution from a client is not tested
   EH-STD-007: namespace tags only, private endpoint tags are proved at plan time
 not_checked:
   EH-STD-006: the test deploys no log destination, pattern step 6 proves it
