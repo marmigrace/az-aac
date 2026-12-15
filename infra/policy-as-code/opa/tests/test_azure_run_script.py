@@ -385,6 +385,11 @@ if sub == "plan":
 if sub == "show":
     if a[-1] == "-json":
         mine = [{"mode": "managed", "type": TYPES[0][0], "values": {"id": "id:" + MADE[0]}}] if owned() and MADE[0] in st["res"] else []
+        if service == "log-analytics-workspace" and mine:
+            mismatch = os.environ.get("SC_LAW_MISMATCH", "")
+            mine += [{"mode": "managed", "type": "azapi_resource", "name": "lock", "values": {"parent_id": "id:other" if mismatch == "lock" else "id:law"}},
+                     {"mode": "managed", "type": "azapi_resource_action", "name": "shared_keys", "values": {"resource_id": "id:other" if mismatch == "keys" else "id:law"}}]
+            mine[0]["name"] = "this"
         print(json.dumps({"values": {"root_module": {"child_modules": [{"resources": mine}]}}})); sys.exit(0)
     kind = open(a[-1]).read()
     action = ["delete"] if kind == "destroy" else ["create"]
@@ -1410,6 +1415,28 @@ def test_the_workspace_delete_goes_through_az_rest_so_the_azure_error_code_is_ke
     deletes = [c for c in calls(kit) if c.startswith("az rest --method delete")]
     assert len(deletes) == 1 and "id:law?api-version=" in deletes[0]
     assert not any(c.startswith("az resource delete --ids id:law") for c in calls(kit))
+
+
+def test_a_lock_whose_real_parent_is_not_the_workspace_fails_the_run_and_still_tears_down(kit):
+    kit.env["SC_LAW_MISMATCH"] = "lock"
+    done = run(kit, LAW)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 5 as-built: FAIL - the lock or the workspace keys are not tied to the workspace that was made." in done.stdout
+    assert state(kit)["group"] is False
+
+
+def test_keys_for_another_resource_fail_the_run_and_still_tear_down(kit):
+    kit.env["SC_LAW_MISMATCH"] = "keys"
+    done = run(kit, LAW)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 5 as-built: FAIL - the lock or the workspace keys are not tied to the workspace that was made." in done.stdout
+    assert state(kit)["group"] is False
+
+
+def test_a_lock_and_keys_tied_to_the_workspace_pass_step_5(kit):
+    done = run(kit, LAW)
+    assert "STEP 5 as-built: PASS" in done.stdout, done.stdout + done.stderr
+    assert any(c.startswith("terraform show -json") or " show -json" in c for c in calls(kit))
 
 
 def test_a_workspace_delete_that_the_lock_does_not_refuse_is_a_finding(kit):

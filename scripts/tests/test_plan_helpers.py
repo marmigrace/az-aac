@@ -166,6 +166,7 @@ def keys_unknown(**over):
 
 
 REFUSED = [
+    ("shared_keys id flagged known", keys_unknown(id=False)),
     ("lock parent absent and not unknown", edit_unknown(LOCK, {"id": True, "body": {"properties": {}}})),
     ("lock parent absent and flagged known", edit_unknown(LOCK, {"id": True, "parent_id": False})),
     ("shared_keys resource from another reference", keys_ref(["var.resource_id"])),
@@ -325,5 +326,21 @@ def test_primary_address_must_end_in_the_exact_resource_name():
     s["drift_address"] = MODULE + "other_azapi_resource.this"
     s["targets"][s["drift_address"]] = s["targets"].pop(WS)
     with pytest.raises(ValueError) as error:
-        g.create_allowances("create", document(), s)
+        g.primary_prefix(s)
     assert str(error.value) == "unverified scope"
+    assert g.primary_prefix(scope()) == MODULE
+
+
+def test_evaluator_refuses_a_helper_address_of_another_type(tmp_path, monkeypatch):
+    plan, s = document(), scope()
+    plan["resource_changes"][2]["type"] = "azurerm_x"
+    snapshot = tmp_path / "plan.json"
+    snapshot.write_bytes(g.canonical(plan))
+    monkeypatch.setattr(plan_targets, "policy_contract", lambda service, targets: (tmp_path, [], {"identities": [WS]}, []))
+    monkeypatch.setattr(plan_targets, "_opa", lambda *a: None)
+    monkeypatch.setattr(plan_targets, "_checkov", lambda *a: [])
+    helpers, derived_by_address = g.create_allowances("create", document(), s)
+    with pytest.raises(ValueError) as error:
+        plan_targets.evaluate(s["service"], plan, snapshot, s["targets"], "checkov", helpers=helpers,
+                              derived_by_address=derived_by_address)
+    assert str(error.value) == "target policy evaluation failed"
