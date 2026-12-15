@@ -48,7 +48,7 @@ module_of(resource) := object.get(resource, "module_address", "")
 # The configuration entry of a planned resource: its module's calls, then itself.
 configured(resource) := entry if {
 	calls := [name |
-		some part in regex.find_all_string_submatch_n(`module\.([A-Za-z0-9_-]+)`, module_of(resource), -1)
+		some part in regex.find_all_string_submatch_n(`module\.([^.\[]+)`, module_of(resource), -1)
 		name := part[1]
 	]
 	path := [step | some name in calls; some step in ["module_calls", name, "module"]]

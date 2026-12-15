@@ -130,3 +130,33 @@ test_eh_std_009_create_plan_read_only_lock_is_denied if {
 	plan := object.union(create_plan(own_references), {"resource_changes": [create_ns, read_only]})
 	count(eh_009(plan)) == 1
 }
+
+test_eh_std_009_create_plan_without_configuration_is_denied if {
+	plan := object.remove(create_plan(own_references), ["configuration"])
+	count(eh_009(plan)) == 1
+}
+
+test_eh_std_009_create_plan_lock_in_other_module_is_denied if {
+	other := object.union(create_lock, {"module_address": "module.a", "address": "module.a.azurerm_management_lock.this[0]"})
+	plan := object.union(create_plan(own_references), {"resource_changes": [create_ns, other]})
+	count(eh_009(plan)) == 1
+}
+
+test_eh_std_009_create_plan_indexed_and_non_ascii_modules if {
+	ns := object.union(create_ns, {"address": "module.é[0].azurerm_eventhub_namespace.this[0]", "module_address": "module.é[0]"})
+	lock := object.union(create_lock, {"address": "module.é[0].azurerm_management_lock.this[0]", "module_address": "module.é[0]"})
+	plan := {
+		"resource_changes": [ns, lock],
+		"configuration": {"root_module": {"module_calls": {"é": call({"resources": [{
+			"address": "azurerm_management_lock.this",
+			"expressions": {"scope": {"references": own_references}},
+		}]})}}},
+	}
+	count(eh_009(plan)) == 0
+}
+
+test_eh_std_009_create_plan_second_unlocked_namespace_is_denied if {
+	ns2 := object.union(create_ns, {"address": "module.a.module.b.azurerm_eventhub_namespace.second[0]"})
+	plan := object.union(create_plan(own_references), {"resource_changes": [create_ns, ns2, create_lock]})
+	count(eh_009(plan)) == 1
+}
