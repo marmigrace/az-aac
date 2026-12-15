@@ -19,7 +19,10 @@ SVC_TF_SOURCE=environments/reference-landing-zone
 SVC_MODULE=networking/virtual-network
 # Terraform loads these local module sources even with the optional paths off.
 SVC_EXTRA_MODULES="networking/firewall-policy networking/azure-firewall networking/route-table networking/network-security-group networking/private-dns-zone networking/private-endpoint"
-SVC_PLAN_TYPES="azapi_resource:Microsoft.Network/virtualNetworks azapi_resource:Microsoft.Network/virtualNetworks/subnets azurerm_virtual_network_peering"
+HUB_SPOKE_VNET_TYPE="azapi_resource:Microsoft.Network/virtualNetworks"
+HUB_SPOKE_SUBNET_TYPE="azapi_resource:Microsoft.Network/virtualNetworks/subnets"
+HUB_SPOKE_PEERING_TYPE="azurerm_virtual_network_peering"
+SVC_PLAN_TYPES="$HUB_SPOKE_VNET_TYPE $HUB_SPOKE_SUBNET_TYPE $HUB_SPOKE_PEERING_TYPE"
 SVC_OUTPUTS="hub_id hub_subnet_ids spoke_ids spoke_subnet_ids hub_to_spoke_peering_ids spoke_to_hub_peering_ids"
 # Teardown: the resource under test, then what else the kit may find in the group.
 SVC_PRIMARY_TYPE=Microsoft.Network/virtualNetworks
@@ -70,9 +73,9 @@ svc_overlay() {
   IFS=$'\t' read -r -a fields <<<"$names"
   HUB_NAME=${fields[1]}
   SPOKE_NAMES=("${fields[@]:2}")
-  SVC_PLAN_TYPES="azapi_resource:Microsoft.Network/virtualNetworks azurerm_virtual_network_peering"
+  SVC_PLAN_TYPES="$HUB_SPOKE_VNET_TYPE $HUB_SPOKE_PEERING_TYPE"
   if ((fields[0] > 0)); then
-    SVC_PLAN_TYPES+=" azapi_resource:Microsoft.Network/virtualNetworks/subnets"
+    SVC_PLAN_TYPES+=" $HUB_SPOKE_SUBNET_TYPE"
   fi
   HUB_SPOKE_FILE=$file
 }
@@ -87,16 +90,18 @@ fi
 
 # Compare the add-only inventory to the overlay before running policy checks.
 svc_check_overlay_plan() {
-  jq -es --slurpfile inputs "$HUB_SPOKE_FILE" '
+  jq -es --slurpfile inputs "$HUB_SPOKE_FILE" \
+    --arg vnet "$HUB_SPOKE_VNET_TYPE" --arg subnet "$HUB_SPOKE_SUBNET_TYPE" \
+    --arg peering "$HUB_SPOKE_PEERING_TYPE" '
     select(length == 1 and ($inputs | length) == 1) | .[0]
     | $inputs[0] as $v
     | ([$v.hub, $v.spokes[]]) as $nets
-    | ([$nets[] | ["azapi_resource:Microsoft.Network/virtualNetworks", .name]] +
-       [$nets[] | .subnets[]? | ["azapi_resource:Microsoft.Network/virtualNetworks/subnets", .name]] +
-       [$v.spokes[] | ["azurerm_virtual_network_peering", "peer-\($v.hub.name)-to-\(.name)"],
-                       ["azurerm_virtual_network_peering", "peer-\(.name)-to-\($v.hub.name)"]]) as $expected
+    | ([$nets[] | [$vnet, .name]] +
+       [$nets[] | .subnets[]? | [$subnet, .name]] +
+       [$v.spokes[] | [$peering, "peer-\($v.hub.name)-to-\(.name)"],
+                       [$peering, "peer-\(.name)-to-\($v.hub.name)"]]) as $expected
     | (.resource_changes | type == "array")
-      and all(.resource_changes[]; (.type == "azapi_resource" or .type == "azurerm_virtual_network_peering")
+      and all(.resource_changes[]; (.type == "azapi_resource" or .type == $peering)
           and .mode == "managed" and .change.actions == ["create"])
       and ([.resource_changes[] | [if .type == "azapi_resource" then "azapi_resource:" + (.change.after.type | split("@")[0])
                                    else .type end, .change.after.name]] | sort) == ($expected | sort)
