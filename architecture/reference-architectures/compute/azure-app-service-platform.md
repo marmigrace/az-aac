@@ -118,13 +118,15 @@ Owners still need to agree the criteria and decision authority.
 
 ## Platform architecture and decisions
 
-Logical view, guidance, version 0.1, reviewed 2026-12-12, owner unassigned.
+Logical view, guidance, version 0.1, reviewed 2026-12-15, owner unassigned.
 This logical view separates inbound client and deployment access from outbound application traffic. The private endpoints and integration subnet are distinct. The managed App Service app is outside the customer subnet.
 Editable source: [app-service-platform-logical.mmd](../../diagrams/app-service-platform-logical.mmd).
 Solid arrows are required in this view. Dashed arrows are optional.
 
 ```mermaid
 flowchart LR
+  accTitle: Azure App Service logical architecture
+  accDescr: Clients and release agents use a private endpoint for app and SCM. Responses return there. The app uses virtual network integration.
   client["External: application client"]
   release["External: release agent"]
   subgraph vnet["Customer virtual network"]
@@ -136,9 +138,12 @@ flowchart LR
   deps["External: data and secret services"]
   registry["Optional: container registry"]
   monitor["External: Azure Monitor"]
-  client -->|"HTTPS to app"| pe
-  release -->|"HTTPS to SCM"| pe
+  client -->|"HTTPS request to app"| pe
+  release -->|"HTTPS deploy request to SCM"| pe
   pe -->|"Private Link"| app
+  app -->|"App or SCM response"| pe
+  pe -->|"App response"| client
+  pe -->|"SCM response"| release
   app -->|"Outbound integration"| integration
   integration -->|"Read and write"| deps
   integration -.->|"Pull image when configured"| registry
@@ -146,7 +151,7 @@ flowchart LR
   app -->|"Send telemetry"| monitor
 ```
 
-Clients and release agents reach the app and SCM endpoint through private connectivity. The app uses virtual network integration for outbound dependencies, with identity and monitoring separately controlled. See the deployment view below. Independent visual inspection remains required. This source has not been rendered or visually inspected.
+App and SCM requests use the same slot private endpoint. Responses return through it to their callers. The app uses virtual network integration for outbound dependencies, with identity and monitoring separately controlled. The logical source passed validation and was rendered. Visual inspection remains open. See the deployment view below.
 
 A consumer submits code or a container reference to the management or deployment
 interface. The app runs in a plan. Clients reach the app inbound. The app calls

@@ -1,16 +1,26 @@
 flowchart LR
+  accTitle: Azure Functions logical architecture
+  accDescr: HTTP callers receive function responses. Source-specific events activate functions. The app uses host storage, data services and Key Vault.
   operator["External: operators, consumer teams and release pipeline"]
-  source["External: HTTP callers and event sources"]
+  http["External: HTTP callers"]
+  events["External: event sources"]
   entra["External: Microsoft Entra ID"]
   subgraph app["Trust boundary: function app on a hosting plan"]
     fn["Recommended: functions<br/>managed identity"]
   end
-  storage["Recommended: host and deployment storage"]
-  data["External: data services and Key Vault"]
+  hostStorage["Recommended: host storage"]
+  packageStorage["Optional: deployment package storage"]
+  data["External: data services"]
+  vault["External: Azure Key Vault"]
   monitor["External: Application Insights and monitoring"]
   operator -->|"configure and deploy"| app
-  source -->|"request or event"| fn
+  http -->|"HTTPS request"| fn
+  fn -->|"HTTP response"| http
+  events -->|"Trigger input (source-specific)"| fn
   fn -->|"get token"| entra
-  fn -->|"state and packages"| storage
+  fn -->|"Write host state"| hostStorage
+  hostStorage -->|"Read host state"| fn
+  packageStorage -->|"Read package when configured"| fn
   fn -->|"read and write"| data
+  fn -->|"read secrets"| vault
   fn -->|"telemetry"| monitor

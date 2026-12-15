@@ -162,15 +162,18 @@ records (ADRs) or accepted decisions.
 
 ### Topology and flows
 
-Logical view, version 0.3, 2026-12-08, guidance maturity, owner unverified. It
+Logical view, version 0.3, 2026-12-15, guidance maturity, owner unverified. It
 shows who changes the lab, who uses lab VMs and which paths cross trust
 boundaries. Editable source:
 [devtest-labs-platform-logical.mmd](../../diagrams/devtest-labs-platform-logical.mmd).
 Solid arrows are required in this design. Dashed arrows are optional. The diagram
-has not been rendered or visually inspected, and shows no deployed component.
+shows no deployed component. Its source passed validation and was rendered.
+Visual inspection remains open.
 
 ```mermaid
 flowchart LR
+  accTitle: Azure DevTest Labs logical architecture
+  accDescr: Owners set policies. Users create VMs and connect through Bastion. The lab uses repositories, storage and Key Vault. VM egress is filtered.
   owners["External: lab owners and platform operators"]
   users["External: lab users"]
   repos["Recommended: private artefact and template repositories"]
