@@ -66,7 +66,7 @@ EXTRA_CODES = [line.split()[0] for line in (KIT / "test-groups.txt").read_text()
 EXTRA_GROUP = {c: f"rg-aactest-{c}-test-eus-001" for c in EXTRA_CODES}
 
 COMMON = '''
-import json, os, sys, time
+import json, os, re, sys, time
 D = os.environ["STUB_DIR"]
 GUID = "00000000-0000-0000-0000-000000000001"
 a = sys.argv[1:]
@@ -207,13 +207,23 @@ if a[:3] == ["rest", "--method", "post"] and "api.loganalytics.io" in opt("--url
 # SC_POLICY_AFTER=N (rows show on the Nth read), SC_POLICY_NONCOMPLIANT, SC_POLICY_STATE_VALUE=<text>,
 # SC_POLICY_PREEXISTS (a definition of any name already exists), SC_POLICY_FOREIGN (the metadata is another run's)
 # and SC_POLICY_SCAN_HANGS (the scan never returns) change the answer.
+if a[:3] in (["policy", "definition", "list"], ["policy", "assignment", "list"]):
+    pre = "def:" if a[1] == "definition" else "asg:"
+    names = [x[4:] for x in st.get("policy", []) if x.startswith(pre)]
+    if os.environ.get("SC_POLICY_LIST_LEAK"): names.append("aactest-leak")
+    print("\\n".join(names)); sys.exit(0)
 if a[:2] == ["policy", "definition"] or a[:2] == ["policy", "assignment"]:
     kind = "def:" if a[1] == "definition" else "asg:"
     name = opt("--name")
     meta = st.setdefault("pmeta", {})
     if a[2] == "show":
         if os.environ.get("SC_POLICY_PREEXISTS") and kind == "def:" and not st.get("policy"): sys.exit(0)
-        if kind + name not in st.get("policy", []): sys.exit(1)
+        if os.environ.get("SC_POLICY_THROTTLE_CHECK") and not st.get("policy"):
+            sys.stderr.write("(TooManyRequests) throttled\\n"); sys.exit(1)
+        if os.environ.get("SC_POLICY_THROTTLE_CLEANUP") and st.get("scanned"):
+            sys.stderr.write("(TooManyRequests) throttled\\n"); sys.exit(1)
+        if kind + name not in st.get("policy", []):
+            sys.stderr.write("(%s) not found\\n" % ("PolicyDefinitionNotFound" if kind == "def:" else "PolicyAssignmentNotFound")); sys.exit(1)
         if q == "metadata.aac_run": print("another-run" if os.environ.get("SC_POLICY_FOREIGN") else meta.get(kind + name, ""))
         sys.exit(0)
     if a[2] == "create":
@@ -224,7 +234,10 @@ if a[:2] == ["policy", "definition"] or a[:2] == ["policy", "assignment"]:
         token = next((x.split("=", 1)[1] for x in a if x.startswith("aac_run=")), "")
         if not token: sys.exit(95)
         meta[kind + name] = token
-        st.setdefault("policy", []).append(kind + name); save(st); sys.exit(0)
+        st.setdefault("policy", []).append(kind + name); save(st)
+        if os.environ.get("SC_POLICY_WRITES_THEN_FAILS") and kind == "def:":
+            sys.stderr.write("(GatewayTimeout) the write may or may not have happened\\n"); sys.exit(1)
+        sys.exit(0)
     if os.environ.get("SC_POLICY_DELETE_FAILS"): sys.exit(1)
     st["policy"] = [x for x in st.get("policy", []) if x != kind + name]; save(st); sys.exit(0)
 if a[:3] == ["policy", "state", "trigger-scan"]:
@@ -232,9 +245,21 @@ if a[:3] == ["policy", "state", "trigger-scan"]:
     if os.environ.get("SC_POLICY_SCAN_HANGS"): time.sleep(60)
     st["scanned"] = True; save(st); sys.exit(0)
 if a[:3] == ["policy", "state", "list"]:
-    st["policy_reads"] = st.get("policy_reads", 0) + 1; save(st)
-    if st.get("scanned") and not os.environ.get("SC_NO_POLICY_STATE") and st["policy_reads"] >= int(os.environ.get("SC_POLICY_AFTER", "1")):
-        print(os.environ.get("SC_POLICY_STATE_VALUE") or ("NonCompliant" if os.environ.get("SC_POLICY_NONCOMPLIANT") else "Compliant"))
+    if os.environ.get("SC_POLICY_LIST_DENIED"):
+        sys.stderr.write("(AuthorizationFailed) not allowed to read policy states\\n"); sys.exit(1)
+    if os.environ.get("SC_POLICY_LIST_FAILS"):
+        sys.stderr.write("(InternalServerError) try later\\n"); sys.exit(1)
+    who = re.search(r"'([^']+)'", opt("--filter")).group(1)
+    reads = st.setdefault("policy_reads", {})
+    reads[who] = reads.get(who, 0) + 1; save(st)
+    never = os.environ.get("SC_POLICY_NEVER_FIRST")
+    if never and who.startswith("aactest-") and "-" + never + "-" in who: sys.exit(0)
+    if st.get("scanned") and not os.environ.get("SC_NO_POLICY_STATE") and reads[who] >= int(os.environ.get("SC_POLICY_AFTER", "1")):
+        word = os.environ.get("SC_POLICY_STATE_VALUE") or ("NonCompliant" if os.environ.get("SC_POLICY_NONCOMPLIANT") else "Compliant")
+        rows = [word] * 2
+        if os.environ.get("SC_POLICY_PARTIAL") and reads[who] == 1: rows = ["Compliant"]
+        elif os.environ.get("SC_POLICY_PARTIAL"): rows = ["Compliant", "NonCompliant"]
+        print("\\n".join(rows))
     sys.exit(0)
 if a[:2] == ["tag", "update"]:
     stored(next(x.split("=", 1)[1] for x in a if x.startswith("owner=")))
@@ -542,12 +567,12 @@ def deleted_anything(kit):
 
 
 STEPS = {
-    "event-hubs": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "5c PASS", "6 PASS", "7 PASS", "8a PASS", "8b PASS", "8c PASS", "8d PASS"],
+    "event-hubs": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "5c SKIP", "6 PASS", "7 PASS", "8a PASS", "8b PASS", "8c PASS", "8d PASS"],
     "virtual-network": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 SKIP", "7 PASS", "8c PASS", "8d PASS"],
-    "container-registry": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "5c PASS", "6 PASS", "7 PASS", "8c SKIP", "8d PASS"],
-    "key-vault": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "5b PASS", "5c PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
-    AKS: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "5b PASS", "5c PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS", "8e PASS"],
-    PG: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "5c PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
+    "container-registry": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "5c SKIP", "6 PASS", "7 PASS", "8c SKIP", "8d PASS"],
+    "key-vault": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "5b PASS", "5c SKIP", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
+    AKS: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "5b PASS", "5c SKIP", "6 PASS", "7 PASS", "8c PASS", "8d PASS", "8e PASS"],
+    PG: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "5c SKIP", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
     LAW: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
     HUB: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 SKIP", "7 PASS", "8c PASS", "8d PASS"],
     MI: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
@@ -745,6 +770,7 @@ def test_each_service_passes_every_step_and_leaves_nothing(kit, service, ci):
     assert_guarded_applies(kit, plans)
     assert state(kit)["group"] is False
     assert state(kit).get("policy", []) == []
+    assert not any(x.startswith("az policy") for x in calls(kit))
     evidence = (kit.work / "evidence.md").read_text()
     assert "Service: %s" % service in evidence
     assert not ANY_GUID.search(evidence) and "/subscriptions/" not in evidence
@@ -2157,17 +2183,19 @@ def definitions(service):
     return sorted((REPO / "infra/policy-as-code/azure-policy" / POLICY_DIR[service]).glob("GR-*.json"))
 
 
-def fast_policy(kit, wait="3", poll="1"):
-    kit.env.update(POLICY_WAIT=wait, POLICY_POLL=poll)
+def fast_policy(kit, wait="30", poll="1"):
+    # Step 5c is the owner's. These tests opt in the way the owner does.
+    kit.env.update(AAC_POLICY_RUN="1", POLICY_WAIT=wait, POLICY_POLL=poll, POLICY_RETRY_PAUSE="0")
 
 
 @POLICY_KITS
 def test_a_policy_kit_assigns_each_definition_to_its_group_scans_reads_and_removes_all(kit, service):
+    fast_policy(kit)
     done = run(kit, service)
     assert done.returncode == 0, done.stdout + done.stderr
     line = next(x for x in done.stdout.splitlines() if x.startswith("STEP 5c policy: PASS"))
     assert "Azure evaluated %d definitions" % len(definitions(service)) in line and "Compliant" in line
-    assert "wrong-resource half is not run" in line
+    assert "wrong-resource half is not run" in line and "on 2 resources" in line
     log = [x for x in calls(kit) if x.startswith("az policy")]
     made = [x for x in log if x.startswith("az policy definition create")]
     assert len(made) == len(definitions(service))
@@ -2176,7 +2204,8 @@ def test_a_policy_kit_assigns_each_definition_to_its_group_scans_reads_and_remov
     assigned = [x for x in log if x.startswith("az policy assignment create")]
     assert len(assigned) == len(made) and all("/resourceGroups/%s" % GROUP[service] in x for x in assigned)
     scans = [x for x in log if x.startswith("az policy state trigger-scan")]
-    assert scans == ["az policy state trigger-scan --resource-group %s --only-show-errors" % GROUP[service]]
+    assert scans == ["az policy state trigger-scan --subscription 00000000-0000-0000-0000-000000000001 --resource-group %s --only-show-errors" % GROUP[service]]
+    assert all("--subscription 00000000-0000-0000-0000-000000000001" in x for x in log)
     # Names carry the region code and one per-run token, and ownership is stamped.
     names = {re.search(r"--name (\S+)", x).group(1) for x in made}
     tokens = {n.rsplit("-", 1)[1] for n in names}
@@ -2184,7 +2213,7 @@ def test_a_policy_kit_assigns_each_definition_to_its_group_scans_reads_and_remov
     assert all(n.startswith("aactest-eus-%s-GR-" % service) for n in names)
     assert all("aac_run=" in x for x in made + assigned)
     # Assignments go before definitions, and Azure is read before anything is removed.
-    log = [x for x in log if " show " not in x]
+    log = [x for x in log if " show " not in x and not x.startswith(("az policy definition list", "az policy assignment list"))]
     first_delete = next(i for i, x in enumerate(log) if " delete " in x)
     assert all("state list" not in x for x in log[first_delete:])
     assert log.index(scans[0]) < next(i for i, x in enumerate(log) if x.startswith("az policy state list"))
@@ -2206,6 +2235,7 @@ def test_a_policy_kit_waits_for_azure_and_reports_the_delay(kit, service):
 
 @POLICY_KITS
 def test_a_noncompliant_resource_is_a_finding_and_everything_is_still_removed(kit, service):
+    fast_policy(kit)
     kit.env["SC_POLICY_NONCOMPLIANT"] = "1"
     done = run(kit, service)
     assert done.returncode == 3, done.stdout + done.stderr
@@ -2225,15 +2255,17 @@ def test_no_result_from_azure_is_a_fail_and_stops_before_the_proof_steps(kit, se
 
 
 def test_a_refused_definition_is_a_fail_with_nothing_left_behind(kit):
+    fast_policy(kit)
     kit.env["SC_POLICY_DEF_REFUSED"] = "1"
     done = run(kit, "key-vault")
     assert done.returncode == 1, done.stdout + done.stderr
-    assert "STEP 5c policy: FAIL - GR-001 could not be defined." in done.stdout
+    assert "STEP 5c policy: FAIL - GR-001 could not be defined. The owner needs Resource Policy Contributor at subscription scope." in done.stdout
     assert not any(x.startswith("az policy state") for x in calls(kit))
     assert state(kit)["group"] is False
 
 
 def test_a_definition_that_cannot_be_removed_is_a_fail_and_is_reported_at_exit(kit):
+    fast_policy(kit)
     kit.env["SC_POLICY_DELETE_FAILS"] = "1"
     done = run(kit, "key-vault")
     assert done.returncode == 1, done.stdout + done.stderr
@@ -2271,6 +2303,7 @@ def test_a_scan_that_never_finishes_is_a_fail_and_nothing_is_read_or_left(kit):
 
 
 def test_a_definition_name_that_already_exists_is_refused_before_anything_is_written(kit):
+    fast_policy(kit)
     kit.env["SC_POLICY_PREEXISTS"] = "1"
     done = run(kit, "key-vault")
     assert done.returncode == 1, done.stdout + done.stderr
@@ -2279,6 +2312,7 @@ def test_a_definition_name_that_already_exists_is_refused_before_anything_is_wri
 
 
 def test_a_definition_that_carries_another_runs_token_is_never_deleted(kit):
+    fast_policy(kit)
     kit.env["SC_POLICY_FOREIGN"] = "1"
     done = run(kit, "key-vault")
     assert done.returncode == 1, done.stdout + done.stderr
@@ -2287,9 +2321,107 @@ def test_a_definition_that_carries_another_runs_token_is_never_deleted(kit):
 
 
 def test_the_guard_runs_again_between_the_policy_step_and_the_proof_step(kit):
+    fast_policy(kit)
     done = run(kit, "key-vault")
     assert done.returncode == 0, done.stdout + done.stderr
     log = calls(kit)
     scan = next(i for i, x in enumerate(log) if x.startswith("az policy state trigger-scan"))
     after = [x for x in log[scan:] if x.startswith("guard before-proof")]
     assert len(after) == 1 and log.index(after[0], scan) < next(i for i, x in enumerate(log) if i > scan and "keyvault delete" in x)
+
+
+def test_a_default_run_skips_the_policy_step_with_a_note_and_makes_no_policy_call(kit):
+    done = run(kit, "key-vault")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "STEP 5c policy: SKIP - off by default. The owner runs it with AAC_POLICY_RUN=1" in done.stdout
+    assert not any(x.startswith("az policy") for x in calls(kit))
+
+
+@pytest.mark.parametrize("name, value", [("POLICY_WAIT", "abc"), ("POLICY_WAIT", "0"), ("POLICY_WAIT", "-5"), ("POLICY_WAIT", "1.5"),
+                                          ("POLICY_WAIT", "7201"), ("POLICY_POLL", "301"), ("POLICY_POLL", "0")])
+def test_the_policy_waits_must_be_whole_numbers_in_range_and_are_refused_at_the_start(kit, name, value):
+    fast_policy(kit)
+    kit.env[name] = value
+    done = run(kit, "key-vault")
+    assert done.returncode == 2, done.stdout + done.stderr
+    assert "Refusing to start: %s must be a whole number" % name in done.stderr
+    assert not any(x.startswith(("az policy", "az group create", "terraform")) for x in calls(kit))
+
+
+def test_a_throttled_cleanup_read_keeps_the_items_and_fails_instead_of_calling_them_absent(kit):
+    fast_policy(kit)
+    kit.env["SC_POLICY_THROTTLE_CLEANUP"] = "1"
+    done = run(kit, "key-vault")
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 5c policy: FAIL - a policy assignment or definition could not be removed" in done.stdout
+    assert "STEP 8f policy-cleanup: FAIL" in done.stdout
+    assert not any(" delete " in x for x in calls(kit) if x.startswith("az policy"))
+    assert state(kit)["policy"] != []
+
+
+def test_a_throttled_name_check_stops_before_any_write(kit):
+    fast_policy(kit)
+    kit.env["SC_POLICY_THROTTLE_CHECK"] = "1"
+    done = run(kit, "key-vault")
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "could not say whether the definition name is free" in done.stdout and "Nothing further was changed" in done.stdout
+    assert not any(x.startswith("az policy definition create") for x in calls(kit))
+
+
+def test_a_create_that_fails_after_writing_is_still_cleaned_up(kit):
+    fast_policy(kit)
+    kit.env["SC_POLICY_WRITES_THEN_FAILS"] = "1"
+    done = run(kit, "key-vault")
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 5c policy: FAIL - GR-001 could not be defined" in done.stdout
+    assert "Resource Policy Contributor" not in done.stdout
+    assert state(kit)["policy"] == [] and state(kit)["group"] is False
+
+
+def test_a_half_finished_scan_is_not_accepted_and_the_note_counts_resources(kit):
+    fast_policy(kit)
+    kit.env["SC_POLICY_PARTIAL"] = "1"
+    done = run(kit, "key-vault")
+    assert done.returncode == 3, done.stdout + done.stderr
+    assert "STEP 5c policy: FINDING" in done.stdout and "on 2 resources" in done.stdout
+    assert state(kit)["policy"] == []
+
+
+def test_a_refused_state_read_fails_fast_with_its_text_and_cleans_up(kit):
+    fast_policy(kit)
+    kit.env["SC_POLICY_LIST_DENIED"] = "1"
+    done = run(kit, "key-vault")
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 5c policy: FAIL - Azure refused to list the policy states" in done.stdout
+    assert "AuthorizationFailed" in done.stdout + done.stderr
+    assert len([x for x in calls(kit) if x.startswith("az policy state list")]) == 1
+    assert state(kit)["policy"] == []
+
+
+def test_a_failing_state_read_is_shown_not_hidden_and_ends_as_no_usable_result(kit):
+    fast_policy(kit, wait="3")
+    kit.env["SC_POLICY_LIST_FAILS"] = "1"
+    done = run(kit, "key-vault")
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "InternalServerError" in done.stdout + done.stderr and "no usable result" in done.stdout
+    assert state(kit)["policy"] == []
+
+
+def test_one_assignment_that_never_answers_does_not_starve_the_others(kit):
+    fast_policy(kit, wait="4")
+    kit.env["SC_POLICY_NEVER_FIRST"] = "GR-001"
+    start = time.time()
+    done = run(kit, "key-vault")
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert time.time() - start < 60
+    line = next(x for x in done.stdout.splitlines() if x.startswith("STEP 5c policy: FAIL"))
+    assert "-GR-001-" in line and "no usable result" in line
+    assert re.search(r"-GR-003-[0-9a-f]{8}: 2 Compliant", line) and re.search(r"-GR-006-[0-9a-f]{8}: 2 Compliant", line)
+
+
+def test_a_leftover_listed_by_this_runs_token_is_a_fail(kit):
+    fast_policy(kit)
+    kit.env["SC_POLICY_LIST_LEAK"] = "1"
+    done = run(kit, "key-vault")
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 5c policy: FAIL - a policy assignment or definition could not be removed, is not ours, or is still listed" in done.stdout
