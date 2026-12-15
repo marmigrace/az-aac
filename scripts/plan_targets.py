@@ -74,6 +74,10 @@ SUPPORT = {
 }
 
 
+# Resource types of the fixed helpers (plan_guard.HELPERS). Anything else is never skipped.
+HELPER_TYPES = {"time_sleep", "azapi_resource_action"}
+
+
 def _require(ok):
     if not ok:
         raise ValueError("incomplete or denied target policy evaluation")
@@ -268,7 +272,7 @@ def _identity_inputs(changes, targets, identity):
             _require(all(after[k] == credential[k] for k in ("name", "issuer", "subject")))
 
 
-def evaluate(service, plan, snapshot, targets, checkov, *, helpers=frozenset(), derived=None):
+def evaluate(service, plan, snapshot, targets, checkov, *, helpers=frozenset(), derived_by_address=None):
     """Return verified policy IDs. Never copy raw tool diagnostics to evidence."""
     try:
         snapshot_bytes = snapshot.read_bytes()
@@ -277,7 +281,7 @@ def evaluate(service, plan, snapshot, targets, checkov, *, helpers=frozenset(), 
         _require(canonical(contents) == canonical(plan))
         directory, policies, selected, checks = policy_contract(service, targets)
         seen, helped = {}, set()
-        derived = derived or {}
+        derived_by_address = derived_by_address or {}
         for resource in plan["resource_changes"]:
             if resource["mode"] == "data":
                 continue
@@ -285,7 +289,7 @@ def evaluate(service, plan, snapshot, targets, checkov, *, helpers=frozenset(), 
             _require(resource["mode"] == "managed" and address not in seen)
             if address in helpers:
                 # Fixed, non-target helpers were verified by the caller. Targets still must match exactly.
-                _require(address not in targets)
+                _require(address not in targets and address not in helped and resource["type"] in HELPER_TYPES)
                 helped.add(address)
                 continue
             target = targets[address]
@@ -295,7 +299,7 @@ def evaluate(service, plan, snapshot, targets, checkov, *, helpers=frozenset(), 
             unknown = change["after_unknown"]
             _require(known_inputs(unknown, registry_endpoint=(
                 service == "container-registry" and target["type"] == "azurerm_private_endpoint"
-            ), derived=derived.get(address, frozenset())))
+            ), derived=derived_by_address.get(address, frozenset())))
             if service == "container-registry" and target["type"] == "azurerm_container_registry":
                 _require(change["after"]["anonymous_pull_enabled"] is False)
             if resource["type"].startswith("azapi_"):

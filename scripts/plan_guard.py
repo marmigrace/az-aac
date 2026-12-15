@@ -348,11 +348,14 @@ HELPER_INPUTS = {
     "time_sleep": {"create_duration", "destroy_duration"},
     "azapi_resource_action": {"action", "method", "type", "when", "sensitive_response_export_values"},
 }
+# Unknown-flag names per helper type. The export lists must be fully known; triggers (the lock
+# sleep carries the workspace id) may only be {"workspace_id": True}; every other flag must be True.
 HELPER_UNKNOWN = {
     "time_sleep": {"id", "triggers"},
     "azapi_resource_action": {"id", "exist", "output", "resource_id", "sensitive_output",
                               "response_export_values", "sensitive_response_export_values"},
 }
+KNOWN_LISTS = {"response_export_values", "sensitive_response_export_values"}
 
 
 def config_expressions(module, prefix=""):
@@ -366,7 +369,8 @@ def config_expressions(module, prefix=""):
 
 def primary_prefix(s):
     primary = s["drift_address"]
-    require(primary.endswith("azapi_resource.this") and s["targets"][primary]["type"] == "azapi_resource")
+    require(re.fullmatch(r"(?:module\.[^.]+\.)*azapi_resource\.this", primary)
+            and s["targets"][primary]["type"] == "azapi_resource")
     return primary[:-len("azapi_resource.this")]
 
 
@@ -378,7 +382,7 @@ def helper_set(op, s):
 
 
 def create_allowances(op, plan, s):
-    """Return (helper addresses, {lock address: derived input names}). Both are empty unless the
+    """Return (helper addresses, {lock address: frozenset of derived input names}). Both are empty unless the
     plan is a create for a kit with fixed helpers and every proof below holds."""
     helpers = helper_set(op, s)
     if not helpers:
@@ -387,20 +391,26 @@ def create_allowances(op, plan, s):
     expressions = dict(config_expressions(plan["configuration"]["root_module"]))
     lock_config = prefix + "azapi_resource.lock"
     require(prefix + "azapi_resource_action.shared_keys" in expressions and primary in expressions)
+    # Terraform's plan JSON keeps only the referenced names, not the expression text, so this proves
+    # the expression mentions the primary and nothing more. The real control is the signed scope's
+    # revision pin plus the Terraform file fingerprint in the baseline: they fix the module code.
     require(expressions[prefix + "azapi_resource_action.shared_keys"].get("resource_id", {}).get("references") == SELF_ID)
-    derived = {}
+    derived_by_address = {}
     for address, t in s["targets"].items():
         if not (lock(t) and t["type"] == "azapi_resource"):
             continue
         require(address.split("[")[0] == lock_config)
-        require(expressions[lock_config].get("parent_id", {}).get("references") == SELF_ID)
+        # Same limit as above: the references prove a mention of the primary, not how it is used.
+        require(expressions.get(lock_config, {}).get("parent_id", {}).get("references") == SELF_ID)
         # The primary's ID is a function of known, pinned values, and the lock's ID is tied to it.
-        change = next(r["change"] for r in plan["resource_changes"] if r["address"] == primary)
-        after, target = change["after"], s["targets"][primary]
-        require(change["actions"] == ["create"] and after["parent_id"] == target["id"].split("/providers/", 1)[0]
-                and after["name"] == target["name"] and after["type"] == target["arm_type"])
-        derived[address] = frozenset({"parent_id"})
-    return set(helpers), derived
+        changes = [r["change"] for r in plan["resource_changes"] if r["address"] == primary]
+        require(len(changes) == 1)
+        after, target = changes[0].get("after"), s["targets"][primary]
+        require(changes[0].get("actions") == ["create"] and isinstance(after, dict)
+                and after.get("parent_id") == target["id"].split("/providers/", 1)[0]
+                and after.get("name") == target["name"] and after.get("type") == target["arm_type"])
+        derived_by_address[address] = frozenset({"parent_id"})
+    return set(helpers), derived_by_address
 
 
 def helper_values(s, address, r, ch, afters):
@@ -409,7 +419,11 @@ def helper_values(s, address, r, ch, afters):
             and ch["before"] is None)
     after, unknown = ch["after"], ch["after_unknown"]
     require(isinstance(after, dict) and isinstance(unknown, dict) and set(unknown) <= HELPER_UNKNOWN[kind])
+    for name, flag in unknown.items():
+        require(plan_targets.known(flag) if name in KNOWN_LISTS
+                else flag == {"workspace_id": True} if name == "triggers" else flag is True)
     require(canonical(afters[address]["values"]) == canonical(after))
+    # The real plan lists every provider attribute, most of them null, so an exact key set is not usable.
     set_inputs = {k: v for k, v in after.items() if v not in (None, [], {})}
     require(set(set_inputs) <= HELPER_INPUTS[kind])
     if kind == "time_sleep":
@@ -420,8 +434,10 @@ def helper_values(s, address, r, ch, afters):
     require(set_inputs.get("action") == "sharedKeys" and set_inputs.get("method") == "POST"
             and set_inputs.get("type") == primary["arm_type"] and set_inputs.get("when", "apply") == "apply"
             and after.get("sensitive_response_export_values") == ["primarySharedKey", "secondarySharedKey"]
-            and after.get("resource_id") in (None, primary["id"]) and not after.get("body")
-            and not after.get("sensitive_body"))
+            and not after.get("body") and not after.get("sensitive_body"))
+    # resource_id is not an allowed input: it must be absent and still unknown (computed from the
+    # primary's id at apply). The signed scope's revision pin and the baseline's file fingerprint fix the module code that binds it.
+    require(after.get("resource_id") is None and unknown.get("resource_id") is True)
 
 
 def assert_plain_change(r, ch, address):
@@ -468,7 +484,7 @@ def validate_plan(op, plan, s, owned, initial=None):
     afters = managed(plan["planned_values"]["root_module"])
     prior = {} if initial is None else managed(initial["planned_values"]["root_module"])
     require((op == "create" and not prior) or (op != "create" and prior.keys() == targets.keys()))
-    helpers, derived = create_allowances(op, plan, s)
+    helpers, derived_by_address = create_allowances(op, plan, s)
     seen, changed, remaining = set(), set(), set()
     for r in plan["resource_changes"]:
         ch, address = r["change"], r["address"]
@@ -514,7 +530,7 @@ def validate_plan(op, plan, s, owned, initial=None):
         resource = afters.get(address)
         require(resource and all(resource[k] == r[k] for k in ("name", "provider_name", "type")))
         require(isinstance(after, dict) and canonical(resource["values"]) == canonical(after))
-        scoped_values(s, t, after, ch["after_unknown"], derived.get(address, frozenset()))
+        scoped_values(s, t, after, ch["after_unknown"], derived_by_address.get(address, frozenset()))
         if action == "no-op":
             require(canonical(before) == canonical(after))
         if action == "update":
@@ -831,8 +847,8 @@ def decide(args, values, evidence):
         if op in CLEANUP:
             checked = deletion_checks(op, plan, s, snapshot)
         else:
-            helpers, derived = create_allowances(op, plan, s)
-            extra = {"helpers": helpers, "derived": derived} if helpers else {}
+            helpers, derived_by_address = create_allowances(op, plan, s)
+            extra = {"helpers": helpers, "derived_by_address": derived_by_address} if helpers else {}
             checked = plan_targets.evaluate(service, plan, snapshot, s["targets"], checkov, **extra)
         require(checked and file_hash(snapshot) == sha256(data))
     evidence["checks"].extend(checked)

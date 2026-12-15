@@ -137,6 +137,13 @@ def lock_ref(refs):
     return mutate
 
 
+def keys_ref(refs):
+    def mutate(plan):
+        module = plan["configuration"]["root_module"]["module_calls"]["law"]["module"]["module_calls"]["workspace"]["module"]
+        module["resources"][2]["expressions"]["resource_id"]["references"] = refs
+    return mutate
+
+
 def action(address, actions):
     return lambda plan: changes(plan)[address].update(actions=actions)
 
@@ -150,7 +157,25 @@ def extra_helper(kind, name, provider, after):
     return mutate
 
 
+KEYS_UNKNOWN = {"id": True, "exist": True, "output": True, "resource_id": True, "sensitive_output": True,
+                "response_export_values": [], "sensitive_response_export_values": [False, False]}
+
+
+def keys_unknown(**over):
+    return edit_unknown(KEYS, dict(KEYS_UNKNOWN, **over))
+
+
 REFUSED = [
+    ("lock parent absent and not unknown", edit_unknown(LOCK, {"id": True, "body": {"properties": {}}})),
+    ("lock parent absent and flagged known", edit_unknown(LOCK, {"id": True, "parent_id": False})),
+    ("shared_keys resource from another reference", keys_ref(["var.resource_id"])),
+    ("shared_keys resource_id both known and unknown", edit(KEYS, "resource_id", WS_ID)),
+    ("shared_keys resource_id absent and not unknown",
+     edit_unknown(KEYS, {k: v for k, v in KEYS_UNKNOWN.items() if k != "resource_id"})),
+    ("shared_keys extra unknown key", keys_unknown(other=True)),
+    ("sleep triggers with an extra unknown input",
+     edit_unknown(SLEEP_LOCK, {"id": True, "triggers": {"workspace_id": True, "other": True}})),
+    ("shared_keys export list unknown", keys_unknown(response_export_values=True)),
     ("lock parent from another reference", lock_ref(["var.parent_id"])),
     ("lock parent from a different resource", lock_ref(["azapi_resource.other.id", "azapi_resource.other"])),
     ("primary has another parent", edit(WS, "parent_id", GROUP_ID + "x")),
@@ -188,8 +213,9 @@ REFUSED = [
 def test_refused_before_and_after(label, mutate):
     plan = document()
     mutate(plan)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError) as error:
         check(plan)
+    assert str(error.value) in {"unverified scope", "different desired configuration"}
 
 
 @pytest.mark.parametrize("op", ["retry", "unlock", "destroy", "destroy-retry"])
@@ -236,11 +262,11 @@ def test_evaluator_skips_only_named_helpers(tmp_path, monkeypatch):
     monkeypatch.setattr(plan_targets, "policy_contract", lambda service, targets: (tmp_path, [], {"identities": [WS]}, []))
     monkeypatch.setattr(plan_targets, "_opa", lambda *a: None)
     monkeypatch.setattr(plan_targets, "_checkov", lambda *a: [])
-    helpers, derived = g.create_allowances("create", plan, s)
-    assert helpers == {KEYS, SLEEP_LOCK, SLEEP_AMPLS} and derived == {LOCK: frozenset({"parent_id"})}
-    plan_targets.evaluate(s["service"], plan, snapshot, s["targets"], "checkov", helpers=helpers, derived=derived)
+    helpers, derived_by_address = g.create_allowances("create", plan, s)
+    assert helpers == {KEYS, SLEEP_LOCK, SLEEP_AMPLS} and derived_by_address == {LOCK: frozenset({"parent_id"})}
+    plan_targets.evaluate(s["service"], plan, snapshot, s["targets"], "checkov", helpers=helpers, derived_by_address=derived_by_address)
     with pytest.raises(ValueError):
-        plan_targets.evaluate(s["service"], plan, snapshot, s["targets"], "checkov", helpers={KEYS}, derived=derived)
+        plan_targets.evaluate(s["service"], plan, snapshot, s["targets"], "checkov", helpers={KEYS}, derived_by_address=derived_by_address)
     with pytest.raises(ValueError):
         plan_targets.evaluate(s["service"], plan, snapshot, s["targets"], "checkov", helpers=helpers)
 
@@ -250,3 +276,54 @@ def test_input_plan_is_not_mutated_by_checks():
     before = copy.deepcopy(plan)
     check(plan)
     assert plan == before
+
+
+def test_lock_target_not_named_lock_in_the_module_is_refused():
+    plan, s = document(), scope()
+    other = MODULE + "azapi_resource.other[0]"
+    for row in plan["resource_changes"] + list(planned(plan).values()):
+        if row["address"] == LOCK:
+            row.update(address=other, name="other")
+    s["targets"][other] = s["targets"].pop(LOCK)
+    with pytest.raises(ValueError, match="unverified scope"):
+        check(plan, s=s)
+
+
+def test_evaluator_refuses_a_duplicate_helper_address(tmp_path, monkeypatch):
+    plan, s = document(), scope()
+    plan["resource_changes"].append(copy.deepcopy(plan["resource_changes"][2]))
+    snapshot = tmp_path / "plan.json"
+    snapshot.write_bytes(g.canonical(plan))
+    monkeypatch.setattr(plan_targets, "policy_contract", lambda service, targets: (tmp_path, [], {"identities": [WS]}, []))
+    monkeypatch.setattr(plan_targets, "_opa", lambda *a: None)
+    monkeypatch.setattr(plan_targets, "_checkov", lambda *a: [])
+    helpers, derived_by_address = g.create_allowances("create", document(), s)
+    with pytest.raises(ValueError) as error:
+        plan_targets.evaluate(s["service"], plan, snapshot, s["targets"], "checkov", helpers=helpers,
+                              derived_by_address=derived_by_address)
+    assert str(error.value) == "target policy evaluation failed"
+
+
+def test_plan_without_the_primary_is_refused_with_the_standard_message():
+    plan = document()
+    drop(WS)(plan)
+    with pytest.raises(ValueError) as error:
+        check(plan)
+    assert str(error.value) == "unverified scope"
+
+
+def test_plan_without_any_resource_is_refused_with_the_standard_message():
+    plan = document()
+    plan["resource_changes"], plan["planned_values"]["root_module"] = [], {}
+    with pytest.raises(ValueError) as error:
+        check(plan)
+    assert str(error.value) == "unverified scope"
+
+
+def test_primary_address_must_end_in_the_exact_resource_name():
+    s = scope()
+    s["drift_address"] = MODULE + "other_azapi_resource.this"
+    s["targets"][s["drift_address"]] = s["targets"].pop(WS)
+    with pytest.raises(ValueError) as error:
+        g.create_allowances("create", document(), s)
+    assert str(error.value) == "unverified scope"
