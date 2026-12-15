@@ -153,13 +153,15 @@ Do this at each access review and after a vault recovery.
 1. Read the vault's settings.
 
    ```sh
-   az keyvault show --name <vault-name> --query "{bypass:properties.networkAcls.bypass, public:properties.publicNetworkAccess, rbac:properties.enableRbacAuthorization, purgeProtection:properties.enablePurgeProtection, retentionDays:properties.softDeleteRetentionInDays, endpoints:properties.privateEndpointConnections[].privateLinkServiceConnectionState.status}" -o json
+   az keyvault show --name <vault-name> --query "{bypass:properties.networkAcls.bypass, public:properties.publicNetworkAccess, rbac:properties.enableRbacAuthorization, purgeProtection:properties.enablePurgeProtection, retentionDays:properties.softDeleteRetentionInDays, accessPolicies:properties.accessPolicies, firewallIpRules:properties.networkAcls.ipRules, firewallVnetRules:properties.networkAcls.virtualNetworkRules, defaultAction:properties.networkAcls.defaultAction, endpoints:properties.privateEndpointConnections[].privateLinkServiceConnectionState.status}" -o json
    ```
 
 2. Compare the response with the vault record. The private baseline requires
    public access `Disabled`, an `Approved` connection to the intended private
    endpoint (KV-STD-012), bypass `None`, RBAC and purge protection enabled, and the agreed
-   retention period (KV-STD-002, KV-STD-003, KV-STD-004, KV-STD-005 and KV-STD-009). A trusted
+   retention period (KV-STD-002, KV-STD-003, KV-STD-004, KV-STD-005 and KV-STD-009). Default
+   action `Deny`, no IP or virtual network firewall rules and an empty `accessPolicies` list
+   are expected unless an approved exception says otherwise (KV-STD-002, KV-STD-004). A trusted
    service can bypass the firewall even with public access disabled.
    Check any deviation against the specific approved exception. Stop on an
    unexpected difference. Retention is fixed at creation.

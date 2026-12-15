@@ -69,15 +69,15 @@ run "KV_STD_002_private_endpoint_with_private_dns" {
   }
 }
 
-run "KV_STD_012_private_endpoint_in_supplied_subnet" {
+run "KV_STD_012_private_endpoint_targets_this_vault" {
   command = apply
   assert {
-    condition     = length(module.vault.private_endpoints) == 1
-    error_message = "KV-STD-012: expected exactly one private endpoint."
+    condition     = length(module.vault.private_endpoints) == 1 && alltrue([for pe in values(module.vault.private_endpoints) : pe.private_service_connection[0].private_connection_resource_id == module.vault.resource_id])
+    error_message = "KV-STD-012: the private service connection must target the vault this module creates."
   }
   assert {
-    condition     = alltrue([for pe in values(module.vault.private_endpoints) : pe.subnet_id == var.private_endpoint_subnet_id])
-    error_message = "KV-STD-012: the private endpoint must sit in the subnet supplied."
+    condition     = alltrue([for pe in values(module.vault.private_endpoints) : pe.private_service_connection[0].is_manual_connection == false])
+    error_message = "KV-STD-012: the connection must be automatic, so it needs no manual approval."
   }
 }
 

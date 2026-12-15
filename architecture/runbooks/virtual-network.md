@@ -118,8 +118,9 @@ have the replacement outbound method working. Before a change:
 The network owner turns on virtual network flow logs (VNET-STD-004). Storage and
 any traffic analytics have charges. The module does not create the flow log.
 
-1. Choose an existing Standard storage account in the same region as the VNet
-   (VNET-STD-007). Nothing checks the account type or the region, so confirm
+1. Choose an existing Standard general-purpose v2 storage account in the same region as the VNet
+   (VNET-STD-007). Microsoft Learn says the Retention (days) option is only available on
+   Standard general-purpose v2 accounts. Nothing checks the account type or the region, so confirm
    both yourself. After any change or rotation of a customer-managed key on the
    account, turn the flow log off and on again and confirm new records appear.
 2. Supply the `flow_log` input described in the
@@ -130,7 +131,13 @@ any traffic analytics have charges. The module does not create the flow log.
    `azurerm_network_watcher_flow_log.this[0]`.
 4. Apply the approved plan. Expected: the flow log is enabled and records arrive
    in the storage account.
-5. Read the retention rule on the storage account. Expected: it covers the flow
+5. Read the retention rule on the storage account.
+
+   ```sh
+   az storage account management-policy show --account-name <storage-account-name> --resource-group <resource-group>
+   ```
+
+   Also open the flow log in Network Watcher and read its Retention (days) value. Expected: it covers the flow
    log blobs and matches the period your organisation set (VNET-STD-008). A rule
    that does not cover those blobs does not count. The module and the example
    root do not read it back.
