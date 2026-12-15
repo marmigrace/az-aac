@@ -129,7 +129,12 @@ def test_alias_and_optional_projection(pilot, version):
     row["requirement"] = "ACR-REQ-009"
     standard = standards["container-registry"]
     if version == 1 and standard.get("version") == 2:
-        pytest.skip("container-registry is version 2; the version 1 projection has no live example")
+        # No live version 1 registry remains, so give the same rows the version 1 shape.
+        rows = rows_of(standard)
+        for r in rows:
+            r.pop("aligns", None)
+        standard.clear()
+        standard.update(version=1, musts=rows)
     if version == 2:
         rows = rows_of(standard)
         standard.clear()
