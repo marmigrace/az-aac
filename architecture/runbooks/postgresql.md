@@ -261,6 +261,23 @@ rules and an approved private endpoint connection (PG-STD-001, 002), use the two
 [step 6 of the pattern](../patterns/data/private-postgresql-flexible-server.md#build-it).
 The CLI refuses to list firewall rules on a server without public access.
 
+## Alerts, records and rehearsals
+
+Manual check, no command. Outline only, not tested. Do these before production
+use and at each access review. The database operator checks each row and tells
+the named owner about any gap.
+
+| Requirement | Owner | It passes when |
+| --- | --- | --- |
+| PG-STD-015 | Monitoring owner | An alert on `storage_percent` fires above your storage alert percentage and notifies a monitored action group |
+| PG-STD-016 | Monitoring owner | An alert on `is_db_alive` fires when the value is `0` and notifies a monitored action group |
+| PG-STD-017 | Approver | A dated record made before creation names the backup storage redundancy, and the server's geo-redundant backup setting matches it |
+| PG-STD-018 | Operations owner | A production server has a custom maintenance day and start time that the workload accepts |
+| PG-STD-019 | Database operator | A dated record inside your rehearsal interval shows a restore to a new server, its result and the post-restore checks |
+| PG-STD-020 | Approver | A dated record made before creation names service-managed or customer-managed keys and gives the reason |
+| PG-STD-021 | Platform operator | Storage autogrow is on, or a dated capacity review covers the server |
+| PG-STD-022 | Workload owner | The application connects with a managed identity and holds no database password in code or configuration |
+
 ## Deleted server
 
 Outline only, not tested. Microsoft limits this to

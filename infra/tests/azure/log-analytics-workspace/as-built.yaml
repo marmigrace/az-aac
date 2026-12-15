@@ -62,3 +62,6 @@ not_checked:
   LAW-STD-025: the test deploys no diagnostic setting or data collection rule
   LAW-STD-026: the pricing tier is not read back and no review is held. The module has no tier input, so it takes the Azure Verified Module default, which this kit has not checked
   LAW-STD-028: the test makes no private link scope
+  LAW-STD-029: the test deploys no alert and no sender
+  LAW-STD-030: the test deploys no sender or API client
+  LAW-STD-031: the test deploys no firewall or private link scope

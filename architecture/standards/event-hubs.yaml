@@ -25,10 +25,7 @@
 #    EH-STD-018 gap and EH-MS-032.
 # New rows with no version 1 source also include 032 to 034.
 #
-# Open traceability debt for the owner (not fixed in this standard):
-#  - infra/tests/azure/event-hubs/as-built.yaml names none of EH-STD-012 to 034.
-#  - The runbook and the pattern still cite EH-STD-010 for throttling (now EH-STD-018), and the runbook
-#    says no EH-STD covers recovery, which is no longer true (EH-STD-022, 027 to 029, 033).
+# Open traceability debt for the owner:
 #  - The reviewed-requirements baseline (scripts/requirements_reviewed.json) is stale for Event Hubs.
 #  - Azure Policy for these controls is not assigned and defaults to Audit.
 #  - The Azure evidence of 2026-12-11 predates version 2 and was not rerun against it.

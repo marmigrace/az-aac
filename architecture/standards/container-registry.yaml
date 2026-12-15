@@ -1,310 +1,722 @@
-version: 1
+# Container Registry standard, version 2 (converted from version 1).
+# sources_checked is unchanged from version 1: the source review is not complete.
+# Values the adopting organisation supplies are written [your: what it is].
+version: 2
 resource: Container Registry
-musts:
-  - id: ACR-STD-001
-    waf: ["SE:06"]
-    must: "Use the Premium service tier, which private endpoints require."
-    source: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
-    set_by: infra/terraform/modules/containers/container-registry
-    checked_by: null
-  - id: ACR-STD-002
-    waf: ["SE:06"]
-    must: "Connect clients to the registry through a private endpoint."
-    source: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
-    set_by: null
-    checked_by: null
-    proven_by: ["architecture/runbooks/acr.md", "infra/terraform/environments/reference-landing-zone/private-connectivity.tf"]
-    replaces: [ACR-REQ-002]
-    gap: "The optional landing zone creates a registry endpoint and private DNS links outside the registry module. Check resolution for both registry and data endpoints from each consumer and demonstrate a private pull. No runtime result follows from the template."
-  - id: ACR-STD-003
-    waf: ["SE:06", "SE:08"]
-    must: "Turn off public network access."
-    unless: "Public access is required and approved, limited to selected IP addresses. A recorded exception also needs a skip of the repository policy check."
-    source: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
-    set_by: infra/terraform/modules/containers/container-registry
-    checked_by: GR-001
-    proven_by:
-      - infra/policy-as-code/checkov/acr/GR_001_acr_public_access.py
-      - infra/policy-as-code/checkov/tests/test_acr.py
-      - infra/policy-as-code/opa/acr/GR_001.rego
-      - infra/policy-as-code/opa/acr/acr_test.rego
-      - infra/policy-as-code/azure-policy/acr/GR-001-acr-public-access.json
-      - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
-      - architecture/runbooks/acr.md
-    replaces: [ACR-REQ-008]
-  - id: ACR-STD-004
-    waf: ["SE:05", "SE:08"]
-    must: "Keep the admin account disabled."
-    source: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
-    set_by: infra/terraform/modules/containers/container-registry
-    # Identity checks use the requirement ID. checked_by only accepts global guardrails.
-    checked_by: null
-    proven_by:
-      - infra/policy-as-code/checkov/acr/ACR_STD_004.py
-      - infra/policy-as-code/checkov/tests/test_acr.py
-      - infra/policy-as-code/opa/acr/ACR_STD_004.rego
-      - infra/policy-as-code/opa/acr/ACR_STD_004_test.rego
-      - infra/policy-as-code/azure-policy-requirements/acr/ACR-STD-004-admin.json
-      - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
-      - architecture/runbooks/acr.md
-    replaces: [ACR-REQ-009]
-  - id: ACR-STD-005
-    waf: ["SE:05", "SE:08"]
-    must: "Keep anonymous pull access disabled."
-    unless: "The registry is intentionally public, approved as an exception."
-    source: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
-    set_by: infra/terraform/modules/containers/container-registry
-    checked_by: null
-    proven_by:
-      - infra/policy-as-code/checkov/acr/ACR_STD_005.py
-      - infra/policy-as-code/checkov/tests/test_acr.py
-      - infra/policy-as-code/opa/acr/ACR_STD_005.rego
-      - infra/policy-as-code/opa/acr/ACR_STD_005_test.rego
-      - infra/policy-as-code/azure-policy-requirements/acr/ACR-STD-005-anonymous-pull.json
-      - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
-      - architecture/runbooks/acr.md
-    replaces: [ACR-REQ-020]
-    gap: "Anonymous pull affects every repository. Keep it disabled in the private profile. A public registry decision does not waive GR-001, private path requirements or selected IP restrictions. Test an unsigned-in pull from a reachable client."
-  - id: ACR-STD-006
-    waf: ["OE:07"]
-    must: "Send the registry resource logs to a Log Analytics workspace."
-    source: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
-    set_by: null
-    checked_by: null
-    proven_by:
-      - architecture/runbooks/acr.md
-  - id: ACR-STD-007
-    waf: ["RE:07"]
-    must: "Put a CanNotDelete lock on the registry."
-    source: https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
-    set_by: null
-    checked_by: null
-  - id: ACR-STD-008
-    # WAF: tags support cost data; data_classification labels the resource.
-    waf: ["CO:03", "SE:03"]
-    must: "Tag the registry with non-blank cost_centre, owner, environment and data_classification (repository tag keys)."
-    source: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
-    set_by: infra/terraform/modules/containers/container-registry
-    checked_by: GR-003
-    proven_by:
-      - infra/policy-as-code/checkov/acr/GR_003_acr_tags.py
-      - infra/policy-as-code/checkov/tests/test_acr.py
-      - infra/policy-as-code/opa/acr/GR_003.rego
-      - infra/policy-as-code/opa/acr/acr_test.rego
-      - infra/policy-as-code/azure-policy/acr/GR-003-acr-tags.json
-      - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
-      - architecture/runbooks/acr.md
-    replaces: [ACR-REQ-004]
-  - id: ACR-STD-009
-    waf: ["SE:10"]
-    must: "Scan each image with the Microsoft Defender for Cloud CLI in the build pipeline before release, and block release on findings above a severity the security owner sets (repository choice)."
-    unless: "A non-production environment, where the security owner accepts the risk."
-    source: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-cli-overview"
-    set_by: null
-    checked_by: null
-# Requirements that are not one of the musts above. A shall and a must are the same
-# idea; IDs are kept from the former requirement register.
-also_required:
-  - id: ACR-REQ-001
-    # WAF: a documented contract with ownership boundaries is standard documentation.
-    waf: ["OE:04"]
-    statement: "The registry platform must publish a consumer contract that states its interface, inputs, outputs, external dependencies and ownership boundaries."
-    proven_by:
-      - architecture/runbooks/acr.md
-    gap: "No test checks the contract or consumer hand-off."
-  - id: ACR-REQ-003
-    waf: ["SE:07"]
-    statement: "Registry data must be encrypted at rest to an approved baseline."
-    gap: "No test checks encryption at rest. Historical GR-002 registry results refer to the admin account only (ACR-STD-004, formerly ACR-REQ-009). The runbook's encryption steps are untested."
-  - id: ACR-REQ-005
-    waf: ["SE:02", "OE:06"]
-    statement: "The release process must record the image digest and provenance of each release."
-    proven_by:
-      - architecture/runbooks/acr.md
-    gap: "No test checks digest or provenance recording."
-  - id: ACR-REQ-006
-    waf: ["RE:04"]
-    statement: "The registry service must have agreed recovery objectives."
-    proven_by:
-      - architecture/runbooks/acr.md
-    gap: "The runbook describes how to agree recovery targets. No owner has supplied or tested them here."
-  - id: ACR-REQ-007
-    waf: ["PE:01", "PE:02", "PE:03"]
-    statement: "The registry must be sized to meet agreed demand and performance criteria."
-    proven_by:
-      - architecture/runbooks/acr.md
-    gap: "No load test exists, and no thresholds are agreed. Load-test representative pushes and pulls against expected concurrency and current tier limits."
-  - id: ACR-REQ-010
-    # WAF: locks protect the integrity of released artefacts.
-    waf: ["SE:02", "OE:06"]
-    statement: "Approved release content must have both its tag and its manifest locked."
-    proven_by:
-      - architecture/runbooks/acr.md
-    gap: "No test checks the tag and manifest independently. A registry resource lock alone does not prevent changes to stored images."
-  - id: ACR-REQ-011
-    # WAF: an approved catalogue keeps cost and classification values consistent.
-    waf: ["CO:03", "SE:03"]
-    statement: "Registry tag values must come from the approved catalogue."
-    proven_by:
-      - architecture/runbooks/acr.md
-    gap: "No check validates values against a catalogue; no catalogue exists here."
-  - id: ACR-REQ-012
-    # WAF: name resolution is part of the private network path.
-    waf: ["SE:06"]
-    statement: "Registry and data endpoint names must resolve to private endpoint addresses for build, release and runtime clients."
-    proven_by:
-      - architecture/runbooks/acr.md
-    gap: "No test or policy checks name resolution."
-  - id: ACR-REQ-013
-    waf: ["SE:07"]
-    statement: "Registry data in transit must be encrypted to an approved baseline."
-    proven_by:
-      - architecture/runbooks/acr.md
-    gap: "The transport check is untested. The baseline and negotiated TLS version remain unverified."
-  - id: ACR-REQ-014
-    waf: ["SE:05"]
-    statement: "Build, release and runtime identities must have no more registry access than their tasks need."
-    proven_by:
-      - architecture/runbooks/acr.md
-    gap: "No test checks role assignments."
-  - id: ACR-REQ-015
-    waf: ["SE:02", "OE:06"]
-    statement: "The release process must verify that the digest of any copied image matches the approved digest."
-    proven_by:
-      - architecture/runbooks/acr.md
-    gap: "No test checks copy verification."
-  - id: ACR-REQ-016
-    waf: ["SE:02", "OE:06", "OE:11"]
-    statement: "Deployments must reference the approved image digest where the platform supports it."
-    proven_by:
-      - infra/policy-as-code/checkov/container-apps/checks/GR_011_images.py
-      - infra/policy-as-code/opa/container-apps/GR_011.rego
-      - infra/policy-as-code/opa/container-apps/GR_011_test.rego
-      - infra/policy-as-code/azure-policy/container-apps/GR-011-images.json
-      - architecture/runbooks/acr.md
-    gap: "GR-011 checks approved digests for regular AzureRM Container Apps images. Verify provenance and running revisions separately."
-  - id: ACR-REQ-017
-    # WAF: the checklist puts retention under data costs; the requirement states no cost aim.
-    waf: ["CO:10"]
-    statement: "The registry service must apply an agreed retention period to release content."
-    proven_by:
-      - architecture/runbooks/acr.md
-    gap: "The release inventory and purge review require an agreed period and a test against protected content."
-  - id: ACR-REQ-018
-    waf: ["RE:09"]
-    statement: "The registry service must have a tested recovery procedure."
-    proven_by:
-      - architecture/runbooks/acr.md
-    gap: "The recovery exercise needs an independent copy, agreed objectives and a timed private pull. It has not run."
-  - id: ACR-REQ-019
-    waf: ["CO:02", "CO:03"]
-    statement: "Registry cost must stay within the agreed budget."
-    proven_by:
-      - architecture/runbooks/acr.md
-    gap: "No cost check exists, and no budget is agreed. Prices are not established; review tier, storage and connectivity costs, capacity and tag-based allocation with the cost owner."
-  - id: ACR-REQ-021
-    waf: ["SE:05", "OE:02"]
-    statement: "Lock, unlock, purge and retention authority for release content must be documented."
-    proven_by:
-      - architecture/runbooks/acr.md
-    gap: "No test checks documented authority or purge tasks. Test authorised and denied lock and unlock operations."
-  - id: ACR-REQ-022
-    waf: ["CO:03"]
-    statement: "Registry tag values must be reconciled with cost reporting."
-    proven_by:
-      - architecture/runbooks/acr.md
-    gap: "No check reconciles costs."
+sources_checked: '2026-12-08'
+review_by: '2027-06-08'
+requirements:
+- id: ACR-STD-001
+  topic: network
+  level: must
+  statement: Use the Premium service tier.
+  rationale: "Without Premium the registry cannot have a private endpoint or selected-network rules, so it stays reachable from the public internet."
+  verify: The registry `sku.name` is `Premium`.
+  basis: our-choice
+  source: "https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry"
+  waf:
+  - "SE:06"
+  set_by: infra/terraform/modules/containers/container-registry
+  proven_by:
+  - "infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl"
+  default:
+    value: Premium
+    input: registry_sku
+    source: "https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry"
+    note: "Private endpoints need Premium. The best practices page names Standard for most production applications, so Premium is a choice made for the private endpoint."
+  gap: "No Checkov, OPA or Azure Policy check covers the tier. The Azure as-built read checks sku.name."
+- id: ACR-STD-002
+  topic: network
+  level: must
+  statement: "Route client traffic to the registry through a private endpoint."
+  rationale: "Clients that reach the registry over the public internet widen the attack surface for image pulls and pushes."
+  verify: "`az acr private-endpoint-connection list` shows an approved connection for each private endpoint that client networks use to pull or push."
+  basis: microsoft-recommends
+  source: "https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry"
+  waf:
+  - "SE:06"
+  proven_by:
+  - architecture/runbooks/acr.md
+  - infra/terraform/environments/reference-landing-zone/private-connectivity.tf
+  replaces:
+  - ACR-REQ-002
+  gap: "The registry module creates no private endpoint or private DNS. The optional landing zone creates a registry endpoint and private DNS links outside the registry module. Check resolution for both registry and data endpoints from each consumer and demonstrate a private pull. No runtime result follows from the template, and no policy check covers the endpoint. Azure DevOps Microsoft-hosted agents do not support private endpoints, so build agents need network line of sight. Microsoft pages disagree on whether private endpoints are still preview (see ACR-MS-012)."
+- id: ACR-STD-003
+  topic: network
+  level: must
+  statement: Turn off public network access.
+  rationale: "A registry open to the public internet can be probed and attacked from anywhere."
+  verify: '`publicNetworkAccess` is `Disabled`.'
+  exception: "Public access is required and approved, limited to selected IP addresses. A recorded exception also needs a skip of the repository policy check."
+  basis: microsoft-recommends
+  source: "https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry"
+  waf:
+  - "SE:06"
+  - "SE:08"
+  set_by: infra/terraform/modules/containers/container-registry
+  checked_by: GR-001
+  proven_by:
+  - infra/policy-as-code/checkov/acr/GR_001_acr_public_access.py
+  - infra/policy-as-code/checkov/tests/test_acr.py
+  - infra/policy-as-code/opa/acr/GR_001.rego
+  - infra/policy-as-code/opa/acr/acr_test.rego
+  - "infra/policy-as-code/azure-policy/acr/GR-001-acr-public-access.json"
+  - "infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl"
+  - architecture/runbooks/acr.md
+  replaces:
+  - ACR-REQ-008
+  default:
+    value: Disabled
+    input: public_network_access
+    source: our-choice
+    note: "Microsoft advises disabling public access once private connectivity is in place."
+  gap: "GR-001 tests only that public access is off, not the selected-IP exception path. Turning it off also stops az acr build, Azure DevOps hosted agents and repository listing from outside the network."
+- id: ACR-STD-004
+  topic: identity
+  level: must
+  statement: Keep the admin account disabled.
+  rationale: "The admin account is one set of registry-wide credentials with full permissions that cannot be tied to a person."
+  verify: '`adminUserEnabled` is `false`.'
+  basis: microsoft-recommends
+  source: "https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry"
+  waf:
+  - "SE:05"
+  - "SE:08"
+  set_by: infra/terraform/modules/containers/container-registry
+  # Identity checks use the requirement ID. checked_by only accepts global guardrails.
+  proven_by:
+  - infra/policy-as-code/checkov/acr/ACR_STD_004.py
+  - infra/policy-as-code/checkov/tests/test_acr.py
+  - infra/policy-as-code/opa/acr/ACR_STD_004.rego
+  - infra/policy-as-code/opa/acr/ACR_STD_004_test.rego
+  - infra/policy-as-code/azure-policy-requirements/acr/ACR-STD-004-admin.json
+  - "infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl"
+  - architecture/runbooks/acr.md
+  replaces:
+  - ACR-REQ-009
+  default:
+    value: false
+    input: admin_enabled
+    source: "https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry"
+    note: The admin account is disabled by default.
+  gap: "Qualification for owner decision: Microsoft documents that deploying from the Azure portal straight to Azure Container Instances or Azure Container Apps needs the admin account. This standard still grants no exception. Our advice, not a Microsoft statement about this case: deploy those workloads with the CLI or a template that sets a managed identity. The ACR-STD-004 Azure Policy definition is not assigned, and Azure Policy evaluation of an omitted property remains unverified. The legacy GR-002 registry checks remain active during the transition (infra/policy-as-code/ACR.md). Label caution: the shared register names GR-002 \"Encryption and TLS\" (architecture/standards/all-resources/GR-002-encryption-and-tls.md), but the legacy ACR check under it covers only the admin account, so it is no evidence for encryption or TLS (see ACR-REQ-003 and ACR-REQ-013)."
+- id: ACR-STD-005
+  topic: identity
+  level: must
+  statement: Keep anonymous pull access disabled.
+  rationale: "Anonymous pull lets anyone without credentials pull every image in the registry."
+  verify: '`anonymousPullEnabled` is `false`.'
+  exception: "The registry is intentionally public, approved as an exception."
+  basis: microsoft-recommends
+  source: "https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry"
+  waf:
+  - "SE:05"
+  - "SE:08"
+  set_by: infra/terraform/modules/containers/container-registry
+  proven_by:
+  - infra/policy-as-code/checkov/acr/ACR_STD_005.py
+  - infra/policy-as-code/checkov/tests/test_acr.py
+  - infra/policy-as-code/opa/acr/ACR_STD_005.rego
+  - infra/policy-as-code/opa/acr/ACR_STD_005_test.rego
+  - infra/policy-as-code/azure-policy-requirements/acr/ACR-STD-005-anonymous-pull.json
+  - "infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl"
+  - architecture/runbooks/acr.md
+  replaces:
+  - ACR-REQ-020
+  default:
+    value: false
+    input: anonymous_pull_enabled
+    source: "https://learn.microsoft.com/en-us/azure/container-registry/anonymous-pull-access"
+    note: "Microsoft documents that anonymous pull is disabled by default and advises keeping it disabled unless the registry is intentionally public."
+  gap: "Anonymous pull affects every repository. Keep it disabled in the private profile. A public registry decision does not waive GR-001, private path requirements or selected IP restrictions. Test an unsigned-in pull from a reachable client."
+- id: ACR-STD-006
+  topic: monitoring
+  level: must
+  statement: "Send the registry resource logs to a Log Analytics workspace."
+  rationale: "Without logs, sign-ins and image operations cannot be investigated after an incident."
+  verify: "A diagnostic setting on the registry routes the ContainerRegistryLoginEvents and ContainerRegistryRepositoryEvents tables to a Log Analytics workspace, and a test sign-in produces a row."
+  basis: microsoft-recommends
+  source: "https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry"
+  waf:
+  - "OE:07"
+  proven_by:
+  - architecture/runbooks/acr.md
+  default:
+    value:
+    - ContainerRegistryLoginEvents
+    - ContainerRegistryRepositoryEvents
+    input: log_categories
+    source: "https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry"
+    note: "Table names from the security page; the matching category names were not read."
+  gap: "BLOCKED, not proven. No module or test kit creates the diagnostic setting. The 12 December 2026 run (infra/tests/azure/container-registry/evidence-2026-12-12-diagnostics.md) received no ContainerRegistryLoginEvents row because the registry's network rules refused the test request. That run cannot tell a refused request that is not logged from a setting that does not work. The network troubleshooting page says the ContainerRegistryLoginEvents table 'may help diagnose an attempted connection that is blocked', so the sentence the evidence file quotes does exist (corrected 2026-12-12), but it says only 'may help' and does not say that requests refused by network rules are logged. Do not treat it as proof that they are."
+- id: ACR-STD-007
+  topic: resilience
+  level: must
+  statement: Put a CanNotDelete lock on the registry.
+  rationale: "A mistaken or hostile delete of the registry also deletes its images."
+  verify: "`az lock list` on the registry shows a lock with level `CanNotDelete`."
+  basis: microsoft-recommends
+  source: "https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry"
+  waf:
+  - "RE:07"
+  default:
+    value: CanNotDelete
+    input: lock_level
+    source: our-choice
+    note: "Microsoft also allows ReadOnly; CanNotDelete is the lighter choice."
+  gap: "The module creates no lock. A registry lock affects management operations such as adding or deleting replications, or deleting the registry itself. It does not stop changes to repository data, although the security page wording suggests it protects images. Image locks are ACR-REQ-010. The module prevent_destroy setting does not stop deletion outside Terraform."
+- id: ACR-STD-008
+  topic: cost
+  level: must
+  statement: "Tag the registry with non-blank cost_centre, owner, environment and data_classification."
+  rationale: "Untagged registries cannot be attributed for cost, ownership or data classification."
+  verify: All four tags exist on the registry with non-blank values.
+  basis: our-choice
+  source: "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging"
+  waf:
+  - "CO:03"
+  - "SE:03"
+  set_by: infra/terraform/modules/containers/container-registry
+  checked_by: GR-003
+  proven_by:
+  - infra/policy-as-code/checkov/acr/GR_003_acr_tags.py
+  - infra/policy-as-code/checkov/tests/test_acr.py
+  - infra/policy-as-code/opa/acr/GR_003.rego
+  - infra/policy-as-code/opa/acr/acr_test.rego
+  - infra/policy-as-code/azure-policy/acr/GR-003-acr-tags.json
+  - "infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl"
+  - architecture/runbooks/acr.md
+  replaces:
+  - ACR-REQ-004
+  default:
+    value:
+    - cost_centre
+    - owner
+    - environment
+    - data_classification
+    input: required_tag_keys
+    source: our-choice
+    note: "The four keys are repository tag keys (GR-003). The security page advises owner, environment and data classification tags."
+  gap: "GR-003 checks presence, not approved values (see ACR-REQ-011)."
+- id: ACR-STD-009
+  topic: threat
+  level: must
+  statement: "Scan each image with the Defender for Cloud CLI in the build pipeline before release."
+  rationale: "An image released without a scan can carry known vulnerabilities into production."
+  verify: "The release log shows `defender scan image` ran on the released image and finished."
+  exception: "A non-production environment, where the security owner accepts the risk."
+  basis: our-choice
+  source: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-cli-overview"
+  waf:
+  - "SE:10"
+  - "SE:02"
+  proven_by:
+  - architecture/runbooks/acr.md
+  gap: "No pipeline code in this repository runs the Defender for Cloud CLI (searched the repository: only the runbook and this standard mention it). Entitlements such as a connector or token, and egress needs, have not been inspected. Registry-side scanning (ACR-MS-029) is a separate control that runs after a push and is not a release gate."
+- id: ACR-STD-010
+  topic: threat
+  level: must
+  statement: "Block the release on any finding at or above [your: blocking severity]."
+  rationale: "A scan that does not stop a release with serious findings does not protect production."
+  verify: "The pipeline evaluates the exported findings against the security owner's severity and fails the release when one is at or above it."
+  exception: "A non-production environment, where the security owner accepts the risk."
+  basis: our-choice
+  waf:
+  - "SE:10"
+  - "OE:06"
+  gap: "The documented --defender-break option is described as exiting non-zero if critical issues are found; the pages read document no threshold for other severities. The Azure DevOps sample sets break: false and the GitHub sample sets continue-on-error: true, and the Jenkins sample sets neither. Any other threshold needs pipeline logic over the exported results. No pipeline implements it. The severity is the security owner's input."
+- id: ACR-STD-011
+  topic: threat
+  level: must
+  statement: "Record the scan result against the exact image digest that was scanned."
+  rationale: "A result tied to a tag can describe a different image from the one released."
+  verify: "The release record holds the digest, the scanner version and the findings for the same digest that is deployed."
+  exception: "A non-production environment, where the security owner accepts the risk."
+  basis: our-choice
+  waf:
+  - "SE:02"
+  - "OE:06"
+  gap: "No pipeline records it. The Microsoft pages read show scans by tag or reference, not by digest, so binding to the digest is a repository rule."
+- id: ACR-STD-012
+  topic: change
+  level: must
+  statement: Record the release approval against the exact image digest.
+  rationale: "An approval that names a tag does not prove which image was approved."
+  verify: "The release record holds the approver, the decision and the digest, and the deployed digest matches it."
+  exception: "A non-production environment, where the security owner accepts the risk."
+  basis: our-choice
+  waf:
+  - "SE:02"
+  - "OE:06"
+  gap: No release process or test checks the approval record.
+- id: ACR-STD-013
+  topic: threat
+  level: must
+  statement: "Stop the release when the scan fails to run, is unavailable or leaves no readable report."
+  rationale: "A gate that passes when the scanner is down lets unscanned images through."
+  verify: "A release with the scanner failing or its report missing ends as blocked, not passed."
+  exception: "A non-production environment, where the security owner accepts the risk."
+  basis: our-choice
+  waf:
+  - "SE:10"
+  - "OE:06"
+  gap: "The Microsoft pages read do not state how the CLI exits on a scanner or upload failure, so the pipeline must check for it. No pipeline implements it."
+- id: ACR-STD-014
+  topic: threat
+  level: must
+  statement: "Test the release gate with a finding above the threshold and with the scanner unavailable."
+  rationale: "A gate that was never tested against a failure may not fail when it should."
+  verify: "Dated test records show the release blocked in both cases and an allowed release passing."
+  exception: "A non-production environment, where the security owner accepts the risk."
+  basis: our-choice
+  waf:
+  - "SE:10"
+  - "OE:06"
+  gap: No gate exists, so no test exists.
+- id: ACR-STD-015
+  topic: network
+  level: should
+  statement: "Allow trusted Azure services through the registry network rules only where a service in use needs it."
+  rationale: "An unneeded bypass opens a path around the network rules, and a missing one breaks scanning and import."
+  when: "Registry-side Defender scanning, Azure-managed import or another listed trusted service is used."
+  verify: "The allow trusted services setting (`az acr update --allow-trusted-services`) is on only when such a service is in use."
+  basis: microsoft-recommends
+  source: "https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry"
+  waf:
+  - "SE:06"
+  gap: "Engineering gap, Terraform not changed: the module sets network_rule_bypass_option to None, which appears to turn the bypass off. Microsoft says Defender registry scanning and Azure-managed import (az acr import) need the bypass on a network-restricted registry, so they cannot reach this registry as built. Microsoft pages differ: the network troubleshooting page says Defender for Cloud cannot scan images in a registry that restricts access to private endpoints, selected subnets or IP addresses, while the Defender scanning page says it can when the trusted-services setting is on. We have not resolved which is current."
+- id: ACR-STD-016
+  topic: identity
+  level: must
+  statement: Record the role assignment permissions mode of the registry.
+  rationale: "The roles that work depend on the mode, so access cannot be reasoned about without it."
+  verify: "`az acr show --query roleAssignmentMode` output is recorded as RBAC Registry Permissions or RBAC Registry + ABAC Repository Permissions."
+  basis: our-choice
+  source: "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-built-in-roles-overview"
+  waf:
+  - "SE:05"
+  gap: "The module has no role assignment mode input, and the default for a new registry is not verified. This standard does not change the mode of any registry. Switching an existing registry invalidates credentials issued in the old mode (HTTP 401) and legacy AcrPull, AcrPush and AcrDelete assignments stop working, so plan it as a migration with the equivalent roles assigned first."
+- id: ACR-STD-017
+  topic: identity
+  level: must
+  statement: "Grant catalog listing only to identities that must list all repositories."
+  rationale: "Listing repositories shows every image name in the registry, including ones the identity cannot pull."
+  verify: "Only identities with a recorded need hold the catalog list role (Container Registry Repository Catalog Lister in ABAC mode). AcrPull includes repository listing in RBAC Registry Permissions mode."
+  basis: our-choice
+  source: "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-abac-repository-permissions"
+  waf:
+  - "SE:05"
+  gap: "No test checks role assignments. The catalog role takes no ABAC condition, so it always lists every repository."
+- id: ACR-STD-018
+  topic: identity
+  level: must
+  statement: "Grant image import rights only to identities that run imports."
+  rationale: "The import role also reads every repository in the registry, so it is broader than it looks."
+  verify: "Only identities with a recorded import task hold Container Registry Data Importer and Data Reader on the registry."
+  basis: our-choice
+  source: "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-import-images"
+  waf:
+  - "SE:05"
+  gap: "No test checks role assignments. No import path is built or validated here (see ACR-MS-030)."
+- id: ACR-STD-019
+  topic: identity
+  level: must
+  statement: "Test that runtime identities pull approved repositories, are denied other repositories and are denied pushes."
+  rationale: "Role assignments that were never tested may allow more than intended."
+  verify: "A dated record shows a pull from an approved repository succeeding, a pull from another repository denied, and a push by the runtime identity denied."
+  basis: our-choice
+  waf:
+  - "SE:05"
+  gap: "No test exists, and the runbook does not cite this requirement. Repository-level denial needs ABAC conditions; a role assigned without conditions covers every repository."
+- id: ACR-STD-020
+  topic: identity
+  level: should
+  statement: "Require ACR-scoped Entra tokens by turning off the authentication-as-ARM policy."
+  rationale: "Broadly scoped Azure Resource Manager tokens give a stolen token more reach than the registry needs."
+  when: "Every client that pulls or pushes, including Container Apps and App Service, has been tested with registry-scoped tokens."
+  verify: The registry's authentication-as-ARM policy is disabled.
+  basis: microsoft-recommends
+  source: "https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry"
+  waf:
+  - "SE:05"
+  gap: "The module does not set it. Test every client first. Microsoft documents two consumers that need ARM audience tokens accepted: App Service image pulls (the security page) and Azure Container Apps image pulls with a managed identity (the Container Apps page says the registry must allow ARM audience tokens). The AKS kubelet pull path is not covered by any page read, so test it too. Where such a consumer exists the registry cannot turn the policy off without breaking it, so record the consumer and keep the policy on for that registry; do not weaken another platform's pull baseline silently."
+- id: ACR-STD-021
+  topic: resilience
+  level: should
+  statement: "Create the registry in a region that supports availability zones."
+  rationale: "A registry in a region without zones has no protection against a single-zone outage."
+  verify: "The registry region is on the Azure list of regions with availability zones."
+  basis: microsoft-recommends
+  source: "https://learn.microsoft.com/en-us/azure/reliability/reliability-container-registry"
+  waf:
+  - "RE:05"
+  gap: "The region is the adopter's input and nothing checks it. Zone redundancy is automatic in supported regions."
+- id: ACR-STD-022
+  topic: threat
+  level: must
+  statement: "Turn on the Defender for Containers plan on the subscription that holds the registry."
+  rationale: "Without the plan, images pushed to the registry are not assessed for known vulnerabilities after they are released."
+  verify: "The Defender for Containers plan is `On` for the subscription, and registry access is on in its settings."
+  exception: "A non-production environment, where the security owner accepts the risk."
+  basis: microsoft-recommends
+  source: "https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry"
+  waf:
+  - "SE:10"
+  gap: "Not set or checked by any code here (AKS-STD-011 requires the same plan for the cluster subscription). The plan alone does not scan this registry: Microsoft says registry scanning on a network-restricted registry needs the trusted-services setting, and the module sets network_rule_bypass_option to None, which appears to turn it off (see ACR-STD-015, an engineering gap with Terraform not changed). Until that is resolved the plan can be on while this registry is not scanned, so the owner must decide whether to open the bypass for Defender or accept the pipeline scan (ACR-STD-009) alone. Microsoft pages also differ on whether a network-restricted registry can be scanned."
+- id: ACR-STD-023
+  topic: monitoring
+  level: should
+  statement: "Alert on registry service health and on the registry availability metric."
+  rationale: "Microsoft does not notify you when a zone or region is down, and says you can set up Service Health alerts and monitor registry availability metrics. Requiring both a Service Health alert and a metric alert is our choice, because the page recommends neither. Without alerts, a team may first learn of an outage from failed builds."
+  verify: "A Service Health alert rule covers Container Registry in the registry regions, and a metric alert rule on the registry availability metric exists and reaches an action group that someone watches."
+  basis: our-choice
+  source: "https://learn.microsoft.com/en-us/azure/reliability/reliability-container-registry"
+  waf:
+  - "OE:07"
+  - "RE:10"
+  gap: "No alert rule, action group or metric is created or named in this repository. The reliability page says Microsoft does not automatically notify you of a zone or region failure and that you can set up Service Health alerts and monitor registry availability metrics; it does not name the metric, so the metric name is to be confirmed. Alert routing during a region failure is a separate design (see AZMON-STD-003)."
+- id: ACR-STD-024
+  topic: recovery
+  level: should
+  statement: "Record the decision to geo-replicate the registry or to accept a home-region dependency."
+  rationale: "Without geo-replication, registry data can be unavailable in a region outage, and registry management stops if the home region is down."
+  when: "The workload must keep pulling or pushing images during a regional outage."
+  verify: "A dated record names the replica regions, or states that the registry is single-region and who accepted the outage risk, for the objectives in ACR-REQ-006."
+  basis: microsoft-recommends
+  source: "https://learn.microsoft.com/en-us/azure/reliability/reliability-container-registry"
+  waf:
+  - "RE:05"
+  - "RE:09"
+  gap: "The module creates no replicas and no decision is recorded (ACR-MS-003). The reliability page says that without geo-replication data might become unavailable during a region outage, that the control plane runs in the home region and is unavailable if that region is down, and that tasks run only in the home region. Geo-replication needs Premium (ACR-STD-001), is billed per region, and does not give an independent recovery point (ACR-REQ-018). Recovery objectives are ACR-REQ-006, still undefined."
+- id: ACR-REQ-001
+  topic: change
+  level: must
+  statement: "Give consumers a contract that states the registry interface, inputs, outputs, external dependencies and ownership boundaries."
+  rationale: "Consumers cannot onboard safely without a stated interface and owner."
+  verify: "A consumer can read all five items in the published contract."
+  basis: our-choice
+  waf:
+  - "OE:04"
+  proven_by:
+  - architecture/runbooks/acr.md
+  gap: No test checks the contract or consumer hand-off.
+- id: ACR-REQ-003
+  topic: encryption
+  level: must
+  statement: Encrypt registry data at rest to an approved baseline.
+  rationale: "Unencrypted stored images expose their contents if the storage is reached."
+  verify: "The recorded baseline is met. Microsoft encrypts registry content at rest by default, and `az acr encryption show` reports a customer-managed key where one is required."
+  basis: our-choice
+  waf:
+  - "SE:07"
+  source: "https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry"
+  gap: "No test checks encryption at rest. Historical GR-002 registry results refer to the admin account only (ACR-STD-004, formerly ACR-REQ-009). The runbook's encryption steps are untested. A customer-managed key needs Premium and, per the security page, must be set at registry creation. Managed HSM keys need purge protection."
+- id: ACR-REQ-005
+  topic: change
+  level: must
+  statement: Record the image digest and provenance of each release.
+  rationale: "Without a digest and provenance an image cannot be traced to its build."
+  verify: "The release record holds the digest and provenance of the tested image."
+  basis: our-choice
+  waf:
+  - "SE:02"
+  - "OE:06"
+  proven_by:
+  - architecture/runbooks/acr.md
+  gap: No test checks digest or provenance recording.
+- id: ACR-REQ-006
+  topic: recovery
+  level: must
+  statement: Define recovery objectives for the registry service.
+  rationale: "Without objectives nobody can say whether the recovery design is enough."
+  verify: "A dated record states the agreed objectives: [your: recovery time and data loss targets]."
+  basis: our-choice
+  waf:
+  - "RE:04"
+  proven_by:
+  - architecture/runbooks/acr.md
+  gap: "The runbook describes how to agree recovery targets. No owner has supplied or tested them here, so nothing can be tested. A single registry is not a recovery strategy."
+- id: ACR-REQ-007
+  topic: resilience
+  level: must
+  statement: "Plan registry capacity to meet agreed demand and performance criteria."
+  rationale: "An undersized registry slows or fails builds and deployments at peak load."
+  verify: "Load test results for representative pushes and pulls meet the agreed criteria within the current tier limits."
+  basis: our-choice
+  waf:
+  - "PE:01"
+  - "PE:02"
+  - "PE:03"
+  proven_by:
+  - architecture/runbooks/acr.md
+  gap: "No load test exists, and no thresholds are agreed. Load-test representative pushes and pulls against expected concurrency and current tier limits."
+- id: ACR-REQ-010
+  topic: lifecycle
+  level: must
+  statement: "Lock both the tag and the manifest of approved release content."
+  rationale: "An unlocked release tag or manifest can be overwritten or deleted after approval."
+  verify: "The tag and the manifest each show the intended `deleteEnabled` and `writeEnabled` values."
+  basis: our-choice
+  waf:
+  - "SE:02"
+  - "OE:06"
+  source: "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-lock"
+  proven_by:
+  - architecture/runbooks/acr.md
+  gap: "No test checks lock state or checks the tag and manifest independently. A registry resource lock alone does not prevent changes to stored images. The tag and the manifest hold separate attributes, so locking one does not lock the other. Microsoft advises unique tags for deployments and locking deployed tags."
+- id: ACR-REQ-011
+  topic: cost
+  level: must
+  statement: Use registry tag values from the approved catalogue.
+  rationale: "Free-form tag values make cost and classification reports inconsistent."
+  verify: "Every tag value on the registry is in the approved catalogue."
+  basis: our-choice
+  waf:
+  - "CO:03"
+  - "SE:03"
+  proven_by:
+  - architecture/runbooks/acr.md
+  gap: "No check validates values against a catalogue; no catalogue exists here."
+- id: ACR-REQ-012
+  topic: network
+  level: must
+  statement: "Resolve registry and data endpoint names to private endpoint addresses for build, release and runtime clients."
+  rationale: "A client that resolves a public address cannot reach a registry with public access off, or bypasses the private path."
+  verify: "From each client network the registry and data endpoint names resolve to private addresses."
+  basis: our-choice
+  waf:
+  - "SE:06"
+  proven_by:
+  - architecture/runbooks/acr.md
+  gap: "No test or policy checks name resolution. Clients also need the registry and every data endpoint allowed through their firewalls."
+- id: ACR-REQ-013
+  topic: encryption
+  level: must
+  statement: Encrypt registry data in transit to an approved baseline.
+  rationale: "Unencrypted transfers expose image content and credentials on the network."
+  verify: The recorded transport baseline is met.
+  basis: our-choice
+  waf:
+  - "SE:07"
+  proven_by:
+  - architecture/runbooks/acr.md
+  gap: "The transport check is untested. The baseline and negotiated TLS version remain unverified. The minimum TLS version for ACR is unverified. ACR supports access over HTTPS, but no minimum TLS setting or service baseline is established."
+- id: ACR-REQ-014
+  topic: identity
+  level: must
+  statement: "Give build, release and runtime identities no more registry access than their tasks need."
+  rationale: "Excess access lets one compromised identity change or read images it never needed."
+  verify: "Each identity holds only the role for its operation under the recorded mode: pull, push, delete, catalog list or import. In RBAC Registry Permissions mode these are AcrPull, AcrPush and AcrDelete. In RBAC Registry + ABAC Repository Permissions mode they are Container Registry Repository Reader, Writer and Contributor plus the separate Catalog Lister and Data Importer roles."
+  basis: our-choice
+  waf:
+  - "SE:05"
+  source: "https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration"
+  proven_by:
+  - architecture/runbooks/acr.md
+  gap: "No test checks role assignments. In ABAC mode AcrPull, AcrPush and AcrDelete are not honoured, and az aks --attach-acr is not supported: assign Container Registry Repository Reader to the AKS kubelet identity by hand. This is the anchor for the AKS image pull role, not AKS-STD-010."
+- id: ACR-REQ-015
+  topic: change
+  level: must
+  statement: "Check that the digest of any copied image matches the approved digest."
+  rationale: "A copy that differs from the approved image defeats the release approval."
+  verify: "The release record shows the copied digest equals the approved digest."
+  basis: our-choice
+  waf:
+  - "SE:02"
+  - "OE:06"
+  proven_by:
+  - architecture/runbooks/acr.md
+  gap: "No test checks copy verification. No copy route is built; Azure-managed import needs the trusted-services bypass the module turns off (see ACR-STD-015)."
+- id: ACR-REQ-016
+  topic: change
+  level: must
+  statement: "Deploy by the approved image digest where the platform supports it."
+  rationale: "A tag can move to a different image, so a tag deployment may run unapproved content."
+  verify: The deployment record shows the approved digest.
+  basis: our-choice
+  waf:
+  - "SE:02"
+  - "OE:06"
+  - "OE:11"
+  proven_by:
+  - infra/policy-as-code/checkov/container-apps/checks/GR_011_images.py
+  - infra/policy-as-code/opa/container-apps/GR_011.rego
+  - infra/policy-as-code/opa/container-apps/GR_011_test.rego
+  - infra/policy-as-code/azure-policy/container-apps/GR-011-images.json
+  - architecture/runbooks/acr.md
+  gap: "GR-011 checks approved digests for regular AzureRM Container Apps images. Verify provenance and running revisions separately. No test checks deployment by digest on other platforms. Qualification: a retention policy that deletes untagged manifests removes images that are pulled by digest, and the retention page says untagged manifests with OCI media types are not supported; whether signature referrers are affected is our inference, not stated there (see ACR-REQ-017)."
+- id: ACR-REQ-017
+  topic: lifecycle
+  level: must
+  statement: Apply an agreed retention period to release content.
+  rationale: "Without retention, storage grows without limit and old content stays pullable."
+  verify: "A dated record states the retention period: [your: retention days]."
+  basis: our-choice
+  waf:
+  - "CO:10"
+  source: "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-retention-policy"
+  proven_by:
+  - architecture/runbooks/acr.md
+  gap: "The release inventory and purge review require an agreed period and a test against protected content. No retention period is agreed or tested here. Qualification: the Microsoft retention policy is a Premium preview that deletes untagged manifests without recovery, Microsoft says not to set it where systems pull by digest, it does not cover OCI manifests, and it cannot be enabled with soft delete."
+- id: ACR-REQ-018
+  topic: recovery
+  level: must
+  statement: Keep a tested recovery procedure for the registry service.
+  rationale: A restore that was never tried can fail when it is needed.
+  verify: "A dated rehearsal record inside [your: recovery rehearsal interval], with its result."
+  basis: our-choice
+  waf:
+  - "RE:09"
+  proven_by:
+  - architecture/runbooks/acr.md
+  gap: "The recovery exercise needs an independent copy, agreed objectives and a timed private pull. It has not run, and no recovery design or test exists. Microsoft advises copying critical images to another registry, but ACR Transfer is not supported on ABAC-mode registries."
+- id: ACR-REQ-019
+  topic: cost
+  level: must
+  statement: Keep registry cost within the agreed budget.
+  rationale: Unwatched registry cost can grow with storage and replicas.
+  verify: "Actual cost is within [your: monthly budget]."
+  basis: our-choice
+  waf:
+  - "CO:02"
+  - "CO:03"
+  proven_by:
+  - architecture/runbooks/acr.md
+  gap: "No cost check exists, and no budget is agreed. Prices are not established; review tier, storage and connectivity costs, capacity and tag-based allocation with the cost owner."
+- id: ACR-REQ-021
+  topic: lifecycle
+  level: must
+  statement: "Document the authority to lock, unlock, purge or change retention for release content."
+  rationale: "Unclear authority lets release content be unlocked or purged without approval."
+  verify: "The record names a role for lock, unlock, purge and retention."
+  basis: our-choice
+  waf:
+  - "SE:05"
+  - "OE:02"
+  proven_by:
+  - architecture/runbooks/acr.md
+  gap: "No test checks documented authority or purge tasks. Test authorised and denied lock and unlock operations. acr purge with include-locked can unlock locked artefacts."
+- id: ACR-REQ-022
+  topic: cost
+  level: must
+  statement: "Check that registry tag values reconcile with cost reporting."
+  rationale: Tags that do not match cost reports hide who owns the spend.
+  verify: "Registry cost in the report is attributed to the registry's tag values."
+  basis: our-choice
+  waf:
+  - "CO:03"
+  proven_by:
+  - architecture/runbooks/acr.md
+  gap: No check reconciles costs.
 microsoft:
-  source_url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-best-practices
+  source_url: "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-best-practices"
   service_guide: false
   other_sources:
-  - https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry
-  - https://learn.microsoft.com/en-us/azure/reliability/reliability-container-registry
-  - https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-tag-version
-  - https://learn.microsoft.com/en-us/azure/container-registry/container-registry-soft-delete-policy
-  - https://learn.microsoft.com/en-us/azure/container-registry/container-registry-intro
-  - https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-endpoints
-  - https://learn.microsoft.com/en-us/azure/container-registry/container-registry-import-images
-  - https://learn.microsoft.com/en-us/azure/container-registry/tutorial-customer-managed-keys
-  - https://learn.microsoft.com/en-us/azure/container-registry/container-registry-authentication
-  - https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-built-in-roles-overview
-  - https://learn.microsoft.com/en-us/azure/container-registry/container-registry-skus
-  - https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-lock
-  sources_checked: '2026-12-08'
-  review_by: '2027-06-08'
+  - "https://learn.microsoft.com/en-us/azure/container-registry/secure-container-registry"
+  - "https://learn.microsoft.com/en-us/azure/reliability/reliability-container-registry"
+  - "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-tag-version"
+  - "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-soft-delete-policy"
+  - "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-intro"
+  - "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-endpoints"
+  - "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-import-images"
+  - "https://learn.microsoft.com/en-us/azure/container-registry/tutorial-customer-managed-keys"
+  - "https://learn.microsoft.com/en-us/azure/container-registry/tutorial-enable-customer-managed-keys"
+  - "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-authentication"
+  - "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-built-in-roles-overview"
+  - "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-skus"
+  - "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-image-lock"
+  - "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-abac-repository-permissions"
+  - "https://learn.microsoft.com/en-us/azure/container-registry/allow-access-trusted-services"
+  - "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-retention-policy"
+  - "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-content-trust-deprecation"
+  - "https://learn.microsoft.com/en-us/azure/container-registry/scan-images-defender"
+  - "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-cli-syntax"
+  - "https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration"
+  - "https://learn.microsoft.com/en-us/azure/container-registry/anonymous-pull-access"
+  - "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-content-trust"
+  - "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-troubleshoot-access"
+  - "https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull"
+  - "https://learn.microsoft.com/en-us/azure/defender-for-cloud/ci-cd-pipeline-scanning-with-defender-cli"
+  - "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-containers-va-acr"
   recommendations:
   - id: ACR-MS-001
     pillar: reliability
     section: configuration
-    summary: Use the Premium tier for production and size the tier for your performance needs.
+    summary: "Use the Premium tier for production and size the tier for your performance needs."
     answer: in-code
     evidence:
-    - infra/terraform/modules/containers/container-registry/main.tf
-    - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
-    note: The module fixes Premium. Nothing sizes or load-tests it against your demand. Microsoft pages differ. The best practices page suggests Standard for most production applications and Premium for hyper-scale and geo-replication; the reliability page says to use Premium for production. We take the safer reading, which can cost more. Confirm region, name availability, quotas and tier limits yourself; none was verified in Azure.
+    - "infra/terraform/modules/containers/container-registry/main.tf"
+    - "infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl"
+    note: "The module fixes Premium. Nothing sizes or load-tests it against your demand. Microsoft pages differ. The best practices page suggests Standard for most production applications and Premium for hyper-scale and geo-replication; the reliability page says to use Premium for production. We take the safer reading, which can cost more. Confirm region, name availability, quotas and tier limits yourself; none was verified in Azure."
   - id: ACR-MS-002
     pillar: reliability
     section: configuration
-    summary: Create the registry in a region that supports availability zones.
+    summary: "Create the registry in a region that supports availability zones."
     answer: you-do-it
     evidence:
-    - architecture/reference-architectures/containers/azure-container-registry-platform.md
+    - "architecture/reference-architectures/containers/azure-container-registry-platform.md"
     note: "Azure enables zone redundancy automatically across registry tiers in supported regions. The module selects Premium for private connectivity. It does not check regional zone support or test a zone failure."
+    requirements:
+    - ACR-STD-021
   - id: ACR-MS-003
     pillar: reliability
     section: configuration
-    summary: Geo-replicate the registry when you deploy to several regions or need to survive a regional outage.
+    summary: "Geo-replicate the registry when you deploy to several regions or need to survive a regional outage."
     answer: not-covered
-    note: The module creates no replicas. The service guide only says to assess any replication design.
+    note: "The module creates no replicas. The service guide only says to assess any replication design. The decision is recorded under ACR-STD-024."
+    requirements:
+    - ACR-STD-024
   - id: ACR-MS-004
     pillar: reliability
     section: configuration
-    summary: Have clients retry registry operations with exponential backoff and handle failover.
+    summary: "Have clients retry registry operations with exponential backoff and handle failover."
     answer: you-do-it
     evidence:
-    - architecture/reference-architectures/containers/azure-container-registry-platform.md
-    note: Advice covers throttling and scale-out only; no client code is supplied.
+    - "architecture/reference-architectures/containers/azure-container-registry-platform.md"
+    note: "Advice covers throttling and scale-out only; no client code is supplied."
   - id: ACR-MS-005
     pillar: reliability
     section: configuration
-    summary: Set up Service Health alerts and watch registry availability metrics.
+    summary: "Set up Service Health alerts and watch registry availability metrics."
     answer: not-covered
-    note: No alerts or metrics are configured or named.
+    note: "No alerts or metrics are configured or named. See ACR-STD-023."
+    requirements:
+    - ACR-STD-023
   - id: ACR-MS-006
     pillar: reliability
     section: configuration
-    summary: Test client failover by temporarily turning off routing to a replica.
+    summary: "Test client failover by temporarily turning off routing to a replica."
     answer: not-covered
     note: There are no replicas and no failover test.
   - id: ACR-MS-007
     pillar: reliability
     section: configuration
-    summary: Keep copies of critical images in external storage or another registry.
+    summary: "Keep copies of critical images in external storage or another registry."
     answer: you-do-it
     evidence:
-    - architecture/reference-architectures/containers/azure-container-registry-platform.md
+    - "architecture/reference-architectures/containers/azure-container-registry-platform.md"
     note: No copy route is built, and the restore source is undecided.
   - id: ACR-MS-008
     pillar: reliability
     section: configuration
-    summary: Turn on soft delete to recover deleted artefacts, noting it is a preview without geo-replication support.
+    summary: "Turn on soft delete to recover deleted artefacts, noting it is a preview without geo-replication support."
     answer: you-do-it
     evidence:
-    - architecture/reference-architectures/containers/azure-container-registry-platform.md
+    - "architecture/reference-architectures/containers/azure-container-registry-platform.md"
     - architecture/patterns/containers/private-acr.md
-    note: The module does not set it; the choice is yours. Soft-deleted artefacts are billed for storage at the registry's tier price. Soft delete cannot be enabled together with the retention policy, and is not supported with artifact cache.
+    note: "The module does not set it; the choice is yours. Soft-deleted artefacts are billed for storage at the registry's tier price. Soft delete cannot be enabled together with the retention policy, and is not supported with artifact cache."
   - id: ACR-MS-009
     pillar: security
     section: configuration
-    summary: Keep anonymous pull disabled unless the registry is meant to be public.
+    summary: "Keep anonymous pull disabled unless the registry is meant to be public."
     answer: in-code
     evidence:
-    - infra/terraform/modules/containers/container-registry/main.tf
-    - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
+    - "infra/terraform/modules/containers/container-registry/main.tf"
+    - "infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl"
     - infra/policy-as-code/checkov/acr/ACR_STD_005.py
     - infra/policy-as-code/opa/acr/ACR_STD_005.rego
     - infra/policy-as-code/azure-policy-requirements/acr/ACR-STD-005-anonymous-pull.json
-    note: Checkov and Open Policy Agent (OPA) require anonymous pull to be explicitly disabled in the plan. Test unauthenticated pulls separately from a connected client.
+    note: "Fixed in the module. Checkov and Open Policy Agent (OPA) require anonymous pull to be explicitly disabled in the plan. Test unauthenticated pulls separately from a connected client."
     requirements:
     - ACR-REQ-020
   - id: ACR-MS-010
@@ -313,47 +725,49 @@ microsoft:
     summary: Keep the admin account disabled.
     answer: in-code
     evidence:
-    - infra/terraform/modules/containers/container-registry/main.tf
-    - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
+    - "infra/terraform/modules/containers/container-registry/main.tf"
+    - "infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl"
     - infra/policy-as-code/checkov/acr/ACR_STD_004.py
     - infra/policy-as-code/opa/acr/ACR_STD_004.rego
     - infra/policy-as-code/azure-policy-requirements/acr/ACR-STD-004-admin.json
     - infra/policy-as-code/ACR.md
-    note: ACR-STD-004 checks the administrator flag. The legacy GR-002 checks remain active during the transition. Azure Policy evaluation of an omitted property remains unverified.
+    note: "ACR-STD-004 checks the administrator flag. The legacy GR-002 checks remain active during the transition. The Azure Policy definition is not assigned. Azure Policy evaluation of an omitted property remains unverified."
     requirements:
     - ACR-REQ-009
   - id: ACR-MS-011
     pillar: security
     section: configuration
-    summary: Accept only ACR-scoped Microsoft Entra tokens, after testing client compatibility.
+    summary: "Accept only ACR-scoped Microsoft Entra tokens, after testing client compatibility."
     answer: you-do-it
     evidence:
-    - architecture/reference-architectures/containers/azure-container-registry-platform.md
+    - "architecture/reference-architectures/containers/azure-container-registry-platform.md"
     note: The module does not set this policy.
+    requirements:
+    - ACR-STD-020
   - id: ACR-MS-012
     pillar: security
     section: configuration
     summary: Connect to the registry through a private endpoint.
     answer: you-do-it
     evidence:
-    - architecture/reference-architectures/containers/azure-container-registry-platform.md
+    - "architecture/reference-architectures/containers/azure-container-registry-platform.md"
     - architecture/patterns/containers/private-acr.md
-    note: The module creates a Premium registry but no endpoint or private DNS. Microsoft-hosted Azure DevOps agents do not support private endpoints; use a self-hosted agent with network line of sight. Microsoft pages differ on lifecycle. The overview labels private endpoints preview, while the private endpoint and tier pages describe support without that qualifier (noted 2026-12-08); verify your scenario before adoption.
+    note: "The module creates a Premium registry but no endpoint or private DNS. Microsoft-hosted Azure DevOps agents do not support private endpoints; use a self-hosted agent with network line of sight. Microsoft pages differ on lifecycle. The overview labels private endpoints preview, while the private endpoint and tier pages describe support without that qualifier (noted 2026-12-08); verify your scenario before adoption."
     requirements:
     - ACR-REQ-002
     - ACR-REQ-012
   - id: ACR-MS-013
     pillar: security
     section: configuration
-    summary: Disable public network access once private connectivity is in place.
+    summary: "Disable public network access once private connectivity is in place."
     answer: in-code
     evidence:
-    - infra/terraform/modules/containers/container-registry/main.tf
-    - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
+    - "infra/terraform/modules/containers/container-registry/main.tf"
+    - "infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl"
     - infra/policy-as-code/checkov/acr/GR_001_acr_public_access.py
     - infra/policy-as-code/opa/acr/GR_001.rego
-    - infra/policy-as-code/azure-policy/acr/GR-001-acr-public-access.json
-    note: Disabled from creation. The Azure Policy definition is not assigned. Clients need an authorised private path. Check agentless Defender scanning against a private digest with bypass disabled. The build client needs a supported network path.
+    - "infra/policy-as-code/azure-policy/acr/GR-001-acr-public-access.json"
+    note: "Disabled from creation. The Azure Policy definition is not assigned. Clients need an authorised private path. Check agentless Defender scanning against a private digest with bypass disabled. The build client needs a supported network path."
     requirements:
     - ACR-REQ-008
   - id: ACR-MS-014
@@ -361,67 +775,76 @@ microsoft:
     section: configuration
     summary: Where public access is needed, allow only known IP ranges.
     answer: not-covered
-    note: The module disables public access and has no IP rule input; no IP rule guidance is given.
+    note: "The module disables public access and has no IP rule input; no IP rule guidance is given."
   - id: ACR-MS-015
     pillar: security
     section: configuration
-    summary: Let only the trusted Azure services you use bypass network rules.
+    summary: "Let only the trusted Azure services you use bypass network rules."
     answer: in-code
     evidence:
-    - infra/terraform/modules/containers/container-registry/main.tf
-    - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
-    note: The module allows no trusted services. No policy check covers this setting.
+    - "infra/terraform/modules/containers/container-registry/main.tf"
+    - "infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl"
+    note: "The module allows no trusted services. No policy check covers this setting."
+    requirements:
+    - ACR-STD-015
   - id: ACR-MS-016
     pillar: security
     section: configuration
-    summary: Keep the network-rule bypass for ACR Tasks off unless a task needs it.
+    summary: "Keep the network-rule bypass for ACR Tasks off unless a task needs it."
     answer: not-covered
-    note: The module does not set the Tasks bypass policy, and it is not discussed.
+    note: "The module does not set the Tasks bypass policy, and it is not discussed."
   - id: ACR-MS-017
     pillar: security
     section: configuration
-    summary: Allow the registry endpoint and each regional data endpoint through client firewall rules.
+    summary: "Allow the registry endpoint and each regional data endpoint through client firewall rules."
     answer: you-do-it
     evidence:
     - architecture/runbooks/acr.md
-    - architecture/reference-architectures/containers/azure-container-registry-platform.md
-    note: Covers private paths and DNS for both endpoints; no outbound firewall rules are given.
+    - "architecture/reference-architectures/containers/azure-container-registry-platform.md"
+    note: "Covers private paths and DNS for both endpoints; no outbound firewall rules are given."
   - id: ACR-MS-018
     pillar: security
     section: configuration
-    summary: Authenticate people and programs with Microsoft Entra ID, not shared credentials.
+    summary: "Authenticate people and programs with Microsoft Entra ID, not shared credentials."
     answer: you-do-it
     evidence:
-    - architecture/reference-architectures/containers/azure-container-registry-platform.md
-    note: Disabling the admin account helps, but configures no identities and does not block repository tokens.
+    - "architecture/reference-architectures/containers/azure-container-registry-platform.md"
+    note: "Disabling the admin account helps, but configures no identities and does not block repository tokens."
   - id: ACR-MS-019
     pillar: security
     section: configuration
     summary: Use managed identities for Azure-hosted workloads.
     answer: you-do-it
     evidence:
-    - architecture/reference-architectures/containers/azure-container-registry-platform.md
-    - architecture/standards/all-resources/GR-002-encryption-and-tls.md
+    - "architecture/reference-architectures/containers/azure-container-registry-platform.md"
+    - "architecture/standards/all-resources/GR-002-encryption-and-tls.md"
     note: The module creates no identities.
   - id: ACR-MS-020
     pillar: security
     section: configuration
-    summary: Give each identity the narrowest built-in role, keeping push, pull and management access apart.
+    summary: "Give each identity the narrowest built-in role, keeping push, pull and management access apart."
     answer: you-do-it
     evidence:
-    - architecture/reference-architectures/containers/azure-container-registry-platform.md
+    - "architecture/reference-architectures/containers/azure-container-registry-platform.md"
     - architecture/runbooks/acr.md
-    note: No role assignments are created or tested.
+    note: "No role assignments are created or tested. Roles depend on the permissions mode; see ACR-STD-016 to ACR-STD-019."
     requirements:
     - ACR-REQ-014
+    - ACR-STD-016
+    - ACR-STD-017
+    - ACR-STD-018
+    - ACR-STD-019
   - id: ACR-MS-021
     pillar: security
     section: configuration
-    summary: Limit identities to named repositories with Entra attribute-based access control.
+    summary: "Limit identities to named repositories with Entra attribute-based access control."
     answer: you-do-it
     evidence:
-    - architecture/reference-architectures/containers/azure-container-registry-platform.md
+    - "architecture/reference-architectures/containers/azure-container-registry-platform.md"
     note: The module does not set the role assignment mode.
+    requirements:
+    - ACR-STD-016
+    - ACR-STD-019
   - id: ACR-MS-022
     pillar: security
     section: configuration
@@ -431,81 +854,89 @@ microsoft:
   - id: ACR-MS-023
     pillar: security
     section: configuration
-    summary: Give clients that cannot use Entra ID repository-scoped tokens.
+    summary: "Give clients that cannot use Entra ID repository-scoped tokens."
     answer: not-covered
     note: Repository-scoped tokens and scope maps are not described.
   - id: ACR-MS-024
     pillar: security
     section: configuration
-    summary: Give automation that cannot use a managed identity a service principal with only the roles it needs.
+    summary: "Give automation that cannot use a managed identity a service principal with only the roles it needs."
     answer: you-do-it
     evidence:
-    - architecture/standards/all-resources/GR-002-encryption-and-tls.md
-    note: General fallback rule for credentials; no registry role or service principal is set up.
+    - "architecture/standards/all-resources/GR-002-encryption-and-tls.md"
+    note: "General fallback rule for credentials; no registry role or service principal is set up."
   - id: ACR-MS-025
     pillar: security
     section: configuration
-    summary: Use a customer-managed key where you must control the encryption key.
+    summary: "Use a customer-managed key where you must control the encryption key."
     answer: you-do-it
     evidence:
-    - architecture/reference-architectures/containers/azure-container-registry-platform.md
-    note: The module has no key support, and the key must be set when the registry is created. Customer-managed keys need Premium. Our recommendation, not a Microsoft mandate, is service-managed encryption unless a documented regulatory, contractual or risk requirement needs your own key; then assign key access, rotation, recovery and availability responsibilities, and do not assume an existing registry can switch in place.
+    - "architecture/reference-architectures/containers/azure-container-registry-platform.md"
+    note: "The module has no key support, and the key must be set when the registry is created. Customer-managed keys need Premium. Our recommendation, not a Microsoft mandate, is service-managed encryption unless a documented regulatory, contractual or risk requirement needs your own key; then assign key access, rotation, recovery and availability responsibilities, and do not assume an existing registry can switch in place."
     requirements:
     - ACR-REQ-003
   - id: ACR-MS-026
     pillar: security
     section: configuration
-    summary: Sign and verify images with Notary Project rather than Docker Content Trust.
+    summary: "Sign and verify images with Notary Project rather than Docker Content Trust."
     answer: you-do-it
     evidence:
-    - architecture/reference-architectures/containers/azure-container-registry-platform.md
-    note: No signing or verification is built. Docker Content Trust will be removed from Container Registry on 31 March 2028.
+    - "architecture/reference-architectures/containers/azure-container-registry-platform.md"
+    note: "No signing or verification is built. Docker Content Trust will be removed from Container Registry on 31 March 2028. Since 31 May 2026, Docker Content Trust cannot be enabled on new container registries or registries that have not enabled it previously (that date has passed at 2026-12-12)."
   - id: ACR-MS-027
     pillar: security
     section: configuration
-    summary: Accept only signatures from a trusted certificate authority before deployment.
+    summary: "Accept only signatures from a trusted certificate authority before deployment."
     answer: you-do-it
     evidence:
-    - architecture/reference-architectures/containers/azure-container-registry-platform.md
-    note: Covers verification at deployment; certificate authority trust policy is not covered.
+    - "architecture/reference-architectures/containers/azure-container-registry-platform.md"
+    note: "Covers verification at deployment; certificate authority trust policy is not covered."
   - id: ACR-MS-028
     pillar: security
     section: configuration
     summary: Disable artefact export on network-restricted registries.
     answer: you-do-it
     evidence:
-    - architecture/reference-architectures/containers/azure-container-registry-platform.md
-    note: The module does not set the export policy; check promotion and backup routes first.
+    - "architecture/reference-architectures/containers/azure-container-registry-platform.md"
+    note: "The module does not set the export policy; check promotion and backup routes first."
   - id: ACR-MS-029
     pillar: security
     section: configuration
-    summary: Scan registry images for vulnerabilities with Microsoft Defender for Containers.
+    summary: "Scan registry images for vulnerabilities with Microsoft Defender for Containers."
     answer: you-do-it
     evidence:
-    - architecture/reference-architectures/containers/azure-container-registry-platform.md
+    - "architecture/reference-architectures/containers/azure-container-registry-platform.md"
     - architecture/runbooks/acr.md
-    note: ACR-STD-009 requires a build pipeline scan. The adopting team must verify the release gate, agentless assessment with bypass disabled and subsequent rescans separately.
+    note: "ACR-STD-009 requires a build pipeline scan. The adopting team must verify the release gate, agentless assessment with bypass disabled and subsequent rescans separately. Microsoft says registry-side scanning needs the trusted-services bypass on a network-restricted registry, which the module turns off (ACR-STD-015). Pipeline scan, approval and blocking are ACR-STD-009 to ACR-STD-014; the Defender plan is ACR-STD-022."
+    requirements:
+    - ACR-STD-009
+    - ACR-STD-010
+    - ACR-STD-011
+    - ACR-STD-012
+    - ACR-STD-013
+    - ACR-STD-014
+    - ACR-STD-022
   - id: ACR-MS-030
     pillar: security
     section: configuration
-    summary: Protect the identities and storage used to import, export or transfer images.
+    summary: "Protect the identities and storage used to import, export or transfer images."
     answer: you-do-it
     evidence:
-    - architecture/reference-architectures/containers/azure-container-registry-platform.md
-    - architecture/reference-architectures/containers/private-acr-image-release.md
-    note: Mentioned only as something to test for a copy path that is not built. Import to or from a network-restricted registry needs the trusted-services bypass on that registry, and the bypass alone is not enough, so the module's bypass of None rules out Azure-managed import. An import takes at most 50 manifests per image and uses the source registry's home-region (global) endpoint. Same-tenant import from a source with public access disabled uses its resource ID; cross-tenant import from such a source is unsupported. A controlled copy is neither implemented nor validated.
+    - "architecture/reference-architectures/containers/azure-container-registry-platform.md"
+    - "architecture/reference-architectures/containers/private-acr-image-release.md"
+    note: "Mentioned only as something to test for a copy path that is not built. Import to or from a network-restricted registry needs the trusted-services bypass on that registry, and the importer role is also needed, so the module's bypass of None rules out Azure-managed import. An import takes at most 50 manifests per image and uses the source registry's home-region (global) endpoint. Same-tenant import from a source with public access disabled uses its resource ID; cross-tenant import from such a source is unsupported. A controlled copy is neither implemented nor validated."
   - id: ACR-MS-031
     pillar: security
     section: configuration
-    summary: Assign built-in Azure Policy definitions to audit or enforce registry settings.
+    summary: "Assign built-in Azure Policy definitions to audit or enforce registry settings."
     answer: you-do-it
     evidence:
     - infra/policy-as-code/ACR.md
-    note: The repository has definitions for public access, the admin account, anonymous pull and tags. It assigns none. Verify the scope and effect before adoption.
+    note: "The repository has definitions for public access, the admin account, anonymous pull and tags. It assigns none. Verify the scope and effect before adoption."
   - id: ACR-MS-032
     pillar: security
     section: configuration
-    summary: Map built-in policy controls to your regulatory compliance standards.
+    summary: "Map built-in policy controls to your regulatory compliance standards."
     answer: not-covered
     evidence:
     - architecture/standards/control-mappings/guide.md
@@ -513,41 +944,41 @@ microsoft:
   - id: ACR-MS-033
     pillar: security
     section: configuration
-    summary: Put a resource lock on the registry to prevent accidental deletion.
+    summary: "Put a resource lock on the registry to prevent accidental deletion."
     answer: you-do-it
     evidence:
     - architecture/runbooks/acr.md
-    - infra/terraform/modules/containers/container-registry/README.md
-    note: The module creates no lock; add a CanNotDelete lock yourself. Its prevent_destroy setting does not stop deletion outside Terraform. Image locks are a different control.
+    - "infra/terraform/modules/containers/container-registry/README.md"
+    note: "The module creates no lock; add a CanNotDelete lock yourself. Its prevent_destroy setting does not stop deletion outside Terraform. Image locks are a different control. A registry lock does not stop changes to repository data."
   - id: ACR-MS-034
     pillar: security
     section: configuration
-    summary: Tag registries with owner, environment and data classification.
+    summary: "Tag registries with owner, environment and data classification."
     answer: in-code
     evidence:
-    - infra/terraform/modules/containers/container-registry/variables.tf
-    - infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl
+    - "infra/terraform/modules/containers/container-registry/variables.tf"
+    - "infra/terraform/modules/containers/container-registry/tests/baseline.tftest.hcl"
     - infra/policy-as-code/checkov/acr/GR_003_acr_tags.py
     - infra/policy-as-code/opa/acr/GR_003.rego
     - infra/policy-as-code/azure-policy/acr/GR-003-acr-tags.json
-    note: Checks presence, not approved values. The Azure Policy definition is not assigned.
+    note: "Checks presence, not approved values. The Azure Policy definition is not assigned."
     requirements:
     - ACR-REQ-004
   - id: ACR-MS-035
     pillar: cost-optimization
     section: configuration
-    summary: Check registry usage and regularly delete unused and untagged content.
+    summary: "Check registry usage and regularly delete unused and untagged content."
     answer: you-do-it
     evidence:
     - architecture/runbooks/acr.md
-    - architecture/reference-architectures/containers/azure-container-registry-platform.md
-    note: No purge or retention is configured. Do not remove manifests still pulled by digest.
+    - "architecture/reference-architectures/containers/azure-container-registry-platform.md"
+    note: "No purge or retention is configured. Do not remove manifests still pulled by digest."
   - id: ACR-MS-036
     pillar: operational-excellence
     section: configuration
-    summary: Group repositories into namespaces when teams share a registry.
+    summary: "Group repositories into namespaces when teams share a registry."
     answer: not-covered
-    note: Repository naming is left to you, with no namespace guidance.
+    note: "Repository naming is left to you, with no namespace guidance."
   - id: ACR-MS-037
     pillar: operational-excellence
     section: configuration
@@ -557,40 +988,40 @@ microsoft:
   - id: ACR-MS-038
     pillar: operational-excellence
     section: configuration
-    summary: Use stable tags to maintain base images, not for deployments.
+    summary: "Use stable tags to maintain base images, not for deployments."
     answer: you-do-it
     evidence:
-    - architecture/standards/decisions/0002-immutable-container-promotion-acr.md
-    note: Says not to rely on tags for releases; no stable tag scheme for base images is given.
+    - "architecture/standards/decisions/0002-immutable-container-promotion-acr.md"
+    note: "Says not to rely on tags for releases; no stable tag scheme for base images is given."
   - id: ACR-MS-039
     pillar: operational-excellence
     section: configuration
     summary: Give every deployment image a unique tag.
     answer: you-do-it
     evidence:
-    - architecture/reference-architectures/containers/azure-container-registry-platform.md
-    - architecture/standards/decisions/0002-immutable-container-promotion-acr.md
-    note: No tag scheme is set; the repository prefers deploying by digest.
+    - "architecture/reference-architectures/containers/azure-container-registry-platform.md"
+    - "architecture/standards/decisions/0002-immutable-container-promotion-acr.md"
+    note: "No tag scheme is set; the repository prefers deploying by digest."
   - id: ACR-MS-040
     pillar: operational-excellence
     section: configuration
-    summary: Lock deployed images so they cannot be overwritten or deleted.
+    summary: "Lock deployed images so they cannot be overwritten or deleted."
     answer: you-do-it
     evidence:
     - architecture/runbooks/acr.md
-    - architecture/standards/decisions/0002-immutable-container-promotion-acr.md
+    - "architecture/standards/decisions/0002-immutable-container-promotion-acr.md"
     note: Manual step; locks can be reversed.
     requirements:
     - ACR-REQ-010
   - id: ACR-MS-041
     pillar: operational-excellence
     section: configuration
-    summary: Send registry resource logs and metrics to a Log Analytics workspace.
+    summary: "Send registry resource logs and metrics to a Log Analytics workspace."
     answer: you-do-it
     evidence:
     - architecture/runbooks/acr.md
     - infra/tests/azure/container-registry/evidence-2026-12-12-diagnostics.md
-    note: "ACR-STD-006 remains open. The 12 December 2026 test applied a temporary setting but found no `ContainerRegistryLoginEvents` row in 905 seconds. The network blocked the client before authentication. The example and kit retain no diagnostic setting. Repository events, metrics, alert delivery and retention remain untested."
+    note: "ACR-STD-006 remains open. The 12 December 2026 test applied a temporary setting but found no `ContainerRegistryLoginEvents` row in 905 seconds. The network blocked the client before authentication. The example and kit retain no diagnostic setting. Also define access and failure alerts, retention, incident response and periodic access review; none is supplied. Repository events, metrics, alert delivery and retention remain untested."
   - id: ACR-MS-042
     pillar: operational-excellence
     section: configuration
@@ -600,19 +1031,19 @@ microsoft:
   - id: ACR-MS-043
     pillar: operational-excellence
     section: configuration
-    summary: Audit push, pull, untag and delete operations with the repository events table.
+    summary: "Audit push, pull, untag and delete operations with the repository events table."
     answer: not-covered
     note: The table and these audits are not described.
   - id: ACR-MS-044
     pillar: performance-efficiency
     section: configuration
-    summary: Create the registry in the same region as the hosts that pull from it.
+    summary: "Create the registry in the same region as the hosts that pull from it."
     answer: not-covered
     note: The region is your input; no placement advice is given.
   - id: ACR-MS-045
     pillar: performance-efficiency
     section: configuration
-    summary: Keep images small, for example with multi-stage builds and lighter base images.
+    summary: "Keep images small, for example with multi-stage builds and lighter base images."
     answer: not-covered
     note: Image build practice is not covered.
   - id: ACR-MS-046

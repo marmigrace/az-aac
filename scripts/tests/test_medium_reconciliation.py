@@ -36,7 +36,7 @@ class MediumReconciliation(unittest.TestCase):
     def test_messaging_authentication_has_specific_proof(self):
         for service, prefix in (("event-hubs", "EH"), ("service-bus", "SB")):
             standard = load_yaml(STANDARDS / (service + ".yaml"))
-            row = next(r for r in standard["musts"] if r["id"] == prefix + "-STD-004")
+            row = next(r for r in standard["requirements"] if r["id"] == prefix + "-STD-004")
             self.assertEqual("GR-004", row["checked_by"])
             self.assertTrue(any(p.endswith("/GR_004_test.rego") for p in row["proven_by"]))
             self.assertFalse(any("tls" in p.lower() for p in row["proven_by"]))

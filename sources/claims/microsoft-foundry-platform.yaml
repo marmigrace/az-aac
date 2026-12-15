@@ -9,9 +9,13 @@ claims:
     url: https://learn.microsoft.com/azure/foundry/what-is-foundry
     quote: "New investments are focused on Foundry projects in the new portal."
   - id: resource-model
-    claim: "The Foundry resource replaces hubs."
+    claim: "The current resource model is one Foundry resource with projects."
     url: https://learn.microsoft.com/azure/foundry/what-is-foundry
     quote: "Foundry resource (single, with projects)"
+  - id: hub-based-projects
+    claim: "Existing hub-based projects remain accessible in the Foundry classic portal."
+    url: https://learn.microsoft.com/azure/foundry/what-is-foundry
+    quote: "Hub-based projects are accessible in the Foundry (classic) portal."
   - id: dt-choice
     claim: "Deployment type sets processing location and billing."
     url: https://learn.microsoft.com/azure/foundry/foundry-models/concepts/deployment-types

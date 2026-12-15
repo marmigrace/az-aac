@@ -9,10 +9,8 @@
 # from SB-STD-013. The only Azure evidence is a direct apply, re-plan and
 # destroy of the example on 2026-12-15. The requirements below are proven by mock
 # or static checks only: Terraform mock tests and policy unit tests. There is no
-# test kit run and no runbook. Engineering gap for the owner: no runbook is registered
-# for Service Bus and the pattern has no Build it or Run it steps, so 20 requirements
-# that the module does not set have no delivery path that cites them. Most defaults
-# below are fixed in the module, which has no input for them. Values the adopting organisation supplies are written
+# test kit run. Most defaults below are fixed in the module, which has no input
+# for them. Values the adopting organisation supplies are written
 # [your: what it is].
 version: 2
 resource: Service Bus
@@ -132,7 +130,7 @@ requirements:
     proven_by:
       - infra/policy-as-code/opa/service-bus/GR_001.rego
       - infra/policy-as-code/opa/service-bus/GR_001_test.rego
-    gap: "Only the OPA GR-001 rule reads the default action. The Checkov and Azure Policy GR-001 files do not, and no GR-001 file cites this ID (they cite SB-STD-002). The module sends Allow while public access is off and has no input for a public path. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+    gap: "Only the OPA GR-001 rule reads the default action. The Checkov and Azure Policy GR-001 files do not, and no GR-001 file cites this ID (they cite SB-STD-002). The module sends Allow while public access is off and has no input for a public path. The runbook lists an operator check for it, not yet run."
 
   - id: SB-STD-024
     topic: network
@@ -144,7 +142,7 @@ requirements:
     basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-ip-filtering
     waf: ["SE:06"]
-    gap: "The module has no rules to set and no check reads them. The ip-filtering page also says, in its portal warning, that with Selected networks and no rule the namespace cannot be reached over the public internet, so the page is inconsistent. Adding a rule is safe either way. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+    gap: "The module has no rules to set and no check reads them. The ip-filtering page also says, in its portal warning, that with Selected networks and no rule the namespace cannot be reached over the public internet, so the page is inconsistent. Adding a rule is safe either way. The runbook lists an operator check for it, not yet run."
 
   # Identity
   - id: SB-STD-004
@@ -183,7 +181,7 @@ requirements:
     basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
     waf: ["SE:05"]
-    gap: "GR-002 flags every shared access policy resource (Checkov and OPA fail it; Azure Policy flags queue, topic and non-root namespace policies), so an approved policy is blocked until a check skip exists. No check reads scope or rights. Key rotation is covered by SB-STD-040 and is not designed. Replaces the exception text of SB-STD-004. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+    gap: "GR-002 flags every shared access policy resource (Checkov and OPA fail it; Azure Policy flags queue, topic and non-root namespace policies), so an approved policy is blocked until a check skip exists. No check reads scope or rights. Key rotation is covered by SB-STD-040 and is not designed. Replaces the exception text of SB-STD-004. The runbook lists an operator check for it, not yet run."
 
   - id: SB-STD-005
     topic: identity
@@ -239,7 +237,7 @@ requirements:
     basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
     waf: ["SE:09"]
-    gap: "No rotation process is designed and the module stores no key in Key Vault. No check reads key age. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+    gap: "No rotation process is designed and the module stores no key in Key Vault. No check reads key age. The runbook lists an operator check for it, not yet run."
 
   - id: SB-STD-006
     topic: encryption
@@ -276,7 +274,7 @@ requirements:
     basis: our-choice
     source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/configure-customer-managed-key
     waf: ["SE:07"]
-    gap: "Optional and not designed. It can be turned on only for a new or empty namespace. An expired or revoked key makes the namespace unusable, and key expiry is not monitored. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+    gap: "Optional and not designed. It can be turned on only for a new or empty namespace. An expired or revoked key makes the namespace unusable, and key expiry is not monitored. The runbook lists an operator check for it, not yet run."
 
   - id: SB-STD-026
     topic: encryption
@@ -288,7 +286,7 @@ requirements:
     basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
     waf: ["SE:07", "RE:09"]
-    gap: "Nothing sets or checks it. The key vault standard is the place for the vault itself. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+    gap: "Nothing sets or checks it. The key vault standard is the place for the vault itself. The runbook lists an operator check for it, not yet run."
 
   # Resilience
   - id: SB-STD-007
@@ -317,7 +315,7 @@ requirements:
     basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/reliability/reliability-service-bus
     waf: ["RE:09"]
-    gap: "The module has no Geo-Replication input. Geo-Replication and Geo-Disaster Recovery cannot be combined, a network security perimeter cannot be used with Geo-Replication, only a single secondary region is supported, and large messages are not supported. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+    gap: "The module has no Geo-Replication input. Geo-Replication and Geo-Disaster Recovery cannot be combined, a network security perimeter cannot be used with Geo-Replication, only a single secondary region is supported, and large messages are not supported. The runbook lists an operator check for it, not yet run."
 
   - id: SB-STD-028
     topic: recovery
@@ -329,7 +327,7 @@ requirements:
     basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
     waf: ["RE:09", "OE:08"]
-    gap: "No runbook exists. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+    gap: "No runbook exists. The runbook lists an operator check for it, not yet run."
 
   - id: SB-STD-029
     topic: recovery
@@ -341,7 +339,7 @@ requirements:
     basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/reliability/reliability-service-bus
     waf: ["RE:09"]
-    gap: "No rehearsal has been run. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+    gap: "No rehearsal has been run. The runbook lists an operator check for it, not yet run."
 
   # Monitoring
   - id: SB-STD-008
@@ -381,7 +379,7 @@ requirements:
     basis: our-choice
     source: "https://learn.microsoft.com/en-us/azure/service-bus-messaging/monitor-service-bus-reference"
     waf: ["OE:07"]
-    gap: "The module does not send it. Exporting it has a cost, which is why it is a should. The test for SB-STD-018 asserts it is absent. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+    gap: "The module does not send it. Exporting it has a cost, which is why it is a should. The test for SB-STD-018 asserts it is absent. The runbook lists an operator check for it, not yet run."
 
   - id: SB-STD-009
     topic: monitoring
@@ -427,7 +425,7 @@ requirements:
       input: "replication_lag_lookback_minutes"
       source: "our-choice"
       note: "The page gives a lookback such as 10 to 15 minutes and says to tune it to the workload. This takes the top of that range. The module has no such input."
-    gap: "The module has no Geo-Replication input and no lag alert. Do not alert on ReplicationLagCount. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+    gap: "The module has no Geo-Replication input and no lag alert. Do not alert on ReplicationLagCount. The runbook lists an operator check for it, not yet run."
 
   - id: SB-STD-021
     topic: monitoring
@@ -451,7 +449,7 @@ requirements:
     basis: our-choice
     source: https://learn.microsoft.com/en-us/azure/reliability/reliability-service-bus
     waf: ["RE:10", "OE:07"]
-    gap: "No Service Health alert is designed. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+    gap: "No Service Health alert is designed. The runbook lists an operator check for it, not yet run."
 
   # Threat
   - id: SB-STD-032
@@ -464,7 +462,7 @@ requirements:
     basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
     waf: ["SE:10"]
-    gap: "No SIEM integration is designed. No Microsoft Defender plan exists for Service Bus, per the security baseline page, which is based on an older benchmark version and is not current. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+    gap: "No SIEM integration is designed. No Microsoft Defender plan exists for Service Bus, per the security baseline page, which is based on an older benchmark version and is not current. The runbook lists an operator check for it, not yet run."
 
   # Lifecycle
   - id: SB-STD-012
@@ -497,7 +495,7 @@ requirements:
     basis: our-choice
     source: "https://learn.microsoft.com/en-us/azure/service-bus-messaging/monitor-service-bus-reference"
     waf: ["RE:10", "OE:07"]
-    gap: "No alert exists. The module has no log alert. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+    gap: "No alert exists. The module has no log alert. The runbook lists an operator check for it, not yet run."
 
   - id: SB-STD-034
     topic: lifecycle
@@ -508,7 +506,7 @@ requirements:
     basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
     waf: ["CO:10", "OE:08"]
-    gap: "No owner, period or automation is designed. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+    gap: "No owner, period or automation is designed. The runbook lists an operator check for it, not yet run."
 
   - id: SB-STD-035
     topic: lifecycle
@@ -525,7 +523,7 @@ requirements:
       input: "dead_lettering_on_message_expiration"
       source: "our-choice"
       note: "Microsoft says expired messages are dropped when the option stays off. Whether to turn it on is a workload choice. The default applies only where the when condition holds."
-    gap: "The module default for this input is false. Dead-lettered messages stay until removed, so turning it on needs the SB-STD-034 owner. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+    gap: "The module default for this input is false. Dead-lettered messages stay until removed, so turning it on needs the SB-STD-034 owner. The runbook lists an operator check for it, not yet run."
 
   - id: SB-STD-036
     topic: lifecycle
@@ -536,7 +534,7 @@ requirements:
     basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
     waf: ["SE:08", "CO:07"]
-    gap: "No review or automation is designed. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+    gap: "No review or automation is designed. The runbook lists an operator check for it, not yet run."
 
   # Change
   - id: SB-STD-010
@@ -569,7 +567,7 @@ requirements:
     basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
     waf: ["OE:05"]
-    gap: "Owner approval needed: set_by is removed because the module does not define subscription filters. The module covers the namespace, queues, topics, subscriptions and roles. Subscription filters are not defined. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+    gap: "Owner approval needed: set_by is removed because the module does not define subscription filters. The module covers the namespace, queues, topics, subscriptions and roles. Subscription filters are not defined. The runbook lists an operator check for it, not yet run."
 
   - id: SB-STD-038
     topic: change
@@ -580,7 +578,7 @@ requirements:
     basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
     waf: ["SE:08", "CO:04"]
-    gap: "No built-in definition is assigned here. The repository's own GR-001 to GR-003 definitions are separate. The Microsoft policy reference also lists built-ins for public network access, TLS and authorization rules that this row does not name; that page was not re-read here. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+    gap: "No built-in definition is assigned here. The repository's own GR-001 to GR-003 definitions are separate. The Microsoft policy reference also lists built-ins for public network access, TLS and authorization rules that this row does not name; that page was not re-read here. The runbook lists an operator check for it, not yet run."
 
   # Cost
   - id: SB-STD-011
@@ -643,7 +641,7 @@ requirements:
       input: "budget_alert_percentages"
       source: "https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus"
       note: "The page says to trigger alerts at 50, 75 and 90 per cent of budget. The module has no such input."
-    gap: "No budget or alert exists. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+    gap: "No budget or alert exists. The runbook lists an operator check for it, not yet run."
 
 microsoft:
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus

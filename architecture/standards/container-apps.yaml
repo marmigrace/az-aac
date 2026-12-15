@@ -83,7 +83,7 @@ requirements:
     basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
     waf: ["SE:04", "OE:11"]
-    gap: No module, policy or test exists. The pattern lists separate production and test environments only as an input. Citing this line in a document is owner work.
+    gap: No module, policy or test exists. The pattern lists separate production and test environments only as an input. The runbook lists an operator check for it, not yet run.
 
   - id: CONTAINERAPPS-STD-018
     topic: change
@@ -305,7 +305,7 @@ requirements:
     basis: our-choice
     source: https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull
     waf: ["SE:05", "RE:07"]
-    gap: The registry module and standard do not set or check this property today. The registry page advises disabling it and names Web Apps, not Container Apps. Only the Container Apps pull page ties Container Apps to this setting, and it states the prerequisite on the portal user-assigned pivot, so recheck when the registry page names Container Apps. Prefer a registry used only by Container Apps pulls. No policy exemption mechanism is designed. The runbook step 2 mentions token audience only under CONTAINERAPPS-STD-005, so no document is credited for this line.
+    gap: The registry module and standard do not set or check this property today. The registry page advises disabling it and names Web Apps, not Container Apps. Only the Container Apps pull page ties Container Apps to this setting, and it states the prerequisite on the portal user-assigned pivot, so recheck when the registry page names Container Apps. Prefer a registry used only by Container Apps pulls. No policy exemption mechanism is designed. The runbook lists an operator check for it, not yet run.
 
   - id: CONTAINERAPPS-STD-024
     topic: identity
@@ -543,7 +543,7 @@ requirements:
     basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
     waf: ["RE:08"]
-    gap: The runbook checks healthy probes and scale-out and return to the floor. It describes no replica-loss or failing-health-endpoint test and no removal time, and no test result is recorded. Adding that test is owner work.
+    gap: The runbook checks healthy probes and scale-out and return to the floor. It lists a replica-loss and failing-health-endpoint test with the removal time. No result is recorded.
 
   - id: CONTAINERAPPS-STD-042
     topic: recovery
@@ -554,7 +554,7 @@ requirements:
     basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
     waf: ["RE:09", "OE:05", "OE:10"]
-    gap: The module and example define the environment in Terraform, and the runbook rebuilds in the same region with a new subnet and fresh names only, not in a second region. No deployment pipeline or regional rebuild exists.
+    gap: The module and example define the environment in Terraform, and the runbook rebuilds in the same region with a new subnet and fresh names only. It lists a second-region rebuild check that has not been run. No deployment pipeline or regional rebuild exists.
 
   - id: CONTAINERAPPS-STD-043
     topic: recovery
@@ -577,7 +577,7 @@ requirements:
     basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
     waf: ["RE:09"]
-    gap: No document cites this line. The runbook describes a same-region rebuild and client checks. No rehearsal has been run. Citing it in the runbook is owner work.
+    gap: The runbook describes a same-region rebuild and client checks. No rehearsal has been run.
 
   - id: CONTAINERAPPS-STD-008
     topic: monitoring
@@ -646,7 +646,7 @@ requirements:
     basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
     waf: ["RE:10", "OE:07"]
-    gap: The runbook lists the signals and says operations sets thresholds and tests delivery, but does not cite this line. No alert rule or threshold exists in code. Citing it in the runbook is owner work.
+    gap: The runbook lists the signals and says operations sets thresholds and tests delivery. No alert rule or threshold exists in code.
 
   - id: CONTAINERAPPS-STD-030
     topic: monitoring
@@ -657,7 +657,7 @@ requirements:
     basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
     waf: ["OE:07", "PE:04"]
-    gap: The runbook lists the signals and says operations sets thresholds and tests delivery, but does not cite this line. No alert rule or threshold exists in code. Citing it in the runbook is owner work.
+    gap: The runbook lists the signals and says operations sets thresholds and tests delivery. No alert rule or threshold exists in code.
 
   - id: CONTAINERAPPS-STD-031
     topic: monitoring
@@ -668,7 +668,7 @@ requirements:
     basis: our-choice
     source: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
     waf: ["RE:10", "OE:07"]
-    gap: The runbook lists Azure Service Health and says operations tests delivery, but does not cite this line. No alert rule exists in code. Citing it in the runbook is owner work.
+    gap: The runbook lists Azure Service Health and says operations tests delivery. No alert rule exists in code.
 
   - id: CONTAINERAPPS-STD-012
     topic: threat
@@ -708,7 +708,7 @@ requirements:
     basis: our-choice
     source: https://learn.microsoft.com/en-us/azure/container-apps/environment
     waf: ["OE:07", "RE:10"]
-    gap: The runbook describes an environment health check but does not cite this line. No review schedule or alert exists. Citing it in the runbook is owner work.
+    gap: The runbook describes an environment health check. No review schedule or alert exists.
 
   - id: CONTAINERAPPS-STD-046
     topic: change

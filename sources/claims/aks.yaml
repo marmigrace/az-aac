@@ -1,57 +1,363 @@
 document: architecture/standards/aks.md
 claims:
 - id: C1
+  claim: Minimum two user nodes and three system nodes are advised by the service guide.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+  quote: At a minimum, include two nodes for user node pools and three nodes for the system node pool.
+- id: C2
+  claim: For public clusters the service guide advises authorized IP ranges.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+  quote: For public AKS clusters, use API server-authorized IP address ranges.
+- id: C3
+  claim: The service guide advises a private cluster only where workload requirements need more segmentation.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+  quote: Secure network traffic to your API server by using private AKS cluster if the workload requirements
+    require higher levels of segmentation.
+- id: C4
+  claim: The service guide advises managed identities on the cluster and says they avoid managing service
+    principals.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+  quote: You can avoid the overhead associated with managing and rotating service principals.
+- id: C5
+  claim: The service guide advises Entra Workload ID for workload access to Azure resources.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+  quote: Use Microsoft Entra Workload ID with AKS to access Microsoft Entra protected resources, such
+    as Azure Key Vault and Microsoft Graph, from your workload.
+- id: C6
+  claim: The service guide advises Defender for Containers.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+  quote: Use Microsoft Defender for Containers.
+- id: C7
+  claim: The baseline architecture recommends Standard for production and reserves Premium for mission-critical
+    workloads.
+  url: https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks/baseline-aks
+  quote: We recommend that all production clusters use the Standard tier. Reserve the Free tier for preproduction
+    clusters, and the Premium tier for mission-critical workloads only.
+- id: C8
+  claim: The baseline architecture recommends three system nodes and at least two user nodes.
+  url: https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks/baseline-aks
+  quote: For reliability, we recommend three nodes for the system node pool. For the user node pool, start
+    with no fewer than two nodes.
+- id: C9
+  claim: The baseline architecture says production clusters should always be private.
+  url: https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks/baseline-aks
+  quote: production AKS clusters should always be deployed as private clusters for a secure deployment
+    baseline.
+- id: C10
+  claim: System node pool sizing and isolation decisions do not apply to AKS Automatic.
+  url: https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks/baseline-aks
+  quote: AKS Automatic provisions and operates a managed system node pool, so the system node pool sizing,
+    isolation, and upgrade decisions in this article don't apply to that platform.
+- id: C11
+  claim: Entra ID authorization is the recommended default for Kubernetes API access.
+  url: https://learn.microsoft.com/en-us/azure/aks/concepts-cluster-authorization
+  quote: We recommend Microsoft Entra ID authorization as the default and reserve Kubernetes RBAC for
+    fine-grained intra-cluster permissions.
+- id: C12
+  claim: Local accounts should be disabled in production.
+  url: https://learn.microsoft.com/en-us/azure/aks/concepts-cluster-authentication
+  quote: In production, disable local accounts so that all access flows through Microsoft Entra ID.
+- id: C13
+  claim: Standard and Premium tiers are for production workloads.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-aks
+  quote: The Standard and Premium tiers are designed for production workloads.
+- id: C14
+  claim: Zone support must be enabled for system and user node pools.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-aks
+  quote: For the system node pool and any user node pools that you deploy, you must enable availability
+    zone support to help ensure that your workloads are resilient to availability zone failures.
+- id: C15
+  claim: Stable or rapid channels keep a cluster within the N-2 support rule.
+  url: https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-cluster
+  quote: To ensure your cluster is always in a supported version, such as within the N-2 rule, choose
+    either the stable or rapid channels.
+- id: C16
+  claim: The NodeImage node OS channel is the way to auto-upgrade node images.
+  url: https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-cluster
+  quote: For node image auto-upgrades, use the node OS NodeImage channel instead of legacy node-image.
+- id: C17
+  claim: AKS upgrades clusters left on an unsupported version from 1 June 2027.
+  url: https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-cluster
+  quote: Starting on June 1, 2027, AKS automatically upgrades any cluster that stays on an unsupported
+    Kubernetes version after its 60-day platform support grace period ends.
+- id: C18
+  claim: Resource logs need a diagnostic setting.
+  url: https://learn.microsoft.com/en-us/azure/aks/monitor-aks
+  quote: Resource logs aren't collected and stored until you create a diagnostic setting to route them
+    to at least one location.
+- id: C19
+  claim: kube-audit-admin excludes get and list events and is advised for cost.
+  url: https://learn.microsoft.com/en-us/azure/aks/monitor-aks
+  quote: Enable collection from kube-audit-admin, which excludes the get and list audit events.
+- id: C20
+  claim: kube-audit should be disabled when not required.
+  url: https://learn.microsoft.com/en-us/azure/aks/monitor-aks
+  quote: Disable kube-audit logging when not required.
+- id: C21
+  claim: The baseline initiative effect is changed from audit to deny to block violations.
+  url: https://learn.microsoft.com/en-us/azure/aks/use-azure-policy
+  quote: update the Effect from audit to deny to block new deployments that violate the baseline initiative.
+- id: C22
+  claim: Tags are key-value metadata. The four keys and the must are repository rules (GR-003).
+  url: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  quote: 'Azure resource tags add metadata to your Azure resources through key-value pairs (tag name:
+    tag value).'
+- id: C23
+  claim: Nodes do not need public IP addresses.
+  url: https://learn.microsoft.com/en-us/azure/aks/use-node-public-ips
+  quote: AKS nodes don't require their own public IP addresses for communication.
+- id: C24
+  claim: Defender for Containers gives runtime threat protection for Kubernetes.
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-containers-introduction
+  quote: 'Run-time threat protection: Detects suspicious activity in Kubernetes clusters, nodes, and workloads
+    using Kubernetes-aware analytics and threat intelligence.'
+- id: C25
+  claim: NGINX ingress support from Microsoft for the app routing add-on ends in November 2026.
+  url: https://learn.microsoft.com/en-us/azure/aks/app-routing
+  quote: Microsoft will provide official support for critical security patches for application routing
+    add-on NGINX Ingress resources through November 2026.
+- id: C26
+  claim: System pools need two nodes at least and three are recommended. User pools can have zero or more.
+  url: https://learn.microsoft.com/en-us/azure/aks/use-system-pools
+  quote: System pools must contain at least two nodes but the recommendation is three nodes. User node
+    pools can contain zero or more nodes.
+- id: C27
+  claim: The CriticalAddonsOnly taint keeps application pods off system pools.
+  url: https://learn.microsoft.com/en-us/azure/aks/use-system-pools
+  quote: Use the CriticalAddonsOnly=true:NoSchedule taint to prevent application pods from being scheduled
+    on system node pools.
+- id: C28
+  claim: Three availability zones are recommended.
+  url: https://learn.microsoft.com/en-us/azure/aks/best-practices-app-cluster-reliability
+  quote: Enable availability zones at cluster creation (3 availability zones recommended)
+- id: C29
+  claim: Zone configuration cannot be changed after cluster creation.
+  url: https://learn.microsoft.com/en-us/azure/aks/best-practices-app-cluster-reliability
+  quote: Keep in mind that you can't change the availability zone configuration after creating the cluster.
+- id: C30
+  claim: attach-acr is unsupported on ABAC registries, which need the Repository Reader role.
+  url: https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration
+  quote: The AKS-ACR integration through az aks --attach-acr isn't supported for ABAC-enabled ACR registries
+    where the role assignment permissions mode is set to "RBAC Registry + ABAC Repository Permissions."
+    ABAC-enabled ACR registries require the Container Registry Repository Reader role instead of the AcrPull
+    role for granting image pull permissions.
+- id: C31
+  claim: Legacy ACR roles are not honored in ABAC-enabled registries.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-abac-repository-permissions
+  quote: the AcrPull, AcrPush, and AcrDelete roles aren't honored in an ABAC-enabled registry.
+- id: C32
+  claim: ABAC-enabled roles give no catalog listing. A separate role lists repositories.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-abac-repository-permissions
+  quote: These roles don't support catalog listing permissions to list repositories in a registry.
+- id: C33
+  claim: An ABAC-enabled role without a condition is not scoped to repositories.
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-abac-repository-permissions
+  quote: If you assign an ABAC-enabled role without ABAC conditions, the role assignment isn't scoped
+    to repositories.
+- id: C34
+  claim: Kubenet is retired on 31 March 2028.
+  url: https://learn.microsoft.com/en-us/azure/aks/configure-kubenet
+  quote: On 31 March 2028, kubenet networking for Azure Kubernetes Service (AKS) will be retired.
+- id: C35
+  claim: Compute decision tree gives three nodes in the system pool and three for each user pool.
+  url: https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/compute-decision-tree
+  quote: Three in the system node pool and three for each user node pool.
+- id: C36
+  claim: Authorized IP ranges cannot be used with private clusters.
+  url: https://learn.microsoft.com/en-us/azure/aks/api-server-authorized-ip-ranges
+  quote: You can't use this feature with private clusters.
+- id: C37
+  claim: Up to 200 authorized IP ranges can be set.
+  url: https://learn.microsoft.com/en-us/azure/aks/api-server-authorized-ip-ranges
+  quote: You can specify up to 200 authorized IP ranges.
+- id: C38
+  claim: Node pools with public IPs need public IP prefixes as authorized ranges.
+  url: https://learn.microsoft.com/en-us/azure/aks/api-server-authorized-ip-ranges
+  quote: each node pool with public IPs must use public IP prefixes.
+- id: C39
+  claim: Certificates must be rotated after local accounts are disabled on an existing cluster.
+  url: https://learn.microsoft.com/en-us/azure/aks/local-accounts
+  quote: After disabling local user accounts on an existing AKS cluster where users might have authenticated
+    with local accounts, the administrator must rotate the cluster certificates to revoke certificates
+    they might have had access to.
+- id: C40
+  claim: Break-glass re-enable of local accounts is temporary.
+  url: https://learn.microsoft.com/en-us/azure/aks/entra-id-control-plane-authentication
+  quote: Use it only as a temporary fallback, and disable local accounts again once Microsoft Entra sign-in
+    is restored.
+- id: C41
+  claim: The Defender sensor needs an OIDC issuer on the cluster.
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-containers-deploy-azure-cli
+  quote: An OpenId Connect (OIDC) issuer enabled on your cluster.
+- id: C42
+  claim: Restricted egress must allow Defender FQDNs.
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-containers-deploy-azure-cli
+  quote: For clusters with restricted egress, you must allow specific FQDNs for Microsoft Defender for
+    Containers to function properly.
+- id: C43
+  claim: The Defender for Cloud recommendation checks the cluster Defender profile.
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/recommendations-reference-container
+  quote: Azure Kubernetes Service clusters should have Defender profile enabled
+- id: C44
+  claim: Enabling the Defender profile deploys an agent that collects security event data.
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/recommendations-reference-container
+  quote: When you enable the SecurityProfile.AzureDefender profile on your Azure Kubernetes Service cluster,
+    an agent is deployed to your cluster to collect security event data.
+- id: C45
+  claim: On the Unmanaged node OS channel AKS has no control over security update delivery.
+  url: https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-node-os-image
+  quote: On the Unmanaged channel, AKS has no control over how and when the security updates are delivered.
+- id: C46
+  claim: The None node OS channel applies no automatic security updates.
+  url: https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-node-os-image
+  quote: Your nodes don't have security updates applied automatically.
+- id: C47
+  claim: A cluster on an unsupported version gets no community patches, fixes or CVE remediation.
+  url: https://learn.microsoft.com/en-us/azure/aks/platform-initiated-upgrades
+  quote: A cluster running an unsupported Kubernetes version no longer receives community patches, bug
+    fixes, or CVE remediation.
+- id: C48
+  claim: A platform-initiated upgrade ignores the maintenance window and can override a pod disruption
+    budget.
+  url: https://learn.microsoft.com/en-us/azure/aks/platform-initiated-upgrades
+  quote: A platform-initiated upgrade also doesn't follow your maintenance window and can override a Pod
+    Disruption Budget (PDB) that prevents a node from draining.
+- id: C49
+  claim: Keeping a supported version is the only way to avoid a platform-initiated upgrade.
+  url: https://learn.microsoft.com/en-us/azure/aks/platform-initiated-upgrades
+  quote: Keeping your cluster on a supported version is the only way to avoid a platform-initiated upgrade.
+- id: C50
+  claim: Premium is the tier to consider for long-term support.
+  url: https://learn.microsoft.com/en-us/azure/aks/best-practices-app-cluster-reliability
+  quote: If you need LTS, consider using the Premium tier.
+- id: C51
+  claim: The Standard tier carries a financially backed uptime SLA.
+  url: https://learn.microsoft.com/en-us/azure/aks/best-practices-app-cluster-reliability
+  quote: The Standard tier for Azure Kubernetes Service (AKS) provides a financially backed 99.9% uptime
+    service-level agreement (SLA) for your production workloads.
+- id: C52
+  claim: The service guide advises Azure Backup for the cluster.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+  quote: Protect the AKS cluster service by using Azure Backup to store recovery points in a Backup vault
+    and perform restore during certain types of disaster scenarios.
+- id: C53
+  claim: The service guide advises infrastructure as code for the cluster.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+  quote: Implement an infrastructure as code (IaC) deployment approach.
+- id: C54
+  claim: The service guide advises control plane metrics and alerts.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+  quote: Collect AKS control plane metrics with Azure Monitor managed service for Prometheus, and define
+    alerts for signals that indicate API server, scheduler, or controller degradation.
+- id: C55
+  claim: The service guide advises controlling cluster egress through a firewall or HTTP proxy.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+  quote: Control cluster egress traffic by ensuring that your cluster's outbound traffic passes through
+    a network security point such as Azure Firewall or an HTTP proxy.
+- id: C56
+  claim: By default all pods in a cluster can send and receive traffic.
+  url: https://learn.microsoft.com/en-us/azure/aks/use-network-policies
+  quote: By default, all pods in an AKS cluster can send and receive traffic without limitations.
+- id: C57
+  claim: Node resource group lockdown is optional on AKS Standard.
+  url: https://learn.microsoft.com/en-us/azure/aks/node-resource-group-lockdown
+  quote: In AKS Standard, node resource group lockdown is optional and you can configure it with restriction
+    levels.
+- id: C58
+  claim: Node resource group lockdown is preconfigured on AKS Automatic.
+  url: https://learn.microsoft.com/en-us/azure/aks/node-resource-group-lockdown
+  quote: Node resource group lockdown is preconfigured on AKS Automatic clusters.
+- id: C59
+  claim: ReadOnly lockdown is advised for stronger protection against direct edits.
+  url: https://learn.microsoft.com/en-us/azure/aks/node-resource-group-lockdown
+  quote: Use ReadOnly when you want stronger protection against direct infrastructure edits and prefer
+    cluster changes through AKS and Kubernetes APIs.
+- id: C60
+  claim: A CanNotDelete lock lets users read and modify but not delete.
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  quote: CanNotDelete means authorized users can read and modify a resource, but they can't delete it.
+- id: C61
+  claim: AKS encrypts managed disks at rest by default.
+  url: https://learn.microsoft.com/en-us/azure/aks/secure-aks
+  quote: AKS encrypts data at rest on managed disks by default.
+- id: C62
+  claim: KMS data encryption encrypts Kubernetes secrets before they reach etcd.
+  url: https://learn.microsoft.com/en-us/azure/aks/secure-aks
+  quote: Enable KMS data encryption so Kubernetes Secret objects are encrypted at the application layer
+    before they're written to etcd
+- id: C63
+  claim: On the Unmanaged node OS channel Ubuntu and Azure Linux nodes apply security patches about once
+    a day.
+  url: https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-node-os-image
+  quote: Ubuntu and Azure Linux (CPU node pools) apply security patches through unattended upgrade/dnf-automatic
+    roughly once per day around 06:00 UTC.
+- id: C64
+  claim: New AKS Standard clusters default to the NodeImage node OS channel from API version 2023-06-01.
+  url: https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-node-os-image
+  quote: Starting with API version 2023-06-01, the default for any new AKS Standard cluster is NodeImage.
+- id: C65
+  claim: On Windows the Unmanaged channel applies no security patches automatically, as with None.
+  url: https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-node-os-image
+  quote: Windows doesn't automatically apply security patches, so this option behaves equivalently to
+    None.
+- id: C66
+  claim: Learn recommends SecurityPatch over Unmanaged and says SecurityPatch honours maintenance windows.
+  url: https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-node-os-image
+  quote: With SecurityPatch, the security updates are fully tested and follow safe deployment practices.
+    SecurityPatch also honors maintenance windows.
+- id: C67
+  claim: A resource lock on the cluster or its resource group can block a platform-initiated upgrade.
+  url: https://learn.microsoft.com/en-us/azure/aks/platform-initiated-upgrades
+  quote: A resource lock on the cluster or its resource group.
+- id: C68
+  claim: A read-only lock on an AKS cluster limits portal access to cluster resources.
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  quote: A read-only lock on an Azure Kubernetes Service (AKS) cluster limits how you can access cluster
+    resources through the portal.
+- id: C69
+  claim: The none channel, or no channel, lets a cluster drift out of support.
+  url: https://learn.microsoft.com/en-us/azure/aks/platform-initiated-upgrades
+  quote: The none channel, or no channel at all, lets the cluster drift out of support.
+- id: C70
   claim: Critical patch support for the application routing NGINX add-on ran through November 2026.
   url: https://learn.microsoft.com/azure/aks/app-routing
   quote: support for critical security patches for application routing add-on NGINX Ingress resources through November 2026
-- id: C2
+- id: C71
   claim: Kubernetes version upgrades and node OS updates have separate channels.
   url: https://learn.microsoft.com/azure/aks/auto-upgrade-cluster
   quote: AKS provides separate channel settings for Kubernetes version upgrades and node OS updates.
-- id: C3
+- id: C72
   claim: Entra authorisation delegates Kubernetes API access decisions to Microsoft Entra ID.
   url: https://learn.microsoft.com/azure/aks/concepts-cluster-authorization
   quote: AKS deploys an authorization webhook that delegates Kubernetes API authorization decisions to Microsoft Entra ID
-- id: C4
-  claim: The reduced audit category omits get and list events.
-  url: https://learn.microsoft.com/azure/aks/monitor-aks
-  quote: "Enable collection from kube-audit-admin, which excludes the get and list audit events."
-- id: C5
+- id: C73
   claim: For a baseline policy, deny blocks new violations while audit reports them.
   url: https://learn.microsoft.com/azure/aks/use-azure-policy
   quote: update the Effect from audit to deny to block new deployments that violate the baseline initiative
-- id: C6
-  claim: Nodes can communicate without individual public addresses.
-  url: https://learn.microsoft.com/azure/aks/use-node-public-ips
-  quote: AKS nodes don't require their own public IP addresses for communication.
-- id: C7
+- id: C74
   claim: The compute decision tree includes AKS and Container Apps as separate service options.
   url: https://learn.microsoft.com/azure/architecture/guide/technology-choices/compute-decision-tree
   quote: Azure Kubernetes Service (AKS), or Azure Container Apps
-- id: C8
+- id: C75
   claim: Tags carry key-value metadata. The four required keys are a repository decision.
   url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
   quote: Azure resource tags add metadata to your Azure resources through key-value pairs
-- id: C9
+- id: C76
   claim: Defender for Containers offers agentless vulnerability assessment for registry images.
   url: https://learn.microsoft.com/azure/defender-for-cloud/defender-for-containers-introduction
   quote: Performs agentless vulnerability assessment of container registry images
-- id: C10
-  claim: Standard and Premium are production cluster management tiers.
-  url: https://learn.microsoft.com/azure/reliability/reliability-aks
-  quote: The Standard and Premium tiers are designed for production workloads.
-- id: C11
+- id: C77
   claim: The service guide recommends minimum node counts for the two pool roles.
   url: https://learn.microsoft.com/azure/well-architected/service-guides/azure-kubernetes-service
   quote: include two nodes for user node pools and three nodes for the system node pool
-- id: C12
+- id: C78
   claim: The guide presents a private cluster as a design choice.
   url: https://learn.microsoft.com/azure/well-architected/service-guides/azure-kubernetes-service
   quote: Consider using a private AKS cluster
-- id: C13
-  claim: "AKS supports disabling local accounts."
+- id: C79
+  claim: AKS supports disabling local accounts.
   url: https://learn.microsoft.com/azure/aks/manage-local-accounts-managed-azure-ad
-  quote: "You can disable local accounts using the parameter"
+  quote: You can disable local accounts using the parameter
 unverified:
 - AKS-STD-006 has partial evidence only. The 12 December 2026 kit observed AKSAuditAdmin rows. It does not establish kube-apiserver or guard ingestion.
 - Verify the exact pool and zone exceptions in AKS-STD-004, upgrade settings in AKS-STD-005, excluded namespaces and enforcement in AKS-STD-007, and the actual workload identity bindings in AKS-STD-010.

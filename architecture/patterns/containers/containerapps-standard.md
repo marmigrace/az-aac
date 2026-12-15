@@ -105,23 +105,58 @@ Set `BACKEND_FILE` and `INPUT_FILE` to absolute paths outside the checkout.
 
 ## Requirement inheritance
 
-The [Container Apps standard](../../standards/container-apps.md) defines all 12 lines.
+The [Container Apps standard](../../standards/container-apps.md) sets the requirements.
 Inherited records a duty. The [guardrail register](../../standards/all-resources/coverage.yaml) records automated coverage.
 
 | ID | Disposition | Reason |
 | --- | --- | --- |
-| CONTAINERAPPS-STD-001 | Inherited | The module sets zones, workload profiles and a custom subnet. The platform owner separates production from test |
-| CONTAINERAPPS-STD-002 | Inherited | Public access off, private endpoint and zone group. The network owner verifies links and resolution |
-| CONTAINERAPPS-STD-003 | Inherited | [Secure ingress](https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment), no extra ports and [peer encryption](https://learn.microsoft.com/azure/container-apps/ingress-environment-configuration). Verify encryption separately from peer authentication |
-| CONTAINERAPPS-STD-005 | Inherited | Pull the approved digest by managed identity. Registry owner checks token audience and private reachability. Use managed identity for any further Entra dependency |
-| CONTAINERAPPS-STD-006 | Inherited | No secret inputs. Any production secret needs a Key Vault reference. Security reviews secret readers and job starters, including wildcard roles |
+| CONTAINERAPPS-STD-001 | Inherited | The module turns zone redundancy on. The platform owner chooses a region with zones |
+| CONTAINERAPPS-STD-002 | Inherited | The module turns public network access off |
+| CONTAINERAPPS-STD-003 | Inherited | The module turns [insecure HTTP](https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment) off on the app |
+| CONTAINERAPPS-STD-005 | Inherited | The module pulls the approved digest by managed identity. The registry owner grants the role and checks private reachability |
+| CONTAINERAPPS-STD-006 | Inherited | No secret inputs. Any production secret needs a Key Vault reference |
 | CONTAINERAPPS-STD-008 | Inherited | Environment diagnostics route both [log streams](https://learn.microsoft.com/azure/container-apps/log-options) through Azure Monitor to the supplied workspace |
-| CONTAINERAPPS-STD-009 | Inherited | Operations sets and tests every action group alert listed in the runbook before handover |
+| CONTAINERAPPS-STD-009 | Inherited | Operations sets and tests the alert on failed requests and unusual traffic |
 | CONTAINERAPPS-STD-010 | Inherited | Minimum two replicas. Assess [three for ingress](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps) against measured availability and cost |
-| CONTAINERAPPS-STD-011 | Inherited | Startup, readiness and liveness probes each need a matching image endpoint |
-| CONTAINERAPPS-STD-012 | Inherited | Security enables [Defender posture assessment](https://learn.microsoft.com/en-us/azure/defender-for-cloud/posture-for-serverless-containers), Serverless Containers and Registry access outside this root |
-| CONTAINERAPPS-STD-013 | Inherited | The image must authenticate and authorise named principals before handling traffic. Terraform cannot prove this |
+| CONTAINERAPPS-STD-011 | Inherited | The module sets a liveness probe on port 8081. The image needs a matching endpoint |
+| CONTAINERAPPS-STD-012 | Inherited | Security turns on [Defender posture assessment](https://learn.microsoft.com/en-us/azure/defender-for-cloud/posture-for-serverless-containers) with Serverless Containers outside this root |
+| CONTAINERAPPS-STD-013 | Inherited | The image must require authentication before handling traffic. Terraform cannot check this |
 | CONTAINERAPPS-STD-014 | Inherited | Four non-blank tags on the app, environment and endpoint. No jobs here |
+| CONTAINERAPPS-STD-015 | Inherited | The module puts the environment on your infrastructure subnet. The network owner supplies the virtual network in the same region |
+| CONTAINERAPPS-STD-016 | Inherited | The module creates a workload profiles environment with a Consumption profile |
+| CONTAINERAPPS-STD-017 | Inherited | The platform owner keeps production and test in separate environments. The module cannot check this |
+| CONTAINERAPPS-STD-018 | Inherited | The release owner reviews each plan and rejects replacement (Build it step 3) |
+| CONTAINERAPPS-STD-019 | Inherited | The module creates the private endpoint. The network owner supplies the subnet and zone |
+| CONTAINERAPPS-STD-020 | Inherited | The module sets [peer encryption](https://learn.microsoft.com/azure/container-apps/ingress-environment-configuration). Verify it separately from peer authentication |
+| CONTAINERAPPS-STD-021 | Not applicable | The module configures HTTP ingress only, with no TCP ingress or extra ports |
+| CONTAINERAPPS-STD-022 | Inherited | The module attaches your user-assigned identity for the pull |
+| CONTAINERAPPS-STD-023 | Inherited | The registry owner keeps ARM audience token authentication on. This root does not set it |
+| CONTAINERAPPS-STD-024 | Inherited | The registry owner records the scoped exception. None exists |
+| CONTAINERAPPS-STD-025 | Inherited | The root supplies no runtime identity. A design that reaches another Entra resource needs one reviewed first |
+| CONTAINERAPPS-STD-026 | Inherited | Security limits secret listing and job start roles to the secret owner's list |
+| CONTAINERAPPS-STD-027 | Inherited | The module uses the Azure Monitor destination with a diagnostic setting |
+| CONTAINERAPPS-STD-028 | Inherited | The workload owner keeps sensitive data out of console logs. The module exports them unchanged |
+| CONTAINERAPPS-STD-029 | Inherited | Operations sets and tests the replica and restart alert. The module creates none |
+| CONTAINERAPPS-STD-030 | Inherited | Operations sets and tests the CPU and memory alerts. The module creates none |
+| CONTAINERAPPS-STD-031 | Inherited | Operations sets and tests the Service Health alert. The module creates none |
+| CONTAINERAPPS-STD-032 | Not applicable | The app has ingress |
+| CONTAINERAPPS-STD-033 | Inherited | The module sets a readiness probe on port 8081 and no failure threshold. Compare provider defaults with the standard's starting settings |
+| CONTAINERAPPS-STD-034 | Inherited | The module sets a startup probe with a 5 second interval and 24 failures. These differ from the standard's starting settings |
+| CONTAINERAPPS-STD-035 | Inherited | Security turns on Registry access in Defender CSPM |
+| CONTAINERAPPS-STD-036 | Inherited | The image admits only named principals. Terraform cannot check this |
+| CONTAINERAPPS-STD-037 | Not applicable | The module configures no TCP ingress or extra ports |
+| CONTAINERAPPS-STD-038 | Inherited | The network owner supplies a dedicated delegated subnet of /27 or larger. The module does not check size or delegation |
+| CONTAINERAPPS-STD-039 | Inherited | Where outbound filtering is needed, the network owner routes traffic to a controlled egress. The module sets no route |
+| CONTAINERAPPS-STD-040 | Not applicable | The module creates an external environment with public access off, not an internal one |
+| CONTAINERAPPS-STD-041 | Inherited | The platform owner reviews environment health at your interval |
+| CONTAINERAPPS-STD-042 | Not followed | No pipeline is supplied, and nothing rebuilds the service in another region |
+| CONTAINERAPPS-STD-043 | Not applicable | This pattern is for a stateless service. Keep durable data outside the app |
+| CONTAINERAPPS-STD-044 | Inherited | The platform owner rehearses a rebuild at your interval. No rehearsal is recorded |
+| CONTAINERAPPS-STD-045 | Inherited | The platform owner sets the budget and alerts. The module creates none |
+| CONTAINERAPPS-STD-046 | Inherited | The module and example are Terraform in source control. No pipeline is supplied to apply them |
+| CONTAINERAPPS-STD-047 | Inherited | The module sets an HTTP scale rule. The workload owner tunes it with a load test. No result is recorded |
+| CONTAINERAPPS-STD-048 | Inherited | The workload owner tests replica loss and a failing health endpoint before release |
+| CONTAINERAPPS-STD-049 | Inherited | The module attaches your zone to the endpoint. The network owner creates and links it, and checks resolution |
 
 ## Run it
 

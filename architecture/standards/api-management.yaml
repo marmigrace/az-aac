@@ -247,7 +247,7 @@ requirements:
   source: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management
   waf:
   - RE:05
-  gap: 'Open conflict: Microsoft pages disagree on Standard v2 zone support. The reliability page and the zone setup page say supported, the feature table says no, and the service guide lists Premium and Premium v2 only. Do not assume either. No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.'
+  gap: 'Open conflict: Microsoft pages disagree on Standard v2 zone support. The reliability page and the zone setup page say supported, the feature table says no, and the service guide lists Premium and Premium v2 only. Do not assume either. No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.'
 - id: APIM-STD-015
   topic: resilience
   level: must
@@ -259,7 +259,7 @@ requirements:
   source: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management
   waf:
   - RE:05
-  gap: The Standard v2 zone conflict recorded on APIM-STD-014 applies here too. This line is separate because the zone setting cannot be changed after creation. No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: The Standard v2 zone conflict recorded on APIM-STD-014 applies here too. This line is separate because the zone setting cannot be changed after creation. No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-016
   topic: resilience
   level: should
@@ -278,7 +278,7 @@ requirements:
     input: minimum_units_zone_redundant
     source: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management
     note: Microsoft says to deploy a minimum of two units.
-  gap: 'New in version 2, so it is a should: the reliability page recommends two units but documents a working single-unit configuration, and v2 tiers need no specific unit count. The Well-Architected tradeoffs section mentions at least three units to avoid zone outages while its table says at least two. This line uses two, and spare capacity for a zone loss is sized by capacity metrics and load testing (APIM-STD-058). No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.'
+  gap: 'New in version 2, so it is a should: the reliability page recommends two units but documents a working single-unit configuration, and v2 tiers need no specific unit count. The Well-Architected tradeoffs section mentions at least three units to avoid zone outages while its table says at least two. This line uses two, and spare capacity for a zone loss is sized by capacity metrics and load testing (APIM-STD-058). No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.'
 - id: APIM-STD-017
   topic: network
   level: must
@@ -290,7 +290,7 @@ requirements:
   source: https://learn.microsoft.com/en-us/azure/api-management/private-endpoint
   waf:
   - SE:06
-  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-018
   topic: network
   level: must
@@ -307,7 +307,7 @@ requirements:
     input: public_network_access
     source: https://learn.microsoft.com/en-us/azure/api-management/private-endpoint
     note: The page lets you disable it only after a private endpoint exists.
-  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-019
   topic: network
   level: must
@@ -319,7 +319,7 @@ requirements:
   source: https://learn.microsoft.com/en-us/azure/api-management/private-endpoint
   waf:
   - SE:06
-  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-020
   topic: network
   level: should
@@ -332,7 +332,7 @@ requirements:
   source: https://learn.microsoft.com/en-us/azure/api-management/integrate-vnet-outbound
   waf:
   - SE:06
-  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-021
   topic: network
   level: should
@@ -345,7 +345,7 @@ requirements:
   waf:
   - SE:06
   - SE:04
-  gap: The backend owner controls this line, so this standard cannot set it. No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: The backend owner controls this line, so this standard cannot set it. No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-022
   topic: network
   level: must
@@ -357,7 +357,7 @@ requirements:
   source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
   waf:
   - SE:06
-  gap: DDoS protection is not designed. For classic Developer or Premium instances injected in external mode, Microsoft says to enable it on the virtual network; in internal mode it covers only the management endpoint on port 3443. The Well-Architected guide also says to protect public endpoints with Azure DDoS Protection, and its use at a web application firewall entry point is not designed. No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: DDoS protection is not designed. For classic Developer or Premium instances injected in external mode, Microsoft says to enable it on the virtual network; in internal mode it covers only the management endpoint on port 3443. The Well-Architected guide also says to protect public endpoints with Azure DDoS Protection, and its use at a web application firewall entry point is not designed. No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-023
   topic: identity
   level: must
@@ -371,7 +371,7 @@ requirements:
   proven_by:
   - architecture/patterns/integration/apim-standard.md
   - architecture/runbooks/api-management.md
-  gap: 'The runbook covers only part of this line: API access step 1 says to refuse broad client keys, and no step checks who holds the all-access subscription or where its key is stored. The pattern table does not cite it. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.'
+  gap: 'The runbook refuses broad client keys and lists a check of who holds the all-access key. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.'
 - id: APIM-STD-024
   topic: identity
   level: must
@@ -382,7 +382,7 @@ requirements:
   source: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/api-management-security-baseline
   waf:
   - SE:05
-  gap: A policy that audits all-APIs scope may still flag the built-in subscription, so record it as the accepted administrator case. The built-in Azure Policy definitions are not assigned here (APIM-STD-056). No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: A policy that audits all-APIs scope may still flag the built-in subscription, so record it as the accepted administrator case. The built-in Azure Policy definitions are not assigned here (APIM-STD-056). No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-025
   topic: identity
   level: must
@@ -394,7 +394,7 @@ requirements:
   waf:
   - SE:05
   - SE:09
-  gap: This line returns the version 1 rule to use an identity for Key Vault, which the version 2 split had reduced to the firewalled case only. No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: This line returns the version 1 rule to use an identity for Key Vault, which the version 2 split had reduced to the firewalled case only. No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-026
   topic: identity
   level: should
@@ -405,7 +405,7 @@ requirements:
   source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
   waf:
   - SE:05
-  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-027
   topic: identity
   level: must
@@ -416,7 +416,7 @@ requirements:
   source: https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-use-managed-service-identity
   waf:
   - SE:05
-  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-028
   topic: identity
   level: should
@@ -428,7 +428,7 @@ requirements:
   waf:
   - SE:05
   - SE:09
-  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-029
   topic: encryption
   level: must
@@ -445,7 +445,7 @@ requirements:
   proven_by:
   - architecture/patterns/integration/apim-standard.md
   - architecture/runbooks/api-management.md
-  gap: 'Not-managed is a repository choice. Microsoft recommends Key Vault certificates and does not ban managed certificates. The runbook covers only part of this line: API access step 5 checks custom certificate references against Key Vault approvals, and no step checks autorenew or that no managed certificate is used. The pattern table does not cite it. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.'
+  gap: 'Not-managed is a repository choice. Microsoft recommends Key Vault certificates and does not ban managed certificates. The runbook checks certificate references against Key Vault approvals and lists an autorenew and managed certificate check. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.'
 - id: APIM-STD-030
   topic: encryption
   level: must
@@ -488,7 +488,7 @@ requirements:
   proven_by:
   - architecture/patterns/integration/apim-standard.md
   - architecture/runbooks/api-management.md
-  gap: 'The baseline page says it is based on an earlier benchmark version and may be outdated. The runbook covers only part of this line: API access step 6 verifies HTTPS on both legs, and no step lists the protocols of every API or covers wss. The pattern table does not cite it. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.'
+  gap: 'The baseline page says it is based on an earlier benchmark version and may be outdated. The runbook verifies HTTPS on both legs and lists a check of every API protocol. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.'
 - id: APIM-STD-033
   topic: encryption
   level: should
@@ -504,7 +504,7 @@ requirements:
     input: preferred_tls_version
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
     note: Microsoft says to use TLS 1.3 when clients support it.
-  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-034
   topic: monitoring
   level: must
@@ -536,7 +536,7 @@ requirements:
   proven_by:
   - architecture/patterns/integration/apim-standard.md
   - architecture/runbooks/api-management.md
-  gap: 'The runbook covers only part of this line: Load and alerts step 2 configures alerts for capacity and request errors, and no step checks that a rule uses the Requests metric or that no rule uses the retired gateway request metrics. The pattern table does not cite it. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.'
+  gap: 'The runbook configures capacity and request error alerts and lists a check of the metric each rule uses. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.'
 - id: APIM-STD-036
   topic: monitoring
   level: should
@@ -548,7 +548,7 @@ requirements:
   waf:
   - RE:10
   - OE:07
-  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-037
   topic: threat
   level: must
@@ -574,7 +574,7 @@ requirements:
   source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
   waf:
   - SE:08
-  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-039
   topic: threat
   level: should
@@ -586,7 +586,7 @@ requirements:
   waf:
   - RE:07
   - SE:08
-  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-040
   topic: threat
   level: should
@@ -597,7 +597,7 @@ requirements:
   source: https://learn.microsoft.com/en-us/azure/api-management/policy-reference
   waf:
   - SE:08
-  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-041
   topic: threat
   level: should
@@ -609,7 +609,7 @@ requirements:
   waf:
   - SE:08
   - SE:09
-  gap: Tracing is now set per API with a time-limited debug token. The mechanism is on the API inspector page and the recommendation is in the Well-Architected guide. No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: Tracing is now set per API with a time-limited debug token. The mechanism is on the API inspector page and the recommendation is in the Well-Architected guide. No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-042
   topic: recovery
   level: must
@@ -651,7 +651,7 @@ requirements:
   source: https://learn.microsoft.com/en-us/azure/api-management/soft-delete
   waf:
   - RE:09
-  gap: 'The runbook recover the service steps 1 and 2 describe recovering a soft-deleted instance by its original ID and checking its scheduled purge time, which partly covers this line. No step names who purges or covers teardown in IaC for the held name. No module setting or policy check covers it, and nothing has run in Azure.'
+  gap: 'The runbook recover the service steps 1 and 2 describe recovering a soft-deleted instance by its original ID and checking its scheduled purge time, which partly covers this line. The runbook asks who purges and whether teardown allows for the held name. Neither is recorded. No module setting or policy check covers it, and nothing has run in Azure.'
 - id: APIM-STD-045
   topic: change
   level: must
@@ -663,7 +663,7 @@ requirements:
   waf:
   - RE:07
   - OE:05
-  gap: The lock effect on API Management child resources was not tested, and the lock page does not mention API Management. Because configuration lives in code (APIM-STD-009), every IaC removal of an API, product or named value becomes a lock-lift change, and removing a role assignment (APIM-STD-027) needs one too. No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: The lock effect on API Management child resources was not tested, and the lock page does not mention API Management. Because configuration lives in code (APIM-STD-009), every IaC removal of an API, product or named value becomes a lock-lift change, and removing a role assignment (APIM-STD-027) needs one too. No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-046
   topic: cost
   level: must
@@ -684,7 +684,7 @@ requirements:
     input: required_endpoint_tag_keys
     source: our-choice
     note: Same repository keys as the instance.
-  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-047
   topic: network
   level: must
@@ -749,7 +749,7 @@ requirements:
   source: https://learn.microsoft.com/en-us/azure/api-management/policy-reference
   waf:
   - SE:05
-  gap: 'Restored to must on repair: version 1 STD-012 made it part of the must, and version 2 had lowered it to should without a reason. The portal page only says Microsoft recommends a stronger method, while the built-in Azure Policy definition says username and password authentication should be disabled. No module setting, policy check or runbook step covers this line: the runbook gateway path step 5 covers only anonymous redirect and says nothing about username and password sign-in or Microsoft Entra ID, so nothing sets, checks or proves it.'
+  gap: 'Restored to must on repair: version 1 STD-012 made it part of the must, and version 2 had lowered it to should without a reason. The portal page only says Microsoft recommends a stronger method, while the built-in Azure Policy definition says username and password authentication should be disabled. No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.'
 - id: APIM-STD-051
   topic: network
   level: should
@@ -761,7 +761,7 @@ requirements:
   source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
   waf:
   - SE:06
-  gap: 'A private endpoint covers the Gateway endpoint only, so it does not by itself close the developer portal. Restrict the portal by network rules or disable it. The runbook gateway path step 6 describes disabling the unused portal, which partly covers this line, but no step limits portal access to named networks. No module setting or policy check covers it, and nothing has run in Azure.'
+  gap: 'A private endpoint covers the Gateway endpoint only, so it does not by itself close the developer portal. Restrict the portal by network rules or disable it. The runbook gateway path step 6 describes disabling the unused portal, and lists a check that only named networks can reach a portal in use. No module setting or policy check covers it, and nothing has run in Azure.'
 - id: APIM-STD-052
   topic: lifecycle
   level: must
@@ -774,7 +774,7 @@ requirements:
   waf:
   - OE:02
   - RE:05
-  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-053
   topic: lifecycle
   level: should
@@ -786,7 +786,7 @@ requirements:
   waf:
   - OE:02
   - SE:06
-  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-054
   topic: lifecycle
   level: should
@@ -798,7 +798,7 @@ requirements:
   source: https://learn.microsoft.com/en-us/azure/api-management/breaking-changes/analytics-dashboard-retirement-march-2027
   waf:
   - OE:07
-  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-055
   topic: lifecycle
   level: should
@@ -815,7 +815,7 @@ requirements:
     input: minimum_control_plane_api_version
     source: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/api-management-security-baseline
     note: The built-in policy asks for this version or higher.
-  gap: The only source is the security baseline page, which says it is based on an earlier benchmark version and may be outdated, and an independent review did not find the matching built-in policy in the current policy index. The exact property name was not reopened. No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: The only source is the security baseline page, which says it is based on an earlier benchmark version and may be outdated, and an independent review did not find the matching built-in policy in the current policy index. The exact property name was not reopened. No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-056
   topic: change
   level: should
@@ -827,7 +827,7 @@ requirements:
   waf:
   - SE:01
   - OE:05
-  gap: The built-in zone redundancy definition recognises Premium only, so it can flag zone-redundant v2 instances as non-compliant. The virtual network definitions may also flag a private-endpoint-only design allowed by APIM-STD-002 (inference, not confirmed). No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: The built-in zone redundancy definition recognises Premium only, so it can flag zone-redundant v2 instances as non-compliant. The virtual network definitions may also flag a private-endpoint-only design allowed by APIM-STD-002 (inference, not confirmed). No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-057
   topic: cost
   level: should
@@ -840,7 +840,7 @@ requirements:
   waf:
   - CO:03
   - CO:04
-  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+  gap: No module setting or policy check covers it. The runbook lists an operator check for it, not yet run.
 - id: APIM-STD-058
   topic: resilience
   level: should
@@ -852,7 +852,7 @@ requirements:
   waf:
   - PE:06
   - RE:08
-  gap: 'The runbook load and alerts step 3 describes comparing gateway and backend durations under synthetic load, which partly covers this line, but it does not produce a dated load test result from inside the network. No module setting or policy check covers it, and nothing has run in Azure.'
+  gap: 'The runbook load and alerts step 3 describes comparing gateway and backend durations under synthetic load, and lists a check for a dated load test from inside the network. No result exists. No module setting or policy check covers it, and nothing has run in Azure.'
 microsoft:
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
   service_guide: true

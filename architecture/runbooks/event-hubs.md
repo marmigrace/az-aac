@@ -24,7 +24,7 @@ The [Terraform module](../../infra/terraform/modules/integration/event-hubs/main
 manages the namespace and its system-assigned identity, event hubs, added
 consumer groups and private endpoint. It creates a `CanNotDelete` lock by
 default (EH-STD-009). It does not manage diagnostic settings (EH-STD-006), role
-assignments, alerts (EH-STD-010), Capture, customer-managed keys or regional
+assignments, alerts (EH-STD-010, EH-STD-018, EH-STD-019), Capture, customer-managed keys or regional
 recovery. No source check is recorded for this runbook. A change made in
 the portal or CLI can differ from state. Plan before the next apply, and stop if
 the plan replaces or destroys a namespace or event hub (EH-STD-011, see the
@@ -62,25 +62,56 @@ Generic roles; no person or team is assigned.
 - [Azure Service Health alerts](https://learn.microsoft.com/azure/reliability/reliability-event-hubs).
   Microsoft does not automatically notify you of zone or region outages.
   No EH-STD requires this. It answers EH-MS-004.
-- Alerts on throttling and consumer lag (EH-STD-010), created from the signals
-  below.
+- Alerts on throttling (EH-STD-018) and, on Premium and Dedicated, consumer lag
+  (EH-STD-010, EH-STD-019), created from the signals below.
+
+## Requirement checks
+
+These checks come from the [Event Hubs resource standard](../standards/event-hubs.md). None has been run in Azure.
+Record each result, or why the check does not apply.
+
+| Check | Applies when | What to check, and who does it |
+| --- | --- | --- |
+| EH-STD-012 | An approved GR-001 exception opens a public path | Network owner: the network rules default action is `Deny`. |
+| EH-STD-013 | An approved GR-001 exception opens a public path | Network owner: the rule set lists at least one IP or virtual network rule. |
+| EH-STD-014 | Always | Network owner: a private DNS zone for Event Hubs, such as `privatelink.servicebus.windows.net`, is linked to the client virtual network, the endpoint has a DNS zone group, and the namespace name resolves to the private endpoint address from a client. |
+| EH-STD-015 | Always | Identity and security owner: clients hold only Data Sender or Data Receiver, at event hub or consumer group scope. Applications do not hold Data Owner. |
+| EH-STD-016 | Premium or Dedicated | Monitoring owner: the diagnostic setting includes `RuntimeAuditLogs`. |
+| EH-STD-017 | Always | Platform owner: the private endpoint holds a non-blank value for each of the four tag keys. |
+| EH-STD-018 | Always | Monitoring owner: a metric alert on `ThrottledRequests` uses your threshold and notifies an action group. |
+| EH-STD-019 | Premium or Dedicated | Monitoring owner: a log alert fires when no `ConsumerLag` record arrives within your window. Record any consumer group that is idle by design. |
+| EH-STD-020 | Standard | Monitoring owner: a dated record names the lag check that compensates, and its owner. |
+| EH-STD-021 | A plan deletes or replaces an event hub | Data owner: approval is recorded before the apply. |
+| EH-STD-022 | Always | Platform owner: `zoneRedundant` is `true`, or the reason is recorded. |
+| EH-STD-023 | Data classification calls for a customer-managed key | Data owner: the key is set while the namespace is new or empty, or the reason for platform-managed keys is recorded. |
+| EH-STD-024 | EH-STD-023 applies | Identity and security owner: the key vault has soft delete and purge protection on. |
+| EH-STD-025 | Always | Workload owner: producers set no partition ID, and set a partition key only where order matters. |
+| EH-STD-026 | Standard with auto-inflate | Platform owner: the maximum throughput units equal your chosen value. |
+| EH-STD-027 | A regional recovery target, with geo-replication or geo-disaster recovery | Platform owner: a dated failover rehearsal inside your interval records the result and downtime. |
+| EH-STD-028 | Geo-disaster recovery | Identity and security owner: each role assignment on the primary also exists on the secondary before failover. |
+| EH-STD-029 | Geo-replication | Monitoring owner: an alert on `ReplicationLagDuration` uses your threshold. |
+| EH-STD-030 | Always | Workload owner: no client project references `WindowsAzure.ServiceBus`. |
+| EH-STD-031 | Blob Storage checkpoint store | Workload owner: each consumer group has its own container, used for nothing else. The account has hierarchical namespace, blob soft delete and versioning off. |
+| EH-STD-032 | Events must be replayable beyond retention | Data owner: Capture is on, or a dated record accepts the loss and names who accepted it. |
+| EH-STD-033 | A regional recovery target | Platform owner: geo-replication or geo-disaster recovery is in use. A dated record names which, and the accepted data loss. |
+| EH-STD-034 | Data classification calls for a customer-managed key | Platform owner: the namespace is Premium or in a Dedicated cluster, or the reason for platform-managed keys is recorded. |
 
 ## Signals
 
 Microsoft's
 [monitoring page](https://learn.microsoft.com/azure/event-hubs/monitor-event-hubs)
-gives example alerts, not thresholds for your workload. EH-STD-010 requires
-alerts on the throttling and consumer lag rows. **Every threshold is
-your input.** Metric names come from the
+gives example alerts, not thresholds for your workload. EH-STD-018 requires the
+throttling alert. EH-STD-010 and EH-STD-019 require consumer lag alerts on
+Premium and Dedicated. **Every threshold is your input.** Metric names come from the
 [monitoring reference](https://learn.microsoft.com/azure/event-hubs/monitor-event-hubs-reference).
 
 | Concern | Metric or log | Limit |
 | --- | --- | --- |
-| Throttling and quotas (EH-STD-010) | `ThrottledRequests`, `QuotaExceededErrors` | Split by `EntityName` and `OperationResult` |
+| Throttling and quotas (EH-STD-018) | `ThrottledRequests`, `QuotaExceededErrors` | Split by `EntityName` and `OperationResult` |
 | Errors | `ServerErrors`, `UserErrors` | `DiagnosticErrorLogs` gives messages |
 | Traffic and capacity | `IncomingBytes`, `IncomingMessages`, `OutgoingBytes`, `OutgoingMessages`, `ActiveConnections`, `Size` | Compare with purchased capacity |
 | Namespace load | `NamespaceCpuUsage`, `NamespaceMemoryUsage` | Premium |
-| Consumer lag (EH-STD-010) | `ConsumerLag` in `ApplicationMetricsLogs` | Premium and Dedicated, as a log search alert. No tier has a lag metric. Standard has no signal |
+| Consumer lag (EH-STD-010, EH-STD-019) | `ConsumerLag` in `ApplicationMetricsLogs` | Premium and Dedicated, as a log search alert. No tier has a lag metric. Standard has no signal |
 | Replication | `ReplicationLagCount`, `ReplicationLagDuration` | Geo-replication |
 | Capture | `CaptureBacklog` | Only with Capture |
 | Authentication failures | No dedicated metric found | No EH-STD requires an alert (EH-MS-032). The Well-Architected guide names `RequestsAuthenticationError`, which the monitoring reference does not list. Do not alert on it. `UserErrors` split by `OperationResult` is an unverified substitute |
@@ -89,7 +120,7 @@ Do not use the deprecated upper-case metrics, such as `INMSGS`.
 
 ## Consumer lag
 
-This section covers the lag alert required by EH-STD-010.
+This section covers the lag alerts required by EH-STD-010 and EH-STD-019.
 
 1. Measure it.
    - Premium and Dedicated: query `ConsumerLag` by consumer group and partition.
@@ -127,7 +158,7 @@ This section covers the lag alert required by EH-STD-010.
 
 ## Throttling
 
-This section covers the throttling alert required by EH-STD-010.
+This section covers the throttling alert required by EH-STD-018.
 
 1. Check `ThrottledRequests` and `QuotaExceededErrors` by `EntityName` and
    `OperationResult`, and read `DiagnosticErrorLogs`.
@@ -159,8 +190,9 @@ This section covers the throttling alert required by EH-STD-010.
 
 ## Zone failure
 
-No EH-STD covers zone or regional recovery. They are design choices recorded
-as EH-MS-004 and EH-MS-010 to EH-MS-012 in the resource standard.
+EH-STD-022 covers zones. EH-STD-027 to EH-STD-029 and EH-STD-033 cover regional
+recovery. See also EH-MS-004 and EH-MS-010 to EH-MS-012 in the resource
+standard.
 
 Basic, Standard and Premium namespaces are
 [zone redundant automatically in supported regions](https://learn.microsoft.com/azure/reliability/reliability-event-hubs),

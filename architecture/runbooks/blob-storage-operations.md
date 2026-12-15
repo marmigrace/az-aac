@@ -65,6 +65,12 @@ A mock plan cannot establish any of these operational outcomes.
 | BLOB-STD-009 | Always | Confirm cross-tenant replication is disallowed. |
 | BLOB-STD-010 | Always | Confirm versioning is enabled and a lifecycle rule deletes old versions after the recovery window. |
 | BLOB-STD-011 | Always | Check the effective Defender for Storage plan and verify the alert route. |
+| BLOB-STD-016 | Always | Verify alert rules on the Transactions (throttling), Availability and Egress metrics, each routed to a monitored action group. You choose the thresholds. |
+| BLOB-STD-018 | The account issues shared access signatures | Verify a SAS expiration period is set and the expiration action is block, not log. |
+| BLOB-STD-019 | The data cannot be rebuilt from another source | Verify a backup instance in a Backup vault protects the account and a restore to another account has been tested. |
+| BLOB-STD-020 | A legal or regulatory rule requires unaltered data | Verify a time-based retention policy or legal hold covers the data. A regulated policy must be locked, and a locked policy cannot be removed. |
+| BLOB-STD-021 | The organisation requires its own encryption key | Verify the account uses a Key Vault key and the vault has soft delete and purge protection on. |
+| BLOB-STD-022 | No hierarchical namespace, and object-level overwrite or corruption is a risk | Verify point-in-time restore is on with your restore window. The module does not enable it. |
 
 ## Not covered
 

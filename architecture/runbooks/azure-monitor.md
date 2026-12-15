@@ -352,6 +352,19 @@ Run it at the interval the operations owner sets (AZMON-STD-022).
 5. Record each difference with an owner and a date. Expected: each has both. If not, ask the
    operations owner to name an owner.
 
+## Checks for other standard lines
+
+Run these when the resource is added, then with [Review drift](#review-drift).
+None has been run. Record each result and give each gap an owner.
+
+| ID | Who | Check | Expected |
+| --- | --- | --- | --- |
+| AZMON-STD-024 | Operations owner | List alert processing rules that suppress action groups. After a change, allow up to 30 minutes, then fire a test alert outside any approved window | Each rule has an owner, scope, schedule or end date and reason. The test reaches the named responder |
+| AZMON-STD-025 | Operations owner | Read the identity of each log search alert rule and its role assignments | A managed identity with the reader role on every workspace the query reads |
+| AZMON-STD-026 | Resource owner | Where Application Insights exists, read `WorkspaceResourceId` | It names the workspace in the monitoring contract. No classic resource exists |
+| AZMON-STD-027 | Resource owner | Where Application Insights exists, read `DisableLocalAuth`, the sender roles and the policy assignment | `true`. Each sender uses Microsoft Entra ID with Monitoring Metrics Publisher. The local authentication policy is assigned |
+| AZMON-STD-028 | Resource owner | For each Storage or Event Hubs destination, compare its region with a regional source resource | The same region, or a recorded reason |
+
 ## Recover monitoring
 
 When to use this: a source's logs stopped, a setting, alert rule or action group was removed

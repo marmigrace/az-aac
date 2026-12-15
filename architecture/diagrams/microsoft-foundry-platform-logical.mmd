@@ -1,4 +1,6 @@
 flowchart LR
+  accTitle: Microsoft Foundry interaction flows
+  accDescr: Consumers and operators use the Foundry project. Model invocation, optional agent tools and state, and monitoring are separate flows.
   client["External: authorised consumer"]
   operator["External: project operator"]
   entra["External: Microsoft Entra ID"]
@@ -12,13 +14,21 @@ flowchart LR
   tools["Optional: separately authorised tools"]
   logs["External: approved monitoring"]
   client -->|"Get token"| entra
-  client -.->|"Approved direct route if permitted"| project
+  client -.->|"Direct model or agent request if approved"| project
   client -.->|"Gateway route if selected"| gateway
-  gateway -.->|"Scoped model access"| project
+  gateway -.->|"Scoped model request"| project
+  project -.->|"Model response to gateway"| gateway
+  gateway -.->|"Model response to consumer"| client
   operator -->|"Manage authorised project"| project
   project -->|"Invoke approved deployment"| model
+  model -->|"Model response"| project
+  project -->|"Direct model response"| client
   project -.->|"Invoke agent if selected"| agent
-  agent -.->|"Invoke approved model"| model
-  agent -.->|"Read or write state"| state
-  agent -.->|"Call approved tools"| tools
+  agent -.->|"Agent model request"| model
+  model -.->|"Model response to agent"| agent
+  agent -.->|"Agent response"| client
+  agent -.->|"Write state"| state
+  state -.->|"Read state"| agent
+  agent -.->|"Approved tool request"| tools
+  tools -.->|"Tool result"| agent
   project -->|"Approved metadata"| logs

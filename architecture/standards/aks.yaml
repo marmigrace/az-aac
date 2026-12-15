@@ -1,117 +1,605 @@
-version: 1
+version: 2
 resource: Kubernetes Service (AKS)
-musts:
+sources_checked: '2026-12-08'
+review_by: '2027-06-08'
+
+requirements:
   - id: AKS-STD-001
+    topic: network
+    level: must
+    statement: "Run the cluster as a private cluster."
+    rationale: A public API server endpoint is reachable from the internet, which widens the attack surface of the control plane.
+    verify: "`apiServerAccessProfile.enablePrivateCluster` is `true`. The WAF service guide advises a private cluster where workload requirements need stronger segmentation, while the baseline architecture says production clusters should always be private. This line follows the baseline. A private cluster cannot also use authorized IP ranges. The baseline names production clusters. This line applies to every cluster, as v1 did, which is a repository choice."
+    exception: >-
+      An approved GR-001 exception allows a public API server limited to
+      authorised IP ranges (AKS-STD-012). A recorded exception also needs a skip
+      of the repository policy check.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks/baseline-aks
     waf: ["SE:06"]
-    must: "Run the cluster as a private cluster (repository default)."
-    unless: "An approved GR-001 exception allows a public API server limited to authorised IP ranges. A recorded exception also needs a skip of the repository policy check."
-    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
     set_by: infra/terraform/modules/containers/kubernetes-service
     checked_by: GR-001
     proven_by:
+      - infra/policy-as-code/opa/aks/GR_001.rego
+      - infra/policy-as-code/opa/aks/GR_001_test.rego
+      - infra/policy-as-code/checkov/aks/checks/GR_001_aks_network.py
+      - infra/policy-as-code/azure-policy/aks/GR-001-aks-private-cluster.json
       - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
       - architecture/runbooks/aks.md
+    gap: "The Azure Policy definition (GR-001) checks the private cluster setting only. The plan checks cover the private setting only. Public FQDN, private DNS, outbound path and reachability are not checked (infra/policy-as-code/AKS.md)."
+
   - id: AKS-STD-002
-    waf: ["SE:05", "SE:08"]
-    must: "Authorise users with Microsoft Entra ID and Azure role-based access control, and disable local accounts."
-    unless: "Fine-grained permissions inside the cluster: add Kubernetes role-based access control. The repository module supports Azure role-based access control only."
+    topic: identity
+    level: must
+    statement: "Use Entra ID and Azure role-based access control to authorise cluster users."
+    rationale: Without a central identity provider, cluster access cannot use Conditional Access or be audited in one place.
+    verify: "The cluster has managed Microsoft Entra integration and Azure role-based access control for Kubernetes authorization turned on (`enableAzureRbac` in `az aks show` output)."
+    exception: >-
+      Fine-grained permissions inside the cluster: add Kubernetes role-based
+      access control. The repository module supports Azure role-based access
+      control only.
+    basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/aks/concepts-cluster-authorization
+    waf: ["SE:05", "SE:08"]
     set_by: infra/terraform/modules/containers/kubernetes-service
-    checked_by: null
     proven_by:
+      - infra/policy-as-code/opa/aks/AKS_STD_002.rego
+      - infra/policy-as-code/opa/aks/AKS_STD_002_test.rego
       - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
       - architecture/runbooks/aks.md
-    gap: "Adding Kubernetes RBAC does not waive Entra authentication or the local account restriction. Verify disableLocalAccounts on the cluster and deny local administrator credential retrieval. The module covers Azure RBAC only."
+    gap: "Plan-time OPA control only, not a guardrail. Role assignments and access reviews are the adopter's. Adding Kubernetes role-based access control does not waive Entra authentication or the local account restriction (AKS-STD-013)."
+
   - id: AKS-STD-003
-    waf: ["RE:05"]
-    must: "Use the Standard or Premium pricing tier for production clusters, not Free."
+    topic: resilience
+    level: must
+    statement: "Use the Standard or Premium pricing tier, not Free."
+    rationale: Learn ties the financially backed uptime SLA for production workloads to the Standard tier. Premium is the other tier this line allows.
+    when: The cluster hosts production workloads.
+    verify: "`sku.tier` is `Standard` or `Premium`. The repository policy check also rejects Free for non-production clusters, which is stricter than this line. The pricing tier is separate from AKS Standard cluster mode."
+    basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/reliability/reliability-aks
-    set_by: infra/terraform/modules/containers/kubernetes-service
-    checked_by: null
-    proven_by:
-      - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
-      - architecture/runbooks/aks.md
-  - id: AKS-STD-004
     waf: ["RE:05"]
-    must: "Run separate system and user node pools across availability zones, with at least three system nodes and two user nodes."
-    unless: "Zones only: the region has none. Pools: AKS Automatic manages the system pool."
+    default:
+      value: Standard
+      input: sku_tier
+      source: https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks/baseline-aks
+      note: The baseline architecture recommends Standard for all production clusters. Premium is reserved for mission-critical workloads (AKS-STD-014).
+    set_by: infra/terraform/modules/containers/kubernetes-service
+    proven_by:
+      - infra/policy-as-code/opa/aks/AKS_STD_003.rego
+      - infra/policy-as-code/opa/aks/AKS_STD_003_test.rego
+      - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
+      - architecture/runbooks/aks.md
+    gap: "Plan-time OPA control only, not a guardrail. The plan does not say whether a cluster is production."
+
+  - id: AKS-STD-004
+    topic: resilience
+    level: must
+    statement: "Run separate system and user node pools."
+    rationale: Application pods that share nodes with system pods can starve or delete cluster system components.
+    when: The cluster is in AKS Standard mode.
+    verify: "`agentPoolProfiles` holds a pool with `mode` `System` and at least one pool with `mode` `User`. Application pods run on the user pools."
+    exception: >-
+      AKS Automatic manages the system node pool, so the sizing and isolation
+      decisions in AKS-STD-015 to AKS-STD-017 do not apply to it.
+    basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+    waf: ["RE:05"]
     set_by: infra/terraform/modules/containers/kubernetes-service
-    checked_by: null
     proven_by:
+      - infra/policy-as-code/opa/aks/AKS_STD_004.rego
+      - infra/policy-as-code/opa/aks/AKS_STD_004_test.rego
       - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
       - architecture/runbooks/aks.md
+    gap: "Plan-time OPA control only, not a guardrail. No route is built for the AKS Automatic exception. VM size is not validated against the system pool minimum of 4 vCPUs and 4 GB (AKS-MS-012)."
+
   - id: AKS-STD-005
-    waf: ["SE:08", "OE:10"]
-    must: "Turn on automatic upgrades for both the Kubernetes version and the node operating system."
+    topic: lifecycle
+    level: must
+    statement: "Set an automatic upgrade channel for the Kubernetes version."
+    rationale: A cluster left on the none channel drifts out of the supported version window and then misses security fixes.
+    verify: "`autoUpgradeProfile.upgradeChannel` is `stable` or `rapid`. The policy check also accepts `patch`, which keeps the minor version, so minor-version upgrades must then be planned separately. `none` or unset fails."
+    basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-cluster
+    waf: ["SE:08", "OE:10"]
+    default:
+      value: stable
+      input: auto_upgrade_channel
+      source: https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-cluster
+      note: Learn names the stable or rapid channel to stay within the N-2 support rule. Stable is the more conservative of the two.
     set_by: infra/terraform/modules/containers/kubernetes-service
-    checked_by: null
     proven_by:
+      - infra/policy-as-code/opa/aks/AKS_STD_005.rego
+      - infra/policy-as-code/opa/aks/AKS_STD_005_test.rego
       - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
       - architecture/runbooks/aks.md
+    gap: "Plan-time OPA control only, not a guardrail. No planned maintenance window is set (AKS-MS-016)."
+
   - id: AKS-STD-006
-    waf: ["OE:07", "SE:10"]
-    must: "Send kube-apiserver, kube-audit-admin and guard logs to Log Analytics with a diagnostic setting."
+    topic: monitoring
+    level: must
+    statement: "Send kube-apiserver logs to Log Analytics with a diagnostic setting."
+    rationale: Without API server logs, control plane activity cannot be investigated.
+    verify: "A diagnostic setting on the cluster enables category `kube-apiserver` with a Log Analytics workspace as the destination. In resource-specific mode the rows are in the `AKSControlPlane` table."
+    basis: our-choice
     source: https://learn.microsoft.com/en-us/azure/aks/monitor-aks
-    set_by: null
-    checked_by: null
+    waf: ["OE:07", "SE:10"]
     proven_by:
       - architecture/runbooks/aks.md
       - infra/tests/azure/kubernetes-service/evidence-2026-12-12-diagnostics.md
+    gap: "Nothing sets it: the module takes an optional `diagnostic_settings` input that defaults to empty. The 2026-12-12 diagnostics run did not read back this category, so it is unproven."
+
   - id: AKS-STD-007
-    waf: ["SE:08"]
-    must: "Enforce at least the Baseline Pod Security Standards with Azure Policy."
-    unless: "A namespace has an approved exclusion, or the policy runs with the audit effect while workloads are fixed."
+    topic: threat
+    level: must
+    statement: "Apply at least the Baseline Pod Security Standards with Azure Policy."
+    rationale: Privileged pods can escape the container and take over the node.
+    when: The cluster is in AKS Standard mode.
+    verify: "The built-in initiative 'Kubernetes cluster pod security baseline standards for Linux-based workloads' is assigned to the cluster with effect `Deny`, and the Azure Policy add-on is on. Whether Deployment Safeguards with `--pss-level Baseline` is an equal route is not assessed."
+    exception: >-
+      A namespace has an approved exclusion, or the policy runs with the audit
+      effect while workloads are fixed.
+    basis: our-choice
     source: https://learn.microsoft.com/en-us/azure/aks/use-azure-policy
-    set_by: null
-    checked_by: null
+    waf: ["SE:08"]
     proven_by:
       - architecture/runbooks/aks.md
-    gap: "The add-on alone cannot prove enforcement. Check the Linux initiative scope and submit a noncompliant test pod. An audit-only interval needs a recorded end date and owner under the AKS runbook. Record any unsupported hosts separately."
+    gap: "The module turns on the Azure Policy add-on but assigns no policy (AKS-MS-032, AKS-MS-057). The add-on alone cannot prove enforcement: check the Linux initiative scope and submit a noncompliant test pod. An audit-only interval needs a recorded end date and owner under the AKS runbook. Record any unsupported hosts separately."
+
   - id: AKS-STD-008
-    waf: ["CO:03", "SE:03"]
-    must: "Tag the cluster and node pools with non-blank cost_centre, owner, environment and data_classification values."
+    topic: cost
+    level: must
+    statement: "Tag the cluster and node pools with non-blank cost_centre, owner, environment and data_classification values."
+    rationale: Untagged clusters cannot be allocated to a cost owner or classified.
+    verify: "The cluster and each node pool carry non-blank `cost_centre`, `owner`, `environment` and `data_classification` tags. Tags on a cluster do not apply to node pools, so the node pools are tagged separately."
+    basis: our-choice
     source: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+    waf: ["CO:03", "SE:03"]
     set_by: infra/terraform/modules/containers/kubernetes-service
     checked_by: GR-003
     proven_by:
+      - infra/policy-as-code/opa/aks/GR_003.rego
+      - infra/policy-as-code/opa/aks/GR_003_test.rego
+      - infra/policy-as-code/checkov/aks/checks/GR_003_aks_tags.py
+      - infra/policy-as-code/azure-policy/aks/GR-003-aks-tags.json
       - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
       - architecture/runbooks/aks.md
+    gap: "The four tag keys and the rule are repository choices. The cited page describes tags in general and does not name them. Approved values and node resource group resources are not checked."
+
   - id: AKS-STD-009
-    waf: ["SE:06", "SE:08"]
-    must: "Give nodes no public IP address."
-    unless: "A workload needs direct inbound connections to nodes, approved as an exception. A recorded exception also needs a skip of the repository policy check."
+    topic: network
+    level: must
+    statement: "Give nodes no public IP address."
+    rationale: A node with a public address can be reached directly from the internet.
+    verify: "`enableNodePublicIP` is `false` on every node pool. Learn says nodes do not need their own public address, which is a statement of fact, not a recommendation."
+    exception: >-
+      A workload needs direct inbound connections to nodes, approved as an
+      exception. A recorded exception also needs a skip of the repository policy
+      check.
+    basis: our-choice
     source: https://learn.microsoft.com/en-us/azure/aks/use-node-public-ips
+    waf: ["SE:06", "SE:08"]
     set_by: infra/terraform/modules/containers/kubernetes-service
     checked_by: GR-001
     proven_by:
+      - infra/policy-as-code/opa/aks/GR_001.rego
+      - infra/policy-as-code/opa/aks/GR_001_test.rego
+      - infra/policy-as-code/checkov/aks/checks/GR_001_aks_network.py
+      - infra/policy-as-code/azure-policy/aks/GR-001-aks-private-cluster.json
       - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
       - architecture/runbooks/aks.md
+    gap: "GR-001 checks node public IP in the Checkov and OPA plan checks only. The Azure Policy definition checks the private cluster setting, not node public IP (infra/policy-as-code/coverage.yaml)."
+
   - id: AKS-STD-010
-    waf: ["SE:05", "SE:09"]
-    must: "Use managed identity for the cluster and Microsoft Entra Workload ID for pods, not service principals or stored secrets."
+    topic: identity
+    level: must
+    statement: "Use a managed identity for the cluster."
+    rationale: A cluster identity that is a service principal carries a secret that must be rotated and can leak.
+    verify: "`identity.type` is `UserAssigned` (a user-assigned identity is the module's choice) and the cluster has no service principal credential."
+    basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
-    set_by: null
-    checked_by: null
+    waf: ["SE:05", "SE:09"]
     proven_by:
       - architecture/runbooks/aks.md
+    gap: "The module requires an identity input, so the adopter supplies and assigns it. No check reads it back."
+
   - id: AKS-STD-011
+    topic: threat
+    level: must
+    statement: "Turn on the Defender for Containers plan on the subscription."
+    rationale: Without the plan, runtime threats and image vulnerabilities in the cluster go undetected.
+    verify: "The Defender for Containers plan is `On` for the subscription that holds the cluster."
+    exception: >-
+      A non-production environment, where the security owner accepts the risk.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
     waf: ["SE:10"]
-    must: "Turn on Microsoft Defender for Containers."
-    unless: "A non-production environment, where the security owner accepts the risk."
-    source: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-containers-introduction"
-    set_by: null
-    checked_by: null
     proven_by:
       - architecture/runbooks/aks.md
+    gap: "The plan is a subscription setting outside the module. Nothing sets or checks it."
+
+  - id: AKS-STD-012
+    topic: network
+    level: must
+    statement: "Limit a public API server to approved authorised IP ranges."
+    rationale: An unrestricted public API server accepts connections from any address.
+    when: An approved GR-001 exception allows a public API server.
+    verify: "`apiServerAccessProfile.authorizedIpRanges` lists only known source ranges, up to 200. The feature cannot be used with private clusters, so this line replaces the private cluster setting in AKS-STD-001, it does not add to it. Node pools with public IPs must then use public IP prefixes."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+    waf: ["SE:06"]
+    gap: "The module builds private clusters only (AKS-MS-029), so no code sets or checks this path."
+
+  - id: AKS-STD-013
+    topic: identity
+    level: must
+    statement: "Disable local accounts on the cluster."
+    rationale: The local administrator certificate bypasses Entra ID, Conditional Access and audit.
+    verify: "`disableLocalAccounts` is `true`. On an existing cluster the cluster certificates must also be rotated to revoke certificates already issued. Learn describes a temporary break-glass re-enable when Entra sign-in is down. This line grants no standing exception for it. Learn describes this in a production context. This line applies to every cluster, as v1 did, which is a repository choice."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/aks/concepts-cluster-authentication
+    waf: ["SE:05", "SE:08"]
+    set_by: infra/terraform/modules/containers/kubernetes-service
+    proven_by:
+      - infra/policy-as-code/opa/aks/AKS_STD_002.rego
+      - infra/policy-as-code/opa/aks/AKS_STD_002_test.rego
+      - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
+    gap: "Plan-time OPA control only, not a guardrail. No test is named for this ID: AKS_STD_002.rego is reused and checks `disableLocalAccounts`. Verify `disableLocalAccounts` on the cluster and deny local administrator credential retrieval; the plan check does not cover retrieval. No break-glass procedure or exception route is written."
+
+  - id: AKS-STD-014
+    topic: resilience
+    level: should
+    statement: "Use the Premium tier only for mission-critical workloads."
+    rationale: Premium adds cost and long-term support that most workloads do not need.
+    when: The cluster uses the Premium tier.
+    verify: "`sku.tier` is `Premium` only where the workload is recorded as mission-critical."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/containers/aks/baseline-aks
+    waf: ["CO:07"]
+    gap: "The module and the policy check accept Premium for any workload, so nothing sets this line. The CO:07 mapping is repository judgement. Learn pairs Premium with long-term support: if you need it, consider Premium."
+
+  - id: AKS-STD-015
+    topic: resilience
+    level: must
+    statement: "Keep at least three nodes in the system node pool."
+    rationale: Fewer nodes leave no spare capacity for system pods when a node fails or is upgraded.
+    when: The cluster is in AKS Standard mode.
+    verify: "On the `System` pool `minCount` (autoscaler on) or `count` is at least `3`. The platform minimum is two nodes in a production cluster with a single system pool, so three is the recommended figure and this line's choice, not the platform floor. Learn states the minimum for production. This line applies to every cluster in Standard mode, as v1 did, which is a repository choice."
+    exception: >-
+      AKS Automatic manages the system node pool.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+    waf: ["RE:05"]
+    default:
+      value: 3
+      unit: nodes
+      input: system_node_pool_min_count
+      source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+      note: The service guide and baseline architecture recommend three. The platform minimum of two is on the system node pools page.
+    set_by: infra/terraform/modules/containers/kubernetes-service
+    proven_by:
+      - infra/policy-as-code/opa/aks/AKS_STD_004.rego
+      - infra/policy-as-code/opa/aks/AKS_STD_004_test.rego
+      - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
+    gap: "Plan-time OPA control only, not a guardrail. No test is named for this ID: AKS_STD_004.rego is reused and checks the minimum counts."
+
+  - id: AKS-STD-016
+    topic: resilience
+    level: must
+    statement: "Keep at least two nodes in each user node pool."
+    rationale: A single node cannot hold two replicas, so one node failure takes the workload down.
+    when: The cluster is in AKS Standard mode. How AKS Automatic maps to this count is unverified.
+    verify: "On each `User` pool `minCount` (autoscaler on) or `count` is at least `2`. The platform allows zero or more user nodes, so two is the recommended figure and this line's choice. The Learn figures are for production. This line applies to every cluster in Standard mode, as v1 did, which is a repository choice."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+    waf: ["RE:05"]
+    default:
+      value: 2
+      unit: nodes
+      input: user_node_pool_min_count
+      source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+      note: The service guide advises at least two user nodes and the baseline architecture says start with no fewer than two. The compute decision tree gives a different figure, three per user pool and three in the system pool, as a production minimum for planning. Two is chosen here because the service guide says at a minimum two user nodes and the baseline says start with no fewer than two. Whether to raise it to three is an owner decision.
+    set_by: infra/terraform/modules/containers/kubernetes-service
+    proven_by:
+      - infra/policy-as-code/opa/aks/AKS_STD_004.rego
+      - infra/policy-as-code/opa/aks/AKS_STD_004_test.rego
+      - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
+    gap: "Plan-time OPA control only, not a guardrail. No test is named for this ID: AKS_STD_004.rego is reused. The OPA control counts a user pool anywhere in the plan."
+
+  - id: AKS-STD-017
+    topic: resilience
+    level: must
+    statement: "Apply the CriticalAddonsOnly taint to the system node pool."
+    rationale: Without the taint, application pods can be scheduled onto system nodes and crowd out system pods.
+    when: The cluster is in AKS Standard mode.
+    verify: "`nodeTaints` on the `System` pool contains `CriticalAddonsOnly=true:NoSchedule`."
+    exception: >-
+      AKS Automatic manages the system node pool.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/aks/use-system-pools
+    waf: ["RE:05"]
+    set_by: infra/terraform/modules/containers/kubernetes-service
+    gap: "The module sets the taint. No test or check is named for this ID: the module test asserts it inside the unnamed `secure_defaults` run, and nothing reads it back."
+
+  - id: AKS-STD-018
+    topic: resilience
+    level: must
+    statement: "Spread each node pool across availability zones."
+    rationale: A node pool in one zone, or with no zone, is lost or degraded when that zone fails.
+    when: The region supports availability zones.
+    verify: "`availabilityZones` on every node pool lists at least two zones. Two is the repository check, not a Learn figure: Learn says use multiple zones and recommends three, and the setting cannot be changed after the cluster is created. System and user pools are checked separately because each pool chooses its own zones."
+    exception: >-
+      The region has no availability zones.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-aks
+    waf: ["RE:05"]
+    default:
+      value: ["1", "2", "3"]
+      input: availability_zones
+      source: https://learn.microsoft.com/en-us/azure/aks/best-practices-app-cluster-reliability
+      note: Learn recommends three zones. The policy check accepts two or more.
+    set_by: infra/terraform/modules/containers/kubernetes-service
+    proven_by:
+      - infra/policy-as-code/opa/aks/AKS_STD_004.rego
+      - infra/policy-as-code/opa/aks/AKS_STD_004_test.rego
+      - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
+    gap: "No test is named for this ID: AKS_STD_004.rego is reused and checks two or more zones. The module accepts an empty zone list. Zone behaviour is untested. Some Learn pages describe automatic zone placement as a preview, which this line does not assess."
+
+  - id: AKS-STD-019
+    topic: lifecycle
+    level: must
+    statement: "Set an automatic upgrade channel for the node operating system."
+    rationale: On the AKS-managed channels AKS tests each update and rolls it out with safe deployment practices, and SecurityPatch also honours maintenance windows. On the `None` channel nodes get no automatic security updates.
+    verify: "`autoUpgradeProfile.nodeOSUpgradeChannel` is `NodeImage` or `SecurityPatch`, the channels where AKS manages the update. `None` fails: Learn says nodes then get no automatic security updates. `Unmanaged` fails by repository choice, not by a Learn requirement: Learn says Ubuntu and Azure Linux nodes then patch roughly nightly through the operating system, but AKS has no control over how and when updates arrive, and Learn recommends SecurityPatch over it. Windows nodes get no automatic security patches on `Unmanaged`. A cluster with no value set is read from the live setting: Learn says new AKS Standard clusters default to `NodeImage` from API version 2023-06-01."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-node-os-image
+    waf: ["SE:08", "OE:10"]
+    default:
+      value: NodeImage
+      input: node_os_upgrade_channel
+      source: https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-cluster
+      note: Learn tells operators to use the NodeImage node OS channel for node image auto-upgrades instead of the legacy cluster channel. SecurityPatch is the other AKS-managed channel.
+    set_by: infra/terraform/modules/containers/kubernetes-service
+    proven_by:
+      - infra/policy-as-code/opa/aks/AKS_STD_005.rego
+      - infra/policy-as-code/opa/aks/AKS_STD_005_test.rego
+      - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
+    gap: "Plan-time OPA control only, not a guardrail. The reused AKS_STD_005.rego and the as-built check accept `Unmanaged`, which this line rejects, so they can pass a cluster this line fails (follow-up outside this change). No test is named for this ID. Rejecting `Unmanaged` is stricter than Learn, which only recommends the managed channels, so an adopter who accepts `Unmanaged` records an exception. How the repository policy check treats an unset value was not checked."
+
+  - id: AKS-STD-020
+    topic: lifecycle
+    level: must
+    statement: "Keep the cluster on a supported Kubernetes version."
+    rationale: A cluster on an unsupported version gets no community patches or CVE fixes, and from 1 June 2027 AKS upgrades it outside the maintenance window.
+    verify: "The cluster version is inside the AKS support window, under community support or long-term support. A platform-initiated upgrade from 1 June 2027 does not follow the maintenance window and can override a pod disruption budget. This line applies to every cluster, not only production, because an unsupported cluster of any kind gets no CVE fixes."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/aks/platform-initiated-upgrades
+    waf: ["OE:10"]
+    gap: "Raised from should to must in this change: it is the minimum for any production cluster and needs owner approval. No check reads the running version. The node operating system image retirements on the module's Ubuntu SKU were not assessed."
+
+  - id: AKS-STD-021
+    topic: lifecycle
+    level: must
+    statement: "Move off the application routing add-on NGINX ingress."
+    rationale: Learn gave Microsoft support for critical security patches of this add-on only through November 2026, so that support has now ended.
+    when: The cluster uses the application routing add-on with NGINX ingress.
+    verify: "Ingress runs on a Gateway API implementation or Application Gateway for Containers, and no NGINX ingress class from the add-on remains."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/aks/app-routing
+    waf: ["SE:08"]
+    gap: "The module configures no ingress (AKS-MS-068). No check finds the add-on."
+
+  - id: AKS-STD-022
+    topic: lifecycle
+    level: must
+    statement: "Move clusters off kubenet networking before 31 March 2028."
+    rationale: Kubenet is retired on that date, and workloads on it are no longer supported.
+    when: A cluster uses kubenet networking.
+    verify: "`networkProfile.networkPlugin` is not `kubenet`. This check follows the target Learn names, Azure CNI Overlay: `azure` with `networkPluginMode` `overlay`. A cluster on Azure CNI with a pod subnet also leaves kubenet and would fail the overlay check, which is a repository choice."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/aks/configure-kubenet
+    waf: ["OE:10"]
+    set_by: infra/terraform/modules/containers/kubernetes-service
+    gap: "The module fixes Azure CNI Overlay with Cilium. No test or check is named for this ID, and none covers clusters created outside the module."
+
+  - id: AKS-STD-023
+    topic: monitoring
+    level: must
+    statement: "Send kube-audit-admin logs to Log Analytics with a diagnostic setting."
+    rationale: Without admin audit logs, changes to cluster resources cannot be traced to an identity.
+    verify: "A diagnostic setting on the cluster enables category `kube-audit-admin` with a Log Analytics workspace as the destination. In resource-specific mode the rows are in the `AKSAuditAdmin` table. Learn warns of the cost of `kube-audit` and advises disabling it when it is not required."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/aks/monitor-aks
+    waf: ["OE:07", "SE:10"]
+    proven_by:
+      - infra/tests/azure/kubernetes-service/evidence-2026-12-12-diagnostics.md
+    gap: "Nothing sets it by default. The 2026-12-12 run on one cluster found 908 AKSAuditAdmin rows. That proves this category only, not kube-apiserver or guard."
+
+  - id: AKS-STD-024
+    topic: monitoring
+    level: must
+    statement: "Send guard logs to Log Analytics with a diagnostic setting."
+    rationale: Without guard logs, Entra ID and Azure role-based access control decisions on the cluster are not recorded.
+    verify: "A diagnostic setting on the cluster enables category `guard` with a Log Analytics workspace as the destination. The table that receives guard rows in resource-specific mode was not quoted from Learn. A cluster with no Entra sign-in activity may show no rows."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/aks/monitor-aks
+    waf: ["OE:07", "SE:10"]
+    gap: "Nothing sets it by default. The 2026-12-12 diagnostics run did not read back this category, so it is unproven."
+
+  - id: AKS-STD-025
+    topic: identity
+    level: must
+    statement: "Use Entra Workload ID for pods that access Azure resources."
+    rationale: Pods without a workload identity fall back to stored secrets that can leak.
+    when: A workload calls Azure resources that Entra ID protects. The v1 line (AKS-STD-010) applied to every cluster. This `when` narrows it to clusters whose workloads need such access; it is a repository change for owner approval.
+    verify: "`oidcIssuerProfile.enabled` and `securityProfile.workloadIdentity.enabled` are `true`, and each workload uses a federated service account."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+    waf: ["SE:05", "SE:09"]
+    set_by: infra/terraform/modules/containers/kubernetes-service
+    gap: "No test asserts the OIDC issuer or workload identity. The module turns on the OIDC issuer and workload identity. Federated credentials, service accounts and role assignments are the adopter's, and no check reads them."
+
+  - id: AKS-STD-026
+    topic: identity
+    level: must
+    statement: "Use no service principal or stored secret as the cluster or pod identity."
+    rationale: A stored credential has to be rotated and can leak from a manifest or a repository.
+    verify: "No service principal credential is set on the cluster, and no workload manifest holds a client secret or `imagePullSecrets` for Azure access."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+    waf: ["SE:05", "SE:09"]
+    gap: "Unsourced as a ban. Learn only says a managed identity avoids the overhead of managing and rotating service principals. No page found says service principals are disallowed. No check inspects manifests."
+
+  - id: AKS-STD-027
+    topic: identity
+    level: must
+    statement: "Grant the kubelet identity the registry pull role that matches the registry permission mode."
+    rationale: The wrong role is ignored, so the node cannot pull images or has wider access than it needs.
+    when: The cluster pulls images from Azure Container Registry.
+    verify: "In RBAC Registry Permissions mode the kubelet identity (`identityProfile.kubeletidentity`) holds `AcrPull` on the registry. In RBAC Registry + ABAC Repository Permissions mode it holds `Container Registry Repository Reader`, assigned by hand because `az aks --attach-acr` is unsupported there, with an ABAC condition to limit it to the needed repositories. The repository also expects no push or delete role, a least-privilege choice that Learn does not state."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/aks/cluster-container-registry-integration
+    waf: ["SE:05"]
+    gap: "The module assigns no registry role. No test has run an approved repository pull, a denied repository or a denied runtime push. Changing a registry's permission mode is not part of this standard and invalidates existing registry credentials."
+
+  - id: AKS-STD-028
+    topic: identity
+    level: should
+    statement: "Grant the kubelet identity catalog listing only where it must list repositories."
+    rationale: The catalog lister role cannot be limited to repositories, so it exposes every repository name.
+    when: The registry uses the ABAC permission mode and the kubelet identity must list repositories.
+    verify: "`Container Registry Repository Catalog Lister` is assigned to the kubelet identity only where listing is needed. Pulling alone does not need it."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-abac-repository-permissions
+    waf: ["SE:05"]
+    gap: "No code assigns it and no test checks that catalog listing is denied where it is not granted."
+
+  - id: AKS-STD-029
+    topic: threat
+    level: must
+    statement: "Turn on the Defender profile on the cluster."
+    rationale: Without the cluster profile, the plan collects no runtime data from the cluster's nodes and workloads.
+    verify: "The cluster has the Defender profile enabled, as the Defender recommendation 'Azure Kubernetes Service clusters should have Defender profile enabled' reports. The profile needs the cluster's OIDC issuer and, where egress is restricted, FQDN allow rules."
+    exception: >-
+      A non-production environment, where the security owner accepts the risk.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/recommendations-reference-container
+    waf: ["SE:10"]
+    gap: "The module takes an optional `defender_workspace_id` that is null by default, so the profile is off unless set. Whether AKS Automatic turns it on by default is unverified."
+
+  - id: AKS-STD-030
+    topic: recovery
+    level: should
+    statement: "Protect the cluster and its persistent data with Azure Backup."
+    rationale: Without a backup, cluster state and persistent volumes cannot be restored after a disaster.
+    when: The cluster holds state or persistent volumes that cannot be rebuilt from code.
+    verify: "An Azure Backup for AKS protection covers the cluster and its persistent data, and a restore has been tested within [your: recovery rehearsal interval]. Recovery point and recovery time targets are [your: recovery targets]."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+    waf: ["RE:09"]
+    gap: "No code creates a backup vault or policy, and nothing proves a restore (AKS-MS-006, AKS-MS-015)."
+
+  - id: AKS-STD-031
+    topic: encryption
+    level: should
+    statement: "Record the encryption at rest decision for secrets, node caches and disks."
+    rationale: Without a recorded decision, nobody has checked whether platform-managed keys meet the data's key control needs.
+    verify: "A dated record states whether KMS encryption of Kubernetes secrets in etcd, host-based encryption and customer-managed disk keys are used, and why not where they are not. Learn says AKS encrypts data at rest on managed disks by default."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/aks/secure-aks
+    waf: ["SE:07"]
+    gap: "The module sets no TLS or disk encryption setting, and no GR-002 check exists (infra/policy-as-code/AKS.md). No decision record exists. Ingress certificates are not assessed."
+
+  - id: AKS-STD-032
+    topic: change
+    level: should
+    statement: "Deploy the cluster from infrastructure as code kept in source control."
+    rationale: A cluster changed by hand cannot be reproduced or traced.
+    verify: "The cluster and its node pools come from a declarative template, such as Bicep or Terraform, stored in a source repository and deployed by a pipeline."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+    waf: ["OE:05"]
+    gap: "The repository module is Terraform. The source repository, pipeline and GitOps bootstrap of cluster configuration are the adopter's (AKS-MS-052, AKS-MS-053)."
+
+  - id: AKS-STD-033
+    topic: monitoring
+    level: should
+    statement: "Alert on control plane health from managed Prometheus metrics."
+    rationale: Logs alone do not show API server, scheduler or controller degradation as it starts.
+    verify: "Control plane metrics reach an Azure Monitor workspace through managed Prometheus, and an alert rule covers API server, scheduler and controller degradation. Alert thresholds are [your: alert thresholds]."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+    waf: ["OE:07"]
+    gap: "The module has no metrics or alert input and diagnostic_settings is optional (AKS-MS-002, AKS-MS-055). What AKS Automatic turns on by default is not assessed."
+
+  - id: AKS-STD-034
+    topic: change
+    level: should
+    statement: "Set node resource group lockdown to ReadOnly."
+    rationale: Direct changes to node resource group resources can affect cluster operations or cause later problems.
+    when: The cluster is in AKS Standard mode. AKS Automatic preconfigures the lockdown.
+    verify: "The node resource group lockdown restriction level (`--nrg-lockdown-restriction-level`) is `ReadOnly`."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/aks/node-resource-group-lockdown
+    waf: ["SE:08", "OE:05"]
+    default:
+      value: ReadOnly
+      input: nrg_lockdown_restriction_level
+      source: https://learn.microsoft.com/en-us/azure/aks/node-resource-group-lockdown
+      note: Learn calls lockdown optional on AKS Standard and says to use ReadOnly for stronger protection against direct edits.
+    gap: "The module sets no restriction level, and nothing reads it back."
+
+  - id: AKS-STD-035
+    topic: resilience
+    level: should
+    statement: "Apply a CanNotDelete lock to the cluster."
+    rationale: An accidental delete removes the cluster and the workloads on it.
+    verify: "A `CanNotDelete` management lock exists on the cluster or its resource group. Authorised users can still read and modify the cluster."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+    waf: ["RE:05"]
+    gap: "The module has an optional `lock` input that defaults to null, so no lock is set by default. Learn gives no advice to lock an AKS cluster. Learn lists a resource lock on the cluster or its resource group as a blocker for a platform-initiated upgrade (AKS-STD-020), and a ReadOnly lock limits portal access to cluster resources. Learn does not say which lock level causes this, so a CanNotDelete lock may also block a platform-initiated upgrade: test it, and keep clusters on a supported version so such an upgrade is not needed."
+
+  - id: AKS-STD-036
+    topic: network
+    level: should
+    statement: "Apply Kubernetes network policies between pods."
+    rationale: By default every pod in the cluster can send and receive traffic without limits.
+    verify: "`networkProfile.networkPolicy` is set, and workload namespaces carry NetworkPolicy resources that limit pod traffic. Learn recommends the Cilium engine."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/aks/use-network-policies
+    waf: ["SE:06"]
+    set_by: infra/terraform/modules/containers/kubernetes-service
+    gap: "The module sets the Cilium network policy engine. NetworkPolicy resources are the workload teams' and nothing checks them. No test is named for this ID."
+
+  - id: AKS-STD-037
+    topic: network
+    level: should
+    statement: "Route cluster outbound traffic through a firewall or HTTP proxy."
+    rationale: Unrestricted egress lets a compromised workload reach any internet address.
+    verify: "Outbound traffic passes through Azure Firewall, another network security point or an HTTP proxy, for example with the outbound type `userDefinedRouting`. Where egress is restricted, the AKS and Defender FQDNs are allowed."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+    waf: ["SE:06"]
+    gap: "The module's outbound_type has no default, so the adopter chooses it. No firewall rules are built or checked (AKS-MS-014, AKS-MS-034)."
+
 microsoft:
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
+  service_guide: true
   other_sources:
-  - https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/compute-decision-tree
   - https://learn.microsoft.com/en-us/azure/aks/app-routing
-  sources_checked: '2026-12-08'
-  review_by: '2027-06-08'
+  - https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/compute-decision-tree
+  - https://learn.microsoft.com/en-us/azure/aks/api-server-authorized-ip-ranges
+  - https://learn.microsoft.com/en-us/azure/aks/local-accounts
+  - https://learn.microsoft.com/en-us/azure/aks/entra-id-control-plane-authentication
+  - https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-containers-deploy-azure-cli
+  - https://learn.microsoft.com/en-us/azure/defender-for-cloud/recommendations-reference-container
+  - https://learn.microsoft.com/en-us/azure/aks/auto-upgrade-node-os-image
+  - https://learn.microsoft.com/en-us/azure/aks/platform-initiated-upgrades
+  - https://learn.microsoft.com/en-us/azure/aks/secure-aks
+  - https://learn.microsoft.com/en-us/azure/aks/node-resource-group-lockdown
+  - https://learn.microsoft.com/en-us/azure/aks/use-network-policies
+  - https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
   recommendations:
   - id: AKS-MS-001
     pillar: reliability
@@ -122,6 +610,7 @@ microsoft:
     - infra/terraform/modules/containers/kubernetes-service/main.tf
     - infra/terraform/modules/containers/kubernetes-service/variables.tf
     note: Partial. Node pools default to zones 1, 2 and 3 only. An empty list is allowed, multi-region and IP planning are yours, and zone behaviour is untested.
+    requirements: [AKS-STD-018]
   - id: AKS-MS-002
     pillar: reliability
     section: checklist
@@ -132,6 +621,7 @@ microsoft:
     - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
     - infra/terraform/modules/containers/kubernetes-service/variables.tf
     note: diagnostic_settings is optional and empty by default. No alerts or health model is set up; workload readiness is yours.
+    requirements: [AKS-STD-033]
   - id: AKS-MS-003
     pillar: reliability
     section: checklist
@@ -140,7 +630,8 @@ microsoft:
     evidence:
     - infra/terraform/modules/containers/kubernetes-service/main.tf
     - infra/terraform/modules/containers/kubernetes-service/variables.tf
-    note: Partial. A tainted system pool and a separate user pool, with defaults of 3 and 2 minimum nodes. The module requires at least three system nodes and two user nodes. Microsoft pages differ on user pools (the compute decision tree gives three per user pool); three is the safer reading. VM sizes, capacity and pod placement are yours.
+    note: Partial. A tainted system pool and a separate user pool, with defaults of 3 and 2 minimum nodes. The module requires at least three system nodes and two user nodes. The service guide and baseline architecture say two user nodes and three system nodes. The compute decision tree says three in the system pool and three for each user pool. This is a recorded source conflict, see AKS-STD-016. VM sizes, capacity and pod placement are yours.
+    requirements: [AKS-STD-004, AKS-STD-015, AKS-STD-016, AKS-STD-017]
   - id: AKS-MS-004
     pillar: reliability
     section: checklist
@@ -165,6 +656,7 @@ microsoft:
     answer: you-do-it
     evidence: *id001
     note: Operators are told to configure backup; Azure Backup is not named and recovery is not designed.
+    requirements: [AKS-STD-030]
   - id: AKS-MS-007
     pillar: reliability
     section: configuration
@@ -180,6 +672,7 @@ microsoft:
     - infra/terraform/modules/containers/kubernetes-service/main.tf
     - infra/terraform/modules/containers/kubernetes-service/variables.tf
     note: Partial. Azure CNI Overlay with Cilium is fixed. Pod and service address ranges are not set, and fit and size with your network are untested.
+    requirements: [AKS-STD-022]
   - id: AKS-MS-009
     pillar: reliability
     section: configuration
@@ -188,7 +681,8 @@ microsoft:
     evidence:
     - infra/terraform/modules/containers/kubernetes-service/main.tf
     - infra/terraform/modules/containers/kubernetes-service/variables.tf
-    note: Partial. The tier defaults to Standard and Free is rejected. Nothing is deployed.
+    note: Partial. The tier defaults to Standard and Free is rejected. The 12 December 2026 diagnostics test records only diagnostics results, not the tier.
+    requirements: [AKS-STD-003]
   - id: AKS-MS-010
     pillar: reliability
     section: configuration
@@ -198,6 +692,7 @@ microsoft:
     - infra/terraform/modules/containers/kubernetes-service/main.tf
     - infra/terraform/modules/containers/kubernetes-service/variables.tf
     note: Partial. Both pools default to zones 1, 2 and 3. An empty list is allowed; check region and VM size support, and test.
+    requirements: [AKS-STD-018]
   - id: AKS-MS-011
     pillar: reliability
     section: configuration
@@ -216,6 +711,7 @@ microsoft:
     - infra/terraform/modules/containers/kubernetes-service/main.tf
     - infra/terraform/modules/containers/kubernetes-service/variables.tf
     note: Partial. The system pool carries the CriticalAddonsOnly taint. You choose the VM size; the module does not check it is large enough.
+    requirements: [AKS-STD-017]
   - id: AKS-MS-013
     pillar: reliability
     section: configuration
@@ -240,6 +736,7 @@ microsoft:
     answer: you-do-it
     evidence: *id001
     note: Operators are told to configure backup; restore to another region is not described.
+    requirements: [AKS-STD-030]
   - id: AKS-MS-016
     pillar: reliability
     section: configuration
@@ -258,6 +755,7 @@ microsoft:
     - infra/terraform/modules/containers/kubernetes-service/main.tf
     - infra/terraform/modules/containers/kubernetes-service/variables.tf
     note: Partial. Microsoft Entra with Azure RBAC is fixed and an administrator group is required. Role assignments, least privilege and access reviews are yours.
+    requirements: [AKS-STD-002, AKS-STD-013]
   - id: AKS-MS-018
     pillar: security
     section: checklist
@@ -266,6 +764,7 @@ microsoft:
     evidence:
     - infra/terraform/modules/containers/kubernetes-service/variables.tf
     note: defender_workspace_id and diagnostic_settings are optional and off by default. Microsoft Sentinel is not configured.
+    requirements: [AKS-STD-006, AKS-STD-023, AKS-STD-024, AKS-STD-029]
   - id: AKS-MS-019
     pillar: security
     section: checklist
@@ -275,6 +774,7 @@ microsoft:
     - infra/terraform/modules/containers/kubernetes-service/main.tf
     - infra/terraform/modules/containers/kubernetes-service/variables.tf
     note: Partial. The private cluster is fixed. No network policies, security group rules or egress firewall are created.
+    requirements: [AKS-STD-001]
   - id: AKS-MS-020
     pillar: security
     section: checklist
@@ -316,6 +816,7 @@ microsoft:
     - infra/terraform/modules/containers/kubernetes-service/main.tf
     - infra/terraform/modules/containers/kubernetes-service/variables.tf
     note: Partial. A user-assigned cluster identity is required. You create it and assign its roles.
+    requirements: [AKS-STD-010]
   - id: AKS-MS-026
     pillar: security
     section: configuration
@@ -324,6 +825,7 @@ microsoft:
     evidence:
     - infra/terraform/modules/containers/kubernetes-service/main.tf
     note: Partial. The OIDC issuer and workload identity are on. Federated credentials, service accounts and role assignments are yours.
+    requirements: [AKS-STD-025]
   - id: AKS-MS-027
     pillar: security
     section: configuration
@@ -333,7 +835,8 @@ microsoft:
     - architecture/patterns/containers/private-aks.md
     - infra/terraform/modules/containers/kubernetes-service/main.tf
     - infra/terraform/modules/containers/kubernetes-service/outputs.tf
-    note: The registry owner grants the kubelet identity AcrPull for traditional registry RBAC or Container Registry Repository Reader for ABAC-enabled registries. Add a repository condition to limit access to specific repositories.
+    note: The registry owner grants the kubelet identity AcrPull for a registry in RBAC mode, or Container Registry Repository Reader for an ABAC-enabled registry, because az aks --attach-acr is not supported there. Add a repository condition to limit access to specific repositories. Catalog listing is a separate role. See AKS-STD-027 and AKS-STD-028.
+    requirements: [AKS-STD-027, AKS-STD-028]
   - id: AKS-MS-028
     pillar: security
     section: configuration
@@ -341,13 +844,15 @@ microsoft:
     answer: in-code
     evidence:
     - infra/terraform/modules/containers/kubernetes-service/main.tf
-    note: Partial. Private API server with no public name and Run Command off. No API server virtual network integration or custom private DNS zone; not deployed.
+    note: Partial. Private API server with no public name and Run Command off. No API server virtual network integration or custom private DNS zone. The 12 December 2026 diagnostics test records only diagnostics results, not these settings.
+    requirements: [AKS-STD-001]
   - id: AKS-MS-029
     pillar: security
     section: configuration
     summary: On public clusters, limit API server access to authorised IP address ranges.
     answer: not-covered
     note: The baseline is private only; public clusters are not designed.
+    requirements: [AKS-STD-012]
   - id: AKS-MS-030
     pillar: security
     section: configuration
@@ -357,6 +862,7 @@ microsoft:
     - infra/terraform/modules/containers/kubernetes-service/main.tf
     - infra/terraform/modules/containers/kubernetes-service/variables.tf
     note: Partial. Azure RBAC is on and local accounts are off. Role assignments and access reviews are yours.
+    requirements: [AKS-STD-002, AKS-STD-013]
   - id: AKS-MS-031
     pillar: security
     section: configuration
@@ -375,6 +881,7 @@ microsoft:
     - architecture/patterns/containers/private-aks.md
     - infra/terraform/modules/containers/kubernetes-service/main.tf
     note: The module turns on the Azure Policy add-on, but assigns no policy and sets no deployment safeguards.
+    requirements: [AKS-STD-007]
   - id: AKS-MS-033
     pillar: security
     section: configuration
@@ -382,6 +889,7 @@ microsoft:
     answer: you-do-it
     evidence: *id001
     note: The module sets no pod security standard. AKS Automatic would enforce a baseline; with this cluster it is yours.
+    requirements: [AKS-STD-007]
   - id: AKS-MS-034
     pillar: security
     section: configuration
@@ -391,6 +899,7 @@ microsoft:
     - architecture/patterns/containers/private-aks.md
     - infra/terraform/modules/containers/kubernetes-service/variables.tf
     note: outbound_type has no default. You choose the path and build the firewall or proxy and its rules.
+    requirements: [AKS-STD-037]
   - id: AKS-MS-035
     pillar: security
     section: configuration
@@ -419,6 +928,7 @@ microsoft:
     evidence:
     - infra/terraform/modules/containers/kubernetes-service/variables.tf
     note: defender_workspace_id is optional and null by default, so Defender for Containers is off.
+    requirements: [AKS-STD-011, AKS-STD-029]
   - id: AKS-MS-039
     pillar: cost-optimization
     section: checklist
@@ -455,6 +965,7 @@ microsoft:
     answer: you-do-it
     evidence: *id002
     note: Tags and cost monitoring are asked for; no report or review rhythm exists.
+    requirements: [AKS-STD-008]
   - id: AKS-MS-044
     pillar: cost-optimization
     section: checklist
@@ -467,6 +978,7 @@ microsoft:
     summary: Match the AKS tier and managed disk sizes to the workload.
     answer: not-covered
     note: The tier defaults to Standard. There is no tier or disk sizing guidance, and no disk size input.
+    requirements: [AKS-STD-014]
   - id: AKS-MS-046
     pillar: cost-optimization
     section: configuration
@@ -491,6 +1003,7 @@ microsoft:
     - infra/terraform/modules/containers/kubernetes-service/main.tf
     - infra/terraform/modules/containers/kubernetes-service/variables.tf
     note: Partial. The cluster autoscaler is on for both pools, down to no fewer than three system nodes and two user nodes, the module minimums (see AKS-MS-003). Scale-in settings are not tuned or tested.
+    requirements: [AKS-STD-015, AKS-STD-016]
   - id: AKS-MS-049
     pillar: cost-optimization
     section: configuration
@@ -520,12 +1033,14 @@ microsoft:
     - infra/terraform/modules/containers/kubernetes-service/main.tf
     - infra/terraform/modules/containers/kubernetes-service/variables.tf
     note: Partial. A Terraform module and single-service root exist. No state backend, pipeline or deployment.
+    requirements: [AKS-STD-032]
   - id: AKS-MS-053
     pillar: operational-excellence
     section: checklist
     summary: Automate cluster and workload deployment with tested pipelines, using GitOps for cluster bootstrap.
     answer: not-covered
     note: No pipeline or GitOps guidance.
+    requirements: [AKS-STD-032]
   - id: AKS-MS-054
     pillar: operational-excellence
     section: checklist
@@ -544,6 +1059,7 @@ microsoft:
     - infra/terraform/examples/kubernetes-service/main.tf
     - infra/tests/azure/kubernetes-service/evidence-2026-12-12-diagnostics.md
     note: "The cluster module leaves `diagnostic_settings` empty by default. When given a workspace, the example creates a separate setting for `kube-audit-admin` only. The 12 December 2026 test found 908 `AKSAuditAdmin` rows for the cluster. AKS-STD-006 still needs evidence for `kube-apiserver` and `guard`. The test covered neither workload telemetry nor alerts."
+    requirements: [AKS-STD-006, AKS-STD-023, AKS-STD-024, AKS-STD-033]
   - id: AKS-MS-056
     pillar: operational-excellence
     section: checklist
@@ -560,6 +1076,7 @@ microsoft:
     - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
     - infra/terraform/modules/containers/kubernetes-service/main.tf
     note: The module turns on the Azure Policy add-on, but no policy assignments exist; scopes and exceptions are yours.
+    requirements: [AKS-STD-007]
   - id: AKS-MS-058
     pillar: operational-excellence
     section: checklist
@@ -575,6 +1092,7 @@ microsoft:
     - architecture/patterns/containers/private-aks.md
     - infra/terraform/modules/containers/kubernetes-service/main.tf
     note: The module turns on the Azure Policy add-on, but defines no standards and sets no deployment safeguards.
+    requirements: [AKS-STD-007]
   - id: AKS-MS-060
     pillar: operational-excellence
     section: configuration
@@ -620,6 +1138,7 @@ microsoft:
     evidence:
     - infra/terraform/modules/containers/kubernetes-service/main.tf
     note: Partial. Stable channel for the cluster and NodeImage for nodes. Upgrades can change the minor version; maintenance windows and compatibility tests are yours.
+    requirements: [AKS-STD-005, AKS-STD-019, AKS-STD-020]
   - id: AKS-MS-066
     pillar: operational-excellence
     section: configuration
@@ -639,6 +1158,7 @@ microsoft:
     answer: you-do-it
     evidence: *id001
     note: The module configures no ingress or Gateway API. Private ingress is a gap. Do not build on application routing add-on NGINX Ingress. Microsoft's support for its critical security patches ran only through November 2026. Use a Gateway API implementation or Application Gateway for Containers.
+    requirements: [AKS-STD-021]
   - id: AKS-MS-069
     pillar: performance-efficiency
     section: checklist
