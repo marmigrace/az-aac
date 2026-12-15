@@ -156,3 +156,60 @@ run "diagnostics_categories_and_groups_rejected" {
   }
   expect_failures = [var.diagnostic_settings]
 }
+
+run "AKS_STD_015_three_system_nodes" {
+  command = plan
+  assert {
+    condition     = local.system_pool.mode == "System" && local.system_pool.min_count >= 3 && local.system_pool.count_of >= 3
+    error_message = "Keep at least three nodes in the system node pool."
+  }
+}
+
+run "AKS_STD_016_two_user_nodes" {
+  command = plan
+  assert {
+    condition     = local.user_pool.mode == "User" && local.user_pool.min_count >= 2 && local.user_pool.count_of >= 2
+    error_message = "Keep at least two nodes in the user node pool."
+  }
+}
+
+run "AKS_STD_017_critical_addons_taint" {
+  command = plan
+  assert {
+    condition     = contains(local.system_pool.node_taints, "CriticalAddonsOnly=true:NoSchedule")
+    error_message = "Taint the system node pool with CriticalAddonsOnly."
+  }
+}
+
+run "AKS_STD_018_zonal_pools" {
+  command = plan
+  variables { availability_zones = ["1", "2"] }
+  assert {
+    condition     = local.system_pool.availability_zones == var.availability_zones && local.user_pool.availability_zones == var.availability_zones
+    error_message = "Pass the zones to both node pools."
+  }
+}
+
+run "AKS_STD_019_node_os_upgrade_channel" {
+  command = plan
+  assert {
+    condition     = local.auto_upgrade_profile.node_os_upgrade_channel == "NodeImage"
+    error_message = "Set the node OS upgrade channel."
+  }
+}
+
+run "AKS_STD_022_not_kubenet" {
+  command = plan
+  assert {
+    condition     = local.network_profile.network_plugin == "azure" && local.network_profile.network_plugin_mode == "overlay"
+    error_message = "Use Azure CNI overlay, not kubenet."
+  }
+}
+
+run "AKS_STD_036_network_policy" {
+  command = plan
+  assert {
+    condition     = local.network_profile.network_policy == "cilium" && local.network_profile.network_dataplane == "cilium"
+    error_message = "Enforce network policy with Cilium."
+  }
+}

@@ -302,3 +302,92 @@ run "CONTAINERAPPS_STD_014_blank_tag" {
   variables { tags = { owner = " ", cost_centre = "a", environment = "test", data_classification = "internal" } }
   expect_failures = [var.tags]
 }
+
+run "CONTAINERAPPS_STD_015_own_virtual_network" {
+  command = plan
+  assert {
+    condition     = azurerm_container_app_environment.this.infrastructure_subnet_id == var.infrastructure_subnet_id
+    error_message = "Deploy the environment into the supplied subnet of your own virtual network."
+  }
+}
+
+run "CONTAINERAPPS_STD_016_workload_profiles_environment" {
+  command = plan
+  assert {
+    condition     = length(azurerm_container_app_environment.this.workload_profile) == 1
+    error_message = "Declare a workload profile so the environment is a workload profiles environment."
+  }
+  assert {
+    condition     = azurerm_container_app.this.workload_profile_name == one(azurerm_container_app_environment.this.workload_profile).name
+    error_message = "Place the app on a declared workload profile."
+  }
+}
+
+run "CONTAINERAPPS_STD_019_private_endpoint" {
+  command = plan
+  assert {
+    condition     = azurerm_private_endpoint.this.private_service_connection[0].private_connection_resource_id == azurerm_container_app_environment.this.id && one(azurerm_private_endpoint.this.private_service_connection[0].subresource_names) == "managedEnvironments"
+    error_message = "Create a private endpoint to the managed environment."
+  }
+  assert {
+    condition     = one(one(azurerm_private_endpoint.this.private_dns_zone_group).private_dns_zone_ids) == var.private_dns_zone_id
+    error_message = "Register the endpoint in the supplied private DNS zone."
+  }
+}
+
+run "CONTAINERAPPS_STD_020_peer_encryption" {
+  command = plan
+  assert {
+    condition     = azurerm_container_app_environment.this.mutual_tls_enabled == true
+    error_message = "Turn on peer authentication and peer encryption."
+  }
+}
+
+run "CONTAINERAPPS_STD_022_user_assigned_pull_identity" {
+  command = plan
+  assert {
+    condition     = azurerm_container_app.this.identity[0].type == "UserAssigned" && one(azurerm_container_app.this.identity[0].identity_ids) == var.pull_identity_id
+    error_message = "Use a user-assigned managed identity."
+  }
+  assert {
+    condition     = one(azurerm_container_app.this.registry).identity == var.pull_identity_id
+    error_message = "Pull images with that identity."
+  }
+}
+
+# Covers only the diagnostic setting the module creates. Whether the workspace is
+# reached by Private Link depends on the supplied workspace and network, which a
+# mock cannot show.
+run "CONTAINERAPPS_STD_027_diagnostic_setting_to_workspace" {
+  command = plan
+  assert {
+    condition     = azurerm_monitor_diagnostic_setting.this.target_resource_id == azurerm_container_app_environment.this.id && azurerm_monitor_diagnostic_setting.this.log_analytics_workspace_id == var.log_analytics_workspace_id
+    error_message = "Send the environment logs to the supplied workspace with a diagnostic setting."
+  }
+}
+
+run "CONTAINERAPPS_STD_033_readiness_probe" {
+  command = plan
+  assert {
+    condition     = length(azurerm_container_app.this.template[0].container[0].readiness_probe) == 1 && azurerm_container_app.this.template[0].container[0].readiness_probe[0].path == "/ready"
+    error_message = "Define a readiness probe on the app container."
+  }
+}
+
+run "CONTAINERAPPS_STD_034_startup_probe" {
+  command = plan
+  assert {
+    condition     = length(azurerm_container_app.this.template[0].container[0].startup_probe) == 1 && azurerm_container_app.this.template[0].container[0].startup_probe[0].path == "/startup"
+    error_message = "Define a startup probe on the app container."
+  }
+}
+
+# Covers only that a scale rule exists and carries the supplied threshold. A load
+# test cannot run against a mock.
+run "CONTAINERAPPS_STD_047_scale_rule" {
+  command = plan
+  assert {
+    condition     = length(azurerm_container_app.this.template[0].http_scale_rule) == 1 && azurerm_container_app.this.template[0].http_scale_rule[0].concurrent_requests == tostring(var.concurrent_requests)
+    error_message = "Define an HTTP scale rule from the supplied concurrency."
+  }
+}
