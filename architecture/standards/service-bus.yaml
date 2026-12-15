@@ -6,9 +6,10 @@
 # subscription filters. SB-STD-001 keeps the version 1 must for every namespace.
 # Converted from version 1 (SB-STD-001 to 012). Every version 1 ID and exception
 # is kept. Sources are kept except where SB-STD-002, 004, 006 and 008 now cite a different page (see their rows). A compound line is split into one outcome per row, with new IDs
-# from SB-STD-013. Nothing was deployed or tested in Azure. Proof is mock or
-# static only: Terraform mock tests and policy unit tests. There is no live
-# evidence and no runbook. Engineering gap for the owner: no runbook is registered
+# from SB-STD-013. The only Azure evidence is a direct apply, re-plan and
+# destroy of the example on 2026-12-15. The requirements below are proven by mock
+# or static checks only: Terraform mock tests and policy unit tests. There is no
+# test kit run and no runbook. Engineering gap for the owner: no runbook is registered
 # for Service Bus and the pattern has no Build it or Run it steps, so 20 requirements
 # that the module does not set have no delivery path that cites them. Most defaults
 # below are fixed in the module, which has no input for them. Values the adopting organisation supplies are written
