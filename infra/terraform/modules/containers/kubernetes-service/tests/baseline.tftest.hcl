@@ -4,7 +4,8 @@
 # settings, so a terraform test cannot assert them. Runs named AKS_STD_... here
 # prove only that an input is rejected. The planned settings for AKS-STD-001,
 # 002, 003, 004, 005, 008 and 009 are asserted by
-# infra/policy-as-code/opa/tests/test_aks_planned_cluster.py.
+# infra/policy-as-code/opa/tests/test_aks_planned_cluster.py. So are AKS-STD-015,
+# 016, 018 and 019.
 mock_provider "azapi" {}
 mock_provider "random" {}
 

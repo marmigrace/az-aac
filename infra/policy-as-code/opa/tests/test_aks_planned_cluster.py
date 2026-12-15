@@ -129,6 +129,28 @@ def test_aks_std_004_separate_zonal_system_and_user_pools(changes):
         assert pool["availabilityZones"] == ["1", "2", "3"]
 
 
+def test_aks_std_015_the_system_pool_keeps_three_nodes(changes):
+    for pool in system_pool(changes):
+        assert pool["mode"] == "System"
+        assert pool["enableAutoScaling"] is True and pool["minCount"] >= 3
+
+
+def test_aks_std_016_the_user_pool_keeps_two_nodes(changes):
+    pool = user_pool(changes)
+    assert pool["mode"] == "User"
+    assert pool["enableAutoScaling"] is True and pool["minCount"] >= 2
+
+
+def test_aks_std_018_every_pool_spans_at_least_two_zones(changes):
+    for pool in [*system_pool(changes), user_pool(changes)]:
+        assert len(pool["availabilityZones"]) >= 2
+
+
+def test_aks_std_019_nodes_get_os_updates_managed_by_aks(changes):
+    channel = cluster(changes)["body"]["properties"]["autoUpgradeProfile"]["nodeOSUpgradeChannel"]
+    assert channel in ("NodeImage", "SecurityPatch")
+
+
 def test_aks_std_005_cluster_and_node_os_upgrade_automatically(changes):
     channels = cluster(changes)["body"]["properties"]["autoUpgradeProfile"]
     assert channels == {"upgradeChannel": "stable", "nodeOSUpgradeChannel": "NodeImage"}
