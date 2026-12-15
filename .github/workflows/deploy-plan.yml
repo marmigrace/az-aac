@@ -1,0 +1,47 @@
+name: deploy-plan
+
+# DRAFT for issue #38, first slice only. It validates one pattern root offline,
+# with no Azure sign-in, no state and no apply. A person starts it.
+#
+# Open owner decisions from #38, not drafted here: the remote state backend,
+# one identity per environment, the approval step between plan and apply (required
+# reviewers are not available on this plan), which roots deploy first, and the
+# teardown and cost rules. Add the plan, approval and apply jobs once decided.
+on:
+  workflow_dispatch:
+    inputs:
+      pattern:
+        description: Example folder under infra/terraform/examples (for example managed-identity)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-plan
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PATTERN: ${{ inputs.pattern }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+      - name: Validate the pattern root
+        run: |
+          set -euo pipefail
+          [[ $PATTERN =~ ^[a-z0-9-]+$ && -d "infra/terraform/examples/$PATTERN" ]] || { echo "::error::Unknown pattern folder."; exit 1; }
+          dir="infra/terraform/examples/$PATTERN"
+          lockfile=()
+          [[ -f "$dir/.terraform.lock.hcl" ]] && lockfile=(-lockfile=readonly)
+          terraform -chdir="$dir" init -backend=false -input=false "${lockfile[@]}"
+          terraform -chdir="$dir" validate
