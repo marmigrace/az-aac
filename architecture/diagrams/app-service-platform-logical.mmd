@@ -1,4 +1,6 @@
 flowchart LR
+  accTitle: Azure App Service logical architecture
+  accDescr: Clients and release agents use a private endpoint for app and SCM. Responses return there. The app uses virtual network integration.
   client["External: application client"]
   release["External: release agent"]
   subgraph vnet["Customer virtual network"]
@@ -10,9 +12,12 @@ flowchart LR
   deps["External: data and secret services"]
   registry["Optional: container registry"]
   monitor["External: Azure Monitor"]
-  client -->|"HTTPS to app"| pe
-  release -->|"HTTPS to SCM"| pe
+  client -->|"HTTPS request to app"| pe
+  release -->|"HTTPS deploy request to SCM"| pe
   pe -->|"Private Link"| app
+  app -->|"App or SCM response"| pe
+  pe -->|"App response"| client
+  pe -->|"SCM response"| release
   app -->|"Outbound integration"| integration
   integration -->|"Read and write"| deps
   integration -.->|"Pull image when configured"| registry

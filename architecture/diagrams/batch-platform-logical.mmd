@@ -1,4 +1,6 @@
 flowchart LR
+  accTitle: Azure Batch logical architecture
+  accDescr: Submitters use the Batch private endpoint for jobs and status responses. Nodes use a separate endpoint to access storage and dependencies.
   submitter["External: job submitter"]
   entra["External: Microsoft Entra ID"]
   accountpe["Recommended: batchAccount private endpoint"]
@@ -11,8 +13,10 @@ flowchart LR
   egress["External: outbound path for workload dependencies"]
   monitor["External: Azure Monitor and alerts"]
 
-  submitter -->|"submit and monitor"| accountpe
-  accountpe -->|"private connection"| account
+  submitter -->|"Submit jobs / query status"| accountpe
+  accountpe -->|"Private Link request"| account
+  account -->|"Job status response"| accountpe
+  accountpe -->|"Return job status"| submitter
   nodes -->|"node management"| nodepe
   nodepe -->|"private connection"| account
   nodes -->|"read input, write results"| stores

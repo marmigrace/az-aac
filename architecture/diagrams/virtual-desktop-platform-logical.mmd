@@ -1,7 +1,9 @@
 flowchart LR
+  accTitle: Azure Virtual Desktop logical architecture
+  accDescr: Azure Virtual Desktop uses host-initiated TCP 443 reverse connections. Optional UDP Shortpath is a separate client-to-host path.
   user["User with approved client"]
   entra["Microsoft Entra ID"]
-  service["Azure Virtual Desktop service (Microsoft runs it)"]
+  service["Azure Virtual Desktop service<br/>(web, broker and gateway)"]
   operator["Operator or deployment system"]
   subgraph yours["Your network and subscription"]
     hosts["Session hosts in a host pool"]
@@ -12,10 +14,12 @@ flowchart LR
   end
   monitor["Monitoring"]
   user -->|signs in| entra
-  user -->|lists and connects| service
-  user -.->|"optional UDP transport"| hosts
-  hosts -->|outbound through| egress
-  egress -->|registers and connects| service
+  user -->|"request feed / start session"| service
+  service -->|"Return feed / gateway details"| user
+  user -.->|"Optional UDP Shortpath"| hosts
+  hosts -->|"Initiate TCP 443 reverse connection"| egress
+  egress -->|"Maintain channel to AVD gateway"| service
+  service -->|"Session flow over reverse channel"| hosts
   hosts -->|"read and write profiles"| profiles
   hosts -->|"access applications and data"| apps
   hosts -.->|"domain services if joined"| dc

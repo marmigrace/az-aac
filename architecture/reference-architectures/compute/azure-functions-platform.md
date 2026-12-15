@@ -210,34 +210,48 @@ unverified. Acceptance is not agreed.
 
 ## Platform architecture and decisions
 
-Logical view, guidance, version 0.1, reviewed 2026-12-12, owner unassigned.
-It shows required event, identity, storage and telemetry paths. Editable source:
+Logical view, guidance, version 0.1, reviewed 2026-12-15, owner unassigned.
+It separates HTTP callers from event sources and distinguishes host storage,
+optional deployment-package storage, data services and Key Vault. Editable source:
 [functions-platform-logical.mmd](../../diagrams/functions-platform-logical.mmd).
 
 ```mermaid
 flowchart LR
+  accTitle: Azure Functions logical architecture
+  accDescr: HTTP callers receive function responses. Source-specific events activate functions. The app uses host storage, data services and Key Vault.
   operator["External: operators, consumer teams and release pipeline"]
-  source["External: HTTP callers and event sources"]
+  http["External: HTTP callers"]
+  events["External: event sources"]
   entra["External: Microsoft Entra ID"]
   subgraph app["Trust boundary: function app on a hosting plan"]
     fn["Recommended: functions<br/>managed identity"]
   end
-  storage["Recommended: host and deployment storage"]
-  data["External: data services and Key Vault"]
+  hostStorage["Recommended: host storage"]
+  packageStorage["Optional: deployment package storage"]
+  data["External: data services"]
+  vault["External: Azure Key Vault"]
   monitor["External: Application Insights and monitoring"]
   operator -->|"configure and deploy"| app
-  source -->|"request or event"| fn
+  http -->|"HTTPS request"| fn
+  fn -->|"HTTP response"| http
+  events -->|"Trigger input (source-specific)"| fn
   fn -->|"get token"| entra
-  fn -->|"state and packages"| storage
+  fn -->|"Write host state"| hostStorage
+  hostStorage -->|"Read host state"| fn
+  packageStorage -->|"Read package when configured"| fn
   fn -->|"read and write"| data
+  fn -->|"read secrets"| vault
   fn -->|"telemetry"| monitor
 ```
 
-Operators and consumer teams
-configure and deploy the app. Callers and event sources start functions. The functions use an
-identity to reach storage, data and secrets, and send telemetry to monitoring.
-The diagram is not evidence of deployment. The deployment view below separates
-network paths. Independent visual inspection remains required. Follow the [diagram standard](../../diagrams/README.md).
+Operators and consumer teams configure and deploy the app. HTTP callers receive
+responses from HTTP-triggered functions. Event sources activate event-triggered
+functions according to their source-specific delivery model. The app reads and
+writes host state, may read a deployment package when configured, accesses data
+and secrets through its identity, and sends telemetry. The drawing is logical
+and does not establish a deployed configuration. The deployment view below
+separates network paths. The logical source passed validation and was rendered.
+Visual inspection remains open. Follow the [diagram standard](../../diagrams/README.md).
 
 Each connection is controlled separately: management, event delivery, data and
 secrets. Storage and event infrastructure are dependencies. This platform does

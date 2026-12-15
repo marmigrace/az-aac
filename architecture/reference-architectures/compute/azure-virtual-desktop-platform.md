@@ -191,15 +191,18 @@ to find the candidate checks and procedures. Record the tested revision and Azur
 
 This logical view shows who initiates each connection. It is a recommendation,
 not a deployed system. Dashed lines are optional. Guidance, version 0.1, reviewed
-2026-12-12, owner unassigned. Editable source:
+2026-12-15, owner unassigned. Editable source:
 [virtual-desktop-platform-logical.mmd](../../diagrams/virtual-desktop-platform-logical.mmd).
-See the deployment view below. Independent visual inspection remains required.
+See the deployment view below. The logical source passed validation and was
+rendered. Visual inspection remains open.
 
 ```mermaid
 flowchart LR
+  accTitle: Azure Virtual Desktop logical architecture
+  accDescr: Azure Virtual Desktop uses host-initiated TCP 443 reverse connections. Optional UDP Shortpath is a separate client-to-host path.
   user["User with approved client"]
   entra["Microsoft Entra ID"]
-  service["Azure Virtual Desktop service (Microsoft runs it)"]
+  service["Azure Virtual Desktop service<br/>(web, broker and gateway)"]
   operator["Operator or deployment system"]
   subgraph yours["Your network and subscription"]
     hosts["Session hosts in a host pool"]
@@ -210,10 +213,12 @@ flowchart LR
   end
   monitor["Monitoring"]
   user -->|signs in| entra
-  user -->|lists and connects| service
-  user -.->|"optional UDP transport"| hosts
-  hosts -->|outbound through| egress
-  egress -->|registers and connects| service
+  user -->|"request feed / start session"| service
+  service -->|"Return feed / gateway details"| user
+  user -.->|"Optional UDP Shortpath"| hosts
+  hosts -->|"Initiate TCP 443 reverse connection"| egress
+  egress -->|"Maintain channel to AVD gateway"| service
+  service -->|"Session flow over reverse channel"| hosts
   hosts -->|"read and write profiles"| profiles
   hosts -->|"access applications and data"| apps
   hosts -.->|"domain services if joined"| dc
@@ -228,10 +233,12 @@ Recommended flows:
 1. A user signs in with Microsoft Entra ID on an approved client and requests an
    assigned desktop or application. Confirm client and authentication paths,
    policy and any public service dependencies.
-2. The service connects the user to an eligible session host. Hosts and users
-   make a
-   [reverse connection](https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites)
-   to the service, so no inbound port is needed for that baseline. Optional
+2. The broker assigns the user to an eligible session host. The client connects
+   to an Azure Virtual Desktop gateway, and the session host initiates an
+   outbound reverse connection to that gateway. No inbound port is needed on
+   the session host for the baseline
+   ([service architecture](https://learn.microsoft.com/azure/virtual-desktop/service-architecture-resilience)).
+   Optional
    [DS Shortpath](https://learn.microsoft.com/azure/virtual-desktop/rdp-shortpath)
    can establish UDP after the TCP connection. TCP remains the fallback.
    Managed-network listener mode needs an explicitly allowed inbound UDP path,

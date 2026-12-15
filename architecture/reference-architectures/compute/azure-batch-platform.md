@@ -173,14 +173,19 @@ unverified.
 
 ### Logical view
 
-Version 0.1, 2026-12-08, guidance maturity, owner unassigned. It shows how work,
+Version 0.1, 2026-12-15, guidance maturity, owner unassigned. It shows how work,
 data and monitoring flow between recommended and external parts. Solid arrows
 are required flows in this design. Dashed arrows, where used, are optional. It shows no
-deployed component, and it has not been visually inspected. Editable source:
+deployed component. The account private endpoint carries job submissions and
+status queries, with status responses returning through that path. The logical
+source passed validation and was rendered. Visual inspection remains open.
+Editable source:
 [batch-platform-logical.mmd](../../diagrams/batch-platform-logical.mmd).
 
 ```mermaid
 flowchart LR
+  accTitle: Azure Batch logical architecture
+  accDescr: Submitters use the Batch private endpoint for jobs and status responses. Nodes use a separate endpoint to access storage and dependencies.
   submitter["External: job submitter"]
   entra["External: Microsoft Entra ID"]
   accountpe["Recommended: batchAccount private endpoint"]
@@ -193,8 +198,10 @@ flowchart LR
   egress["External: outbound path for workload dependencies"]
   monitor["External: Azure Monitor and alerts"]
 
-  submitter -->|"submit and monitor"| accountpe
-  accountpe -->|"private connection"| account
+  submitter -->|"Submit jobs / query status"| accountpe
+  accountpe -->|"Private Link request"| account
+  account -->|"Job status response"| accountpe
+  accountpe -->|"Return job status"| submitter
   nodes -->|"node management"| nodepe
   nodepe -->|"private connection"| account
   nodes -->|"read input, write results"| stores
