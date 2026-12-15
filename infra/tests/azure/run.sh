@@ -518,7 +518,16 @@ policy_cleanup() {
 # Stop a scan still running in the background. Safe to call when there is none.
 policy_stop_scan() {
   if [[ -n $SCAN_PID ]]; then
+    local tries=0
     kill "$SCAN_PID" 2>/dev/null
+    while kill -0 "$SCAN_PID" 2>/dev/null && ((tries < 5)); do
+      sleep 1
+      tries=$((tries + 1))
+    done
+    if kill -0 "$SCAN_PID" 2>/dev/null; then
+      kill -9 "$SCAN_PID" 2>/dev/null
+      echo "The policy scan ignored SIGTERM and had to be killed." >&2
+    fi
     wait "$SCAN_PID" 2>/dev/null
     SCAN_PID=""
   fi

@@ -245,6 +245,9 @@ if a[:3] == ["policy", "state", "trigger-scan"]:
     if "--no-wait" in a: sys.exit(96)
     if os.environ.get("SC_POLICY_SCAN_HANGS"):
         open(os.path.join(D, "scan.pid"), "w").write(str(os.getpid()))
+        if os.environ.get("SC_POLICY_SCAN_IGNORES_TERM"):
+            import signal
+            signal.signal(signal.SIGTERM, signal.SIG_IGN)
         time.sleep(60)
     st["scanned"] = True; save(st); sys.exit(0)
 if a[:3] == ["policy", "state", "list"]:
@@ -2410,7 +2413,27 @@ def test_a_signal_during_the_scan_kills_the_scan_and_cleanup_still_runs(kit, sig
     # Only the runner is signalled, so the scan must be stopped by the runner itself.
     os.kill(process.pid, sig)
     process.communicate(timeout=120)
-    time.sleep(0.5)
+    gone = False
+    for _ in range(25):
+        try:
+            os.kill(scan, 0)
+        except ProcessLookupError:
+            gone = True
+            break
+        time.sleep(0.2)
+    assert gone
+    assert state(kit)["policy"] == [] and state(kit)["group"] is False
+
+
+def test_a_scan_that_ignores_sigterm_is_still_gone_after_cleanup(kit):
+    fast_policy(kit, wait="3")
+    kit.env.update(SC_POLICY_SCAN_HANGS="1", SC_POLICY_SCAN_IGNORES_TERM="1")
+    start = time.time()
+    done = run(kit, "key-vault")
+    assert time.time() - start < 40
+    assert done.returncode == 1, done.stdout + done.stderr
+    scan = int((kit.stubs / "scan.pid").read_text())
     with pytest.raises(ProcessLookupError):
         os.kill(scan, 0)
+    assert "had to be killed" in done.stderr
     assert state(kit)["policy"] == [] and state(kit)["group"] is False
