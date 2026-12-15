@@ -44,10 +44,10 @@ Each run makes a new workspace name, for example `log-aac1a2b3c4d-test-eus-001`,
 so a repeat run within 14 days does not meet a soft-deleted workspace.
 
 To fix the name for a reviewed run, so a plan scope written beforehand can match
-it, set `AAC_WORKSPACE_NAME` to a name such as
-`log-aactest-lawkit-test-eus-001`: aactest, a workload, test, the region code, then the suffix. Unset or empty keeps the random name.
-Any other value stops the run before the plan. A fixed name used again within 14
-days meets the soft-deleted workspace, so change it between runs.
+it, set `AAC_WORKSPACE_NAME`, for example `log-aactest-lawkit-test-eus-001`: aactest,
+a workload, test, the region code, the suffix. Unset or empty keeps the random
+name. Any other value stops the run before the plan. A fixed name used again within
+14 days meets the soft-deleted workspace, so change it between runs.
 
 It worked when it ends `RESULT: PASS` and step 8d shows the group is empty. If
 the run fails, read the step lines and then

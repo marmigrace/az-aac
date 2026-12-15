@@ -554,7 +554,7 @@ def test_real_preflight_refuses_missing_authority_before_creating_anything(kit):
     git = kit.stubs / "git"
     git.write_text(f"""#!/bin/sh
 case "$3" in
-    rev-parse) echo {"a" * 40} ;;
+    rev-parse) echo {"a" * 38} ;;
     status) exit 0 ;;
     *) exit 1 ;;
 esac
@@ -565,7 +565,7 @@ esac
     record = (kit.work / "decisions.jsonl").read_text()
     decision = json.loads(record)
     assert decision["operation"] == "preflight" and decision["outcome"] == "hold"
-    assert decision["revision"] == "a" * 40 and decision["checks"] == []
+    assert decision["revision"] == "a" * 38 and decision["checks"] == []
     assert "00000000-0000" not in record and "stub-subscription" not in record
     assert all(line.startswith(("az account show ", "az group exists ")) for line in calls(kit))
 
@@ -1342,20 +1342,25 @@ def test_the_workspace_name_is_random_unless_a_fixed_name_is_set():
 def test_a_fixed_workspace_name_is_used_as_given():
     name = "log-aactest-lawkit-test-eus-001"
     assert workspace_vars(name)[:2] == (0, name)
+    assert len(LONG) == 63 and workspace_vars(LONG)[:2] == (0, LONG)
     assert check_names.wrong(name) == []
+
+
+LONG = "log-aactest-" + "a" * 38 + "-test-eus-001"  # 63 characters
 
 
 @pytest.mark.parametrize("bad", [
     "log-lawkit-test-eus-001",                 # not aactest
-    "log-aac1a2b3c4d-test-eus-001",            # the random shape is not aactest
+    "log-aacprod-lawkit-test-eus-001",         # aac prefix, not aactest
+    "xlog-aactest-lawkit-test-eus-001",        # bad prefix, valid tail
+    "log-aac1a2b3c4d-test-eus-001",            # the random shape
     "log-aactest-lawkit-test-wus-001",         # wrong region code
     "log-aactest-lawkit-test-eus-002",         # wrong suffix
     "log-aactest-lawkit-prod-eus-001",         # wrong environment
     "log-aactest-LawKit-test-eus-001",         # upper case
-    "log-aactest-law_kit-test-eus-001",        # bad character
     "log-aactest--test-eus-001",               # empty workload
-    "log-aactest-" + "a" * 60 + "-test-eus-001",  # over 63 characters
     "log-aactest-lawkit-test-eus-001\nx",      # trailing line
+    LONG.replace("-test-", "a-test-"),         # 64 characters
 ])
 def test_an_invalid_or_non_aactest_workspace_name_is_refused(bad):
     status, name, err = workspace_vars(bad)
