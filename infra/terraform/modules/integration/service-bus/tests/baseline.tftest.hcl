@@ -334,6 +334,152 @@ run "SB_STD_012_auto_delete_on_idle_left_off" {
   }
 }
 
+# Version 2 requirement IDs. The runs below carry the IDs that replaced parts of
+# the version 1 lines above, so each requirement has a run of its own name.
+
+run "SB_STD_013_trusted_service_bypass_off" {
+  command = apply
+  assert {
+    condition     = nonsensitive(module.namespace.resource.network_rule_set[0].trusted_services_allowed) == false
+    error_message = "SB-STD-013: the trusted services bypass must be off."
+  }
+}
+
+run "SB_STD_014_private_dns_zone_group_on_the_private_endpoint" {
+  command = apply
+  assert {
+    condition     = length(module.namespace.resource_private_endpoints) == 1
+    error_message = "SB-STD-014: expected exactly one private endpoint."
+  }
+  assert {
+    condition     = alltrue([for pe in values(module.namespace.resource_private_endpoints) : length(pe.private_dns_zone_group) == 1 && contains(pe.private_dns_zone_group[0].private_dns_zone_ids, var.private_dns_zone_id)])
+    error_message = "SB-STD-014: the private endpoint needs a DNS zone group that links the private DNS zone supplied."
+  }
+}
+
+run "SB_STD_016_roles_at_namespace_scope_or_narrower" {
+  command = apply
+  variables {
+    role_assignments = {
+      publisher = { principal_id = "00000000-0000-0000-0000-000000000001", role = "Azure Service Bus Data Sender" }
+    }
+    queues = {
+      sbq-orders-test-example-region-001 = {
+        role_assignments = {
+          worker = { principal_id = "00000000-0000-0000-0000-000000000003", role = "Azure Service Bus Data Receiver" }
+        }
+      }
+    }
+  }
+  assert {
+    condition     = length(module.namespace.resource_role_assignments) == 2
+    error_message = "SB-STD-016: expected the namespace and the queue role assignment."
+  }
+  assert {
+    condition     = alltrue([for ra in values(module.namespace.resource_role_assignments) : startswith(ra.scope, module.namespace.resource_id)])
+    error_message = "SB-STD-016: every data role must sit at the namespace or below it, never at resource group, subscription or management group scope."
+  }
+}
+
+run "SB_STD_017_queue_and_topic_roles_narrower_than_namespace" {
+  command = apply
+  variables {
+    role_assignments = {}
+    queues = {
+      sbq-orders-test-example-region-001 = {
+        role_assignments = {
+          worker = { principal_id = "00000000-0000-0000-0000-000000000003", role = "Azure Service Bus Data Receiver" }
+        }
+      }
+    }
+    topics = {
+      sbt-events-test-example-region-001 = {
+        role_assignments = {
+          sender = { principal_id = "00000000-0000-0000-0000-000000000005", role = "Azure Service Bus Data Sender" }
+        }
+      }
+    }
+  }
+  assert {
+    condition     = length(module.namespace.resource_role_assignments) == 2
+    error_message = "SB-STD-017: expected one queue and one topic role assignment."
+  }
+  assert {
+    condition     = anytrue([for ra in values(module.namespace.resource_role_assignments) : endswith(ra.scope, "/queues/sbq") && ra.role_definition_name == "Azure Service Bus Data Receiver"])
+    error_message = "SB-STD-017: the queue role must be scoped to the queue."
+  }
+  assert {
+    condition     = anytrue([for ra in values(module.namespace.resource_role_assignments) : endswith(ra.scope, "/topics/sbt") && ra.role_definition_name == "Azure Service Bus Data Sender"])
+    error_message = "SB-STD-017: the topic role must be scoped to the topic."
+  }
+}
+
+run "SB_STD_018_runtime_audit_logs_enabled" {
+  command = apply
+  assert {
+    condition     = length(module.namespace.resource_diagnostic_settings) == 1
+    error_message = "SB-STD-018: expected one diagnostic setting."
+  }
+  assert {
+    condition     = alltrue([for ds in values(module.namespace.resource_diagnostic_settings) : contains([for log in ds.enabled_log : log.category], "RuntimeAuditLogs")])
+    error_message = "SB-STD-018: the diagnostic setting must enable RuntimeAuditLogs."
+  }
+  assert {
+    condition     = alltrue([for ds in values(module.namespace.resource_diagnostic_settings) : ds.log_analytics_workspace_id == var.diagnostic_workspace_id])
+    error_message = "SB-STD-018: RuntimeAuditLogs must go to the workspace supplied."
+  }
+}
+
+run "SB_STD_019_cpu_and_memory_alerts_use_adopter_thresholds" {
+  command = plan
+  variables {
+    alert_thresholds = {
+      active_messages        = 5
+      dead_lettered_messages = 6
+      size_bytes             = 7
+      server_errors          = 8
+      throttled_requests     = 9
+      cpu_percent            = 83
+      memory_percent         = 91
+    }
+  }
+  assert {
+    condition     = azurerm_monitor_metric_alert.this["NamespaceCpuUsage"].criteria[0].metric_name == "NamespaceCpuUsage" && azurerm_monitor_metric_alert.this["NamespaceCpuUsage"].criteria[0].threshold == 83
+    error_message = "SB-STD-019: alert on NamespaceCpuUsage at the CPU threshold supplied."
+  }
+  assert {
+    condition     = azurerm_monitor_metric_alert.this["NamespaceMemoryUsage"].criteria[0].metric_name == "NamespaceMemoryUsage" && azurerm_monitor_metric_alert.this["NamespaceMemoryUsage"].criteria[0].threshold == 91
+    error_message = "SB-STD-019: alert on NamespaceMemoryUsage at the memory threshold supplied."
+  }
+}
+
+run "SB_STD_021_every_alert_routes_to_the_action_group" {
+  command = plan
+  variables {
+    action_group_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example-test-example-region-001/providers/Microsoft.Insights/actionGroups/ag-other-test-example-region-001"
+  }
+  assert {
+    condition     = length(azurerm_monitor_metric_alert.this) == 7
+    error_message = "SB-STD-021: expected the seven Service Bus alerts."
+  }
+  assert {
+    condition     = alltrue([for alert in values(azurerm_monitor_metric_alert.this) : length(alert.action) == 1 && one([for action in alert.action : action.action_group_id]) == var.action_group_id])
+    error_message = "SB-STD-021: every alert must name the action group supplied."
+  }
+}
+
+run "SB_STD_022_private_endpoint_tagged" {
+  command = apply
+  assert {
+    condition     = length(module.namespace.resource_private_endpoints) == 1
+    error_message = "SB-STD-022: expected exactly one private endpoint."
+  }
+  assert {
+    condition     = alltrue([for pe in values(module.namespace.resource_private_endpoints) : alltrue([for key in ["cost_centre", "owner", "environment", "data_classification"] : try(length(trimspace(pe.tags[key])) > 0 && pe.tags[key] == var.tags[key], false)])])
+    error_message = "SB-STD-022: the private endpoint needs non-blank cost_centre, owner, environment and data_classification tags that match the tags supplied."
+  }
+}
+
 # Input rules.
 
 run "premium_capacity_not_sold_rejected" {
