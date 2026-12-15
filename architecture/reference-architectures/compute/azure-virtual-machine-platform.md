@@ -1,7 +1,7 @@
 ---
 type: reference-architecture
 maturity: guidance
-sources_checked: null
+sources_checked: 2026-12-15
 review_by: 2027-06-08
 ---
 
@@ -24,7 +24,7 @@ existing VM, read [Data loss and irreversible choices](#data-loss-and-irreversib
 | Version | 0.1 |
 | Domain | Compute; networking, security, management and governance dependencies |
 | Owner | Compute platform owner recommended; unassigned |
-| Last reviewed | 2026-12-08, repository context and authoring source check; no independent evidence-verifier review |
+| Last reviewed | 2026-12-15, source claims checked. No independent evidence-verifier review |
 
 ## Start here
 
@@ -37,7 +37,7 @@ adopting organisation names the people.
 | 2 | Consumer | Supply the workload owner, data classification, OS, licence, capacity, network flows, and availability and recovery needs. | The compute owner has the written request. |
 | 3 | Compute owner and consumer | Choose the image, [size](#sizes-and-images) and [placement](#placement-and-planned-maintenance). Check quota, region and support. | The choices are recorded before creation. |
 | 4 | Identity and network owners | Design [administration access](#administration-access) and [outbound access](#outbound-access). | The flow list includes allowed and denied paths. |
-| 5 | Security owner | Confirm [encryption at host](#disk-encryption) support and subscription registration. | The feature state is `Registered`. |
+| 5 | Security owner | Enable encryption at host on eligible new VMs as required by VM-STD-003. Confirm support and subscription registration. | Encryption is enabled, or an approved exception is recorded. |
 | 6 | Recovery owner and consumer | Set up backup, or have the data owner record that none is needed. Decide how disks behave when the VM is deleted. | The decision is recorded. |
 | 7 | Compute owner and finance | Set the `cost_centre`, `owner`, `environment` and `data_classification` tags with approved values. | The values are agreed. |
 | 8 | Operations owner | Choose the patching and monitoring route. | Alerts and patch reporting have a named recipient. |
@@ -131,22 +131,23 @@ presence does not prove enforcement.
 | --- | --- | --- |
 | VM-SRC-001 | [Programme](../../../COVERAGE.md) and task request | Programme agreed 2026-12-08; request is not a versioned requirements record. |
 | VM-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository files read 2026-12-08. GR-001 applies to workload and shared network paths. |
-| VM-SRC-003 | [Azure VMs overview](https://learn.microsoft.com/en-us/azure/virtual-machines/overview) | Read 2026-12-08: customer maintenance, temporary storage, Trusted Launch, licences. No independent verifier review. |
+| VM-SRC-003 | [Azure VMs overview](https://learn.microsoft.com/en-us/azure/virtual-machines/overview) | Claims checked 2026-12-15: customer maintenance, temporary storage, Trusted Launch and licences. No independent verifier review. |
 | VM-SRC-004 | [Compute patterns](../../patterns/compute/README.md), [ADR catalogue](../../standards/decisions/README.md), [landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) | Repository context read 2026-12-08; revisions unrecorded. |
 | VM-SRC-005 to 006 | Disk encryption and default outbound access ([sources](#related-artefacts-and-sources)) | Evidence review 2026-12-08. |
 | VM-SRC-007 to 019 | Migration, sizes, placement, maintenance, billing, deletion, patching and access ([sources](#related-artefacts-and-sources)) | Read during authoring 2026-12-08. No independent verifier review. |
+| VM-SRC-020–021 | Well-Architected VM service-guide scope and managed identity token flow ([sources](#related-artefacts-and-sources)) | Checked 2026-12-15. Claims verified, no independent verifier review. |
 
 | Requirement ID | Need and source | Acceptance | Design and pattern | Validation and evidence |
 | --- | --- | --- | --- | --- |
 | VM-REQ-001 | Define individual VM provisioning and consumer contract (VM-SRC-001, 003). | Supported images, versions, interfaces and eligibility TBD. | VM-DEC-001, [private VM](#pattern-selection). | Onboarding and compatibility tests missing; compute owner. |
-| VM-REQ-002 | Limit access and protect data and paths (VM-SRC-002). | GR-001 flows; GR-002 encryption and transport baseline; approved scope and exceptions TBD. | VM-DEC-002, [private VM](#pattern-selection). | Live access, path, encryption and guest tests missing; security and network owners. |
+| VM-REQ-002 | Limit access and protect data and paths (VM-SRC-002, 021). | GR-001 flows, GR-002 encryption and transport baseline, and approved scope and exceptions TBD. | VM-DEC-002, [private VM](#pattern-selection). | Live access, path, encryption and guest tests missing; security and network owners. |
 | VM-REQ-003 | Define availability and recovery hand-offs (VM-SRC-001). | Availability, RPO, RTO, retention and restore scope TBD. | VM-DEC-003, [private VM](#pattern-selection). | Restore and failure exercises missing; compute and consumer owners. |
 | VM-REQ-004 | Plan size, capacity and cost attribution (VM-SRC-001, 002). | Performance, capacity and budget TBD; GR-003 tag keys apply to taggable resources. | VM-DEC-004, [private VM](#pattern-selection). | Capacity and cost reconciliation missing; compute and finance owners. |
 | VM-REQ-005 | Operate, patch and change the service (VM-SRC-001, 003). | Guest patch ownership, support and evidence TBD. | VM-DEC-005, [private VM](#pattern-selection). | Operations must exercise the [runbook](../../runbooks/virtual-machines-operations.md) and verify patching, alerts and changes. |
 
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
-| VM-REQ-001–005, VM-DEC-001–005 | This design v0.1; VM-SRC-001–019; enterprise source of truth and decision authority unverified. | Compute owner to agree criteria and review consequential choices. |
+| VM-REQ-001–005, VM-DEC-001–005 | This design v0.1. VM-SRC-001–021. Enterprise source of truth and decision authority unverified. | Compute owner to agree criteria and review consequential choices. |
 | Pattern, component and deployment | VM-SRC-004. The [private VM profile](#deployment-and-guardrails) covers one Ubuntu guest. The landing zone provides a runnable base network. Its optional inspection candidate remains policy-blocked. Service composition and effective paths need separate verification. | VM-REQ-001–005. Engineering must verify the deployed revision and record live tests. |
 | Guardrails, controls and evidence | VM-SRC-002, working-tree revision unrecorded; [control inventory](../../../infra/policy-as-code/README.md). | VM-REQ-002, 004–005; policy owner to verify resource-specific coverage, tests and assignment. |
 
@@ -154,13 +155,15 @@ presence does not prove enforcement.
 
 ### Topology and flows
 
-Logical view, guidance, version 0.1, reviewed 2026-12-12, owner unassigned.
+Logical view, guidance, version 0.1, reviewed 2026-12-15, owner unassigned.
 This logical view shows management, guest access, data and recovery as separate paths for a VM.
 Editable source: [virtual-machine-platform-logical.mmd](../../diagrams/virtual-machine-platform-logical.mmd).
 Solid arrows are required in this view. Dashed arrows are optional.
 
 ```mermaid
 flowchart LR
+  accTitle: Azure virtual machine logical architecture
+  accDescr: A private admin path reaches the VM. The VM requests identity tokens through local IMDS and uses them with a protected Azure service.
   consumer["External: workload team"]
   operator["External: authorised operator"]
   arm["Azure Resource Manager"]
@@ -170,7 +173,9 @@ flowchart LR
     vm["Virtual machine and guest"]
   end
   disks["Managed disks"]
+  imds["Host-local Azure Instance Metadata Service (IMDS)"]
   entra["External: Microsoft Entra ID"]
+  target["External: token-protected Azure service"]
   backup["External: backup service"]
   monitor["External: Azure Monitor"]
   consumer -->|"Request VM"| arm
@@ -180,12 +185,16 @@ flowchart LR
   operator -->|"Connect privately"| admin
   admin -->|"SSH or RDP"| vm
   vm -->|"Read and write"| disks
-  vm -->|"Get token"| entra
+  vm -->|"Request token"| imds
+  imds -->|"Obtain token"| entra
+  entra -->|"Return token"| imds
+  imds -->|"Return token"| vm
+  vm -->|"Present token"| target
   backup -->|"Protect supported VM data"| vm
   vm -->|"Send telemetry"| monitor
 ```
 
-The deployment interface creates the VM. Approved administrators reach its guest through a private path. Disks, images and backup are separate lifecycle dependencies. See the deployment view below. Independent visual inspection remains required. This source has not been rendered or visually inspected.
+The deployment interface creates the VM. Approved administrators reach its guest through a private path. Disks, images and backup are separate lifecycle dependencies. See the deployment view below. The source rendered in Mermaid preview on 2026-12-15. Visual review remains open.
 
 1. A consumer requests a VM with approved inputs. An authorised operator or
    deployment interface crosses the identity boundary to the Azure management
@@ -228,8 +237,10 @@ Recommended default for VM-DEC-002:
 - Use Microsoft Entra ID sign-in where the OS supports it, for
   [Linux](https://learn.microsoft.com/en-us/entra/identity/devices/howto-vm-sign-in-azure-ad-linux) or [Windows](https://learn.microsoft.com/en-us/entra/identity/devices/howto-vm-sign-in-azure-ad-windows).
 - Collect sign-in and activity logs.
-- Give workloads a managed identity (an Azure-managed credential) for access to
-  Azure services.
+- Give workloads a managed identity (an Azure-managed credential) for supported
+  Azure services. The workload requests a token from the host-local Azure
+  Instance Metadata Service (IMDS). IMDS obtains the token from Microsoft Entra
+  ID and returns it to the workload (VM-SRC-021).
 
 Any exception needs a recorded approval from the security owner.
 
@@ -281,7 +292,9 @@ can still reach its required endpoints, including OS updates.
 ## Technical design and decisions
 
 The choices below are recommendations, not accepted architecture decision records
-(ADRs). Verify placement, OS support, disk and network capabilities, region
+(ADRs). The local Virtual Machines standard requires encryption at host on
+eligible new VMs (VM-STD-003). This is a repository requirement, not a Microsoft
+mandate. Verify placement, OS support, disk and network capabilities, region
 availability and limits against Microsoft sources for each configuration. The
 [ADR catalogue](../../standards/decisions/README.md) includes relevant candidates. ADR-0001 is
 Recommended and is not a VM decision.
@@ -300,8 +313,9 @@ Recommended and is not a VM decision.
 date, workloads that use it keep running, but their encrypted disks fail to
 unlock after a VM reboot (VM-SRC-005).
 
-Recommended for VM-DEC-002: use encryption at host. This VM setting also encrypts
-temporary disks and disk caches, and encrypts data flowing to storage
+The local VM-STD-003 requires encryption at host for eligible new VMs. This
+repository requirement is not a Microsoft mandate. Encryption at host also
+encrypts temporary disks and disk caches, and encrypts data flowing to storage
 (VM-SRC-005). To use it:
 
 1. Register the `Microsoft.Compute/EncryptionAtHost` feature on the
@@ -312,9 +326,10 @@ temporary disks and disk caches, and encrypts data flowing to storage
 4. Check that this returns `true`:
    `az vm show --resource-group <resource-group> --name <vm-name> --query "securityProfile.encryptionAtHost"`.
 
-Confirm region support too. If no supported option exists, the security owner
-decides what happens next. For confidential computing workloads, Microsoft also
-names confidential VM sizes with OS disk encryption (VM-SRC-005).
+Confirm region support too. If no supported option exists, stop and record a
+GR-002 exception with compensating controls, an approver and an expiry date. For
+confidential computing workloads, Microsoft also names confidential VM sizes
+with OS disk encryption (VM-SRC-005).
 
 **Existing ADE VMs cannot be switched in place.** A VM or scale set that has, or
 ever had, ADE cannot enable encryption at host (VM-SRC-008). All ADE VMs and
@@ -407,10 +422,7 @@ needs to assess threats and identify who can accept risk.
 
 ## Well-Architected Framework and evidence
 
-This uses the [Well-Architected Framework](https://learn.microsoft.com/en-us/azure/well-architected/pillars) pillars to view the
-platform. It is not a certification. Cited sources support only the statements
-that cite them. All other product capabilities and compatibility are unverified
-and need evidence-verifier review. Recommendations are not Microsoft mandates.
+This uses the [Well-Architected Framework](https://learn.microsoft.com/en-us/azure/well-architected/pillars) pillars and its service guide for VMs and scale sets to view the platform. The service guide excludes disk guidance. This is not a certification. Cited sources support only the statements that cite them. All other product capabilities and compatibility are unverified and need evidence-verifier review. Recommendations are not Microsoft mandates.
 
 | Pillar | Requirement and decision | Trade-off and evidence gap |
 | --- | --- | --- |
@@ -540,7 +552,8 @@ Check the design before promotion:
 
 ## Related artefacts and sources
 
-- [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md). No VM service guide identified.
+- [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md).
+- [Azure VM and VM Scale Sets Well-Architected service guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-machines): applies to both services and excludes disk guidance. See the [Managed Disks design](../data/azure-managed-disks-platform.md) for disk decisions (VM-SRC-020).
 - [Compute pattern index](../../patterns/compute/README.md). No deployable VM pattern.
 - [Scale sets platform design](azure-virtual-machine-scale-sets-platform.md). Complementary group capability, not a deployed dependency.
 - [Azure Well-Architected Framework pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars): reference only. Opened and checked 2026-12-08.
@@ -560,3 +573,5 @@ Check the design before promotion:
 - VM-SRC-017: [What is Azure Bastion](https://learn.microsoft.com/en-us/azure/bastion/bastion-overview)
 - VM-SRC-018: [Microsoft Entra sign-in to Linux VMs](https://learn.microsoft.com/en-us/entra/identity/devices/howto-vm-sign-in-azure-ad-linux)
 - VM-SRC-019: [Microsoft Entra sign-in to Windows VMs](https://learn.microsoft.com/en-us/entra/identity/devices/howto-vm-sign-in-azure-ad-windows)
+- VM-SRC-020: [Architecture best practices for Azure Virtual Machines and Scale Sets](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-machines)
+- VM-SRC-021: [How managed identities work with Azure virtual machines](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/how-managed-identities-work-vm)

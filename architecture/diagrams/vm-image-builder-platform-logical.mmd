@@ -1,4 +1,6 @@
 flowchart LR
+  accTitle: VM Image Builder logical architecture
+  accDescr: The template starts a container instance and build VM. A release gate promotes tested images from the test gallery to consumer release.
   pipeline["Recommended: source control and pipeline"]
   template["Image template and user-assigned identity"]
   source["External: Marketplace or custom source image"]

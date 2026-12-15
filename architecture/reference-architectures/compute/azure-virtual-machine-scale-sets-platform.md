@@ -1,7 +1,7 @@
 ---
 type: reference-architecture
 maturity: guidance
-sources_checked: null
+sources_checked: 2026-12-15
 review_by: 2027-06-08
 ---
 
@@ -15,7 +15,7 @@ review_by: 2027-06-08
 | Version | 0.1 |
 | Domain | Compute, with networking, security, management and governance dependencies |
 | Owner | Compute platform owner recommended, unassigned |
-| Last reviewed | 2026-12-08, repository context and authoring source check, no independent evidence-verifier review |
+| Last reviewed | 2026-12-15, source claims checked. No independent evidence-verifier review |
 
 ## Business need and platform outcome
 
@@ -23,7 +23,7 @@ This is guidance for a shared platform that runs Azure Virtual Machine Scale Set
 
 The [programme](../../../COVERAGE.md) and task request (SS-SRC-001) call for a reusable virtual machine scale sets platform. Recommended: offer a service contract for the group lifecycle and capacity interface, not a workload architecture. Microsoft describes scale sets as scalable groups of VMs, with the orchestration mode chosen at creation (SS-SRC-003). The orchestration mode sets how Azure manages the instances:
 
-- **Flexible** manages standard Azure VMs, which you can also manage one by one. Microsoft recommends it (SS-SRC-005).
+- **Flexible** manages standard Azure VMs, which you can also manage one by one. Microsoft recommends it, and local standard VMSS-STD-001 requires it for new scale sets (SS-SRC-005).
 - **Uniform** creates identical instances from one profile and manages them mainly as a group (SS-SRC-005).
 
 The actual estate, baseline, sponsor and outcomes are unverified.
@@ -69,7 +69,7 @@ The landing zone, identity, network, approved images, monitoring and recovery se
 | Element | Recommended scope or gap | Owner and evidence |
 | --- | --- | --- |
 | Consumers and interfaces | Platform and workload teams request and operate a VM group, capacity changes and authorised instance access. Management interface, versions, eligibility and ownership TBD. | Compute and consumer owners. Agreement missing. |
-| Variants and prerequisites | Flexible orchestration is the recommended default. Uniform needs a documented exception. Verify mode-specific features, APIs, limits and regional support before inclusion. The consumer supplies image, capacity range, health, state, traffic, licence and recovery requirements. | Compute and consumer owners. Supported matrix unverified. |
+| Variants and prerequisites | The local VMSS-STD-001 requires Flexible for new scale sets. Microsoft also recommends it. Uniform needs an approved exception. Verify mode-specific features, APIs, limits and regional support before inclusion. The consumer supplies image, capacity range, health, state, traffic, licence and recovery requirements. | Compute and consumer owners. Supported matrix unverified. |
 | Service expectations | Availability, group convergence, support hours, provisioning and scale latency, recovery point and time objectives (RPO and RTO) and safe rollout targets TBD. No service level objective (SLO) is agreed. | Service and consumer owners. Acceptance missing. |
 | Ownership | Recommended: the platform owns group configuration, capacity interface and baseline. The consumer owns application health, readiness, state, traffic and workload recovery. Guest patching, incident response and provider escalation split TBD. | Roles recommended, not assigned. |
 
@@ -83,13 +83,14 @@ These design needs come from the request and repository guidance. They are not a
 | --- | --- | --- |
 | SS-SRC-001 | [Programme](../../../COVERAGE.md) and task request | Programme agreed 2026-12-08. The request is not a versioned requirements record. |
 | SS-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository files read 2026-12-08. |
-| SS-SRC-003 | [Scale sets overview](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview) | Checked during authoring 2026-12-08 for scalable VM groups and orchestration mode chosen at creation. No independent verifier review. |
+| SS-SRC-003 | [Scale sets overview](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview) | Checked 2026-12-15 for scalable VM groups and orchestration mode chosen at creation. No independent verifier review. |
 | SS-SRC-004 | [Compute patterns](../../patterns/compute/README.md), [ADR catalogue](../../standards/decisions/README.md), [landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) | Repository context read 2026-12-08. Revisions unrecorded. |
-| SS-SRC-005 | [Orchestration modes](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes) | Checked 2026-12-08: Microsoft recommends Flexible, the mode cannot be changed after creation, and the feature limits of each mode. |
-| SS-SRC-006 | [Automatic OS image upgrades](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-upgrade) | Evidence review 2026-12-08: Flexible support is preview, and upgrades overwrite provisioning data. |
+| SS-SRC-005 | [Orchestration modes](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes) | Checked 2026-12-15: Microsoft recommends Flexible, the mode cannot be changed after creation, and the feature limits of each mode. |
+| SS-SRC-006 | [Automatic OS image upgrades](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-upgrade) | Checked 2026-12-15: Flexible support is preview, and upgrades overwrite provisioning data. |
 | SS-SRC-007 | [Azure Disk Encryption overview](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview) | Evidence review 2026-12-08: retirement on 15 September 2028. |
 | SS-SRC-008 | [Default outbound access](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access) | Checked 2026-12-08: private subnet default and explicit outbound. |
 | SS-SRC-009 to 022 | New pages listed under [related artefacts and sources](#related-artefacts-and-sources) | Read during authoring 2026-12-08 for the claims that cite them. No independent verifier review. |
+| SS-SRC-023 | [Well-Architected VM service guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-machines) | Checked 2026-12-15: covers VMs and scale sets and excludes disk guidance. |
 
 | Requirement ID | Need and source | Acceptance | Design and pattern | Validation and evidence |
 | --- | --- | --- | --- | --- |
@@ -101,7 +102,7 @@ These design needs come from the request and repository guidance. They are not a
 
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
-| SS-REQ-001–005, SS-DEC-001–007 | This design v0.1 and SS-SRC-001–022. Enterprise source of truth and decision authority unverified. | Compute owner to agree criteria and review consequential choices. |
+| SS-REQ-001–005, SS-DEC-001–007 | This design v0.1 and SS-SRC-001–023. Enterprise source of truth and decision authority unverified. | Compute owner to agree criteria and review consequential choices. |
 | Pattern, component and deployment | SS-SRC-004. The [Flexible profile](#deployment-and-guardrails) covers stateless workers. The landing zone provides a runnable base network. Its optional inspection candidate remains policy-blocked. Service composition and effective paths need separate verification. | SS-REQ-001–005. Engineering must verify versions, state and live test results. |
 | Guardrails, controls and evidence | SS-SRC-002, working-tree revision unrecorded, and the [control inventory](../../../infra/policy-as-code/README.md). | SS-REQ-003, 005. Policy owner to verify resource-specific scope, tests and assignment. |
 
@@ -111,13 +112,15 @@ No shared machine-readable traceability model or canonical cross-artefact eviden
 
 ### Topology and flows
 
-Logical view, guidance, version 0.1, reviewed 2026-12-12, owner unassigned.
+Logical view, guidance, version 0.1, reviewed 2026-12-15, owner unassigned.
 This logical view shows how the scale set model, instance health and capacity decisions affect workload instances. It is not a network deployment view.
 Editable source: [virtual-machine-scale-sets-platform-logical.mmd](../../diagrams/virtual-machine-scale-sets-platform-logical.mmd).
 Solid arrows are required in this view. Dashed arrows are optional.
 
 ```mermaid
 flowchart LR
+  accTitle: Azure virtual machine scale sets logical architecture
+  accDescr: The scale set model creates instances. Health signals inform repairs and staged upgrades. Optional capacity signals and traffic are shown.
   operator["External: compute operator"]
   model["Scale set model and orchestration mode"]
   image["External: approved image version"]
@@ -138,7 +141,7 @@ flowchart LR
   instances -->|"Send telemetry"| monitor
 ```
 
-The control plane applies the chosen model to instances. Health signals inform the selected rollout and repair process. The workload owns draining, state and recovery. See the deployment view below. Independent visual inspection remains required. This source has not been rendered or visually inspected.
+The control plane applies the chosen model to instances. Health signals inform the selected rollout and repair process. The workload owns draining, state and recovery. See the deployment view below. The source rendered in Mermaid preview on 2026-12-15. Visual review remains open.
 
 1. The consumer submits group, mode, image and capacity inputs through an authorised management interface. These requests cross the identity and Azure control-plane boundary.
 2. The recommended platform provisions a group and instances using the agreed image, networking and disks. Image provenance and guest bootstrap cross the supply-chain and guest boundaries.
@@ -189,14 +192,22 @@ validation remain open.
 
 ## Technical design and decisions
 
-These choices are recommendations, not accepted architecture decision records (ADRs). Check mode-specific behaviour, API support, capacity, quotas, placement, upgrades and recovery against current Microsoft sources and your environment. [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) is Recommended and does not decide scale-set mode.
+These choices are local recommendations, not accepted architecture decision
+records (ADRs). Where a repository standard sets a Must, meet that local
+requirement or record its approved exception. It is not thereby a Microsoft
+mandate. VMSS-STD-001 requires Flexible, VMSS-STD-006 requires encryption at
+host for eligible new instances, and VMSS-STD-012 requires staged upgrades with
+health checks. Check mode-specific behaviour, API support, capacity, quotas,
+placement, upgrades and recovery against current Microsoft sources and your
+environment. [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md)
+is Recommended and does not decide scale-set mode.
 
 | Decision ID | Requirements | Choice, rationale and trade-off | Status and owner |
 | --- | --- | --- | --- |
-| SS-DEC-001 | SS-REQ-001 | Default to Flexible orchestration, as Microsoft recommends (SS-SRC-005). Allow Uniform only as a documented exception with its consumer need and [trade-offs](#orchestration-mode-limits). The mode cannot be changed after creation, so a change means migrating to a new scale set. | Recommended. Compute architect. Decision authority unverified. |
+| SS-DEC-001 | SS-REQ-001 | Choose Flexible orchestration as required by local VMSS-STD-001 and recommended by Microsoft (SS-SRC-005). Allow Uniform only as an approved exception with its consumer need and [trade-offs](#orchestration-mode-limits). The mode cannot be changed after creation, so a change means migrating to a new scale set. | Repository requirement. Compute architect. Decision authority unverified. |
 | SS-DEC-002 | SS-REQ-002, 005 | Agree minimum and maximum capacity, scale triggers and safe instance removal with the consumer. Manual capacity is simpler. Automated changes need signal, quota and failure safeguards. | Recommended. Compute and consumer owners. |
-| SS-DEC-003 | SS-REQ-003 | Restrict management and data paths and protect images, disks and transport. Use the [access defaults](#identity-and-administration) and [disk encryption](#disk-encryption) below. Security controls add guest and dependency operations. | Recommended. Security and network owners. |
-| SS-DEC-004 | SS-REQ-004 | Version group configuration and image. Plan staged changes, health checks, recovery and rollback, using the [patching method](#image-rollout-and-patching) below. Staging reduces blast radius but extends rollout and may need extra capacity. | Recommended. Compute and operations owners. |
+| SS-DEC-003 | SS-REQ-003 | Restrict management and data paths and protect images, disks and transport. Local VMSS-STD-006 requires encryption at host for eligible new instances. This is a repository requirement, not a Microsoft mandate. Use the [access defaults](#identity-and-administration) and [disk encryption](#disk-encryption) below. | Repository requirement plus recommended controls. Security and network owners. |
+| SS-DEC-004 | SS-REQ-004 | Version group configuration and image. Local VMSS-STD-012 requires staged changes with a health check between batches. Use the [patching method](#image-rollout-and-patching) below. Staging reduces blast radius but extends rollout and may need extra capacity. | Repository requirement. Compute and operations owners. |
 | SS-DEC-005 | SS-REQ-005 | Forecast the [cost drivers](#cost-drivers-and-vm-sizes) against expected demand and quotas. Use VM size series in the Current lifecycle stage for new deployments, and Current or Extended when moving existing scale sets. Headroom improves responsiveness but costs more. | Recommended. Compute and finance owners. |
 | SS-DEC-006 | SS-REQ-002, 004 | Monitor application health, rebuild failed instances from the image and hold automated scale-in until removal is safe. See [health, repair and removal](#health-repair-and-removal). | Recommended. Compute, operations and consumer owners. |
 | SS-DEC-007 | SS-REQ-001, 002 | Choose [zones and fault domains](#zones-and-fault-domains) before creation. Recommended: spread across availability zones with max spreading, where the region, size and workload allow. | Recommended. Compute architect and consumer owner. |
@@ -250,13 +261,14 @@ Recommended starting point, to be confirmed by the compute, security and consume
 | Platform image on Microsoft's supported list | Automatic VM guest patching, with the Application Health extension (SS-SRC-018) | Installs only Critical and Security patches. On Flexible it can patch at any hour. Instances drift from the image. |
 | Custom image, such as one from [VM Image Builder](azure-vm-image-builder-platform.md) | Publish a new image version, update the model, then replace instances in batches. Add new instances, confirm health, then delete the old ones by name. | Automatic VM guest patching does not support custom images (SS-SRC-018). The team must build, test and roll images on an agreed cadence. Replacement needs spare quota and addresses. |
 
-Use a rolling model upgrade only after confirming the selected Flexible API,
-Terraform provider and Application Health extension work together. The upgrade
-policy page supports Rolling on Flexible (SS-SRC-012). The orchestration modes
-page contradicts itself on this point (SS-SRC-005). Until tested, keep manual
-replacement as the fallback. Verify batch health, available capacity and the
-stop condition for unhealthy instances. Model upgrades, automatic OS image
-upgrades and guest patching are separate mechanisms.
+The local VMSS-STD-012 requires staged upgrades with a health check between
+batches. This repository requirement is not a Microsoft mandate. Microsoft's
+upgrade-policy page supports Rolling on Flexible with Application Health
+(SS-SRC-012), while the orchestration-modes page lists upgrade-policy support as
+unavailable for Flexible (SS-SRC-005). Until the selected API and provider are
+verified, use Manual mode and operator-controlled batches: check health and
+capacity before continuing, and stop on an unhealthy batch. Model upgrades,
+automatic OS image upgrades and guest patching are separate mechanisms.
 
 Image-based automatic OS upgrades have a similar conflict. The automatic upgrade page says Flexible support is in preview (SS-SRC-006). The orchestration modes page lists it as unsupported (SS-SRC-005). Recommended: do not rely on it for production. Where automatic OS upgrade is used, it overwrites the VM's provisioning data, including administrator credentials and custom data, with the scale set model (SS-SRC-006).
 
@@ -284,7 +296,8 @@ Recommended: prove the health endpoint first, then enable Replace for stateless 
 
 **Do not use Azure Disk Encryption.** It retires on 15 September 2028. After that date, workloads that use it keep running, but their encrypted disks fail to unlock after a VM reboot (SS-SRC-007).
 
-Recommended for SS-DEC-003: use encryption at host.
+The local VMSS-STD-006 requires encryption at host for eligible new instances.
+This repository requirement is not a Microsoft mandate.
 
 1. Register the `EncryptionAtHost` feature of `Microsoft.Compute` on the subscription, and confirm the state is `Registered` (SS-SRC-010).
 2. Check VM size and region support.
@@ -310,7 +323,7 @@ Some older VM size series are retiring or have capacity growth restrictions (SS-
 
 | Variant | IDs | Fit and trade-off |
 | --- | --- | --- |
-| Flexible or Uniform orchestration | SS-REQ-001, SS-DEC-001 | Flexible is the recommended default. Uniform is a documented exception. Mode is fixed at creation. See [mode limits](#orchestration-mode-limits). Other differences in supported features, instance management, upgrades and migration are unverified for the selected configuration, so do not promise them until checked. |
+| Flexible or Uniform orchestration | SS-REQ-001, SS-DEC-001 | VMSS-STD-001 requires Flexible for new scale sets, and Microsoft recommends it. Uniform requires an approved exception. Mode is fixed at creation. See [mode limits](#orchestration-mode-limits). Other differences in supported features, instance management, upgrades and migration are unverified for the selected configuration, so do not promise them until checked. |
 | Manual or automated capacity | SS-REQ-002, 005, SS-DEC-002 | Manual changes give direct control. Automation may respond faster but needs a validated signal, bounds, permissions and incident handling. Service support is unverified. |
 | Separate VMs | SS-REQ-001, SS-DEC-001 | Useful where per-instance lifecycles matter more than group management, with a greater coordination burden. See [VM design](azure-virtual-machine-platform.md). |
 
@@ -442,12 +455,13 @@ Then:
 
 ## Related artefacts and sources
 
-- [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md). No scale-set service guide identified.
+- [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md).
+- [Azure VM and VM Scale Sets Well-Architected service guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-machines): applies to both services and excludes disk guidance. See the [Managed Disks design](../data/azure-managed-disks-platform.md) for disk decisions (SS-SRC-023).
 - [Compute pattern index](../../patterns/compute/README.md). No deployable scale-set pattern.
 - [VM platform design](azure-virtual-machine-platform.md): complementary individual-instance capability, not a deployed dependency.
-- [Scale sets overview](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview), checked during authoring 2026-12-08 as described in SS-SRC-003.
+- [Scale sets overview](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview), checked 2026-12-15 as described in SS-SRC-003.
 - [Azure Well-Architected Framework pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars): reference only, opened and checked 2026-12-08.
-- [Scale set orchestration modes](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes), checked 2026-12-08 as described in SS-SRC-005.
+- [Scale set orchestration modes](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes), checked 2026-12-15 as described in SS-SRC-005.
 - SS-SRC-006: [Automatic OS image upgrades](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-upgrade)
 - SS-SRC-007: [Azure Disk Encryption overview](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview)
 - SS-SRC-008: [Default outbound access in Azure](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access)
@@ -465,3 +479,4 @@ Then:
 - SS-SRC-020: [Manage fault domains](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-manage-fault-domains)
 - SS-SRC-021: [Configure availability zones](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-configure-customer-selected-zones)
 - SS-SRC-022: [Rolling upgrades with MaxSurge](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-maxsurge)
+- SS-SRC-023: [Architecture best practices for Azure Virtual Machines and Scale Sets](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-machines)

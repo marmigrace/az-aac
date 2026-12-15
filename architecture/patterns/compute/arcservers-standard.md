@@ -1,13 +1,13 @@
 ---
 type: pattern
 maturity: guidance
-sources_checked: null
+sources_checked: '2026-12-15'
 review_by: 2027-03-13
 ---
 
 # Onboard one existing server to Azure Arc
 
-Guidance version 0.1, 13 December 2026. Proposed owner is the compute service owner. Azure tests have not run for this profile.
+Guidance version 0.1, 15 December 2026. Proposed owner is the compute service owner. Azure tests have not run for this profile.
 
 **Reusing a registered image can confuse two machines in inventory. Preserve the host identity and recovery access before reconnecting.**
 
@@ -31,7 +31,7 @@ This is an operating design. The accountable owner controls the change through t
 
 | Input | What to give | From |
 | --- | --- | --- |
-| Scope | Verify proxy destinations, host ownership, existing registration and the required agent mode. Approve extension permissions separately. | Compute service owner |
+| Scope | Verify host ownership, registration and agent mode. Configure Private Link and DNS for supported Arc traffic under ARCS-STD-003. List Entra ID, Resource Manager and extension routes separately. Public routes require a GR-001 exception. | Compute service owner |
 | Operator | A named identity limited to the reviewed change. Confirm the exact permissions in the target scope. | Access owner |
 | Change record | The versioned export, proposed difference and original owner. | Operations |
 
@@ -50,12 +50,16 @@ The diagram shows the selected service boundary and the decisions that remain wi
 
 ## Assumptions, dependencies and constraints
 
-Verify proxy destinations, host ownership, existing registration and the required agent mode. Approve extension permissions separately.
+Configure the Private Link scope and DNS for supported Arc traffic under
+ARCS-STD-003. This is a repository requirement, not a Microsoft-wide mandate.
+Verify host ownership, registration and agent mode. Record separate Entra ID,
+Resource Manager and extension routes. Approve any public Arc route under GR-001.
+Approve extension permissions separately.
 Record capacity, recovery and time limits in the change request. Review supporting [resource standards](../../standards/README.md) with each dependency owner.
 
 ## Build it
 
-1. Verify proxy destinations, host ownership, existing registration and the required agent mode. Approve extension permissions separately.
+1. Verify host ownership, existing registration and the required agent mode. Configure the Private Link scope and DNS for supported Arc traffic. Record separate Entra ID, Resource Manager and extension routes. Approve any public Arc route under GR-001. Approve extension permissions separately.
 2. Export the current scope and submit the proposed difference to the owner. Stop if any unrelated consumer or privileged access would change.
 3. Register a single existing host through a dedicated onboarding identity. Keep the agent identity out of reusable machine images.
 4. Compare the agent heartbeat and inventory with the actual machine. Confirm the onboarding principal cannot administer unrelated machines.
@@ -69,7 +73,7 @@ Inherited requirements still need evidence. A named test checks only the represe
 | --- | --- | --- |
 | ARCS-STD-001 | Inherited | [Operator check 001](../../runbooks/arc-enabled-servers-operations.md) applies under the condition in the standard. Check two test deployments from the image receive distinct resource identities only after individual onboarding. |
 | ARCS-STD-002 | Inherited | [Operator check 002](../../runbooks/arc-enabled-servers-operations.md) applies. Compare host support, target subscription, location and data flows with approved residency and service requirements. |
-| ARCS-STD-003 | Inherited | [Operator check 003](../../runbooks/arc-enabled-servers-operations.md) applies. Check name resolution from each connected site. |
+| ARCS-STD-003 | Inherited | [Operator check 003](../../runbooks/arc-enabled-servers-operations.md) applies. Test supported Arc traffic through the private endpoint from each connected site. Verify Entra ID and Resource Manager on separate routes. Allow public Arc traffic only under an approved GR-001 exception. |
 | ARCS-STD-004 | Inherited | [Operator check 004](../../runbooks/arc-enabled-servers-operations.md) applies. Test registration, token renewal and approved extensions through the chosen routes. |
 | ARCS-STD-005 | Inherited | [Operator check 005](../../runbooks/arc-enabled-servers-operations.md) applies. Compare effective rights with the Azure Connected Machine Onboarding role at the intended scope. |
 | ARCS-STD-006 | Inherited | [Operator check 006](../../runbooks/arc-enabled-servers-operations.md) applies. Review token access groups and role assignments. |

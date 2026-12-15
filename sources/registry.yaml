@@ -1405,9 +1405,10 @@ candidates:
       - architecture/standards/arc-enabled-servers.yaml
       - sources/claims/arc-enabled-servers.yaml
   - url: "https://learn.microsoft.com/azure/azure-arc/servers/network-requirements"
-    checked_on: 2026-12-13
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/compute/azure-arc-enabled-servers-platform.md
+      - sources/claims/azure-arc-enabled-servers-platform.yaml
       - architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
       - architecture/standards/arc-enabled-servers.md
       - architecture/standards/arc-enabled-servers.yaml
@@ -1420,9 +1421,10 @@ candidates:
     cited_in:
       - architecture/reference-architectures/compute/azure-arc-enabled-servers-platform.md
   - url: "https://learn.microsoft.com/azure/azure-arc/servers/private-link-security"
-    checked_on: 2026-12-13
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/compute/azure-arc-enabled-servers-platform.md
+      - sources/claims/azure-arc-enabled-servers-platform.yaml
       - architecture/standards/arc-enabled-servers.md
       - architecture/standards/arc-enabled-servers.yaml
       - sources/claims/arc-enabled-servers.yaml
@@ -6989,6 +6991,7 @@ candidates:
       - architecture/standards/vm-scale-sets.yaml
       - sources/claims/vm-scale-sets.yaml
   - url: "https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-upgrade"
+    checked_on: 2026-12-15
     cited_in:
       - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
       - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
@@ -7016,7 +7019,7 @@ candidates:
       - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
       - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes"
-    checked_on: 2026-12-13
+    checked_on: 2026-12-15
     cited_in:
       - architecture/patterns/compute/compute-vmss-standard.md
       - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
@@ -7035,7 +7038,7 @@ candidates:
       - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
       - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-upgrade-policy"
-    checked_on: 2026-12-13
+    checked_on: 2026-12-15
     cited_in:
       - architecture/patterns/compute/compute-vmss-standard.md
       - architecture/runbooks/vm-scale-sets-operations.md
@@ -7256,17 +7259,20 @@ candidates:
     cited_in:
       - architecture/reference-architectures/compute/azure-vm-image-builder-platform.md
   - url: "https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-networking"
-    checked_on: 2026-12-13
+    checked_on: 2026-12-15
     cited_in:
       - architecture/patterns/compute/imagebuilder-standard.md
       - sources/claims/imagebuilder-standard.yaml
       - architecture/reference-architectures/compute/azure-vm-image-builder-platform.md
+      - sources/claims/azure-vm-image-builder-platform.yaml
       - architecture/standards/vm-image-builder.md
       - architecture/standards/vm-image-builder.yaml
       - sources/claims/vm-image-builder.yaml
   - url: "https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-permissions-cli"
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/compute/azure-vm-image-builder-platform.md
+      - sources/claims/azure-vm-image-builder-platform.yaml
   - url: "https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-troubleshoot"
     cited_in:
       - architecture/reference-architectures/compute/azure-vm-image-builder-platform.md
@@ -7280,9 +7286,11 @@ candidates:
       - architecture/reference-architectures/management/azure-chaos-studio-platform.md
       - architecture/tech-select-guide/technology-selection-guide-storage.md
   - url: "https://learn.microsoft.com/azure/virtual-machines/overview"
+    checked_on: 2026-12-15
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
+      - sources/claims/azure-virtual-machine-platform.yaml
       - architecture/tech-select-guide/technology-selection-guide-compute.md
   - url: "https://learn.microsoft.com/azure/virtual-machines/sizes/general-purpose/ddsv4-series"
     cited_in:
@@ -9067,6 +9075,11 @@ candidates:
   - url: "https://learn.microsoft.com/entra/identity/devices/howto-vm-sign-in-azure-ad-windows"
     cited_in:
       - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
+  - url: "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/how-managed-identities-work-vm"
+    checked_on: 2026-12-15
+    cited_in:
+      - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
+      - sources/claims/azure-virtual-machine-platform.yaml
   - url: "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations"
     cited_in:
       - sources/claims/managed-identity.yaml
@@ -9996,8 +10009,12 @@ candidates:
       - architecture/standards/functions.yaml
       - sources/claims/functions.yaml
   - url: "https://learn.microsoft.com/azure/well-architected/service-guides/virtual-machines"
-    checked_on: 2026-12-13
+    checked_on: 2026-12-15
     cited_in:
+      - architecture/reference-architectures/compute/azure-virtual-machine-platform.md
+      - architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
+      - sources/claims/azure-virtual-machine-platform.yaml
+      - sources/claims/azure-virtual-machine-scale-sets-platform.yaml
       - architecture/standards/virtual-machines.md
       - architecture/standards/virtual-machines.yaml
       - sources/claims/virtual-machines.yaml

@@ -1,4 +1,6 @@
 flowchart LR
+  accTitle: Azure Arc-enabled servers logical network architecture
+  accDescr: Supported Arc traffic uses Private Link. Entra ID and Azure Resource Manager use separate routes. Public Arc paths are approved exceptions.
   operators["Platform operators"]
   subgraph server["Customer-operated server outside Azure"]
     agent["Connected Machine agent"]
@@ -6,20 +8,29 @@ flowchart LR
     workload["Operating system and workload"]
   end
   egress["Controlled outbound network"]
-  gateway["Azure Arc gateway"]
-  pe["Arc private endpoint"]
-  arc["Azure Arc services"]
-  deps["Other required Azure endpoints"]
+  subgraph azure["Azure"]
+    subgraph vnet["Customer Azure virtual network"]
+      pe["Private endpoint for the Arc private link scope"]
+    end
+    arc["Azure Arc service endpoints in scope"]
+    gateway["Optional Azure Arc gateway (public)"]
+    entra["Microsoft Entra ID"]
+    arm["Azure Resource Manager"]
+    deps["Notification and other required endpoints"]
+  end
   services["Extension services"]
 
-  operators -->|"Manage server resource"| arc
+  operators -->|"Manage server resource"| arm
   agent -->|"Open HTTPS connection"| egress
-  egress -.->|"Direct or enterprise proxy"| arc
-  egress -.->|"Gateway route"| gateway
-  gateway -.->|"Forward supported traffic"| arc
-  egress -.->|"VPN or ExpressRoute"| pe
-  pe -.->|"Private Link"| arc
-  egress -->|"Reach required dependencies"| deps
+  egress -->|"VPN or ExpressRoute"| pe
+  pe -->|"Private Link: supported Arc traffic"| arc
+  egress -->|"Default route"| entra
+  egress -->|"Default route or separate ARM private link"| arm
+  egress -->|"Endpoint-specific route"| deps
+  egress -.->|"GR-001 exception: direct or proxy"| arc
+  egress -.->|"GR-001 exception: public gateway"| gateway
+  gateway -.->|"Public path for supported traffic"| arc
   agent -.->|"Apply extension configuration"| ext
   ext -.->|"Act on host"| workload
-  ext -.->|"Report through approved route"| services
+  ext -->|"Use extension egress"| egress
+  egress -->|"Approved service route"| services

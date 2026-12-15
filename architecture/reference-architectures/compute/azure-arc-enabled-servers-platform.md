@@ -1,7 +1,7 @@
 ---
 type: reference-architecture
 maturity: guidance
-sources_checked: null
+sources_checked: 2026-12-15
 review_by: 2027-06-08
 ---
 
@@ -14,11 +14,10 @@ review_by: 2027-06-08
 | Status and version | Design, 0.4 |
 | Domain | Compute, with dependencies on identity, networking, security, management and governance |
 | Owner | Platform service owner: unverified |
-| Last reviewed | Unverified. Written 2026-12-08 |
+| Last reviewed | 2026-12-15, source claims checked. No independent evidence-verifier review |
 
 Quoted evidence for product statements is in the
 [claims file](../../../sources/claims/azure-arc-enabled-servers-platform.yaml).
-`sources_checked` is empty because no source check has been recorded.
 
 ## Business need and platform outcome
 
@@ -82,7 +81,7 @@ connectivity, governance and monitoring. Their readiness is unverified.
 | Element | Recommended scope or gap | Owner and evidence |
 | --- | --- | --- |
 | Consumers and interfaces | Server owners consume onboarding and Azure management of their machines. | Platform and server owner roles recommended. |
-| Variants and prerequisites | Public or private connectivity and each extension or service are options, not an approved catalogue. Server inventory, operating systems, region and network path are inputs. | Platform, security and server owners. Agreement unverified. |
+| Variants and prerequisites | The local ARCS-STD-003 requires a Private Link scope for supported Arc management traffic. Direct, proxy and gateway public routes need an approved GR-001 exception. Verify each extension's separate endpoints. Server inventory, operating systems, region and network path are inputs. | Platform, security and server owners. Agreement unverified. |
 | Expectations | Availability, support hours, patching targets, retention and cost allocation are unverified. | Service and business owners to agree. |
 | Responsibilities | The recommendation is that the platform team owns onboarding, scopes, extensions and policy. Server owners keep the operating system, workload, hardware, network and recovery. | Responsibility agreement unverified. |
 
@@ -199,14 +198,18 @@ is still connected (ARC-OPEN-006). Check them before either action.
 
 ### Topology and flows
 
-Logical view, version 0.4, 2026-12-08, guidance maturity, owner unverified. It
+Logical view, version 0.4, 2026-12-15, guidance maturity, owner unverified. It
 shows what runs on the server, what leaves it and what Azure can send back.
 Editable source:
 [azure-arc-enabled-servers-platform-logical.mmd](../../diagrams/azure-arc-enabled-servers-platform-logical.mmd).
-Solid arrows show common operations. Dotted arrows show the chosen network path or an optional service. The diagram shows the proposed design.
+Solid arrows show required flows, including the private path and separate
+dependencies. Dotted arrows show optional extension flows or public exception
+routes. Labels identify them.
 
 ```mermaid
 flowchart LR
+  accTitle: Azure Arc-enabled servers logical network architecture
+  accDescr: Supported Arc traffic uses Private Link. Entra ID and Azure Resource Manager use separate routes. Public Arc paths are approved exceptions.
   operators["Platform operators"]
   subgraph server["Customer-operated server outside Azure"]
     agent["Connected Machine agent"]
@@ -214,23 +217,32 @@ flowchart LR
     workload["Operating system and workload"]
   end
   egress["Controlled outbound network"]
-  gateway["Azure Arc gateway"]
-  pe["Arc private endpoint"]
-  arc["Azure Arc services"]
-  deps["Other required Azure endpoints"]
+  subgraph azure["Azure"]
+    subgraph vnet["Customer Azure virtual network"]
+      pe["Private endpoint for the Arc private link scope"]
+    end
+    arc["Azure Arc service endpoints in scope"]
+    gateway["Optional Azure Arc gateway (public)"]
+    entra["Microsoft Entra ID"]
+    arm["Azure Resource Manager"]
+    deps["Notification and other required endpoints"]
+  end
   services["Extension services"]
 
-  operators -->|"Manage server resource"| arc
+  operators -->|"Manage server resource"| arm
   agent -->|"Open HTTPS connection"| egress
-  egress -.->|"Direct or enterprise proxy"| arc
-  egress -.->|"Gateway route"| gateway
-  gateway -.->|"Forward supported traffic"| arc
-  egress -.->|"VPN or ExpressRoute"| pe
-  pe -.->|"Private Link"| arc
-  egress -->|"Reach required dependencies"| deps
+  egress -->|"VPN or ExpressRoute"| pe
+  pe -->|"Private Link: supported Arc traffic"| arc
+  egress -->|"Default route"| entra
+  egress -->|"Default route or separate ARM private link"| arm
+  egress -->|"Endpoint-specific route"| deps
+  egress -.->|"GR-001 exception: direct or proxy"| arc
+  egress -.->|"GR-001 exception: public gateway"| gateway
+  gateway -.->|"Public path for supported traffic"| arc
   agent -.->|"Apply extension configuration"| ext
   ext -.->|"Act on host"| workload
-  ext -.->|"Report through approved route"| services
+  ext -->|"Use extension egress"| egress
+  egress -->|"Approved service route"| services
 ```
 
 Text view: the agent on each server communicates outbound over TCP 443
@@ -248,7 +260,7 @@ endpoints and proxy support before approving it.
 | Server and workload | Runs the application, ARC-REQ-003. | Hardware, operating system, patching and recovery stay with the owner. | Server owner. |
 | Connected Machine agent | Connects the server and provides a managed identity for the agent and other applications ([security overview](https://learn.microsoft.com/azure/azure-arc/servers/security-overview)), ARC-REQ-001/002. | Outbound TCP 443. Microsoft says to use TLS 1.2 and 1.3 ([network requirements](https://learn.microsoft.com/azure/azure-arc/servers/network-requirements)). | Platform and server owner. |
 | Extensions | Add chosen functions, ARC-REQ-002/004. | Resource type `Microsoft.HybridCompute/machines/extensions` ([template reference](https://learn.microsoft.com/azure/templates/microsoft.hybridcompute/machines/extensions)). | Platform. |
-| Private link scope | Optional private path, ARC-REQ-002. | Resource type `Microsoft.HybridCompute/privateLinkScopes` ([template reference](https://learn.microsoft.com/azure/templates/microsoft.hybridcompute/privatelinkscopes)), with a private endpoint and private DNS (ARC-D3). | Network and platform. |
+| Private link scope | Required by local ARCS-STD-003 for supported Arc management traffic (ARC-REQ-002). | Resource type `Microsoft.HybridCompute/privateLinkScopes` ([template reference](https://learn.microsoft.com/azure/templates/microsoft.hybridcompute/privatelinkscopes)), with a private endpoint and private DNS (ARC-D3). Entra ID and Resource Manager use separate routes. | Network and platform. |
 | Monitoring and audit | Health and actions, ARC-REQ-005. | Resource Health alerts and Activity log (ARC-D7). | Monitoring and platform. |
 
 ### Enterprise integration
@@ -263,13 +275,16 @@ endpoints and proxy support before approving it.
 
 ## Technical design and decisions
 
-These are recommendations, not accepted decisions or Microsoft requirements.
+These decisions are local guidance, not accepted architecture decision records
+(ADRs). ARCS-STD-003 is a repository requirement for supported Arc management
+traffic. Microsoft documents Private Link as an option, not a universal mandate.
+Record and approve any GR-001 exception for a public Arc route.
 
 | ID | Requirements | Recommended choice and trade-off | Owner |
 | --- | --- | --- | --- |
 | ARC-D1 | ARC-REQ-001/002 | Choose subscription and resource group scopes deliberately, and consider a separate subscription for Tier 0 servers. More scopes add administration. | Security and platform. |
 | ARC-D2 | ARC-REQ-002 | Set a deny-by-default local extension allowlist and disable unused remote features. Changes then need work on the server. | Security and server owner. |
-| ARC-D3 | ARC-REQ-002 | Choose the public egress route or plan the private link scope and DNS for all servers that share name resolution. Private link narrows exposure but adds connectivity, DNS, region and scope limits. | Network and security. |
+| ARC-D3 | ARC-REQ-002 | Use a Private Link scope for supported Arc management traffic as required by local ARCS-STD-003. Configure separate routes for Entra ID, Azure Resource Manager and other dependencies. Direct, proxy or gateway public Arc routes require an approved GR-001 exception. Private Link adds connectivity, DNS, region and scope limits. | Repository requirement. Network and security. |
 | ARC-D4 | ARC-REQ-001 | Choose the region to meet data residency and recovery needs. With private link, the choice applies to a whole DNS resolution domain. | Platform and data owner. |
 | ARC-D5 | ARC-REQ-002/004 | Protect, scope and expire onboarding credentials, and keep agents current. Adds rotation and update work. | Security and operations. |
 | ARC-D6 | ARC-REQ-001 | Check eligibility before onboarding and roll out in waves, starting with a pilot. Slower than bulk onboarding. | Platform and server owner. |
@@ -391,12 +406,21 @@ compromised host or local process might use any Azure role that identity holds.
 
 ### Network path (ARC-D3)
 
-Without private link, the agent uses the default route to the internet, directly
-or through a proxy. Build firewall rules from the full endpoint and service tag
+The local ARCS-STD-003 requires an Arc private link scope for supported
+management traffic. This is a repository control, not a Microsoft mandate.
+Connect the private endpoint to the Azure virtual network over ExpressRoute or
+site-to-site VPN. For private-only access, turn public network access off on the
+scope. Use direct, proxy or Arc gateway public routes only under an approved
+GR-001 exception.
+
+For an approved public exception, the agent uses the default route directly or
+through a proxy. Build firewall rules from the full endpoint and service tag
 lists in the
 [network requirements](https://learn.microsoft.com/azure/azure-arc/servers/network-requirements).
-
-In Azure public cloud, [Azure Arc gateway](https://learn.microsoft.com/azure/azure-arc/servers/arc-gateway) is another public egress option. It forwards supported agent and extension traffic through a smaller set of public destinations. Some extensions still need extra endpoints. A gateway does not support the agent's proxy bypass setting. Where the design calls for private connectivity, assess the private link scope separately.
+In Azure public cloud, [Azure Arc gateway](https://learn.microsoft.com/azure/azure-arc/servers/arc-gateway)
+is another public egress option for supported agent and extension traffic. It
+does not replace the required private path. Some extensions still need extra
+endpoints, and a gateway does not support the agent's proxy bypass setting.
 
 Private link limits
 ([private link security](https://learn.microsoft.com/azure/azure-arc/servers/private-link-security)):
@@ -408,9 +432,10 @@ Private link limits
 - A server and its scope must be in the same Azure region.
 - The same virtual network or DNS zone cannot serve both Arc resources that use
   private link and those that do not.
-- Microsoft Entra ID and Azure Resource Manager traffic does not use the scope
-  and continues over the default route to the internet. A resource management
-  private link is an option for Resource Manager.
+- Microsoft Entra ID and Azure Resource Manager traffic does not use the Arc
+  scope and continues over the default route to the internet. A separately
+  configured Resource Manager private link is an option for Azure Resource
+  Manager. This route is not part of the Arc scope.
 - Other Azure services, such as Azure Monitor, need their own private endpoints.
 - Remote access with Windows Admin Center or SSH is not supported over private
   link.
@@ -438,8 +463,10 @@ To build the private path
    `privatelink.guestconfiguration.azure.com`.
 3. Make on-premises DNS resolve those records to the private endpoint. Forward
    queries to a forwarder in Azure, or create the records on your DNS server.
-4. Allow Microsoft Entra ID, Resource Manager and the other public endpoints
-   through the firewall or proxy.
+4. Allow Microsoft Entra ID through its approved default route. Allow Azure
+   Resource Manager through its default route or a separately configured
+   Resource Manager private link. Configure endpoint-specific routes for other
+   dependencies.
 5. If you use a proxy that cannot reach the private endpoint, configure a proxy
    bypass for the Arc services.
 6. Test from a server. Both lookups must return private IP addresses.
@@ -579,9 +606,9 @@ organisation sets.
 | Option | IDs | Fit and trade-off |
 | --- | --- | --- |
 | Manage servers without Arc | ARC-D6 | Keeps existing tools and removes the Azure control path. Forgoes Azure-based management. |
-| Public endpoints, directly or through an enterprise proxy | ARC-D3 | The network team maintains the required destination list. |
-| Azure Arc gateway | ARC-D3 | Consolidates public egress for supported scenarios. Check each extension and whether the design needs proxy bypass. |
-| Private link scope | ARC-D3 | Narrows the Arc service path, subject to the limits above. |
+| Public endpoints, directly or through an enterprise proxy | ARC-D3 | Approved GR-001 exception only. Maintain the destination list and expiry. |
+| Azure Arc gateway | ARC-D3 | Approved GR-001 exception only. Consolidates public egress for supported scenarios. Check extensions and proxy-bypass needs. |
+| Private link scope | ARC-D3 | Required by local ARCS-STD-003 for supported Arc traffic. Entra ID and Resource Manager still need separate routes. |
 | Move the server to Azure | ARC-D6 | A migration, outside this design. Arc is not for virtual machines in Azure. |
 
 ## Security and threat model
@@ -660,8 +687,9 @@ management process, because installing and connecting happen on the server.
    ([opt out](../data/sql-server-enabled-by-azure-arc-platform.md#opt-out-of-automatic-installation)).
 4. Give the onboarding identity the Azure Connected Machine Onboarding role on
    the target resource group (ARC-D5). Pass: it holds no wider role.
-5. Open the network path (ARC-D3). Pass: the endpoints are allowed, and private
-   lookups return private addresses where private link is used.
+5. Configure the private Arc path and DNS (ARC-D3). Pass: supported Arc
+   lookups return private addresses. Entra ID, Resource Manager and other
+   dependencies use their separately approved routes.
 6. Install the agent. Windows uses an installer package from the Microsoft
    Download Center. Linux uses a package from Microsoft's repository
    ([agent overview](https://learn.microsoft.com/azure/azure-arc/servers/agent-overview)).
@@ -674,10 +702,11 @@ management process, because installing and connecting happen on the server.
    `azcmagent config set proxy.url "<proxy-url>"`.
 9. Connect the server with your approved authentication method
    ([connect command](https://learn.microsoft.com/azure/azure-arc/servers/azcmagent-connect)).
-   Add `--private-link-scope "<scope-resource-id>"` for private link.
+   Include `--private-link-scope "<scope-resource-id>"` as required by
+   ARCS-STD-003. Stop if the public-path exception has not been approved.
 
    ```bash
-   azcmagent connect --subscription-id "<subscription>" --resource-group "<resource-group>" --location "<region>"
+   azcmagent connect --subscription-id "<subscription>" --resource-group "<resource-group>" --location "<region>" --private-link-scope "<scope-resource-id>"
    ```
 
 10. Verify the result. Pass: the portal shows Connected under **Azure Arc** >
@@ -847,6 +876,7 @@ Suggested gates require agreement with the repository owner. All remain open.
 ## Validation checklist
 
 - [ ] Open the cited sources and set `sources_checked`.
+- [ ] Test that supported Arc traffic uses the Private Link path. Verify Entra ID, Resource Manager and other dependencies on their separate approved routes. Public Arc paths need an approved GR-001 exception.
 - [ ] Agree requirements, measurable criteria, contract and owners.
 - [ ] Confirm operating system and architecture support for each server.
 - [ ] Test denied actions, blocked extensions, network paths and DNS.

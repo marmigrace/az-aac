@@ -1,7 +1,7 @@
 ---
 type: reference-architecture
 maturity: guidance
-sources_checked: null
+sources_checked: 2026-12-15
 review_by: 2027-06-08
 ---
 
@@ -24,7 +24,7 @@ exists in this repository.
 | Status and version | Design, 0.4 |
 | Domain | Compute. Depends on identity, networking, security, management and governance |
 | Owner | Platform service owner: unverified |
-| Last reviewed | Unverified. Written 2026-12-08 |
+| Last reviewed | 2026-12-15, source claims checked. No independent evidence-verifier review |
 
 ## Business need and platform outcome
 
@@ -135,9 +135,9 @@ statements that a script checks against the live pages.
 
 | Source ID | Source and provenance | Verification |
 | --- | --- | --- |
-| IB-SRC-001 | [VM Image Builder networking](https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-networking). | Quoted in the facts file. Independent source check pending. |
+| IB-SRC-001 | [VM Image Builder networking](https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-networking). | Checked 2026-12-15: the ACI subnet provides the firewall path for `scriptUri` and `fileUri` storage. |
 | IB-SRC-002 | Business need, an input from the adopting organisation. | Assumed. Not supplied. |
-| IB-SRC-003 | [Facts file](../../../sources/claims/azure-vm-image-builder-platform.yaml) with quoted Microsoft Learn statements, cited inline. | Independent source check pending. |
+| IB-SRC-003 | [Facts file](../../../sources/claims/azure-vm-image-builder-platform.yaml) with quoted Microsoft Learn statements, cited inline. | Claims checked 2026-12-15. No independent verifier review. |
 | IB-SRC-004 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md). | Repository guidance. Revision unrecorded. |
 
 | ID | Requirement and source | Response and trace | Acceptance and validation |
@@ -174,11 +174,14 @@ Logical view, version 0.4, 2026-12-08, guidance maturity, owner unverified. It
 shows how a definition becomes a published image and where privilege sits.
 Editable source:
 [vm-image-builder-platform-logical.mmd](../../diagrams/vm-image-builder-platform-logical.mmd).
-Solid arrows are required in this design. Dashed arrows are optional. The diagram
-has not been rendered or visually inspected, and shows no deployed component.
+Solid arrows are required in this design. Dashed arrows are optional. The source
+rendered in Mermaid preview on 2026-12-15. Visual review remains open. No deployed
+component is shown.
 
 ```mermaid
 flowchart LR
+  accTitle: VM Image Builder logical architecture
+  accDescr: The template starts a container instance and build VM. A release gate promotes tested images from the test gallery to consumer release.
   pipeline["Recommended: source control and pipeline"]
   template["Image template and user-assigned identity"]
   source["External: Marketplace or custom source image"]
@@ -346,10 +349,10 @@ except where a linked page states product behaviour or Microsoft advice.
 
 ### Artefact storage access
 
-| Reader | What it reads | Path and identity |
+| Access scenario | What the guidance establishes | Network path and identity |
 | --- | --- | --- |
-| VM Image Builder service | `scriptUri` and `fileUri` files named in customisers | Allow the container instance subnet on the storage firewall ([networking](https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-networking)). Grant the template identity [Storage Blob Data Reader](https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-permissions-cli) on the container. |
-| Build VM | Packages and files that your own scripts download | Unverified (IB-OPEN-006). Plan a path from the build subnet and a build VM identity, then test them. |
+| AIB artifact access for `scriptUri` and `fileUri` | The AIB component running in the Azure Container Instance (ACI) accesses firewall-protected storage (IB-SRC-001). | Allow the ACI subnet on the storage firewall. The permissions page identifies [Storage Blob Data Reader](https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-permissions-cli) for the container. |
+| Build VM downloads made by customizer scripts | The build VM uses a separate subnet. Its own storage download path and identity are not established (IB-OPEN-006). | Unverified. Plan and test the build-subnet route and a build VM identity if needed. |
 
 The [permissions page](https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-permissions-cli) says that, for storage access, the service uses the
 template identity only when you submit the template. The build VM cannot use it
@@ -359,10 +362,11 @@ during the build.
   shared access signature (SAS) tokens or keys.
 - Set minimum TLS 1.2 or higher on the storage account (GR-002).
 - Test private DNS resolution and a denied path (GR-001).
-- GR-001 makes private endpoints the default. Whether VM Image Builder can read
-  artefacts through one is unverified (IB-OPEN-006).
-- The subnet firewall rule leaves the public endpoint in use. Treat that as a
-  GR-001 deviation that needs an approved, expiring exception.
+- GR-001 makes private endpoints the default. The networking guidance describes
+  a storage firewall rule, not private-endpoint access. Whether VM Image Builder
+  supports private endpoints for artefact storage remains unverified
+  (IB-OPEN-006). Confirm the storage account's public network setting and record
+  a GR-001 exception if the selected path leaves public access enabled.
 
 ### Staging resource group
 
@@ -681,7 +685,7 @@ Suggested gates need agreement with the repository owner. All remain open.
 | IB-OPEN-003 | IB-REQ-002 | Verify encryption options, TLS settings and diagnostics. | Security and evidence verifier | Open |
 | IB-OPEN-004 | IB-REQ-001, 003 | Verify template and concurrent build limits, trigger support status and service status. No retirement notice found for the service is not a support commitment. | Platform and evidence verifier | Open |
 | IB-OPEN-005 | IB-D6, D9, D10 | Verify version deletion effects and recovery, the effect of deletion protections, promotion and withdrawal methods (including with customer-managed keys), and whether staging storage exposure can be reduced. | Platform, security and evidence verifier | Open |
-| IB-OPEN-006 | IB-D1, D3 | Verify private endpoint support for artefact storage, the build VM path to it, which component reads files and when, and pipeline identity permissions. | Network, identity and evidence verifier | Open |
+| IB-OPEN-006 | IB-D1, D3 | Verify private endpoint support for `scriptUri` and `fileUri` storage, the build VM route and identity for script downloads, and pipeline identity permissions. | Network, identity and evidence verifier | Open |
 
 ## Related artefacts and sources
 
