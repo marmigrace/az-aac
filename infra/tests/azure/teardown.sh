@@ -47,6 +47,8 @@ keep_group=0
 leftovers=0
 only=""
 guard_work=""
+acr_tfdir=""
+guard_inputs=()
 positional=()
 while (($#)); do
   case $1 in
@@ -56,6 +58,18 @@ while (($#)); do
       preflight=$3
       checkov=$4
       shift 3
+      ;;
+    --acr-receipts)
+      [[ -n ${2:-} && ${3:-} =~ ^[a-f0-9]{64}$ && ${4:-} =~ ^[a-f0-9]{64}$ ]] || exit 2
+      acr_tfdir=$2
+      acr_prepared=$3
+      acr_original=$4
+      shift 3
+      ;;
+    --guard-input)
+      [[ $# -ge 2 ]] || exit 2
+      guard_inputs+=("$2")
+      shift
       ;;
     --keep-group) keep_group=1 ;;
     --remove-leftovers) leftovers=1 ;;
@@ -80,6 +94,16 @@ expected=$4
 [[ $suffix =~ ^[0-9]{3}$ ]] || { echo "Suffix must be a three-digit instance such as 001." >&2; exit 2; }
 require_region || exit 2
 load_service || { echo "Unknown service. Use one of: $SERVICES." >&2; exit 2; }
+if [[ -n $acr_tfdir ]]; then
+  [[ $service == container-registry && ${AAC_ACR_PRIVATE_ENDPOINT:-0} == 1 &&
+     -n $guard_work && -n $only ]] || exit 2
+  SVC_OTHER_TYPES="microsoft.network/virtualnetworks microsoft.network/privatednszones microsoft.network/privatednszones/virtualnetworklinks microsoft.network/privateendpoints microsoft.network/networkinterfaces"
+elif [[ $service == container-registry && ${AAC_ACR_PRIVATE_ENDPOINT:-0} == 1 ]] && ((leftovers)); then
+  echo "Registry endpoint recovery needs the exact saved run scope and state." >&2
+  exit 2
+elif ((${#guard_inputs[@]})); then
+  exit 2
+fi
 
 if ! az account show --only-show-errors >/dev/null 2>&1; then
   echo "az account show failed. Sign in to the test subscription first." >&2
@@ -112,8 +136,9 @@ if [[ -n $guard_work ]] && ((leftovers)); then exit 2; fi
 confirm_removal() {
   local receipt
   [[ -n $guard_work ]] || return 0
-  receipt=$(printf '%s\0' "$current_id" "${2:-}" | python3 "$KIT/../../../scripts/plan_guard.py" \
-    "$1" "$service" "$guard_work" "$guard_work/terraform" "$rg" "$checkov" "$preflight" "" "" "$keep_group" "")
+  receipt=$(printf '%s\0' "$current_id" "${2:-}" ${guard_inputs[@]+"${guard_inputs[@]}"} | python3 "$KIT/../../../scripts/plan_guard.py" \
+    "$1" "$service" "$guard_work" "${acr_tfdir:-$guard_work/terraform}" "$rg" "$checkov" "$preflight" \
+    "${acr_prepared:-}" "${acr_original:-}" "$keep_group" "")
   [[ $receipt =~ ^[a-f0-9]{64}$ ]]
 }
 
@@ -209,7 +234,34 @@ if ((leftovers)); then
   done <<<"$primary_list"
 fi
 
-if [[ -n $only ]]; then
+if [[ -n $acr_tfdir ]]; then
+  # Each deletion is checked against the saved plan, state and scoped inventory.
+  # Azure removes the NIC with its endpoint and the subnet with its virtual network.
+  confirm_removal group-cleanup "$only"
+  endpoint_ids=$(az resource list -g "$rg" --resource-type Microsoft.Network/privateEndpoints --query '[].id' -o tsv --only-show-errors)
+  if [[ -n $endpoint_ids ]]; then
+    confirm_removal delete-member "$endpoint_ids"
+    az resource delete --ids "$endpoint_ids" --only-show-errors
+  fi
+  confirm_removal delete-member "$only"
+  az resource delete --ids "$only" --only-show-errors
+  zone_ids=$(az resource list -g "$rg" --resource-type Microsoft.Network/privateDnsZones --query '[].id' -o tsv --only-show-errors)
+  if [[ -n $zone_ids ]]; then
+    if [[ $zone_ids == *$'\n'* ]]; then exit 1; fi
+    link_ids=$(az network private-dns link vnet list -g "$rg" -z "${zone_ids##*/}" --query '[].id' -o tsv --only-show-errors)
+    if [[ -n $link_ids ]]; then
+      confirm_removal delete-member "$link_ids"
+      az resource delete --ids "$link_ids" --only-show-errors
+    fi
+    confirm_removal delete-member "$zone_ids"
+    az resource delete --ids "$zone_ids" --only-show-errors
+  fi
+  vnet_ids=$(az resource list -g "$rg" --resource-type Microsoft.Network/virtualNetworks --query '[].id' -o tsv --only-show-errors)
+  if [[ -n $vnet_ids ]]; then
+    confirm_removal delete-member "$vnet_ids"
+    az resource delete --ids "$vnet_ids" --only-show-errors
+  fi
+elif [[ -n $only ]]; then
   ids=$(az resource list -g "$rg" --query "[].id" -o tsv --only-show-errors)
   only_lower=$(printf '%s' "$only" | tr '[:upper:]' '[:lower:]')
   mine=""

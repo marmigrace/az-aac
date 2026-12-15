@@ -65,6 +65,7 @@ PROFILES = {
     }),
 }
 SUPPORT = {
+    "container-registry": {"azurerm_private_endpoint"},
     "postgresql-flexible-server": {"azurerm_postgresql_flexible_server_active_directory_administrator"},
     "virtual-network": {"azurerm_network_security_group"},
     "key-vault": {LOCK, "microsoft.network/privateendpoints/privatednszonegroups",
@@ -141,7 +142,7 @@ def policy_contract(service, targets):
     _require(seen == kinds.keys() and selected and checks)
     if service == "container-registry":
         mapping = _acr_checks()
-        return directory, list(mapping.values()), dict(selected), {(a, c) for a in targets for c in mapping}
+        return directory, list(mapping.values()), dict(selected), {(a, c) for a in selected["registries"] for c in mapping}
     if service == "managed-identity":
         _require(len(targets) == 4 and len(selected["identities"]) == 1)
         prefix = next(iter(selected["identities"])).rsplit(IDENTITY + ".", 1)[0]
@@ -161,6 +162,7 @@ FIELDS = {
     "virtual_network_name", "virtual_network_id", "remote_virtual_network_id", "subnet_id", "network_security_group_id",
     "namespace_id", "namespace_name", "eventhub_name", "log_analytics_workspace_id", "private_dns_zone_group",
     "private_connection_resource_id", "private_dns_zone_ids", "user_assigned_identity_id", "identity", "identity_ids",
+    "custom_network_interface_name", "subresource_names", "is_manual_connection", "request_message",
 }
 
 
@@ -171,6 +173,19 @@ def known(flag):
     if isinstance(flag, list):
         return all(known(v) for v in flag)
     return flag is False
+
+
+def known_inputs(unknown, *, registry_endpoint=False):
+    if not isinstance(unknown, dict):
+        return False
+    flags = {key: unknown[key] for key in unknown.keys() & FIELDS}
+    if registry_endpoint:
+        for block, output in (("private_service_connection", "private_ip_address"),
+                              ("private_dns_zone_group", "id")):
+            entries = flags.get(block)
+            if isinstance(entries, list) and all(isinstance(entry, dict) for entry in entries):
+                flags[block] = [{key: item for key, item in entry.items() if key != output} for entry in entries]
+    return known(flags)
 
 
 def _report(command):
@@ -271,8 +286,10 @@ def evaluate(service, plan, snapshot, targets, checkov):
             change = resource["change"]
             seen[address] = change["after"]
             unknown = change["after_unknown"]
-            _require(isinstance(unknown, dict) and all(known(unknown[k]) for k in unknown.keys() & FIELDS))
-            if service == "container-registry":
+            _require(known_inputs(unknown, registry_endpoint=(
+                service == "container-registry" and target["type"] == "azurerm_private_endpoint"
+            )))
+            if service == "container-registry" and target["type"] == "azurerm_container_registry":
                 _require(change["after"]["anonymous_pull_enabled"] is False)
             if resource["type"].startswith("azapi_"):
                 _require(change["after"]["type"] == target["arm_type"])

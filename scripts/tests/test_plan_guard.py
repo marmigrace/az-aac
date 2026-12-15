@@ -160,6 +160,165 @@ def test_expired_or_replaced_permission(tmp_path, monkeypatch):
         g.authority(tmp_path / "work", "managed-identity", GROUP, SUB, "a"*40)
 
 
+@pytest.fixture
+def acr_scope():
+    group = "rg-aactest-acr-test-eus-001"
+    prefix = f"/subscriptions/{SUB}/resourceGroups/{group}/providers"
+    registry = "craactesttesteus001"
+    endpoint = f"pep-{registry}"
+    registry_address = "module.registry.azurerm_container_registry.this"
+    endpoint_address = "azurerm_private_endpoint.registry"
+    s = dict(scope(), service="container-registry", group=group, drift_address=registry_address, targets={
+        registry_address: {"type": g.REGISTRY, "name": registry,
+                           "id": f"{prefix}/Microsoft.ContainerRegistry/registries/{registry}"},
+        endpoint_address: {"type": g.PRIVATE_ENDPOINT, "name": endpoint,
+                           "id": f"{prefix}/Microsoft.Network/privateEndpoints/{endpoint}"},
+    })
+    s["operations"] = ["create", "repair", "drift-test", "group-cleanup", "delete-registry", "acr-private-endpoint"]
+    layout = g.acr_layout(s)
+    s["prerequisites"] = [layout[k] for k in ("vnet", "subnet", "zone", "link")]
+    s["temporary_ids"] = [t["id"] for t in s["targets"].values()] + s["prerequisites"] + [layout["nic"]]
+    return s, layout
+
+
+@pytest.mark.parametrize("fault", [None, "mode", "old scope", "nic", "subnet", "approval"])
+def test_acr_network_scope_is_exact_before_lifecycle(tmp_path, monkeypatch, acr_scope, fault):
+    s, layout = acr_scope
+    monkeypatch.setenv("AAC_ACR_PRIVATE_ENDPOINT", "0" if fault == "mode" else "1")
+    if fault == "old scope":
+        s["targets"].pop("azurerm_private_endpoint.registry")
+        s["operations"].remove("acr-private-endpoint")
+        s["prerequisites"] = []
+        s["temporary_ids"] = [layout["registry"]]
+    elif fault == "nic":
+        s["temporary_ids"].remove(layout["nic"])
+        s["temporary_ids"].append(layout["nic"] + "-foreign")
+    elif fault == "subnet":
+        s["prerequisites"].remove(layout["subnet"])
+        s["temporary_ids"].remove(layout["subnet"])
+    elif fault == "approval":
+        s["operations"].remove("acr-private-endpoint")
+    path = tmp_path / "scope.json"
+    path.write_bytes(g.canonical(s))
+    monkeypatch.setenv("AAC_PLAN_SCOPE", str(path))
+    monkeypatch.setenv("AAC_PLAN_SCOPE_SHA256", g.file_hash(path))
+    monkeypatch.setattr(g.time, "time", lambda: s["expires"] - 1)
+    if fault is None:
+        assert g.authority(tmp_path / "work", s["service"], s["group"], SUB, s["revision"]) == s
+    else:
+        with pytest.raises(ValueError):
+            g.authority(tmp_path / "work", s["service"], s["group"], SUB, s["revision"])
+
+
+@pytest.mark.parametrize("fault", [None, "target", "subnet", "zone", "tag", "nic", "unknown"])
+def test_acr_endpoint_plan_requires_exact_network_inputs(acr_scope, fault):
+    s, layout = acr_scope
+    target = s["targets"]["azurerm_private_endpoint.registry"]
+    values = {
+        "name": target["name"], "resource_group_name": s["group"], "subnet_id": layout["subnet"],
+        "custom_network_interface_name": layout["nic"].rsplit("/", 1)[1],
+        "private_service_connection": [{"private_connection_resource_id": layout["registry"],
+                                        "subresource_names": ["registry"], "is_manual_connection": True,
+                                        "request_message": "Review the disposable registry private endpoint."}],
+        "private_dns_zone_group": [{"name": "default", "private_dns_zone_ids": [layout["zone"]]}],
+        "tags": dict.fromkeys(("cost_centre", "owner", "environment", "data_classification"), "synthetic"),
+    }
+    # The provider can assign the private address and the child zone group ID.
+    unknown = {"private_service_connection": [{"private_ip_address": True}],
+               "private_dns_zone_group": [{"id": True}]}
+    if fault == "target":
+        values["private_service_connection"][0]["private_connection_resource_id"] = layout["endpoint"]
+    elif fault == "subnet":
+        values["subnet_id"] = layout["vnet"]
+    elif fault == "zone":
+        values["private_dns_zone_group"][0]["private_dns_zone_ids"] = [layout["zone"] + "-foreign"]
+    elif fault == "tag":
+        values["tags"].pop("owner")
+    elif fault == "nic":
+        values["custom_network_interface_name"] += "-foreign"
+    elif fault == "unknown":
+        unknown["private_dns_zone_group"][0]["private_dns_zone_ids"] = [True]
+    if fault is None:
+        g.scoped_values(s, target, values, unknown)
+        _, _, selected, checks = g.plan_targets.policy_contract(s["service"], s["targets"])
+        assert selected == {"registries": {s["drift_address"]}}
+        assert {address for address, _ in checks} == {s["drift_address"]}
+    else:
+        with pytest.raises(ValueError):
+            g.scoped_values(s, target, values, unknown)
+
+
+@pytest.mark.parametrize("fault", [None, "foreign", "child", "nic", "state", "lock", "wrong registry", "unmarked",
+                                   "retargeted link", "external zone", "pending zone"])
+def test_acr_endpoint_cleanup_binds_state_and_companions(monkeypatch, acr_scope, fault):
+    s, layout = acr_scope
+    members = {layout[key] for key in ("registry", "endpoint", "nic", "vnet", "zone")}
+    if fault == "foreign":
+        members.add(layout["registry"] + "-foreign")
+    monkeypatch.setattr(g, "current_ids", lambda group: members)
+    monkeypatch.setenv("AAC_PLAN_SCOPE_SHA256", "c" * 64)
+    owned = {address: t["id"] for address, t in s["targets"].items()}
+    if fault == "state":
+        owned.pop("azurerm_private_endpoint.registry")
+    monkeypatch.setattr(g, "state_ids", lambda _: owned)
+
+    def read(*args):
+        if args[:4] == ("az", "network", "vnet", "subnet"):
+            return g.canonical([layout["subnet"]])
+        if args[:5] == ("az", "network", "private-dns", "link", "vnet"):
+            return g.canonical([layout["link"] + ("-foreign" if fault == "child" else "")])
+        if args[:4] == ("az", "resource", "show", "--ids"):
+            if args[4] in (layout["vnet"], layout["zone"]):
+                return g.canonical({"id": args[4], "tags": {"aac-plan-scope": ("d" if fault == "unmarked" else "c") * 64}})
+            if args[4] == layout["link"]:
+                vnet = layout["vnet"] + ("-foreign" if fault == "retargeted link" else "")
+                return g.canonical({"properties": {"virtualNetwork": {"id": vnet}, "registrationEnabled": False}})
+            assert args[4] == layout["endpoint"]
+            return g.canonical({"id": layout["endpoint"], "properties": {
+                "networkInterfaces": [{"id": layout["nic"] + ("-foreign" if fault == "nic" else "")}],
+                "privateLinkServiceConnections": [{"properties": {"privateLinkServiceId": layout["registry"]}}],
+            }})
+        if args[:4] == ("az", "rest", "--method", "get"):
+            if fault == "pending zone":
+                return g.canonical({"value": []})
+            zone = layout["zone"] + ("-foreign" if fault == "external zone" else "")
+            return g.canonical({"value": [{"name": "default", "properties": {
+                "privateDnsZoneConfigs": [{"properties": {"privateDnsZoneId": zone}}],
+            }}]})
+        assert args[:3] == ("az", "lock", "list")
+        return g.canonical([{"name": "foreign"}] if fault == "lock" else [])
+
+    monkeypatch.setattr(g, "run", read)
+    if fault in (None, "pending zone"):
+        g.group_cleanup(s, "original", layout["registry"], Path("synthetic"), "prepared")
+        if fault == "pending zone":
+            with pytest.raises(ValueError):
+                g.acr_nic(layout, members, require_zone=True)
+    else:
+        with pytest.raises(ValueError):
+            owner = layout["registry"] + "-foreign" if fault == "wrong registry" else layout["registry"]
+            g.group_cleanup(s, "original", owner, Path("synthetic"), "prepared")
+
+
+@pytest.mark.parametrize("foreign", [False, True])
+def test_acr_zone_delete_refuses_unowned_records(monkeypatch, acr_scope, foreign):
+    s, layout = acr_scope
+    records = [{"name": "@", "type": "Microsoft.Network/privateDnsZones/SOA"}]
+    if foreign:
+        records.append({"name": "other", "type": "Microsoft.Network/privateDnsZones/A"})
+
+    def read(*args):
+        assert args[:5] == ("az", "network", "private-dns", "record-set", "list")
+        assert args[args.index("-z") + 1] == "privatelink.azurecr.io"
+        return g.canonical(records)
+
+    monkeypatch.setattr(g, "run", read)
+    if foreign:
+        with pytest.raises(ValueError, match="unexpected private DNS records"):
+            g.acr_empty_zone(s, layout)
+    else:
+        g.acr_empty_zone(s, layout)
+
 @pytest.mark.parametrize("fault", ["missing group", "foreign scope", "unknown group", "lock", "hidden action"])
 def test_even_a_safe_target_must_be_in_scope(fault):
     plan, owned = saved()

@@ -1,5 +1,9 @@
+import json
 import sys
+from copy import deepcopy
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -96,6 +100,9 @@ def test_spec_must_cover_every_requirement():
 
 GROUP = "/subscriptions/s/resourceGroups/rg"
 ZONE = f"{GROUP}/providers/Microsoft.Network/privateDnsZones/privatelink.example.net"
+RESOURCE = f"{GROUP}/providers/Microsoft.X/things/t"
+ENDPOINT = f"{GROUP}/providers/Microsoft.Network/privateEndpoints/pep-t"
+NIC = f"{GROUP}/providers/Microsoft.Network/networkInterfaces/nic"
 DNS_SPEC = {
     "api_version": "1",
     "checks": [
@@ -112,7 +119,7 @@ CONNECTION = {
         {
             "properties": {
                 "privateLinkServiceConnectionState": {"status": "Approved"},
-                "privateEndpoint": {"id": f"{GROUP}/providers/Microsoft.Network/privateEndpoints/pe"},
+                "privateEndpoint": {"id": ENDPOINT},
             }
         }
     ]
@@ -121,13 +128,21 @@ CONNECTION = {
 
 def dns_pages(first="10.0.0.4", second="10.0.0.5"):
     return {
-        "/pec": CONNECTION,
-        f"{GROUP}/providers/Microsoft.Network/privateEndpoints/pe": {"properties": {"networkInterfaces": [{"id": "/nic"}]}},
-        "/nic": {
+        "/pec": deepcopy(CONNECTION),
+        ENDPOINT: {"id": ENDPOINT, "properties": {
+            "networkInterfaces": [{"id": NIC}],
+            "privateLinkServiceConnections": [{"properties": {"privateLinkServiceId": RESOURCE}}],
+        }},
+        NIC: {
+            "id": NIC,
             "properties": {
+                "privateEndpoint": {"id": ENDPOINT},
                 "ipConfigurations": [
-                    {"properties": {"privateIPAddress": "10.0.0.4"}},
-                    {"properties": {"privateIPAddress": "10.0.0.5"}},
+                    {"properties": {
+                        "privateIPAddress": ip,
+                        "privateLinkConnectionProperties": {"fqdns": [hostname]},
+                    }}
+                    for ip, hostname in (("10.0.0.4", "t.example.net"), ("10.0.0.5", "t.data.example.net"))
                 ]
             }
         },
@@ -137,14 +152,16 @@ def dns_pages(first="10.0.0.4", second="10.0.0.5"):
 
 
 def run_dns(pages):
-    spec = check.fill(DNS_SPEC, f"{GROUP}/providers/Microsoft.X/things/t")
+    spec = check.fill(DNS_SPEC, RESOURCE)
     standard = {"musts": [{"id": "X-STD-002"}]}
-    return check.results(spec, standard, lambda read, version: pages[read])["X-STD-002"]
+    return check.results(spec, standard, lambda read, version: pages[read], resource=RESOURCE)["X-STD-002"]
 
 
 def test_dns_record_must_match_the_endpoint_address():
     assert run_dns(dns_pages()) == "passed"
-    assert run_dns(dns_pages(first="10.9.9.9")) == "failed: private DNS record t points at an address that is not the private endpoint's"
+    assert run_dns(dns_pages(first="10.9.9.9")) == (
+        "failed: private DNS record t does not match the private endpoint's addresses for that name"
+    )
 
 
 def test_dns_record_must_exist_with_an_address():
@@ -157,3 +174,64 @@ def test_dns_needs_an_approved_endpoint():
     pages = dns_pages()
     pages["/pec"] = {"value": []}
     assert run_dns(pages) == "failed: no approved private endpoint connection"
+
+
+@pytest.mark.parametrize("first,second", [("10.0.0.5", "10.0.0.4"), ("10.0.0.4", "10.0.0.4")])
+def test_dns_records_must_match_their_own_hostnames(first, second):
+    assert run_dns(dns_pages(first, second)).startswith("failed:")
+
+
+@pytest.mark.parametrize("arm_path", [ENDPOINT, NIC, f"{ZONE}/A/t"])
+def test_dns_rejects_a_missing_arm_field_without_raising(arm_path):
+    pages = dns_pages()
+    pages[arm_path] = {}
+    assert run_dns(pages).startswith("failed:")
+
+
+@pytest.mark.parametrize("foreign", [ENDPOINT.replace("/rg/", "/other/"), ENDPOINT + "-other"])
+def test_dns_rejects_an_endpoint_other_than_the_kit_endpoint_before_reading_it(foreign):
+    pages = dns_pages()
+    pages["/pec"]["value"][0]["properties"]["privateEndpoint"]["id"] = foreign
+    assert run_dns(pages).startswith("failed:")
+
+
+def test_dns_rejects_an_endpoint_linked_to_another_service():
+    pages = dns_pages()
+    links = pages[ENDPOINT]["properties"]["privateLinkServiceConnections"]
+    links[0]["properties"]["privateLinkServiceId"] = RESOURCE + "-other"
+    assert run_dns(pages) == "failed: the private endpoint does not target the deployed resource"
+
+
+def test_dns_rejects_a_network_interface_from_another_group_before_reading_it():
+    pages = dns_pages()
+    pages[ENDPOINT]["properties"]["networkInterfaces"][0]["id"] = NIC.replace("/rg/", "/other/")
+    assert run_dns(pages).startswith("failed: private endpoint network interface is outside")
+
+
+def test_dns_record_needs_every_address_for_its_hostname():
+    pages = dns_pages()
+    configs = pages[NIC]["properties"]["ipConfigurations"]
+    configs.append({"properties": {
+        "privateIPAddress": "10.0.0.6",
+        "privateLinkConnectionProperties": {"fqdns": ["t.example.net"]},
+    }})
+    assert run_dns(pages).startswith("failed:")
+    pages[f"{ZONE}/A/t"]["properties"]["aRecords"].append({"ipv4Address": "10.0.0.6"})
+    assert run_dns(pages) == "passed"
+
+
+def test_as_built_reports_failed_arm_reads_without_raw_diagnostics(monkeypatch, capsys, tmp_path):
+    def stub(command, cwd=None):
+        if command[0] == "terraform":
+            return json.dumps({"id": {"value": RESOURCE}})
+        if command[0] == "git":
+            return "test"
+        assert command[:4] == ["az", "rest", "--method", "get"]
+        raise SystemExit(f"unavailable at {RESOURCE}")
+
+    monkeypatch.setattr(sys, "argv", ["check_as_built.py", "event-hubs", "--terraform-dir", str(tmp_path)])
+    monkeypatch.setattr(check, "run", stub)
+    assert check.main() == 1
+    output = capsys.readouterr().out
+    assert "EH-STD-002 | failed: Azure did not return a readable document" in output
+    assert RESOURCE not in output

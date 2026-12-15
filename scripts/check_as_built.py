@@ -12,6 +12,7 @@ Use the Azure CLI profile you deploy with (AZURE_CONFIG_DIR).
 
 import argparse
 import datetime
+import ipaddress
 import json
 import re
 import subprocess
@@ -31,6 +32,12 @@ MISSING = object()
 # Private endpoint, network interface and private DNS record set reads.
 NETWORK_API = "2024-05-01"
 DNS_API = "2024-06-01"
+ARM_RESOURCE = re.compile(
+    r"(/subscriptions/[a-z0-9-]+/resourceGroups/[a-z0-9_()-][a-z0-9_.()-]*)"
+    r"/providers/[a-z0-9.]+/[a-z0-9]+/[a-z0-9_()-][a-z0-9_.()-]*",
+    re.I,
+)
+HOSTNAME = re.compile(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*")
 
 
 def value(doc, path):
@@ -88,57 +95,163 @@ def fill(spec, resource):
         return [fill(item, resource) for item in spec]
     if not isinstance(spec, str):
         return spec
-    group = resource.split("/providers/")[0]
+    parsed = ARM_RESOURCE.fullmatch(resource)
+    group = parsed[1] if parsed else ""
     return spec.replace("{resource}", resource).replace("{name}", resource.rsplit("/", 1)[-1]).replace("{group}", group)
 
 
-def dns_reason(check, doc, get):
-    """None when each named A record holds only addresses of the approved private
-    endpoint's network interface, otherwise why not. The record sets are read from
-    the zone in the same resource group, not resolved from a client."""
+def same_id(actual, expected):
+    # ARM identifiers are case-insensitive.
+    return isinstance(actual, str) and actual.lower() == expected.lower()
+
+
+def network_id(resource, group, kind):
+    prefix = f"{group}/providers/Microsoft.Network/{kind}/"
+    return (
+        isinstance(resource, str)
+        and resource.lower().startswith(prefix.lower())
+        and ARM_RESOURCE.fullmatch(resource) is not None
+    )
+
+
+def endpoint_addresses(nic):
+    """Group the NIC's assigned IPv4 addresses by the hostnames Azure gives them."""
+    configs = value(nic, "properties.ipConfigurations")
+    if not isinstance(configs, list) or not configs:
+        raise ValueError
+    addresses = {}
+    for config in configs:
+        address = value(config, "properties.privateIPAddress")
+        if not isinstance(address, str):
+            raise ValueError
+        address = ipaddress.ip_address(address)
+        if address.version != 4:
+            continue
+        names = value(config, "properties.privateLinkConnectionProperties.fqdns")
+        if not isinstance(names, list) or not names:
+            raise ValueError
+        for name in names:
+            if not isinstance(name, str) or not HOSTNAME.fullmatch(name.lower().removesuffix(".")):
+                raise ValueError
+            addresses.setdefault(name.lower().removesuffix("."), set()).add(address)
+    return addresses
+
+
+def dns_reason(check, doc, get, resource, service_api):
+    """Compare each A record with the same-run endpoint NIC's addresses for that name."""
+    primary = ARM_RESOURCE.fullmatch(resource) if isinstance(resource, str) else None
+    if not primary:
+        return "no valid deployed resource ID for the DNS check"
+    group = primary[1]
+
+    zone = value(check, "private_dns.zone")
+    records = value(check, "private_dns.records")
+    if not network_id(zone, group, "privateDnsZones"):
+        return "private DNS zone is outside the resource group or has an invalid ID"
+    zone_name = zone.rsplit("/", 1)[-1].lower()
+    if not zone_name.startswith("privatelink.") or not HOSTNAME.fullmatch(zone_name):
+        return "invalid private DNS zone name"
+    hostname_suffixes = {zone_name, zone_name.removeprefix("privatelink.")}
+    alias = value(check, "private_dns.hostname_alias_suffix")
+    if alias is not MISSING:
+        if not isinstance(alias, str) or not HOSTNAME.fullmatch(alias):
+            return "invalid private DNS hostname alias suffix"
+        hostname_suffixes.add(alias)
+    if not isinstance(records, list) or not records or not all(isinstance(record, str) for record in records):
+        return "no valid private DNS record names specified"
+    if any("{location}" in record for record in records):
+        location = value(get("", service_api), "location")
+        if not isinstance(location, str) or not re.fullmatch(r"[a-z0-9]+", location):
+            return "no valid resource location for regional private DNS records"
+        records = [record.replace("{location}", location) for record in records]
+    if not all(HOSTNAME.fullmatch(record) for record in records):
+        return "invalid private DNS record name"
+
     connections = value(doc, check.get("path", ""))
     if not isinstance(connections, list):
         return "no private endpoint connections to read"
     endpoints = [
-        c["properties"]["privateEndpoint"]["id"]
+        value(c, "properties.privateEndpoint.id")
         for c in connections
         if value(c, "properties.privateLinkServiceConnectionState.status") == "Approved"
-        and value(c, "properties.privateEndpoint.id") is not MISSING
     ]
     if not endpoints:
         return "no approved private endpoint connection"
-    addresses = set()
-    for endpoint in endpoints:
-        for nic in value(get(endpoint, NETWORK_API), "properties.networkInterfaces") or []:
-            for config in value(get(nic["id"], NETWORK_API), "properties.ipConfigurations") or []:
-                addresses.add(config.get("properties", {}).get("privateIPAddress"))
-    addresses.discard(None)
-    if not addresses:
-        return "the private endpoint has no network interface address"
-    zone = check["private_dns"]["zone"]
-    for record in check["private_dns"]["records"]:
+    endpoint_id = f"{group}/providers/Microsoft.Network/privateEndpoints/pep-{resource.rsplit('/', 1)[-1]}"
+    if len(endpoints) != 1 or not same_id(endpoints[0], endpoint_id):
+        return "expected one approved connection to the private endpoint of this test kit"
+    endpoint = get(endpoints[0], NETWORK_API)
+    if not same_id(value(endpoint, "id"), endpoint_id):
+        return "could not read the approved private endpoint"
+    links = []
+    for field in ("privateLinkServiceConnections", "manualPrivateLinkServiceConnections"):
+        entries = value(endpoint, f"properties.{field}")
+        if entries is not MISSING:
+            if not isinstance(entries, list):
+                return "the private endpoint connection data is invalid"
+            links.extend(entries)
+    if len(links) != 1 or not same_id(value(links[0], "properties.privateLinkServiceId"), resource):
+        return "the private endpoint does not target the deployed resource"
+    interfaces = value(endpoint, "properties.networkInterfaces")
+    if not isinstance(interfaces, list) or len(interfaces) != 1:
+        return "expected one private endpoint network interface"
+    nic_id = value(interfaces[0], "id")
+    if not network_id(nic_id, group, "networkInterfaces"):
+        return "private endpoint network interface is outside the deployed resource group or has an invalid ID"
+    nic = get(nic_id, NETWORK_API)
+    linked_endpoint = value(nic, "properties.privateEndpoint.id")
+    if not same_id(value(nic, "id"), nic_id) or (
+        linked_endpoint is not MISSING and not same_id(linked_endpoint, endpoint_id)
+    ):
+        return "could not read the approved private endpoint's network interface"
+    try:
+        addresses = endpoint_addresses(nic)
+    except ValueError:
+        return "private endpoint network interface address or hostname data is missing or invalid"
+
+    for record in records:
+        expected = set().union(*(addresses.get(f"{record}.{suffix}", set()) for suffix in hostname_suffixes))
+        if not expected:
+            return f"private endpoint has no address for DNS record {record}"
         recordset = get(f"{zone}/A/{record}", DNS_API)
-        found = {a.get("ipv4Address") for a in value(recordset, "properties.aRecords") or []}
-        if not found:
+        entries = value(recordset, "properties.aRecords")
+        if not isinstance(entries, list) or not entries:
             return f"private DNS record {record} has no address"
-        if not found <= addresses:
-            return f"private DNS record {record} points at an address that is not the private endpoint's"
+        raw_addresses = [value(entry, "ipv4Address") for entry in entries]
+        if not all(isinstance(address, str) for address in raw_addresses):
+            return f"private DNS record {record} has an invalid address"
+        try:
+            found = {ipaddress.IPv4Address(address) for address in raw_addresses}
+        except ValueError:
+            return f"private DNS record {record} has an invalid address"
+        if len(found) != len(entries):
+            return f"private DNS record {record} has an invalid or duplicate address"
+        if found != expected:
+            return f"private DNS record {record} does not match the private endpoint's addresses for that name"
     return None
 
 
-def results(spec, standard, get):
+def results(spec, standard, get, *, resource=None):
     """{requirement: outcome}. get(read, api_version) returns the ARM document."""
     found = {}
     cache = {}
+
+    def read(path, version):
+        key = (path, version)
+        if key not in cache:
+            cache[key] = get(*key)
+        return cache[key]
+
     for check in spec["checks"]:
         rid = check["requirement"]
         key = (check.get("read", ""), check.get("api_version", spec.get("api_version")))
-        if key not in cache:
-            cache[key] = get(*key)
-        if "private_dns" in check:
-            reason = dns_reason(check, cache[key], get)
+        doc = read(*key)
+        if doc is MISSING:
+            reason = "Azure did not return a readable document"
+        elif "private_dns" in check:
+            reason = dns_reason(check, doc, read, resource, spec.get("api_version"))
         else:
-            reason = explain(check, cache[key])
+            reason = explain(check, doc)
         if reason and not found.get(rid, "").startswith("failed"):
             found[rid] = f"failed: {reason}"
         found.setdefault(rid, "passed")
@@ -175,19 +288,34 @@ def main():
     parser.add_argument("service")
     parser.add_argument("--terraform-dir", required=True, type=Path)
     parser.add_argument("--evidence", type=Path)
+    parser.add_argument("--registry-only", action="store_true", help="Use the guarded registry kit without an endpoint.")
     args = parser.parse_args()
+    if args.registry_only and args.service != "container-registry":
+        parser.error("--registry-only applies only to container-registry")
 
     spec = yaml.safe_load((ROOT / f"infra/tests/azure/{args.service}/as-built.yaml").read_text())
+    if args.registry_only:
+        spec["checks"] = [check for check in spec["checks"] if check["requirement"] != "ACR-STD-002"]
+        spec["not_checked"]["ACR-STD-002"] = "the registry-only kit has no private endpoint"
     standard = yaml.safe_load((ROOT / spec["standard"]).read_text())
-    outputs = json.loads(run(["terraform", "output", "-json"], cwd=args.terraform_dir))
-    resource = outputs[spec["resource_output"]]["value"]
+    try:
+        outputs = json.loads(run(["terraform", "output", "-json"], cwd=args.terraform_dir))
+    except ValueError:
+        sys.exit("Terraform did not return readable outputs")
+    resource = value(outputs, f"{spec['resource_output']}.value")
+    if not isinstance(resource, str) or not ARM_RESOURCE.fullmatch(resource):
+        sys.exit("Terraform did not return a valid deployed resource ID")
 
     def get(read, api_version):
-        path = read if read.startswith("/subscriptions/") else f"{resource}{read}"
+        path = read if read.lower().startswith("/subscriptions/") else f"{resource}{read}"
         url = f"https://management.azure.com{path}?api-version={api_version}"
-        return json.loads(run(["az", "rest", "--method", "get", "--url", url]))
+        try:
+            return json.loads(run(["az", "rest", "--method", "get", "--url", url]))
+        except (SystemExit, ValueError):
+            # Raw tool diagnostics can include live resource identifiers and addresses.
+            return MISSING
 
-    found = results(fill(spec, resource), standard, get)
+    found = results(fill(spec, resource), standard, get, resource=resource)
     commit = run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT).strip()
     lines = [
         f"# As-built evidence: {args.service}",

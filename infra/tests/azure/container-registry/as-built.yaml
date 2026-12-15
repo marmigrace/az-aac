@@ -19,7 +19,7 @@ checks:
     path: value
     private_dns:
       zone: "{group}/providers/Microsoft.Network/privateDnsZones/privatelink.azurecr.io"
-      records: ["{name}"]
+      records: ["{name}", "{name}.{location}.data"]
   - requirement: ACR-STD-003
     path: properties.publicNetworkAccess
     equals: Disabled
@@ -33,7 +33,7 @@ checks:
     path: tags
     keys_not_empty: [cost_centre, owner, environment, data_classification]
 notes:
-  ACR-STD-002: the kit makes the private endpoint and DNS zone. Approved connection, and the registry's A record read back and compared with the endpoint address. The regional data endpoint record and resolution from a client are not checked
+  ACR-STD-002: approved connection and the registry and home-region data A records match their respective endpoint addresses. Client resolution is outside this check
 not_checked:
   ACR-STD-006: the module creates no diagnostic setting and the test deploys no workspace
   ACR-STD-007: the module creates no lock, so the test cannot prove one
