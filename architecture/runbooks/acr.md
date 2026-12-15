@@ -237,6 +237,30 @@ to verify the client path. Keep all raw results outside the repository.
 4. Restore the intended access. Lock the tag and manifest and check both protections. Confirm a permitted pull, an unauthorised denial and receipt of the matching diagnostic event. Measure time to a usable pull and compare recovered content age to the agreed objective.
 5. Compare restored releases and elapsed time with both recovery objectives. Stop handback on failure. Obtain workload owner confirmation. Keep sanitised evidence and remove only confirmed disposable test resources under separate authorisation. Confirm remaining cost and access.
 
+## Checks for other standard lines
+
+Run these before production use, then at periodic review. None has been run.
+Record each result. If one differs, tell the role in the Who column and stop the
+release it affects.
+
+| ID | Who | Check | Expected |
+| --- | --- | --- | --- |
+| ACR-STD-010 | Build owner | Release an image with a finding at or above the security owner's severity | The release is blocked |
+| ACR-STD-011 | Build owner | Read the release record | It holds the digest, scanner version and findings for the deployed digest |
+| ACR-STD-012 | Release owner | Read the release approval | It names the approver, decision and digest, and the deployed digest matches |
+| ACR-STD-013 | Build owner | Release with the scanner failing, then with the report missing | Both releases are blocked |
+| ACR-STD-014 | Build owner | Keep dated records of the two blocked tests (a finding above the threshold, the scanner unavailable) and one allowed release | All three results are on record |
+| ACR-STD-015 | Registry operator | Read the allow trusted services setting | Off, unless a trusted service in use needs it. This module sets `None` |
+| ACR-STD-016 | Registry operator | `az acr show --name <registry> --query roleAssignmentMode` | The mode is recorded |
+| ACR-STD-017 | Identity owner | Review who can list the repository catalog, including through `AcrPull` | Each identity has a recorded need |
+| ACR-STD-018 | Identity owner | Review who holds Container Registry Data Importer and Data Reader | Each identity has a recorded import task |
+| ACR-STD-019 | Identity owner | As the runtime identity, pull an approved repository, pull another repository, then push | The first succeeds. The other two are denied. Record the date |
+| ACR-STD-020 | Registry owner | Test every pulling and pushing client with registry-scoped tokens, then read the authentication-as-ARM policy | Disabled, or the client that needs it is recorded |
+| ACR-STD-021 | Registry operator | Before creation, check the region against the Azure list of regions with availability zones | The region is listed |
+| ACR-STD-022 | Security owner | Read the Defender for Containers plan and its registry access setting. Check that a known image is assessed | The plan and registry access are on. If the image is not assessed, record the risk |
+| ACR-STD-023 | Monitoring owner | Review the Service Health alert rule and the registry availability metric alert rule | Both exist and reach a watched action group |
+| ACR-STD-024 | Service owner | Confirm that the workload need not pull or push during a regional outage | Recorded. If it must, this pattern does not fit |
+
 ## Monitoring signals to define
 
 No diagnostics, thresholds or alert routes are configured. Owners must define:

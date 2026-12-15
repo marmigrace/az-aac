@@ -224,6 +224,11 @@ AZMON-STD-004 is Excepted only once a person records the acceptance, and none is
 | AZMON-STD-021 | Inherited | Test after a change: Change a diagnostic setting or alert routing, step 5. |
 | AZMON-STD-022 | Inherited | Drift review: [Review drift](../../runbooks/azure-monitor.md#review-drift). The interval is an input. |
 | AZMON-STD-023 | Inherited | Cost allocation: the finance owner records the rule in Platform setup, step 2, and Check monitoring, step 5, uses it. The rule is an input. |
+| AZMON-STD-024 | Inherited | The operations owner reviews suppression rules in [Checks for other standard lines](../../runbooks/azure-monitor.md#checks-for-other-standard-lines). This pattern creates no alert processing rule. |
+| AZMON-STD-025 | Inherited | The operations owner gives each log search alert rule a managed identity ([Checks for other standard lines](../../runbooks/azure-monitor.md#checks-for-other-standard-lines)). No code creates alert rules. |
+| AZMON-STD-026 | Not applicable | This pattern provisions no Application Insights resource. If you add one, the line applies and needs its own design. |
+| AZMON-STD-027 | Not applicable | This pattern provisions no Application Insights resource. If you add one, the line applies and needs its own design. |
+| AZMON-STD-028 | Inherited | It applies only to a Storage or Event Hubs destination. The module sends to a workspace only. The resource owner checks the region of any other destination ([Checks for other standard lines](../../runbooks/azure-monitor.md#checks-for-other-standard-lines)). |
 
 ## Guardrail lifecycle mapping
 
