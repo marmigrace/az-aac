@@ -1,0 +1,202 @@
+document: architecture/standards/virtual-network.md
+claims:
+- id: C1
+  claim: Address spaces should not overlap the organisation's other in-use ranges. Overlap with a planned network is our choice.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/concepts-and-best-practices
+  quote: Make sure your virtual network address spaces (CIDR blocks) don't overlap with your organization's other in-use network ranges.
+- id: C2
+  claim: Network security groups should be assigned to subnets.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/concepts-and-best-practices
+  quote: Secure your virtual networks by assigning Network Security Groups (NSGs) to the subnets beneath them.
+- id: C3
+  claim: A network security group is not supported on a gateway subnet.
+  url: https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings
+  quote: network security groups (NSGs) on the gateway subnet are not supported
+- id: C4
+  claim: Subnet-level network security groups are disabled on AzureFirewallSubnet. The page does not mention AzureFirewallManagementSubnet.
+  url: https://learn.microsoft.com/en-us/azure/firewall/firewall-faq
+  quote: Subnet-level NSGs aren't required on the AzureFirewallSubnet and are disabled to prevent service interruptions.
+- id: C5
+  claim: Azure Route Server does not support a network security group on RouteServerSubnet.
+  url: https://learn.microsoft.com/en-us/azure/route-server/route-server-faq
+  quote: Azure Route Server doesn't support network security group association to the RouteServerSubnet subnet.
+- id: C6
+  claim: The network security group must be in the same subscription and location as the virtual network.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-subnet
+  quote: The NSG must exist in the same subscription and location as the virtual network.
+- id: C7
+  claim: The subnet page labels Private Subnet as Preview, which conflicts with the default outbound page, so general availability is open.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-subnet
+  quote: This feature is in Preview.
+- id: C8
+  claim: New virtual networks made with the API released after 31 March 2026 set defaultOutboundAccess to false by default.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access
+  quote: For the API version released after March 31, 2026, subnets in new virtual networks have defaultOutboundAccess set to false by default.
+- id: C9
+  claim: Existing virtual networks are not changed.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access
+  quote: Existing virtual networks aren't changed.
+- id: C10
+  claim: Removing the default outbound IP address needs a private subnet and stopped and deallocated virtual machines.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access
+  quote: To completely remove the default outbound IPs, the subnet must be made private, and the virtual machines must be stopped and deallocated.
+- id: C11
+  claim: A NIC-level parameter tracks whether a default outbound IP address is allocated. The page does not state its passing value.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access
+  quote: There's a NIC-level parameter (defaultOutboundConnectivityEnabled) which tracks if default outbound IP is allocated to a VM/Virtual Machine Scale Set instance.
+- id: C12
+  claim: Private subnets do not apply to delegated or managed subnets for PaaS services.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access
+  quote: Private subnets aren't applicable to delegated or managed subnets used for hosting PaaS services.
+- id: C13
+  claim: Routes with next hop type Internet break in a private subnet.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access
+  quote: any configured routes with next hop type Internet break in a Private subnet.
+- id: C14
+  claim: The page recommends an explicit outbound configuration.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access
+  quote: For scenarios requiring deterministic outbound behavior, we recommend using an explicit configuration.
+- id: C15
+  claim: The default outbound IP address is not customer-owned and can change.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access
+  quote: The default outbound IP isn't customer-owned and can change
+- id: C16
+  claim: The secure virtual network guide advises virtual network flow logs, as the successor to NSG flow logs.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/secure-virtual-network
+  quote: Configure virtual network flow logs, the successor to NSG flow logs, to capture information about IP traffic flowing through your virtual networks.
+- id: C17
+  claim: The secure virtual network guide says no new NSG flow logs can be created after 30 June 2025.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/secure-virtual-network
+  quote: After June 30, 2025, you can't create new NSG flow logs.
+- id: C18
+  claim: The secure virtual network guide advises limiting users to the network settings their job needs.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/secure-virtual-network
+  quote: Ensure users can modify only the network settings required by their job function.
+- id: C19
+  claim: The secure virtual network guide advises private endpoints and disabling public access where the service supports it.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/secure-virtual-network
+  quote: Where the target service supports it, also disable public network access or configure the service firewall to prevent public access.
+- id: C20
+  claim: The secure virtual network guide advises encrypted protocols such as TLS 1.2 or higher for network traffic.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/secure-virtual-network
+  quote: Require all network traffic to use encryption protocols such as TLS 1.2 or higher
+- id: C21
+  claim: Virtual network flow logs need a Standard storage account.
+  url: https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview
+  quote: The storage account must be standard. Premium storage accounts aren't supported.
+- id: C22
+  claim: The flow log storage account must be in the same region as the virtual network.
+  url: https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview
+  quote: The storage account must be in the same region as the virtual network.
+- id: C23
+  claim: The storage account may be in another subscription of the same Microsoft Entra tenant.
+  url: https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview
+  quote: in a subscription associated with the same Microsoft Entra tenant of the virtual network's subscription
+- id: C24
+  claim: Changing or rotating the customer-managed key stops virtual network flow logs until they are disabled and enabled again.
+  url: https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview
+  quote: If you change or rotate the customer-managed encryption keys to your storage account, virtual network flow logs stop working.
+- id: C25
+  claim: Traffic analytics has no free tier.
+  url: https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview
+  quote: Traffic analytics isn't offered with a free tier of pricing.
+- id: C26
+  claim: Disable NSG flow logs before enabling virtual network flow logs on the same workloads.
+  url: https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview
+  quote: We recommend disabling network security group flow logs before enabling virtual network flow logs on the same underlying workloads to avoid duplicate traffic recording and additional costs.
+- id: C27
+  claim: A retention of 0 keeps flow log data until it is deleted.
+  url: https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-manage
+  quote: to retain flow log data indefinitely (until you manually delete it)
+- id: C28
+  claim: The retention option needs a Standard general-purpose v2 storage account.
+  url: https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-manage
+  quote: This option is only available with Standard general-purpose v2 storage accounts.
+- id: C29
+  claim: NSG flow logs retire on 30 September 2027 and should be migrated to virtual network flow logs.
+  url: https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-overview
+  quote: Network security group (NSG) flow logs retire on September 30, 2027.
+- id: C30
+  claim: Removing a security rule leaves existing connections open.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview
+  quote: When you remove a security rule that allowed a connection, existing connections remain uninterrupted.
+- id: C31
+  claim: A route of 0.0.0.0/0 to a virtual appliance lets the appliance inspect traffic.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview
+  quote: This configuration allows the appliance to inspect the traffic and determine whether to forward or drop the traffic.
+- id: C32
+  claim: A route table with 0.0.0.0/0 must not be on the gateway subnet of a VPN gateway.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview
+  quote: don't associate a route table to the gateway subnet that includes a route with a destination of 0.0.0.0/0
+- id: C33
+  claim: The service guide advises routing external traffic through a firewall with user-defined routes.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-network
+  quote: Route all external traffic through a network virtual appliance, such as a firewall, by using user-defined routes for monitoring and management.
+- id: C34
+  claim: The service guide advises DDoS Protection for the virtual network.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-network
+  quote: Enable Azure DDoS Protection for the virtual network.
+- id: C35
+  claim: The service guide advises Virtual Network encryption for traffic between virtual machines.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-network
+  quote: By enforcing encrypted traffic, you can protect data in transit between Azure Virtual Machines and Azure Virtual Machine Scale Sets within the same virtual network.
+- id: C36
+  claim: AllowUnencrypted is the only supported encryption enforcement at general availability, and DropUnencrypted is not yet supported.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-encryption-overview
+  quote: AllowUnencrypted is the only supported enforcement at general availability.
+- id: C37
+  claim: DropUnencrypted enforcement is not yet supported.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-encryption-overview
+  quote: DropUnencrypted enforcement will be supported in the future.
+- id: C38
+  claim: Existing virtual machines must be stopped and started after enabling encryption.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-encryption-overview
+  quote: The start/stop of existing virtual machines is required after enabling encryption in a virtual network.
+- id: C39
+  claim: Encryption applies only between virtual machines in the network.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-encryption-overview
+  quote: Encryption is only applied to traffic between virtual machines in a virtual network.
+- id: C40
+  claim: Virtual network encryption is generally available in public regions and in preview in Azure Government.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-encryption-overview
+  quote: generally available in all Azure public regions and is currently in public preview in Azure Government
+- id: C41
+  claim: Accelerated Networking must be enabled on the network interface for virtual network encryption.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-encryption-overview
+  quote: Accelerated Networking must be enabled on the network interface of the virtual machine.
+- id: C42
+  claim: A virtual network and its subnets are zone redundant automatically.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-virtual-network
+  quote: A virtual network and its subnets span all availability zones within the region where you deploy them, so they're automatically zone redundant.
+- id: C43
+  claim: Zone redundancy is configured automatically in a region that supports availability zones.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-virtual-network
+  quote: Zone redundancy is configured automatically when a virtual network is deployed in a region that supports availability zones.
+- id: C44
+  claim: Virtual Network is a single-region service.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-virtual-network
+  quote: Virtual Network is a single-region service.
+- id: C45
+  claim: Virtual Network has no defined service-level agreement.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-virtual-network
+  quote: there isn't a defined service-level agreement for Virtual Network.
+- id: C46
+  claim: Virtual networks store no data that needs backup.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-virtual-network
+  quote: Virtual networks don't store any data that requires backup.
+- id: C47
+  claim: Two virtual networks with the same address space cannot be connected to an on-premises network.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-virtual-network
+  quote: you can't peer, or connect, two virtual networks with the same address space to your on-premises network because it causes routing problems
+- id: C48
+  claim: The security baseline follows an earlier benchmark version and points to the secure virtual network guide.
+  url: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/virtual-network-security-baseline
+  quote: This security baseline is based on a previous version of Microsoft Cloud Security Benchmark (v1.0).
+- id: C49
+  claim: Tags are key-value metadata on Azure resources. The four keys and the must are repository rules (GR-003).
+  url: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  quote: "Azure resource tags add metadata to your Azure resources through key-value pairs (tag name: tag value)."
+- id: C50
+  claim: The service guide allows DDoS IP Protection on individual public IP addresses instead.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-network
+  quote: Alternatively, you can protect individual public IP addresses through Azure DDoS IP Protection.

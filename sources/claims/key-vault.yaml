@@ -1,0 +1,366 @@
+document: architecture/standards/key-vault.md
+claims:
+- id: C1
+  claim: 'Use one vault for each application, region and environment.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
+  quote: 'Use one Key Vault per application, region, and environment'
+- id: C2
+  claim: 'Use one vault for each tenant in multitenant solutions.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
+  quote: 'Use one Key Vault per tenant in multitenant solutions'
+- id: C3
+  claim: 'Disable public network access and use private endpoints only.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
+  quote: 'Disable public network access and use Private Endpoints only'
+- id: C4
+  claim: 'Disabling public access does not suppress the trusted services bypass.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/network-security
+  quote: 'Disabling public access doesn''t suppress the trusted services bypass'
+- id: C5
+  claim: 'With Secure by perimeter, the bypass is overridden and trusted services are blocked unless a perimeter rule admits them.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/network-security
+  quote: 'the bypass is overridden and even trusted services are blocked unless an explicit perimeter access rule admits them'
+- id: C6
+  claim: 'A network security perimeter in Enforced mode denies traffic that is not explicitly allowed. The page also describes a Transition mode.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/network-security
+  quote: 'In Enforced mode, network security perimeter logs and denies all traffic that isn''t explicitly allowed by access rules.'
+- id: C7
+  claim: 'Firewall rules apply only to data plane operations.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/network-security
+  quote: 'Azure Key Vault firewall rules only apply to data plane'
+- id: C8
+  claim: 'A vault allows at most 200 virtual network rules and 1000 IPv4 rules.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/network-security
+  quote: 'A maximum of 200 virtual network rules and 1000 IPv4 rules are allowed.'
+- id: C9
+  claim: 'The vault''s public DNS records still resolve when public access is disabled.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/network-security
+  quote: 'Disabling public access blocks data-plane connections; it doesn''t remove the vault''s public DNS records, which remain resolvable by design.'
+- id: C10
+  claim: 'Legacy access policies have known vulnerabilities and lack Privileged Identity Management support.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
+  quote: 'Legacy access policies have known security vulnerabilities and lack support for Privileged Identity Management (PIM).'
+- id: C11
+  claim: 'With API version 2026-02-01 or later, new vaults default to Azure RBAC.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/access-control-default
+  quote: 'When you create a new vault with API version 2026-02-01 or later, the default access control model is Azure RBAC'
+- id: C12
+  claim: 'The RBAC default applies only to create operations.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/access-control-default
+  quote: 'This default applies only to create operations.'
+- id: C13
+  claim: 'Existing vaults keep their access control model unless the property is changed.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/access-control-default
+  quote: 'Existing vaults keep their current access control model unless you explicitly change'
+- id: C14
+  claim: 'Switching to the Azure RBAC model invalidates access policies and can cause outages.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide
+  quote: 'Setting the Azure RBAC permission model invalidates all access policies permissions. It can cause outages when equivalent Azure roles aren''t assigned.'
+- id: C15
+  claim: 'Roles on individual keys, secrets and certificates are not recommended.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide
+  quote: 'Assigning roles on individual keys, secrets and certificates is not recommended.'
+- id: C16
+  claim: 'Roles are recommended at the key vault scope.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide
+  quote: 'Our recommendation is to use a vault per application per environment (Development, Pre-Production, and Production) with roles assigned at the key vault scope.'
+- id: C17
+  claim: 'Users should hold only the minimum permissions their role needs.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
+  quote: 'ensure users are granted only the minimum permissions required for their role.'
+- id: C18
+  claim: 'Microsoft advises just-in-time roles through Privileged Identity Management for administrators and operators.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
+  quote: 'Use Azure Privileged Identity Management (PIM) to assign eligible JIT Azure RBAC roles for administrators and operators of Key Vault.'
+- id: C19
+  claim: 'Soft-delete retention can be 7 to 90 days, and 90 is the default.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview
+  quote: 'You can set it anywhere from 7 to 90 days, with 90 days being the default.'
+- id: C20
+  claim: 'The retention period can be set only when the vault is created.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview
+  quote: 'can only be configured during key vault creation and can''t be changed afterwards.'
+- id: C21
+  claim: 'Purge protection is not enabled by default.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview
+  quote: 'Purge protection is an optional Key Vault behavior and is not enabled by default.'
+- id: C22
+  claim: 'Purge protection cannot be disabled once it is on.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/key-vault-recovery
+  quote: 'When purge protection is enabled, it cannot be disabled or overridden by anyone including Microsoft.'
+- id: C23
+  claim: 'Turn on purge protection to guard against accidental or malicious deletion.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
+  quote: 'Enable purge protection to protect against accidental or malicious deletion of Key Vault objects even after soft delete is enabled.'
+- id: C24
+  claim: 'Recovering a soft-deleted vault does not restore role assignments or Event Grid subscriptions, which must be recreated.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview
+  quote: 'Recovering a soft-deleted Key Vault does not restore these services. They must be recreated.'
+- id: C25
+  claim: 'The services that are deleted with the vault include role assignments and Event Grid subscriptions.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview
+  quote: 'Azure RBAC roles assignments and Event Grid subscriptions.'
+- id: C26
+  claim: 'A vault name cannot be reused while the vault is soft-deleted.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview
+  quote: 'You can''t reuse the name of a key vault that was soft-deleted, until the retention period expires.'
+- id: C27
+  claim: 'Operations on soft-deleted vaults need permissions at subscription level, and Key Vault Contributor recovers a vault.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/key-vault-recovery
+  quote: 'The user needs the following permissions (at subscription level) to perform operations on soft-deleted vaults'
+- id: C28
+  claim: 'All control plane API versions before 2026-02-01 retire on 27 February 2027.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/migrate-api-version
+  quote: 'All Key Vault control plane API versions before 2026-02-01 retire on February 27, 2027.'
+- id: C29
+  claim: 'The retirement does not affect data plane APIs.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/migrate-api-version
+  quote: 'This retirement doesn''t affect data plane APIs (the APIs used to work with keys, secrets, and certificates).'
+- id: C30
+  claim: 'Updating the control plane API version does not require moving from access policies to Azure RBAC.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/migrate-api-version
+  quote: 'Updating a control plane API version doesn''t require you to migrate an existing key vault from access policies to Azure RBAC.'
+- id: C31
+  claim: 'Audit logs show which vaults and operations used a retiring API version.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/migrate-api-version
+  quote: 'Use Key Vault audit logs to find which key vaults and operations used a retiring API version.'
+- id: C32
+  claim: 'The reference page lists the AZKVAuditLogs table for vaults.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/monitor-key-vault-reference
+  quote: 'AZKVAuditLogs'
+- id: C33
+  claim: 'The page says Key Vault stores resource log information in the Azure Diagnostics table and does not state resource-specific mode for AuditEvent.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/monitor-key-vault-reference
+  quote: 'Key Vault uses the Azure Diagnostics, Azure Activity table, and Azure Metrics tables to store resource log information.'
+- id: C34
+  claim: 'Alerts should notify on critical events such as access failures or secret deletions.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
+  quote: 'Set up alerts to be notified when critical events are logged, such as access failures or secret deletions.'
+- id: C35
+  claim: 'Defender for Key Vault is generally available.'
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-key-vault-introduction
+  quote: 'General availability (GA)'
+- id: C36
+  claim: 'Enable Defender for Key Vault to monitor for and alert on suspicious activity.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
+  quote: 'Enable Microsoft Defender for Key Vault to monitor for and alert on suspicious activity.'
+- id: C37
+  claim: 'Defender for Key Vault is billed as shown on its pricing page.'
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-key-vault-introduction
+  quote: 'Microsoft Defender for Key Vault is billed as shown on the pricing page.'
+- id: C38
+  claim: 'The page''s response steps still tell the reader to open the access policy settings.'
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-key-vault-introduction
+  quote: 'Open the key vault''s access policy settings.'
+- id: C39
+  claim: 'The Defender plan for Key Vault is turned on for a subscription in Defender for Cloud.'
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/tutorial-enable-key-vault-plan
+  quote: 'On the Defender plans page, toggle the Key Vault plan to On.'
+- id: C40
+  claim: 'Example alert for availability.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/alert
+  quote: 'Key Vault availability drops below 100 percent (static threshold)'
+- id: C41
+  claim: 'Example alert for latency, and the default for the latency threshold.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/alert
+  quote: 'Key Vault latency is greater than 1000 ms (static threshold)'
+- id: C42
+  claim: 'Example alert for saturation.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/alert
+  quote: 'Overall vault saturation is greater than 75 percent (static threshold)'
+- id: C43
+  claim: 'Example alert for error codes.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/alert
+  quote: 'Total error codes are higher than average (dynamic threshold)'
+- id: C44
+  claim: 'New alerts can take up to 10 minutes to send notifications.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/alert
+  quote: 'It can take up to 10 minutes for newly configured alerts to start sending notifications.'
+- id: C45
+  claim: 'The availability alert wrongly counts long-running operations.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/alert
+  quote: 'This alert currently incorrectly includes long-running operations and reports them as the service being unavailable.'
+- id: C46
+  claim: 'Zone redundancy is on by default in regions that support availability zones.'
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-key-vault
+  quote: 'Key Vault enables zone redundancy by default in'
+- id: C47
+  claim: 'Some regions have no Microsoft-managed cross-region replication or failover.'
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-key-vault
+  quote: 'The following regions don''t support Microsoft-managed replication or failover across regions:'
+- id: C48
+  claim: 'After failover the vault is read-only with limited actions.'
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-key-vault
+  quote: 'After failover, the key vault becomes read-only and only supports limited actions.'
+- id: C49
+  claim: 'Microsoft triggers regional failover, late and on a best-effort basis.'
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-key-vault
+  quote: 'Microsoft triggers Microsoft-managed failover. It''s likely to occur after a significant delay and is done on a best-effort basis.'
+- id: C50
+  claim: 'Most solutions should not rely only on backups.'
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-key-vault
+  quote: 'For most solutions, you shouldn''t rely exclusively on backups.'
+- id: C51
+  claim: 'The backup page limits secret backup to a critical business justification.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/backup
+  quote: 'Back up secrets only if you have a critical business justification.'
+- id: C52
+  claim: 'There is no whole-vault backup.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/backup
+  quote: 'Key Vault doesn''t currently provide a way to back up an entire key vault in a single operation'
+- id: C53
+  claim: 'A backup restores only into a vault in the same subscription and geography.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/backup
+  quote: 'you must restore the blob into a key vault within the same Azure subscription and'
+- id: C54
+  claim: 'An item with more than 500 past versions cannot be backed up.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/backup
+  quote: 'Key Vault does not support the ability to backup more than 500 past versions of a key, secret, or certificate object'
+- id: C55
+  claim: 'A backup blob cannot be revoked.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/backup
+  quote: 'There is no mechanism in Azure Key Vault to revoke or invalidate a previously created backup blob'
+- id: C56
+  claim: 'Backup and restore permissions should go only to identities that need them.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/backup
+  quote: 'restrict backup and restore permissions to only the identities that genuinely require them'
+- id: C57
+  claim: 'The secure Key Vault page says to use the native backup feature.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
+  quote: 'Configure and use the Azure Key Vault native backup feature to back up secrets, keys, and certificates, ensuring recoverability.'
+- id: C58
+  claim: 'The secure Key Vault page says to back up objects that cannot be recreated.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
+  quote: 'Back up Key Vault objects (like encryption keys) that can''t be recreated from other sources.'
+- id: C59
+  claim: 'Keys should be rotated at least every two years.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/keys/secure-keys
+  quote: 'Rotate encryption keys at least every two years, or more frequently based on compliance requirements'
+- id: C60
+  claim: 'Managed HSM keys are for the highest security and compliance requirements.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/keys/secure-keys
+  quote: 'Required for the highest security and compliance requirements.'
+- id: C61
+  claim: 'Secret rotation intervals of 60 to 90 days are an example, not a requirement.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/secrets/secure-secrets
+  quote: 'Shorter rotation intervals (for example, 60-90 days) reduce exposure risk from compromised secrets.'
+- id: C62
+  claim: 'Ownership and rotation data can be kept in secret tags.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/secrets/secure-secrets
+  quote: 'Store management information like rotation schedules, expiration dates, and ownership in secret tags rather than in the secret value itself.'
+- id: C63
+  claim: 'Key rotation policies have a minimum interval of seven days.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/autorotation
+  quote: 'Configurable rotation intervals (minimum of seven days)'
+- id: C64
+  claim: 'On HTTP 429, clients should back off exponentially.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/overview-throttling
+  quote: 'On HTTP error code 429, begin throttling your client using an exponential backoff approach'
+- id: C65
+  claim: 'The example waits up to 16 seconds before the last retry.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/overview-throttling
+  quote: 'If still throttled wait 16 seconds, retry request'
+- id: C66
+  claim: 'Secrets should be cached in memory and reused.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/overview-throttling
+  quote: 'Cache the secrets you retrieve from Azure Key Vault in memory, and reuse from memory whenever possible.'
+- id: C67
+  claim: 'Public key operations can run locally on cached public key material.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/overview-throttling
+  quote: 'perform these operations locally without accessing Key Vault by caching the public key material'
+- id: C68
+  claim: 'Throttling limits are per vault per region, and the subscription-wide limit is five times the vault limit.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/service-limits
+  quote: 'A subscription-wide limit for all transaction types is five times per key vault limit.'
+- id: C69
+  claim: 'There is no added cost for creating extra vaults.'
+  url: https://learn.microsoft.com/en-us/azure/well-architected/security/application-secrets
+  quote: 'There''s no added costs for creating extra key vaults.'
+- id: C70
+  claim: 'Entra ID and managed identities help minimise the need for secrets.'
+  url: https://learn.microsoft.com/en-us/azure/well-architected/security/application-secrets
+  quote: 'Microsoft Entra ID and managed identities help minimize the need for secrets.'
+- id: C71
+  claim: 'Premium tier offers HSM-protected keys. The page gives no price difference.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/overview
+  quote: 'Offers HSM-protected keys, generated and protected by FIPS 140-3 Level 3 validated Marvell LiquidSecurity HSMs'
+- id: C72
+  claim: 'Clients should be pinned to TLS 1.2 or 1.3.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
+  quote: 'pin your clients to TLS 1.2 or 1.3 to ensure every connection uses the corresponding level of protection.'
+- id: C73
+  claim: 'Use managed identities for all app and service connections.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
+  quote: 'Use Azure managed identities for all app and service connections to Azure Key Vault to eliminate hard-coded credentials.'
+- id: C74
+  claim: 'Certificates should be stored as certificate objects, not as secrets.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/certificates/secure-certificates
+  quote: 'Always use the Key Vault certificate object type rather than storing certificates as secrets.'
+- id: C75
+  claim: 'Do not store customer content in a vault.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
+  quote: 'Don''t store customer content in Key Vault'
+- id: C76
+  claim: 'Do not use a vault as a data store for customer or service configuration.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
+  quote: 'Don''t use Key Vault as a data store for customer or service configuration'
+- id: C77
+  claim: 'Use Azure Policy to audit and enforce secure vault configuration.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
+  quote: 'Configure Azure Policy to audit and enforce secure configurations for Azure Key Vault'
+- id: C78
+  claim: 'A built-in Azure Policy definition for public network access exists.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/azure-policy
+  quote: 'Azure Key Vault should disable public network access'
+- id: C79
+  claim: 'A built-in Azure Policy definition for purge protection exists.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/azure-policy
+  quote: 'Key Vaults should have purge protection enabled'
+- id: C80
+  claim: 'The private endpoint needs the private DNS zone privatelink.vaultcore.azure.net.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/private-link-service
+  quote: 'You must have a Private DNS Zone resource with the exact name: privatelink.vaultcore.azure.net.'
+- id: C81
+  claim: 'Without the zone link, DNS from the network returns the public address.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/private-link-service
+  quote: 'If the Private Zone DNS isn''t linked to the virtual network, the DNS query originating from the virtual network will return the public IP address of the key vault.'
+- id: C82
+  claim: 'A private endpoint connection must be approved.'
+  url: https://learn.microsoft.com/en-us/azure/key-vault/general/private-link-service
+  quote: 'When you create a private endpoint, the connection must be approved.'
+- id: C83
+  claim: 'The ARM reference says purge protection is irreversible.'
+  url: https://learn.microsoft.com/en-us/azure/templates/microsoft.keyvault/vaults
+  quote: 'Enabling this functionality is irreversible - that is, the property does not accept false as its value.'
+- id: C84
+  claim: 'The ARM reference says the bypass is AzureServices when not specified.'
+  url: https://learn.microsoft.com/en-us/azure/templates/microsoft.keyvault/vaults
+  quote: 'This can be ''AzureServices'' or ''None''. If not specified the default is ''AzureServices''.'
+- id: C85
+  claim: 'The ARM reference describes the omitted enableRbacAuthorization value as false, unlike the access control default page for API 2026-02-01 or later.'
+  url: https://learn.microsoft.com/en-us/azure/templates/microsoft.keyvault/vaults
+  quote: 'If null or not specified, the vault is created with the default value of false.'
+- id: C86
+  claim: 'CanNotDelete lets users read and modify a resource but not delete it.'
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  quote: 'CanNotDelete means authorized users can read and modify a resource, but they can''t delete it.'
+- id: C87
+  claim: 'Locks apply only to control plane operations.'
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  quote: 'Locks only apply to control plane Azure operations and not to data plane operations.'
+- id: C88
+  claim: 'Creating or deleting a lock needs access to Microsoft.Authorization/locks actions.'
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  quote: 'To create or delete management locks, you need access to'
+- id: C89
+  claim: 'The tagging page leaves the mandatory tag set to the organisation, so the four tag keys are our choice.'
+  url: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  quote: 'Determine your mandatory tag requirements and establish guidelines for optional tags to balance governance with team autonomy.'
+- id: C90
+  claim: 'Tags support cost tracking for chargeback or showback.'
+  url: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  quote: 'Tags support detailed cost tracking for chargeback or showback reporting across departments and business units.'
+- id: C91
+  claim: 'Classification tags identify the sensitivity level and handling rules of a resource.'
+  url: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  quote: 'Classification tags identify the sensitivity level, compliance requirements, and usage policies that apply to each resource.'

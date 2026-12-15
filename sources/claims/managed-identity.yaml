@@ -1,0 +1,278 @@
+document: architecture/standards/managed-identity.md
+claims:
+- id: C1
+  claim: Least privilege applies to a managed identity (MI-STD-002).
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations
+  quote: always grant the least permissions needed to perform the desired actions.
+- id: C2
+  claim: Role assignments are scoped at four levels and a broader role at a broader scope is discouraged
+    (MI-STD-002).
+  url: https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments-steps
+  quote: Avoid assigning broader roles at broader scopes even if it initially seems more convenient.
+- id: C3
+  claim: Role assignment scope levels (MI-STD-002).
+  url: https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments-steps
+  quote: In Azure, you can specify a scope at four levels
+- id: C4
+  claim: Azure supports 5000 role assignments per subscription (MI-STD-002).
+  url: https://learn.microsoft.com/en-us/azure/role-based-access-control/troubleshoot-limits
+  quote: Azure supports up to 5000 role assignments per subscription.
+- id: C5
+  claim: Azure supports 500 role assignments per management group (MI-STD-002).
+  url: https://learn.microsoft.com/en-us/azure/role-based-access-control/troubleshoot-limits
+  quote: Azure supports up to 500 role assignments per management group.
+- id: C6
+  claim: Managed Identity Operator is the built-in role that reads and assigns a user-assigned identity
+    (MI-STD-003).
+  url: https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/identity
+  quote: Read and Assign User Assigned Identity
+- id: C7
+  claim: Managed Identity Contributor creates, reads, updates and deletes (MI-STD-003).
+  url: https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/identity
+  quote: Create, Read, Update, and Delete User Assigned Identity
+- id: C8
+  claim: The Operator role lists an assign action with a wildcard segment (MI-STD-003). The standard writes
+    the string without the wildcard, which is open.
+  url: https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/identity
+  quote: Microsoft.ManagedIdentity/userAssignedIdentities/*/assign/action
+- id: C9
+  claim: Credentials are not accessible to the user (MI-STD-004).
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview
+  quote: You don't need to manage credentials. Credentials aren't even accessible to you.
+- id: C10
+  claim: A user-assigned identity can be shared by several resources (MI-STD-001).
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview
+  quote: Can be shared. The same user-assigned managed identity can be associated with more than one Azure
+    resource.
+- id: C11
+  claim: User-assigned identities suit a broader range of scenarios (MI-STD-001).
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations
+  quote: User-assigned managed identities are more efficient in a broader range of scenarios than system-assigned
+    managed identities.
+- id: C12
+  claim: Use a system-assigned identity to log which resource acted (MI-STD-001 gap).
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations
+  quote: If you need to log which specific resource carried out an action, rather than which identity,
+    use a system-assigned identity.
+- id: C13
+  claim: A federated credential cannot be added to a system-assigned identity (MI-STD-005).
+  url: https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-create-trust-user-assigned-managed-identity
+  quote: Configuring a federated identity credential on a system-assigned managed identity isn't supported.
+- id: C14
+  claim: Up to 20 federated credentials for each identity (MI-STD-005).
+  url: https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-considerations
+  quote: A maximum of 20 federated identity credentials can be added to an application or user-assigned
+    managed identity.
+- id: C15
+  claim: The audience is recommended, not fixed (MI-STD-005).
+  url: https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-create-trust-user-assigned-managed-identity
+  quote: The recommended value is "api://AzureADTokenExchange".
+- id: C16
+  claim: A credential has exactly one audience (MI-STD-005).
+  url: https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-considerations
+  quote: Federated identity credentials must have exactly one audience.
+- id: C17
+  claim: Name length (MI-STD-005).
+  url: https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-considerations
+  quote: This field has a character limit of 3-120 characters and must be URL friendly.
+- id: C18
+  claim: Name is immutable (MI-STD-005).
+  url: https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-considerations
+  quote: It's immutable once created.
+- id: C19
+  claim: Issuer limit and whitespace (MI-STD-005).
+  url: https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-create-trust-user-assigned-managed-identity
+  quote: If the issuer claim has leading or trailing whitespace in the value, the token exchange is blocked.
+    This field has a character limit of 600 characters.
+- id: C20
+  claim: Subject limit (MI-STD-005).
+  url: https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-create-trust-user-assigned-managed-identity
+  quote: subject has no fixed format, as each IdP uses their own - sometimes a GUID, sometimes a colon
+    delimited identifier, sometimes arbitrary strings. This field has a character limit of 600 characters.
+- id: C21
+  claim: Only RS256 issuers are supported (MI-STD-005).
+  url: https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-considerations
+  quote: Only issuers that provide tokens signed using the RS256 algorithm are supported for token exchange
+    using workload identity federation.
+- id: C22
+  claim: Creation is not supported in Malaysia South (MI-STD-005). The list is as read on 2026-12-12.
+  url: https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-considerations
+  quote: 'Creation of federated identity credentials is currently not supported on user-assigned managed
+    identities created in the following regions:'
+- id: C23
+  claim: Issuer must match the issuer claim (MI-STD-006).
+  url: https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-create-trust-user-assigned-managed-identity
+  quote: issuer is the URL of the external identity provider and must match the issuer claim of the external
+    token being exchanged.
+- id: C24
+  claim: Subject must match the sub claim (MI-STD-006).
+  url: https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-create-trust-user-assigned-managed-identity
+  quote: must match the sub (subject) claim of the external token being exchanged.
+- id: C25
+  claim: Subject must exactly match the workflow configuration, with GitHub as the example (MI-STD-006).
+    The page states no case rule.
+  url: https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-considerations
+  quote: The subject setting values must exactly match the configuration on the GitHub workflow configuration.
+- id: C26
+  claim: The exchange fails without an error (MI-STD-006).
+  url: https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-create-trust-user-assigned-managed-identity
+  quote: You won't get an error, the exchange fails without error.
+- id: C27
+  claim: No wildcards (MI-STD-006).
+  url: https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-considerations
+  quote: Wildcard characters aren't supported in any federated identity credential property value.
+- id: C28
+  claim: Concurrent creates fail with 409 (MI-STD-018).
+  url: https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-considerations
+  quote: Creating multiple federated identity credentials under the same user-assigned managed identity
+    concurrently triggers concurrency detection logic, which causes requests to fail with 409-conflict
+    HTTP status code.
+- id: C29
+  claim: A new credential needs a short wait (MI-STD-005).
+  url: https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-considerations
+  quote: wait a short time after adding the federated identity credential before requesting a token
+- id: C30
+  claim: A regional outage affects the control plane only (MI-STD-008).
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identities-faq
+  quote: this issue only impacts control plane activities on the managed identity itself.
+- id: C31
+  claim: Role assignments are not deleted with the identity (MI-STD-016).
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations
+  quote: Role assignments aren't automatically deleted when either system-assigned or user-assigned managed
+    identities are deleted.
+- id: C32
+  claim: A user-assigned identity must be deleted by hand (MI-STD-015).
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations
+  quote: You need to manually delete a user-assigned identity when it's no longer required, even if no
+    resources are associated with it.
+- id: C33
+  claim: A deleted principal shows as Identity not found (MI-STD-016).
+  url: https://learn.microsoft.com/en-us/azure/role-based-access-control/troubleshooting
+  quote: the security principal will be listed as Identity not found and an Unknown type.
+- id: C34
+  claim: A recreated identity has a new principal ID (MI-STD-009).
+  url: https://learn.microsoft.com/en-us/azure/role-based-access-control/troubleshooting
+  quote: the new managed identity has a different principal ID.
+- id: C35
+  claim: Role assignment changes take up to 10 minutes (MI-STD-020).
+  url: https://learn.microsoft.com/en-us/azure/role-based-access-control/troubleshooting
+  quote: it can take up to 10 minutes for changes to take effect.
+- id: C36
+  claim: Deleting the identity does not detach it from its host (MI-STD-015).
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/how-manage-user-assigned-managed-identities
+  quote: Deleting a user-assigned identity doesn't remove it from the resource it was assigned to.
+- id: C37
+  claim: Soft delete for 30 days, no restore (MI-STD-015).
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identities-faq
+  quote: Managed Identities are soft deleted for 30 days. You can view the soft deleted managed identity
+    service principal, but you can't restore or permanently delete it.
+- id: C38
+  claim: Earlier tokens stay valid after a delete (MI-STD-015).
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identities-faq
+  quote: Tokens that were issued before the identity was deleted will still be valid until their original
+    expiry.
+- id: C39
+  claim: Creation is blocked at 98 percent of the directory object quota (MI-STD-010).
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identities-faq
+  quote: creation of a managed identity is blocked when the new service principal would cause directory
+    usage to reach or exceed 98% of the tenant's total directory object quota.
+- id: C40
+  claim: An identity cannot move to another resource group.
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identities-faq
+  quote: Moving a user-assigned managed identity to a different resource group isn't supported.
+- id: C41
+  claim: Token cache for about 24 hours (MI-STD-020).
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations
+  quote: the back-end services for managed identities maintain a cache per resource URI for around 24
+    hours.
+- id: C42
+  claim: Authorisation changes wait for a token refresh (MI-STD-020).
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations
+  quote: any authorization changes don't take effect until the token is refreshed.
+- id: C43
+  claim: Group or role membership changes can take several hours (MI-STD-020).
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations
+  quote: it can take several hours for changes to a managed identity's group or role membership to take
+    effect.
+- id: C44
+  claim: Microsoft recommends permissions applied directly to the identity (MI-STD-020).
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations
+  quote: we recommend that you group Azure resources using a user-assigned managed identity with permissions
+    applied directly to the identity, instead of adding to or removing managed identities from a Microsoft
+    Entra group that has permissions.
+- id: C45
+  claim: A token refresh cannot be forced (MI-STD-020).
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identities-faq
+  quote: Today, it isn't possible to force a managed identity's token to be refreshed before its expiry.
+- id: C46
+  claim: Locks apply to the control plane only (MI-STD-014).
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  quote: Locks only apply to control plane Azure operations and not to data plane operations.
+- id: C47
+  claim: CanNotDelete lets authorised users read and modify but not delete (MI-STD-014).
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  quote: CanNotDelete means authorized users can read and modify a resource, but they can't delete it.
+- id: C48
+  claim: A cannot-delete lock blocks deleting role assignments on the resource (MI-STD-014, MI-STD-016).
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  quote: A cannot-delete lock on a resource or resource group prevents the deletion of Azure RBAC assignments.
+- id: C49
+  claim: The most restrictive inherited lock wins (MI-STD-014).
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  quote: The most restrictive lock in the inheritance chain takes precedence.
+- id: C50
+  claim: Who can create or delete locks (MI-STD-014).
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  quote: To create or delete management locks, you need access to Microsoft.Authorization/* or Microsoft.Authorization/locks/*
+    actions.
+- id: C51
+  claim: Activity log retention is 90 days (MI-STD-011).
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/activity-log
+  quote: Azure retains activity log events for 90 days and then deletes them.
+- id: C52
+  claim: Activity log entries appear within 3 to 20 minutes (MI-STD-011).
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/activity-log
+  quote: Activity log entries are usually available for analysis and alerting within
+- id: C53
+  claim: A request rejected before an operation starts leaves no activity log entry (MI-STD-011).
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/activity-log
+  quote: Requests that Azure Resource Manager rejects during authentication or authorization before an
+    operation starts don't generate Activity Log entries.
+- id: C54
+  claim: ManagedIdentitySignInLogs covers managed identities (MI-STD-013).
+  url: https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-diagnostic-settings-logs-options
+  quote: The ManagedIdentitySignInLogs provide similar insights as the service principal sign-in logs,
+    but for managed identities, where Azure manages the secrets.
+- id: C55
+  claim: A diagnostic setting needs the Security Administrator role (MI-STD-013).
+  url: https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-diagnostic-settings-logs-options
+  quote: To create or edit a new diagnostic setting, you need a user who's a Security Administrator for
+    the Microsoft Entra tenant.
+- id: C56
+  claim: Managed identity sign-ins are aggregated into one row (MI-STD-013).
+  url: https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-managed-identity-sign-ins
+  quote: Sign-ins from the same entity are aggregated into a single row.
+- id: C57
+  claim: 'Name rules for a user-assigned identity: 3 to 128 characters (MI-STD-017). Read from the Microsoft.ManagedIdentity
+    table row.'
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/resource-name-rules
+  quote: Alphanumerics, hyphens, and underscores
+- id: C58
+  claim: The identity name limit is 24 characters when assigned to a virtual machine or scale set (MI-STD-017).
+  url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/how-manage-user-assigned-managed-identities
+  quote: is limited to 24 characters
+- id: C59
+  claim: Tags are key-value metadata. The four keys and the must are repository rules (GR-003) (MI-STD-019).
+  url: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  quote: 'Azure resource tags add metadata to your Azure resources through key-value pairs (tag name:
+    tag value).'
+- id: C60
+  claim: Tags support cost tracking (MI-STD-019).
+  url: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  quote: Tags support detailed cost tracking for chargeback or showback reporting across departments and
+    business units.
+- id: C61
+  claim: Ownership tags give accountability (MI-STD-019).
+  url: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  quote: Ownership tags identify the business units and operational teams responsible for each resource
+    to ensure clear accountability and effective communication.

@@ -2,10 +2,13 @@
 #
 # Provenance: written without opening any source page. An evidence verifier then read
 # the cited Microsoft Learn pages on 2026-12-10, and a line's `gap` says what was
-# checked. No quoted claim exists yet in sources/claims/. Azure property names in
-# `verify` come from memory of the Azure API and are unverified unless a line says
-# otherwise. Lines with no `source` rest on the reference architecture only and are
-# unverified.
+# checked. On 2026-12-12 the pages behind the quoted claims in
+# sources/claims/hub-spoke-platform.yaml were read again and the peering property
+# names in `verify` were checked against the ARM reference for virtual network
+# peerings (API 2024-05-01). sources_checked is not advanced: the Azure subscription
+# and service limits page could not be read to its networking section, the claim
+# check could not reach learn.microsoft.com, and several lines have no source. Lines
+# with no `source` rest on the reference architecture only and are unverified.
 #
 # Values the adopting organisation supplies are written [your: what it is].
 version: 2
@@ -39,7 +42,7 @@ requirements:
     level: must
     statement: "Create each peering in both directions."
     rationale: A peering that exists in one direction only does not carry traffic.
-    verify: "The hub VNet and the spoke VNet each list the other as a peering with `peeringState` set to `Connected`. Each peering that carries an approved flow has `allowVirtualNetworkAccess` set to `true` on both sides. The Azure CLI reference for `az network vnet peering create` (page at learn.microsoft.com/cli/azure/network/vnet/peering) documents `--allow-vnet-access` with a default of false, checked 2026-12-10, so a peering made with the defaults carries no virtual network traffic."
+    verify: "The hub VNet and the spoke VNet each list the other as a peering with `peeringState` set to `Connected` (property names checked on the ARM reference for peerings on 2026-12-12). Each peering that carries an approved flow has `allowVirtualNetworkAccess` set to `true` on both sides. The Azure CLI reference for `az network vnet peering create` (page at learn.microsoft.com/cli/azure/network/vnet/peering) documents `--allow-vnet-access` with a default of false, checked 2026-12-10, so a peering made with the defaults carries no virtual network traffic."
     basis: our-choice
     source: https://learn.microsoft.com/azure/virtual-network/virtual-network-manage-peering
     waf: ["SE:06", "RE:03"]
@@ -71,13 +74,13 @@ requirements:
     level: must
     statement: "Add network security group deny rules for peered traffic that the flow matrix does not approve."
     rationale: Peered networks are open to each other by default, so a missing deny rule leaves every port reachable.
-    verify: "Each subnet's network security group has an explicit deny rule, with a higher priority than the default allow rules, for hub-to-spoke and spoke-to-spoke traffic outside the flow matrix. A deny rule must not block traffic inside a spoke: scope it with the peered address ranges as source or destination, or put an allow rule for the spoke's own range at a higher priority. The `VirtualNetwork` service tag is thought to cover peered address spaces as well as the VNet's own, which is unverified here."
+    verify: "Each subnet's network security group has an explicit deny rule, with a higher priority than the default allow rules, for hub-to-spoke and spoke-to-spoke traffic outside the flow matrix. A deny rule must not block traffic inside a spoke: scope it with the peered address ranges as source or destination, or put an allow rule for the spoke's own range at a higher priority. The `VirtualNetwork` service tag covers peered networks, connected on-premises ranges and gateway-connected networks as well as the VNet's own, so a deny rule that uses it would also match the spoke's own traffic and the default allow rule uses it too (service tags page, checked 2026-12-12)."
     basis: our-choice
     source: https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview
     waf: ["SE:04", "SE:06"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "GR-001 checks that a group is associated with each subnet, not what its rules say. No test reads the rules."
+    gap: "GR-001 checks that a group is associated with each subnet, not what its rules say. No test reads the rules. The network security group page says default rules cannot be removed but can be overridden by rules with higher priority (checked 2026-12-12). Peered networks being open by default follows from the default AllowVNetInBound rule and the peering default of allowing virtual network access; the default for Terraform and ARM was not checked."
 
   - id: HUB-STD-005
     topic: network
@@ -101,11 +104,11 @@ requirements:
     when: A workload in a spoke needs a name that is hosted in another network.
     verify: "Each required name, resolved from a test client in each spoke, returns the designed address. The DNS record holds at least: each name, where it is hosted, the resolver each spoke uses and the zone owner."
     basis: our-choice
-    source: https://learn.microsoft.com/azure/dns/dns-private-resolver-overview
+    source: https://learn.microsoft.com/azure/virtual-network/virtual-network-manage-peering
     waf: ["SE:06", "RE:03"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "No DNS design or code exists here. The private connectivity row owns private endpoint DNS. The claim that default resolution does not cross a peering is from the reference architecture and is unverified."
+    gap: "No DNS design or code exists here. The private connectivity row owns private endpoint DNS. The manage-peering page says 'You can't resolve names in peered virtual networks using default Azure name resolution' (checked 2026-12-12). The DNS Private Resolver page was the earlier source and does not mention peering, so it no longer backs this line."
 
   - id: HUB-STD-007
     topic: network
@@ -115,19 +118,19 @@ requirements:
     when: The peering is between the hub and a spoke.
     verify: "`allowForwardedTraffic` is `false` on both the hub-to-spoke peering and the spoke-to-hub peering, because each direction has its own setting, or a recorded path needs it. Which side Microsoft says a path needs is not checked here."
     basis: our-choice
-    source: https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview
+    source: https://learn.microsoft.com/azure/virtual-network/virtual-network-manage-peering
     waf: ["SE:06"]
     default:
       value: false
       input: peering_allow_forwarded_traffic
       source: our-choice
-      note: The reference architecture starts with it off unless the path needs it. The input name is an adopter input. No Terraform variable of this name exists yet.
+      note: The hub-spoke page sets Allow forwarded traffic on all peerings for the firewall or appliance path, so off is the stricter start and is our choice. The input name is an adopter input. No Terraform variable of this name exists yet.
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
       - infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl
       - infra/policy-as-code/opa/vnet/HUB_STD_007.rego
       - infra/policy-as-code/opa/vnet/HUB_STD_007_test.rego
-    gap: "The reference landing zone root sets allow_forwarded_traffic on each peering from a root variable that defaults to false. Mock-provider tests and an OPA control check it at plan time. On 2026-12-11 one Azure test run (infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md) built one hub and two spokes in one region. The OPA control ran on that real plan and denied nothing, and the as-built check read both sides of each peering and passed. Policy does not check peeringState or the reverse direction. There is no Checkov check and no Azure Policy definition. The peering page on Microsoft Learn shows `az network vnet peering create` with `--allow-forwarded-traffic`. Do not copy that flag unless a recorded path needs it. Microsoft says a spoke that uses a hub gateway needs forwarded traffic allowed on the peering, so HUB-STD-008 and this line depend on each other. Checked against the page on 2026-12-10."
+    gap: "The reference landing zone root sets allow_forwarded_traffic on each peering from a root variable that defaults to false. Mock-provider tests and an OPA control check it at plan time. On 2026-12-11 one Azure test run (infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md) built one hub and two spokes in one region. The OPA control ran on that real plan and denied nothing, and the as-built check read both sides of each peering and passed. Policy does not check peeringState or the reverse direction. There is no Checkov check and no Azure Policy definition. The peering page on Microsoft Learn shows `az network vnet peering create` with `--allow-forwarded-traffic`. Do not copy that flag unless a recorded path needs it. The manage-peering page says the option 'isn't selected by default' and that it creates no routes or appliances. The hub-spoke page says 'Configure all peering connections to Allow forwarded traffic' for the firewall or appliance path. This line starts stricter, so the recorded path in the statement is what turns it on. No page read says that gateway use needs forwarded traffic, so HUB-STD-008 does not depend on this line by Microsoft's word. Checked against the pages on 2026-12-12."
 
   - id: HUB-STD-008
     topic: network
@@ -137,7 +140,7 @@ requirements:
     when: The peering is between the hub and a spoke.
     verify: "`allowGatewayTransit` is `false` on the hub's peering to the spoke and `useRemoteGateways` is `false` on the spoke's peering to the hub, or a recorded design needs them."
     basis: our-choice
-    source: https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview
+    source: https://learn.microsoft.com/azure/architecture/networking/architecture/hub-spoke
     waf: ["SE:06"]
     default:
       value: false
@@ -149,7 +152,19 @@ requirements:
       - infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl
       - infra/policy-as-code/opa/vnet/HUB_STD_008.rego
       - infra/policy-as-code/opa/vnet/HUB_STD_008_test.rego
-    gap: "The reference landing zone root sets allow_gateway_transit and use_remote_gateways on each peering from root variables that default to false. Mock-provider tests and an OPA control check them at plan time. On 2026-12-11 one Azure test run (infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md) built one hub and two spokes in one region. The OPA control ran on that real plan and denied nothing, and the as-built check read both sides of each peering and passed. Policy does not check peeringState or the reverse direction. There is no Checkov check and no Azure Policy definition. The gateway belongs to the Hybrid connectivity row. Microsoft says use of a hub gateway needs forwarded traffic allowed (HUB-STD-007), so a recorded gateway design must also record that path. Checked against the page on 2026-12-10."
+    gap: "The reference landing zone root sets allow_gateway_transit and use_remote_gateways on each peering from root variables that default to false. Mock-provider tests and an OPA control check them at plan time. On 2026-12-11 one Azure test run (infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md) built one hub and two spokes in one region. The OPA control ran on that real plan and denied nothing, and the as-built check read both sides of each peering and passed. Policy does not check peeringState or the reverse direction. There is no Checkov check and no Azure Policy definition. The gateway belongs to the Hybrid connectivity row. The hub-spoke page sets Allow gateway transit on the hub peering and Use the remote virtual network's gateway on each spoke peering when a hub gateway serves the spokes. Off by default is our choice. The manage-peering page says gateway transit needs a gateway or route server in the peered network, and the ARM reference says useRemoteGateways takes effect only with allowGatewayTransit on the remote peering. No page read says that gateway use needs forwarded traffic. Checked against the pages on 2026-12-12."
+
+  - id: HUB-STD-035
+    topic: network
+    level: should
+    statement: "Enable remote gateway use on one peering of a spoke that has no gateway of its own."
+    rationale: A spoke that already has a gateway, or sets the option on a second peering, cannot use the hub gateway and its on-premises traffic fails.
+    when: A hub gateway serves the spoke.
+    verify: "`useRemoteGateways` is `true` on exactly one peering of the spoke, the spoke VNet has no virtual network gateway, and `allowGatewayTransit` is `true` on the hub's peering to that spoke. Property names are on the ARM reference for peerings (checked 2026-12-12)."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/azure/architecture/networking/architecture/hub-spoke
+    waf: ["CO:14"]
+    gap: "No code sets use_remote_gateways on a gateway design and no check reads it. HUB-STD-008 keeps it off by default. The manage-peering page says remote gateways cannot be used when the network already has a gateway. The ARM reference says only one peering can set the flag. The gateway belongs to the Hybrid connectivity row."
 
   - id: HUB-STD-009
     topic: network
@@ -179,8 +194,8 @@ requirements:
       unit: prefix length
       input: hub_reserved_subnet_prefix_length
       source: our-choice
-      note: The hub-spoke page says at least /26 for GatewaySubnet and AzureFirewallSubnet (checked 2026-12-10). The input name is an adopter input. No Terraform variable of this name exists yet.
-    gap: "No code creates these subnets. The gateway and firewall rows own their sizing. The VPN Gateway page says /27 is the minimum for non-Basic SKUs. That statement came from a design review and no source check is recorded here. The two pages differ, so the gateway row decides whether a smaller prefix is accepted for a gateway."
+      note: The hub-spoke page says at least /26 for GatewaySubnet and AzureFirewallSubnet (checked 2026-12-12). The VPN gateway settings page at learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings gives /27 for a VPN gateway. The input name is an adopter input. No Terraform variable of this name exists yet.
+    gap: "No code creates these subnets. The gateway and firewall rows own their sizing. The VPN Gateway settings page says every SKU except Basic needs a gateway subnet of /27 or larger, and Basic allows /29 (checked 2026-12-12). The hub-spoke page says at least /26 for GatewaySubnet. The pages differ, so the gateway row decides whether a smaller prefix is accepted for a gateway."
 
   - id: HUB-STD-011
     topic: network
@@ -189,11 +204,10 @@ requirements:
     rationale: A plan with no spare space forces re-addressing or a second hub when the next spoke arrives.
     verify: "The address plan shows free space for the spokes the owner expects. Spare space inside one VNet is VNET-MS-003."
     basis: our-choice
-    source: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/define-an-azure-network-topology
     waf: ["PE:02", "RE:05"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "The expected number of spokes is the adopter's input. No check measures headroom."
+    gap: "The expected number of spokes is the adopter's input. No check measures headroom. The Cloud Adoption Framework network topology page was the earlier source. It says nothing about address space or spare ranges (checked 2026-12-12), so it was removed and no Microsoft page backs this line."
 
   - id: HUB-STD-012
     topic: identity
@@ -207,10 +221,11 @@ requirements:
       detach of a route table until a policy exists. The security owner records
       the accepted risk with an end date [your: end date].
     basis: our-choice
+    source: https://learn.microsoft.com/azure/well-architected/service-guides/virtual-network
     waf: ["SE:05"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "No code assigns roles. No Microsoft page was opened for this line. Open risk, owner role: security owner. Writing a subnet also writes its other properties, so a spoke owner who can write a spoke subnet can detach its route table, and limiting that write is wide (unverified). No Azure Policy definition denies a change of route table association or of a deny rule. Until one exists, only the activity log alert (HUB-STD-018) reports it, after the fact. A member of the network operator group runs the peering step."
+    gap: "No code assigns roles. The Well-Architected virtual network guide says to configure RBAC with a no-access mindset for network-related roles. The manage-peering page names Network Contributor, or custom peering read and delete roles, for removing a remote peering. The 'network operator role' and its scope are our choice (checked 2026-12-12). Open risk, owner role: security owner. Writing a subnet also writes its other properties, so a spoke owner who can write a spoke subnet can detach its route table, and limiting that write is wide (unverified). No Azure Policy definition denies a change of route table association or of a deny rule. Until one exists, only the activity log alert (HUB-STD-018) reports it, after the fact. A member of the network operator group runs the peering step."
 
   - id: HUB-STD-013
     topic: resilience
@@ -234,12 +249,12 @@ requirements:
     statement: "Use the hub in the same region for each spoke."
     rationale: A spoke tied to a hub in another region fails when that region fails.
     verify: "Each spoke peers with a hub in its own region only."
-    basis: our-choice
+    basis: microsoft-recommends
     source: https://learn.microsoft.com/azure/architecture/networking/architecture/hub-spoke
     waf: ["RE:05", "RE:03"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "No check compares the region of a spoke with its hub."
+    gap: "No check compares the region of a spoke with its hub. The hub-spoke page recommends connecting only spokes from the same region to each hub. The Azure Firewall FAQ says global peering is supported but not recommended and advises one firewall per region (checked 2026-12-12)."
 
   - id: HUB-STD-015
     topic: resilience
@@ -248,10 +263,10 @@ requirements:
     rationale: A hub service in one zone takes every spoke's shared path down with it.
     when: The hub holds a firewall, gateway or other zonal service.
     verify: "Each hub service that supports zones is zone redundant, or a recorded reason says it is not. For Azure Firewall the check is not settled. Do not read a `zones` property as proof: the Azure Firewall FAQ says that for new deployments you should not specify availability zones, and Azure manages the allocation. Record the open question instead of a result."
-    basis: our-choice
-    source: https://learn.microsoft.com/azure/firewall/firewall-faq
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/azure/architecture/networking/architecture/hub-spoke
     waf: ["RE:05"]
-    gap: "No code creates hub services. The Azure Firewall FAQ statement was checked against the page on 2026-12-10. The claim that Microsoft recommends zones for other hub services is from the reference architecture and is unverified. How an operator proves Azure Firewall zone redundancy is not settled here."
+    gap: "No code creates hub services. The hub-spoke page says 'Use availability zones for Azure services in the hub that support them'. The Azure Firewall FAQ says that for new deployments you should not specify firewall availability zones (both checked 2026-12-12). How an operator proves Azure Firewall zone redundancy is not settled here."
 
   - id: HUB-STD-016
     topic: recovery
@@ -295,20 +310,20 @@ requirements:
     waf: ["OE:07", "SE:10"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "No code creates the alert rules and none has fired."
+    gap: "No code creates the alert rules and none has fired. The activity log alert page covers creating the rule and its action groups. It does not show write and delete operations as a signal, so that scoping is unverified (checked 2026-12-12)."
 
   - id: HUB-STD-019
     topic: monitoring
     level: should
     statement: "Check that every peering shows Connected every [your: peering check interval]."
     rationale: A peering that drops out of the Connected state stops traffic between the two networks.
-    verify: "A dated check record inside the interval shows `peeringState` set to `Connected` on both sides of each peering. The VNet monitoring procedure is VNET-REQ-010."
+    verify: "A dated check record inside the interval shows `peeringState` set to `Connected` on both sides of each peering. The VNet monitoring procedure is VNET-REQ-010. The ARM reference lists the states Initiated, Connected and Disconnected."
     basis: our-choice
-    source: https://learn.microsoft.com/azure/virtual-network/virtual-network-manage-peering
+    source: https://learn.microsoft.com/azure/virtual-network/virtual-networks-faq
     waf: ["OE:07", "RE:10"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "No verified alert signal exists for peering state. The check is a manual step."
+    gap: "No verified alert signal exists for peering state. The check is a manual step. The virtual networks FAQ says a peering goes Disconnected when one link is deleted (checked 2026-12-12)."
 
   - id: HUB-STD-020
     topic: monitoring
@@ -321,7 +336,7 @@ requirements:
     waf: ["OE:07", "RE:10", "SE:11"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "None exists. The Network Watcher row owns the monitor design. Its cost is unmeasured. Open question: whether Network Watcher tests work from subnets with default outbound access off is not settled here."
+    gap: "None exists. The Network Watcher row owns the monitor design. Its cost is unmeasured. Connection monitor needs the Network Watcher extension on Azure source machines (checked 2026-12-12). Open question: whether Network Watcher tests work from subnets with default outbound access off is not settled here."
 
   - id: HUB-STD-021
     topic: monitoring
@@ -347,7 +362,7 @@ requirements:
     waf: ["SE:06"]
     proven_by:
       - architecture/patterns/networking/hub-spoke-platform.md
-    gap: "The VNet module accepts an existing plan by `ddos_protection_plan_id` and is off by default. Microsoft states to turn on DDoS Protection on any perimeter virtual network (hub-spoke page and the Well-Architected guide for virtual networks at learn.microsoft.com/azure/well-architected/service-guides/virtual-network, checked against both pages on 2026-12-10). Recording the decision, rather than turning it on by default, is our choice."
+    gap: "The VNet module accepts an existing plan by `ddos_protection_plan_id` and is off by default. The hub-spoke page says to turn on DDoS Protection on any perimeter virtual network. The Well-Architected guide for virtual networks says 'Enable Azure DDoS Protection for the virtual network' and does not use the word perimeter (both checked 2026-12-12). Recording the decision, rather than turning it on by default, is our choice."
 
   - id: HUB-STD-023
     topic: lifecycle
@@ -392,11 +407,11 @@ requirements:
     rationale: A hub at its peering limit cannot take the next spoke without a redesign.
     verify: "The onboarding record shows the peerings per VNet in use and the limit read from the current Azure limits page."
     basis: our-choice
-    source: https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits
-    waf: ["RE:07", "PE:02"]
+    source: https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview
+    waf: ["PE:02"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "The limit value is not given here. A person records it from the current limits page. No check counts peerings."
+    gap: "The limit value is not given here. The peering overview page sends the reader to the networking limits for the supported number of peerings, and the virtual networks FAQ gives no number (checked 2026-12-12). The Azure subscription and service limits page could not be read to its networking section, so the value is open. A person records it from the current limits page. No check counts peerings."
 
   - id: HUB-STD-027
     topic: lifecycle
@@ -406,10 +421,10 @@ requirements:
     verify: "The onboarding record shows the routes in each affected table and the limit that applies, with the page it was read from. A person records that limit."
     basis: our-choice
     source: https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview
-    waf: ["RE:07", "PE:02"]
+    waf: ["PE:02"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "No check counts routes. Two Microsoft pages disagree, checked on 2026-12-10. The Azure subscription and service limits page (learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits) gives 1,000 user-defined routes per route table. The user-defined routes page gives 400 by default and up to 1,000 with Azure Virtual Network Manager routing. This standard does not pick a number. A person records the limit that applies to the subscription and route table, and the page they read it from."
+    gap: "No check counts routes. Two Microsoft pages disagreed on 2026-12-10. The Azure subscription and service limits page then gave 1,000 user-defined routes per route table, and it could not be read to its networking section on 2026-12-12, so that figure is not re-checked. The user-defined routes page gives 400 by default and up to 1,000 with Azure Virtual Network Manager routing (checked 2026-12-12). This standard does not pick a number. A person records the limit that applies to the subscription and route table, and the page they read it from."
 
   - id: HUB-STD-028
     topic: change
@@ -444,24 +459,23 @@ requirements:
     rationale: A network change that is not read against the flows can open a path or cut one with no warning.
     verify: "The change record links the approved flow matrix, the plan and the reviewer. Every path the change adds or removes is in the matrix."
     basis: our-choice
-    source: https://learn.microsoft.com/azure/well-architected/service-guides/virtual-network
     waf: ["OE:02", "SE:06"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "No check links a plan to a matrix. Approvers are the adopter's input. The change procedure for the VNet is VNET-REQ-017. This row adds the review against the flow matrix and applies to peerings, routes and rules."
+    gap: "No check links a plan to a matrix. The Well-Architected virtual network guide was the earlier source. No sentence in it supports reviewing a change against a flow matrix (checked 2026-12-12), so the link was removed. Approvers are the adopter's input. The change procedure for the VNet is VNET-REQ-017. This row adds the review against the flow matrix and applies to peerings, routes and rules."
 
   - id: HUB-STD-031
     topic: change
     level: must
     statement: "Test one allowed path and one denied path after each peering, route or rule change."
     rationale: A change can pass review and still break a path or open one that should stay closed.
-    verify: "A dated test record shows an approved flow reachable and an unapproved flow blocked, from a test client, after the change."
+    verify: "A dated test record shows an approved flow reachable and an unapproved flow blocked, from a test client, after the change. Use a new connection for the blocked test, because removing a rule that allowed a connection leaves existing connections uninterrupted."
     basis: our-choice
     source: https://learn.microsoft.com/azure/network-watcher/connection-troubleshoot-manage
     waf: ["SE:11", "OE:02"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "The tests are manual. No automated path test exists and no test has been run. The test of each flow in the matrix is VNET-REQ-011. This row adds the test after each change. The page moved from network-watcher-connectivity-portal to connection-troubleshoot-manage. Flow evidence uses virtual network flow logs, because NSG flow logs retire on 2027-09-30."
+    gap: "The tests are manual. No automated path test exists and no test has been run. The test of each flow in the matrix is VNET-REQ-011. This row adds the test after each change. The page moved from network-watcher-connectivity-portal to connection-troubleshoot-manage. Flow evidence uses virtual network flow logs, because NSG flow logs retire on 2027-09-30 (network security group and NSG flow log pages checked 2026-12-12). The connection troubleshoot page lists connectivity, NSG diagnostic, next hop and port scanner tests."
 
   - id: HUB-STD-032
     topic: change
@@ -482,11 +496,11 @@ requirements:
     rationale: Unallocated shared charges hide the cost of each spoke and of the hub.
     verify: "A recorded allocation rule covers each hub charge, and cost reports show the allocation or each difference has a reason."
     basis: our-choice
-    source: https://learn.microsoft.com/azure/virtual-network/virtual-network-cost-optimization
-    waf: ["CO:03"]
+    source: https://learn.microsoft.com/azure/well-architected/service-guides/virtual-network
+    waf: ["CO:02", "CO:14"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "The allocation rule is the adopter's input. A tag on the VNet does not tag every charge. Reconciling VNet tag values with cost reports is VNET-REQ-014. This row covers shared hub charges."
+    gap: "The Well-Architected virtual network guide says hub resources can be provisioned centrally and charges allocated to teams (checked 2026-12-12). The allocation rule is the adopter's input. A tag on the VNet does not tag every charge. Reconciling VNet tag values with cost reports is VNET-REQ-014. This row covers shared hub charges."
 
   - id: HUB-STD-034
     topic: cost
@@ -499,4 +513,4 @@ requirements:
     waf: ["CO:03"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "No budget or cost threshold is set. Those are the adopter's inputs."
+    gap: "No budget or cost threshold is set. Those are the adopter's inputs. The cost page advises a quarterly topology review for unused peerings and oversized gateways, and the manage-peering page says peering traffic is charged (checked 2026-12-12). The interval stays an adopter input."

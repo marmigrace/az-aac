@@ -1,41 +1,110 @@
-version: 1
+# Virtual Network (hub-spoke landing zone) standard, version 2.
+#
+# Converted from version 1 on 2026-12-12. Every VNET-STD and VNET-REQ ID, alias
+# (`replaces`) and condition is kept. Splits and new rows are VNET-STD-007 to
+# VNET-STD-015. Microsoft Learn pages were reopened for the quotes in
+# sources/claims/virtual-network.yaml. The five Well-Architected checklists and the
+# row-by-row comparison of the service guide were not repeated, so sources_checked
+# keeps its earlier date.
+#
+# Values the adopting organisation supplies are written [your: what it is].
+version: 2
 resource: Virtual Network (hub-spoke landing zone)
-musts:
+sources_checked: '2026-12-08'
+review_by: '2027-06-08'
+
+requirements:
   - id: VNET-STD-001
+    topic: network
+    level: must
+    statement: "Use an address space that does not overlap any network this one connects to or is planned to connect to."
+    rationale: Two networks with the same address space cannot be connected to the same on-premises network without routing problems, and a range that holds resources is hard to change.
+    verify: "The address plan shows no overlap between each address prefix of this network and any range of a connected or planned network, including on-premises ranges. The module checks overlap within one address list only (VNET-REQ-012)."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/virtual-network/concepts-and-best-practices
     # WAF: weak fit, non-overlapping address planning treated as capacity planning.
     waf: ["PE:02"]
-    must: "Use an address space that does not overlap any network this one connects to or is planned to connect to."
-    source: https://learn.microsoft.com/en-us/azure/virtual-network/concepts-and-best-practices
-    set_by: null
-    checked_by: null
     proven_by:
       - architecture/runbooks/virtual-network.md
     replaces: [VNET-REQ-013]
+    gap: "The concepts page advises no overlap with the organisation's other in-use ranges. Overlap with a planned network is our choice. No check compares prefixes with an address inventory, and the 2026-12-11 Azure run did not check this line."
+
   - id: VNET-STD-002
-    waf: ["SE:06", "SE:04"]
-    must: "Associate a network security group with every subnet."
-    unless: "The subnet is GatewaySubnet, AzureFirewallSubnet, AzureFirewallManagementSubnet or RouteServerSubnet."
+    topic: network
+    level: must
+    statement: "Assign a network security group to every subnet."
+    rationale: A subnet with no network security group has no rule set between it and the traffic that can reach it.
+    verify: "Every subnet that is not exempt shows an associated network security group in the same subscription and location as the virtual network."
+    exception: >-
+      The subnet is GatewaySubnet, AzureFirewallSubnet, AzureFirewallManagementSubnet
+      or RouteServerSubnet. Other controls on the subnet still apply.
+    basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/virtual-network/concepts-and-best-practices
+    waf: ["SE:06", "SE:04"]
     set_by: infra/terraform/modules/networking/virtual-network
     checked_by: GR-001
+    proven_by:
+      - infra/terraform/modules/networking/virtual-network/tests/baseline.tftest.hcl
+      - infra/policy-as-code/checkov/vnet/checks/GR_001_vnet_subnets.py
+      - infra/policy-as-code/checkov/vnet/tests/test_vnet.py
+      - infra/policy-as-code/opa/vnet/GR_001.rego
+      - infra/policy-as-code/opa/vnet/GR_001_test.rego
+      - infra/policy-as-code/azure-policy/vnet/GR-001-vnet-subnets.json
+      - infra/tests/azure/virtual-network/evidence-2026-12-11.md
+    gap: "The module requires a group ID for each non-exempt subnet and rejects one on a reserved subnet. Checkov and OPA check the plan, and the 2026-12-11 Azure run read one subnet back with a group. The Azure Policy definition defaults to Audit, and its assignment, scope and effect are unverified. The checks do not read the group's rules. The gateway settings, firewall FAQ and route server FAQ pages say a group is not supported on GatewaySubnet, AzureFirewallSubnet and RouteServerSubnet. No page read covers AzureFirewallManagementSubnet, so that exemption is unverified."
+
   - id: VNET-STD-003
-    waf: ["SE:06", "SE:08"]
-    must: "Turn off default outbound access on every subnet."
-    unless: "An Azure service delegates or manages the subnet and private subnets do not apply. A recorded exception also needs a skip of the repository policy check."
+    topic: network
+    level: must
+    statement: "Turn off default outbound access on every subnet."
+    rationale: A subnet with default outbound access sends traffic to the internet from an address that Azure owns and can change.
+    verify: "`defaultOutboundAccess` is `false` on every subnet."
+    exception: >-
+      An Azure service delegates or manages the subnet and private subnets do not
+      apply. A recorded exception also needs a skip of the repository policy check.
+    basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access
+    waf: ["SE:06", "SE:08"]
+    default:
+      value: false
+      input: default_outbound_access_enabled
+      source: https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access
+      note: The page sets the property to false by default only for new virtual networks made with the API released after 31 March 2026, so set it yourself.
     set_by: infra/terraform/modules/networking/virtual-network
     checked_by: GR-001
+    proven_by:
+      - infra/terraform/modules/networking/virtual-network/tests/baseline.tftest.hcl
+      - infra/policy-as-code/checkov/vnet/checks/GR_001_vnet_subnets.py
+      - infra/policy-as-code/checkov/vnet/tests/test_vnet.py
+      - infra/policy-as-code/opa/vnet/GR_001.rego
+      - infra/policy-as-code/opa/vnet/GR_001_test.rego
+      - infra/policy-as-code/azure-policy/vnet/GR-001-vnet-subnets.json
+      - infra/tests/azure/virtual-network/evidence-2026-12-11.md
+    gap: "The module sets the input to false for each subnet unless a subnet says otherwise. The 2026-12-11 Azure run read the property back as false, then found a hand change to true as drift. The page says existing virtual networks are not changed and earlier API versions keep the earlier default, so an existing network stays as it is until its subnets are changed. A private subnet needs an explicit outbound method (VNET-REQ-009) and breaks routes with next hop type Internet. The subnet page labels Private Subnet as Preview, while the default outbound page gives no status, so general availability is open. No virtual machine was deployed, so loss of the default outbound IP address was not tested. The Azure Policy definition defaults to Audit and its assignment is unverified."
+
   - id: VNET-STD-004
+    topic: monitoring
+    level: must
+    statement: "Turn on virtual network flow logs for every virtual network."
+    rationale: Without flow logs nobody can show which traffic crossed the network when an incident is investigated.
+    verify: "A virtual network flow log is enabled with this virtual network as its target. Its record names a storage account (VNET-STD-007) and a retention (VNET-STD-008)."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/virtual-network/secure-virtual-network
     waf: ["OE:07", "SE:10"]
-    must: "Turn on virtual network flow logs, stored in a storage account in the same region, with a retention your organisation sets."
-    source: https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview
-    set_by: null
-    checked_by: null
+    proven_by:
+      - architecture/runbooks/virtual-network.md
+    gap: "The module creates no flow log. The example root creates one only when its flow_log input is supplied, so nothing sets it by default. No check looks for it, and the 2026-12-11 Azure run supplied none. The runbook step is untested. Traffic analytics has no free tier, so cost applies if it is added."
+
   - id: VNET-STD-005
+    topic: cost
+    level: must
+    statement: "Tag the virtual network with cost_centre, owner, environment and data_classification."
+    rationale: A virtual network without these tags cannot be charged to an owner or classified for handling.
+    verify: "The virtual network carries a non-blank value for each of the four tag keys. The keys are a repository choice (GR-003)."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
     # WAF: tags support cost data; data_classification labels the resource.
     waf: ["CO:03", "SE:03"]
-    must: "Tag the virtual network with cost_centre, owner, environment and data_classification (repository tag keys)."
-    source: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
     set_by: infra/terraform/modules/networking/virtual-network
     checked_by: GR-003
     proven_by:
@@ -45,126 +114,374 @@ musts:
       - infra/policy-as-code/opa/vnet/GR_003_test.rego
       - infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json
       - infra/terraform/modules/networking/virtual-network/tests/baseline.tftest.hcl
+      - infra/tests/azure/virtual-network/evidence-2026-12-11.md
       - architecture/runbooks/virtual-network.md
     replaces: [VNET-REQ-005]
+    gap: "The 2026-12-11 Azure run read the virtual network's tags back and passed. It did not read tags on the network security group. The Azure Policy definition's assignment, scope and effect are unverified."
+
   - id: VNET-STD-006
-    waf: ["SE:06"]
-    must: "Route spoke traffic that leaves Azure through your approved firewall or appliance with user-defined routes."
-    unless: "The design records another approved egress path."
+    topic: network
+    level: must
+    statement: "Route spoke traffic that leaves Azure through your approved firewall or appliance with user-defined routes."
+    rationale: Spoke traffic that leaves Azure by the default route is not inspected or logged by the firewall.
+    verify: "The effective routes of a network interface in each spoke subnet show 0.0.0.0/0 with a next hop type of virtual appliance, and the appliance is the approved firewall or appliance. No route table with a 0.0.0.0/0 route is on a gateway subnet that serves a VPN gateway."
+    exception: The design records another approved egress path.
+    basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-network
-    set_by: null
-    checked_by: null
-# Requirements that are not one of the musts above. A shall and a must are the same
-# idea; IDs are kept from the former requirement register.
-also_required:
+    waf: ["SE:06"]
+    gap: "The module takes a route table ID for each subnet but creates no route table, and the example root cannot attach one. No test or policy reads routes. The 2026-12-11 Azure run built no firewall, appliance or route table."
+
+  - id: VNET-STD-007
+    topic: monitoring
+    level: must
+    statement: "Store virtual network flow logs in a Standard storage account in the same region as the virtual network."
+    rationale: A Premium storage account or one in another region is not supported, so the flow log cannot be relied on.
+    verify: "The storage account named by the flow log is in the same region as the virtual network, and its performance tier is Standard. It may sit in another subscription of the same Microsoft Entra tenant."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview
+    waf: ["OE:07", "SE:10"]
+    proven_by:
+      - architecture/runbooks/virtual-network.md
+    gap: "Nothing checks the region or the tier. The runbook tells the operator to confirm the region. The page lists both as storage account requirements, so this is the feature's constraint made into a line, not a Microsoft recommendation."
+
+  - id: VNET-STD-008
+    topic: monitoring
+    level: must
+    statement: "Retain flow log data for [your: flow log retention days] days."
+    rationale: Logs kept too briefly cannot support an investigation, and logs kept without limit add storage cost.
+    verify: "The flow log retention equals the retention your organisation sets. A value of 0 keeps data until someone deletes it, and the page says the retention option needs a Standard general-purpose v2 storage account."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-manage
+    waf: ["SE:10", "OE:07"]
+    proven_by:
+      - architecture/runbooks/virtual-network.md
+    gap: "No authority gives a retention value, so there is no default. The example root takes retention_days as an input. Nothing checks the value against the organisation's retention, and the runbook step is untested."
+
+  - id: VNET-STD-009
+    topic: change
+    level: must
+    statement: "Turn flow logs off and on again after the storage account's customer-managed key changes."
+    rationale: Virtual network flow logs stop working after the key changes until they are disabled and enabled again.
+    when: The flow log storage account is encrypted with a customer-managed key.
+    verify: "Each customer-managed key change on a flow log storage account has a dated record that the flow log was disabled and enabled again, and new log blobs appear afterwards."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview
+    waf: ["OE:07", "RE:10"]
+    gap: "No runbook step, code or check covers key rotation. The page gives disabling and enabling again as the fix."
+
+  - id: VNET-STD-010
+    topic: lifecycle
+    level: must
+    statement: "Move each network security group flow log to a virtual network flow log before 30 September 2027."
+    rationale: Network security group flow logs retire on 30 September 2027, so a flow record that relies on them ends.
+    when: A network security group flow log exists.
+    verify: "No network security group flow log is left after the retirement date, and each virtual network that had one has a virtual network flow log. The old flow log is disabled before the new one is enabled on the same workload, to avoid duplicate records and cost."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-overview
+    waf: ["OE:07"]
+    gap: "The module and example root create virtual network flow logs only. Nothing finds network security group flow logs in an existing estate, and no runbook step covers the move."
+
+  - id: VNET-STD-011
+    topic: change
+    level: should
+    statement: "Stop and deallocate each virtual machine in a subnet after the subnet is made private."
+    rationale: A virtual machine keeps its default outbound IP address until it is stopped and deallocated, so the subnet is not private in effect.
+    when: An existing subnet that holds virtual machines is changed to private.
+    verify: "Each virtual machine in the subnet was stopped and deallocated after the change. `defaultOutboundConnectivityEnabled` on its network interface shows the default outbound IP address is no longer allocated. The page does not state the passing value."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access
+    waf: ["SE:06", "OE:02"]
+    gap: "No runbook step, code or check covers it. The 2026-12-11 Azure run deployed no virtual machine."
+
+  - id: VNET-STD-012
+    topic: resilience
+    level: should
+    statement: "Create the virtual network in a region that supports availability zones."
+    rationale: Zone redundancy applies only in regions with availability zones, and the service has no defined service-level agreement.
+    verify: "The region of the virtual network offers availability zones. Nothing is configured: the reliability page says zone redundancy is automatic and has no extra cost there."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-virtual-network
+    waf: ["RE:05"]
+    gap: "The region is an adopter input (location). The module only checks that it is not blank, and no check looks for availability zones. Virtual Network is a single-region service, so a regional outage makes the network unavailable (VNET-REQ-019)."
+
+  - id: VNET-STD-013
+    topic: identity
+    level: must
+    statement: "Limit network role assignments to the settings each person's job needs."
+    rationale: A broad network role lets one account change routes and rules for every workload that uses the network.
+    verify: "Role assignments that can change the virtual network, its subnets, rules and routes, such as Network Contributor, are held only by people and groups that need them, at the narrowest scope that does the job."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/virtual-network/secure-virtual-network
+    waf: ["SE:05"]
+    gap: "The module creates no role assignment and no access review has been run."
+
+  - id: VNET-STD-014
+    topic: encryption
+    level: should
+    statement: "Turn on Virtual Network encryption."
+    rationale: Without it nothing enforces encryption of traffic between virtual machines in the network.
+    when: The network is in an Azure public region and its virtual machines use sizes that support Virtual Network encryption and Accelerated Networking.
+    verify: "Virtual network encryption is enabled with enforcement AllowUnencrypted. Existing virtual machines were stopped and started after enabling it. Flow logs confirm whether traffic between virtual machines is encrypted."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-network
+    waf: ["SE:07"]
+    default:
+      value: AllowUnencrypted
+      input: encryption_enforcement
+      source: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-encryption-overview
+      note: The page says it is the only supported enforcement at general availability. The module also accepts DropUnencrypted.
+    proven_by:
+      - infra/terraform/modules/networking/virtual-network/tests/baseline.tftest.hcl
+    gap: "The module input encryption_enforcement defaults to null, which is off, so nothing sets it. The plan test shows AllowUnencrypted reaches the virtual network. It has not run in Azure. The module also accepts DropUnencrypted, which the page says will be supported in the future. The page says encryption applies only between virtual machines, is in public preview in Azure Government, and must not be used for sizes without Accelerated Networking support."
+
+  - id: VNET-STD-015
+    topic: threat
+    level: should
+    statement: "Enable Azure DDoS Protection for the virtual network or for each public IP address in it."
+    rationale: A public IP address with no DDoS protection can be taken offline by a volumetric attack.
+    when: The virtual network hosts public IP addresses.
+    verify: "The virtual network uses a DDoS protection plan, or each public IP address in it has DDoS IP Protection turned on."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-network
+    waf: ["SE:06"]
+    proven_by:
+      - infra/terraform/modules/networking/virtual-network/tests/baseline.tftest.hcl
+    gap: "The module input ddos_protection_plan_id takes the ID of an existing plan and defaults to null, so nothing sets it. The module creates no public IP address and no IP protection. The plan test shows the plan ID reaches the virtual network. It has not run in Azure."
+
   - id: VNET-REQ-001
+    topic: network
+    level: must
+    statement: "Separate hub and workload networks by the boundaries the network owner selects for workload, environment and trust."
+    rationale: Networks that share a boundary across workloads or environments let a fault or breach spread between them.
+    verify: "The approved design records each boundary and its owner, and each hub and workload network sits inside the boundary it names."
+    basis: our-choice
     waf: ["SE:04"]
-    statement: "Hub and workload networks must be separated by the boundaries the network owner selects for workload, environment and trust."
     proven_by:
       - architecture/runbooks/virtual-network.md
     gap: "No test or policy checks that boundaries match an approved design."
+
   - id: VNET-REQ-002
+    topic: network
+    level: must
+    statement: "Record ingress, egress and inter-segment flows in an approved flow matrix."
+    rationale: Flows that are not written down cannot be allowed, denied or tested on purpose.
+    verify: "An approved flow matrix names each ingress, egress and inter-segment flow, its owner and its approval."
+    basis: our-choice
     # WAF: partial for RE:02, the flow matrix does not require a criticality rating.
     waf: ["SE:06"]
-    statement: "Ingress, egress and inter-segment flows must be recorded in an approved flow matrix."
     proven_by:
       - architecture/runbooks/virtual-network.md
     gap: "No check confirms that an approved flow matrix exists."
+
   - id: VNET-REQ-003
+    topic: network
+    level: must
+    statement: "Use canonical IPv4 prefixes for every address prefix supplied to the VNet component."
+    rationale: A prefix with host bits set describes a different range from the one intended.
+    verify: "The module rejects an address prefix with host bits or an invalid format at plan time."
+    basis: our-choice
     # WAF: input validation is quality assurance for infrastructure as code.
     waf: ["OE:05"]
-    statement: "Address prefixes supplied to the VNet component must be canonical IPv4 prefixes."
     proven_by:
       - infra/terraform/modules/networking/virtual-network/tests/baseline.tftest.hcl
       - architecture/runbooks/virtual-network.md
+    gap: "The module's own plan tests cover this. They are plan-time tests with a mock provider and did not run in Azure."
+
   - id: VNET-REQ-004
+    topic: network
+    level: must
+    statement: "Require the network owner to reserve address space before the virtual network uses it."
+    rationale: Address space taken without the network owner can collide with a range that is already in use or planned.
+    verify: "The network owner's address inventory lists each address prefix of the virtual network, with its owner."
+    basis: our-choice
     # WAF: weak fit, address reservation treated as capacity planning.
     waf: ["PE:02"]
-    statement: "Address space must be reserved by the network owner."
     proven_by:
       - architecture/runbooks/virtual-network.md
     gap: "No check compares prefixes with an address inventory."
+
   - id: VNET-REQ-006
+    topic: cost
+    level: must
+    statement: "Use tag values from the approved catalogue on the virtual network."
+    rationale: Free-text tag values split cost and classification reports into groups that mean the same thing.
+    verify: "Each tag value on the virtual network appears in the approved catalogue."
+    basis: our-choice
     # WAF: an approved catalogue keeps cost and classification values consistent.
     waf: ["CO:03", "SE:03"]
-    statement: "Virtual network tag values must come from the approved catalogue."
     proven_by:
       - architecture/runbooks/virtual-network.md
     gap: "No check validates values against a catalogue."
+
   - id: VNET-REQ-007
+    topic: encryption
+    level: must
+    statement: "Use TLS or another approved encrypted transport for data in transit on workload and connectivity paths."
+    rationale: Unencrypted traffic on a path can be read or changed by anyone who can see that path.
+    verify: "Each workload and service owner has a dated test result that shows its own paths use TLS or another approved encrypted transport."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/virtual-network/secure-virtual-network
     waf: ["SE:07"]
-    statement: "Data in transit on workload and connectivity paths must use TLS or another approved encrypted transport."
     proven_by:
       - architecture/runbooks/virtual-network.md
     gap: "A virtual network cannot prove this; each workload and service owner must test its own transport. No automated check exists (see architecture/standards/all-resources/coverage.yaml)."
+
   - id: VNET-REQ-008
+    topic: network
+    level: must
+    statement: "Use private endpoints to reach supported Azure services."
+    rationale: A service reached over its public address exposes that path to the internet.
+    verify: "Each supported Azure service used from the network has an approved private endpoint connection."
+    exception: An approved exception is recorded for the service.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/virtual-network/secure-virtual-network
     waf: ["SE:06"]
-    statement: "Supported Azure services must be reached through private endpoints unless an exception is approved."
     gap: "No VNet-side check of private endpoints. The VNet runbook does not operate private endpoints."
+
   - id: VNET-REQ-009
+    topic: network
+    level: must
+    statement: "Give each subnet that needs outbound connectivity an explicit, approved outbound method."
+    rationale: A private subnet has no default outbound access, so a workload with no explicit method cannot reach public endpoints.
+    verify: "Each such subnet shows an approved method: a NAT gateway on the subnet, a firewall or appliance reached by a user-defined route, a public IP address on the network interface, or an outbound rule on a Standard public load balancer. No route relies on a next hop type of Internet in a private subnet."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access
     waf: ["SE:06"]
-    statement: "Each subnet that needs outbound connectivity must have an explicit, approved outbound method."
     proven_by:
       - infra/policy-as-code/checkov/vnet/checks/GR_001_vnet_subnets.py
       - infra/policy-as-code/opa/vnet/GR_001.rego
       - infra/policy-as-code/opa/vnet/GR_001_test.rego
       - infra/policy-as-code/azure-policy/vnet/GR-001-vnet-subnets.json
       - architecture/runbooks/virtual-network.md
-    gap: "The listed policies check that default outbound access is off, not that an approved outbound method exists."
+    gap: "The listed policies check that default outbound access is off, not that an approved outbound method exists. The module accepts a NAT gateway ID and a route table ID for each subnet. The 2026-12-11 Azure run's test subnet had no outbound method."
+
   - id: VNET-REQ-010
+    topic: monitoring
+    level: must
+    statement: "Keep a monitoring procedure for the virtual network and its dependencies."
+    rationale: Without a procedure, a fault in the network is found when a workload fails.
+    verify: "A written monitoring procedure names the signals, the alert recipients and the response for the virtual network and each dependency."
+    basis: our-choice
     waf: ["OE:07", "RE:10"]
-    statement: "The network owner must maintain a monitoring procedure for the virtual network and its dependencies."
     gap: "No monitoring procedure exists."
+
   - id: VNET-REQ-011
+    topic: network
+    level: must
+    statement: "Test that each flow in the approved flow matrix is permitted or denied as recorded."
+    rationale: A flow that was never tested can be open when it should be closed, or closed when it should be open.
+    verify: "A dated path test result for each flow in the matrix matches the matrix. Tests open new connections, because removing a rule leaves existing connections uninterrupted."
+    basis: our-choice
     waf: ["SE:11"]
-    statement: "Path tests must confirm that each flow in the approved flow matrix is permitted or denied as recorded."
     proven_by:
       - architecture/runbooks/virtual-network.md
     gap: "No automated path test. The VNet GR-001 controls check subnet NSG association and default outbound access only (see architecture/standards/all-resources/coverage.yaml)."
+
   - id: VNET-REQ-012
+    topic: network
+    level: must
+    statement: "Use address prefixes that do not overlap or repeat one another in the VNet component."
+    rationale: Overlapping or repeated prefixes in one network give ambiguous routing.
+    verify: "The module rejects a list of address prefixes that overlap or repeat at plan time."
+    basis: our-choice
     # WAF: input validation is quality assurance for infrastructure as code.
     waf: ["OE:05"]
-    statement: "Address prefixes supplied to the VNet component must not overlap or repeat one another."
     proven_by:
       - infra/terraform/modules/networking/virtual-network/tests/baseline.tftest.hcl
       - architecture/runbooks/virtual-network.md
+    gap: "The module's own plan tests cover this. They are plan-time tests with a mock provider and did not run in Azure."
+
   - id: VNET-REQ-014
+    topic: cost
+    level: must
+    statement: "Check virtual network tag values against cost reporting."
+    rationale: Tag values that cost reports do not use leave spend unassigned.
+    verify: "A dated reconciliation shows cost reports use the same tag values, or each difference has a recorded reason."
+    basis: our-choice
     waf: ["CO:03"]
-    statement: "Virtual network tag values must be reconciled with cost reporting."
     proven_by:
       - architecture/runbooks/virtual-network.md
     gap: "No check reconciles costs."
+
   - id: VNET-REQ-015
+    topic: network
+    level: must
+    statement: "Resolve private endpoint service names to private addresses for intended clients."
+    rationale: A name that resolves to a public address sends the client around the private endpoint.
+    verify: "Resolving each service name from each intended client returns a private address."
+    basis: our-choice
     # WAF: name resolution is part of the private network path.
     waf: ["SE:06"]
-    statement: "Private endpoint service names must resolve to private addresses for intended clients."
     gap: "No VNet-side check of name resolution. The VNet runbook does not operate private DNS."
+
   - id: VNET-REQ-016
+    topic: network
+    level: must
+    statement: "Turn off public network access to supported Azure services."
+    rationale: A service that accepts public connections can be attacked from the internet even when a private endpoint exists.
+    verify: "Each supported Azure service used from the network shows public network access disabled."
+    exception: An approved exception is recorded for the service.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/virtual-network/secure-virtual-network
     waf: ["SE:06", "SE:08"]
-    statement: "Public network access to supported Azure services must be disabled unless an exception is approved."
     gap: "A virtual network cannot prove this. The ACR public access check is covered by ACR-REQ-008. The VNet runbook does not operate service public access settings."
+
   - id: VNET-REQ-017
+    topic: change
+    level: must
+    statement: "Keep a change procedure for the virtual network and its dependencies."
+    rationale: An unplanned change to routes, rules or address space can cut off workloads.
+    verify: "A written change procedure covers the virtual network, subnets, rules, routes, peering, gateways, private endpoints and DNS."
+    basis: our-choice
     waf: ["OE:02"]
-    statement: "The network owner must maintain a change procedure for the virtual network and its dependencies."
     proven_by:
       - architecture/runbooks/virtual-network.md
     gap: "The runbook covers changes to the virtual network and its subnets only, and is untested."
+
   - id: VNET-REQ-018
+    topic: change
+    level: must
+    statement: "Keep a drift review procedure for the virtual network and its dependencies."
+    rationale: A change made outside the code goes unseen until it breaks something.
+    verify: "A written drift review procedure names the interval, the dependencies it covers and the owner."
+    basis: our-choice
     # WAF: drift review measures the network against its baseline.
     waf: ["SE:01", "OE:02"]
-    statement: "The network owner must maintain a drift review procedure for the virtual network and its dependencies."
     proven_by:
       - architecture/runbooks/virtual-network.md
-    gap: "The runbook reviews the virtual network, routes and security rules only, and is untested."
+    gap: "The runbook reviews the virtual network, routes and security rules only, and is untested. The 2026-12-11 Azure run found one hand change to default outbound access as drift."
+
   - id: VNET-REQ-019
+    topic: recovery
+    level: must
+    statement: "Keep a recovery procedure for the virtual network and its dependencies."
+    rationale: A lost network with no agreed way back to service has an unplanned and slow recovery.
+    verify: "A written recovery procedure rebuilds the virtual network and its dependencies from code. The reliability page says virtual networks store no data that needs backup, and rebuilding needs the virtual machines and other resources redeployed."
+    basis: our-choice
     # WAF: partial, the requirement does not ask for the procedure to be tested.
     waf: ["RE:09"]
-    statement: "The network owner must maintain a recovery procedure for the virtual network and its dependencies."
     gap: "No recovery procedure or test exists."
+
 microsoft:
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-network
-  sources_checked: '2026-12-08'
-  review_by: '2027-06-08'
+  service_guide: true
+  other_sources:
+  - https://learn.microsoft.com/en-us/azure/virtual-network/secure-virtual-network
+  - https://learn.microsoft.com/en-us/azure/virtual-network/concepts-and-best-practices
+  - https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access
+  - https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-subnet
+  - https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview
+  - https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview
+  - https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-encryption-overview
+  - https://learn.microsoft.com/en-us/azure/reliability/reliability-virtual-network
+  - https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview
+  - https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-manage
+  - https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-overview
+  - https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings
+  - https://learn.microsoft.com/en-us/azure/firewall/firewall-faq
+  - https://learn.microsoft.com/en-us/azure/route-server/route-server-faq
+  - https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  - https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/virtual-network-security-baseline
   recommendations:
   - id: VNET-MS-001
     pillar: reliability
@@ -214,7 +531,9 @@ microsoft:
     section: checklist
     summary: Add zone or region redundancy to NAT gateways, public IPs, firewalls and networks where needed.
     answer: not-covered
-    note: No zone or region guidance for these in the VNet slice.
+    note: Only the virtual network's own region is covered (VNET-STD-012). Zone or region redundancy for NAT gateways, public IP addresses and firewalls is not covered.
+    requirements:
+    - VNET-STD-012
   - id: VNET-MS-007
     pillar: reliability
     section: checklist
@@ -239,6 +558,8 @@ microsoft:
     evidence:
     - infra/terraform/examples/virtual-network/main.tf
     - architecture/runbooks/virtual-network.md
+    requirements:
+    - VNET-STD-004
   - id: VNET-MS-010
     pillar: reliability
     section: configuration
@@ -262,7 +583,7 @@ microsoft:
     section: checklist
     summary: Adopt the Azure security baseline for Virtual Network.
     answer: not-covered
-    note: The baseline has not been mapped here.
+    note: The baseline page says it follows an earlier benchmark version (v1.0) and points to the secure virtual network guide. Parts of that guide are mapped in this standard. The baseline itself has not been mapped.
   - id: VNET-MS-013
     pillar: security
     section: checklist
@@ -289,6 +610,7 @@ microsoft:
     - VNET-REQ-001
     - VNET-REQ-002
     - VNET-REQ-011
+    - VNET-STD-006
   - id: VNET-MS-015
     pillar: security
     section: checklist
@@ -298,6 +620,8 @@ microsoft:
     - architecture/reference-architectures/networking/hub-spoke-landing-zone.md
     - architecture/reference-architectures/networking/hub-spoke-platform.md
     note: No role assignments are created.
+    requirements:
+    - VNET-STD-013
   - id: VNET-MS-016
     pillar: security
     section: checklist
@@ -325,9 +649,11 @@ microsoft:
     section: configuration
     summary: Use Virtual Network encryption.
     answer: you-do-it
-    note: Optional module input, off by default. Check VM size support before enabling.
+    note: Optional module input, off by default (VNET-STD-014). Check VM size support before enabling. The module also accepts DropUnencrypted, which the encryption page says will be supported in the future.
     evidence:
     - infra/terraform/modules/networking/virtual-network/variables.tf
+    requirements:
+    - VNET-STD-014
   - id: VNET-MS-018
     pillar: security
     section: configuration
@@ -344,9 +670,11 @@ microsoft:
     section: configuration
     summary: Enable DDoS protection that suits your requirements.
     answer: you-do-it
-    note: Optional module input for an existing DDoS plan, off by default.
+    note: Optional module input for an existing DDoS plan, off by default (VNET-STD-015).
     evidence:
     - infra/terraform/modules/networking/virtual-network/variables.tf
+    requirements:
+    - VNET-STD-015
   - id: VNET-MS-020
     pillar: security
     section: configuration
@@ -537,10 +865,12 @@ microsoft:
     section: configuration
     summary: Use flow logs, traffic analytics, connection monitor and the Sentinel connector for flow logs.
     answer: you-do-it
-    note: The example can add a flow log with traffic analytics, off by default. Connection monitor and
+    note: The example can add a flow log with traffic analytics, off by default. Traffic analytics has no free tier. Connection monitor and
       Sentinel are not covered.
     evidence:
     - infra/terraform/examples/virtual-network/main.tf
+    requirements:
+    - VNET-STD-004
   - id: VNET-MS-044
     pillar: operational-excellence
     section: configuration

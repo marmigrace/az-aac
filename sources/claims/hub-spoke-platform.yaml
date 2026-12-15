@@ -1,0 +1,200 @@
+document: architecture/standards/hub-spoke-platform.md
+claims:
+- id: C1
+  claim: Peered virtual networks must not have overlapping address spaces.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering
+  quote: The virtual networks you peer must have nonoverlapping IP address spaces.
+- id: C2
+  claim: Peering cannot be enabled when address spaces overlap.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-faq
+  quote: You can't enable virtual network peering if address spaces overlap.
+- id: C3
+  claim: A peering is established only when both peerings show Connected.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering
+  quote: The peering isn't successfully established until the peering status for both virtual network peerings is Connected.
+- id: C4
+  claim: The ARM reference defines allowVirtualNetworkAccess on a peering.
+  url: https://learn.microsoft.com/en-us/rest/api/virtualnetwork/virtual-network-peerings/create-or-update?view=rest-virtualnetwork-2024-05-01
+  quote: Whether the VMs in the local virtual network space would be able to access the VMs in remote virtual network space.
+- id: C5
+  claim: The ARM reference defines allowForwardedTraffic on a peering.
+  url: https://learn.microsoft.com/en-us/rest/api/virtualnetwork/virtual-network-peerings/create-or-update?view=rest-virtualnetwork-2024-05-01
+  quote: Whether the forwarded traffic from the VMs in the local virtual network will be allowed/disallowed in remote virtual network.
+- id: C6
+  claim: The ARM reference defines allowGatewayTransit on a peering.
+  url: https://learn.microsoft.com/en-us/rest/api/virtualnetwork/virtual-network-peerings/create-or-update?view=rest-virtualnetwork-2024-05-01
+  quote: If gateway links can be used in remote virtual networking to link to this virtual network.
+- id: C7
+  claim: The ARM reference limits useRemoteGateways to one peering and to a network with no gateway.
+  url: https://learn.microsoft.com/en-us/rest/api/virtualnetwork/virtual-network-peerings/create-or-update?view=rest-virtualnetwork-2024-05-01
+  quote: Only one peering can have this flag set to true. This flag cannot be set if virtual network already has a gateway.
+- id: C8
+  claim: The ARM reference has a peeringState property for the peering status.
+  url: https://learn.microsoft.com/en-us/rest/api/virtualnetwork/virtual-network-peerings/create-or-update?view=rest-virtualnetwork-2024-05-01
+  quote: The status of the virtual network peering.
+- id: C9
+  claim: Allow forwarded traffic is not selected by default when a peering is made in the portal.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering
+  quote: This option isn't selected by default.
+- id: C10
+  claim: Allowing forwarded traffic creates no routes and no appliances.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering
+  quote: it doesn't create any user-defined routes or network virtual appliances.
+- id: C11
+  claim: The hub-spoke page sets Allow forwarded traffic on all peerings for the firewall or appliance path. This is the opposite default to HUB-STD-007, which is our choice.
+  url: https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke
+  quote: Configure all peering connections to Allow forwarded traffic.
+- id: C12
+  claim: The hub-spoke page sets Allow gateway transit on the hub peering.
+  url: https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke
+  quote: Configure the peering connection in the hub to Allow gateway transit.
+- id: C13
+  claim: The hub-spoke page sets Use the remote virtual network's gateway on each spoke peering.
+  url: https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke
+  quote: Configure the peering connection in each spoke to Use the remote virtual network's gateway.
+- id: C14
+  claim: Gateway transit needs a gateway or route server in the peered network.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering
+  quote: the peered virtual network must contain a gateway or route server.
+- id: C15
+  claim: Remote gateways cannot be used when the network already has a gateway.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering
+  quote: You can't use remote gateways if you already have a gateway configured in your virtual network.
+- id: C16
+  claim: Peering is not transitive.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering
+  quote: Peerings by themselves aren't transitive.
+- id: C17
+  claim: The Well-Architected guide advises minimising direct peerings between spokes.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-network
+  quote: minimize direct peerings between spokes to reduce operational burden and strengthen security.
+- id: C18
+  claim: The hub-spoke page advises limiting direct spoke connectivity to one environment and workload.
+  url: https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke
+  quote: We recommend that you limit peering or direct connectivity to spoke virtual networks that are part of the same environment and workload.
+- id: C19
+  claim: The VirtualNetwork service tag includes peered networks, so it is wider than the peered ranges alone.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview
+  quote: peered virtual networks, virtual networks connected to a virtual network gateway
+- id: C20
+  claim: Default network security group rules cannot be removed but can be overridden by a higher priority.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview
+  quote: You can't remove the default rules, but you can override them by creating rules with higher priorities.
+- id: C21
+  claim: Removing an allow rule does not end existing connections.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview
+  quote: When you remove a security rule that allowed a connection, existing connections remain uninterrupted.
+- id: C22
+  claim: A user-defined route cannot use peering as its next hop.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview
+  quote: You can't specify Virtual network peering or VirtualNetworkServiceEndpoint as the next hop type in UDRs.
+- id: C23
+  claim: Peering adds a system route for each address range.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview
+  quote: the system adds a route for each address range within the address space of each virtual network involved in the peering.
+- id: C24
+  claim: A route table holds 400 routes by default, and up to 1,000 with Azure Virtual Network Manager routing.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview
+  quote: By default, a route table can contain up to 400 UDRs. With the Azure Virtual Network Manager routing configuration, this number can expand to 1,000 UDRs per route table.
+- id: C25
+  claim: Default Azure name resolution does not work across peered networks.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering
+  quote: You can't resolve names in peered virtual networks using default Azure name resolution.
+- id: C26
+  claim: The hub hosts shared networking services.
+  url: https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke
+  quote: The hub virtual network hosts shared Azure networking services.
+- id: C27
+  claim: AzureFirewallSubnet needs at least /26.
+  url: https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke
+  quote: Create a subnet named AzureFirewallSubnet with an address range of at least /26.
+- id: C28
+  claim: The hub-spoke page gives GatewaySubnet at least /26.
+  url: https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke
+  quote: Create a gateway subnet with an IP address range of at least /26 or larger named GatewaySubnet.
+- id: C29
+  claim: A VPN gateway subnet is /27 or larger for every SKU except Basic, which allows /29.
+  url: https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings
+  quote: all other SKUs require a gateway subnet of size /27 or larger
+- id: C30
+  claim: The Well-Architected guide advises RBAC with a no-access mindset for network roles.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-network
+  quote: Configure role-based access control (RBAC) with a no-access mindset for network-related roles.
+- id: C31
+  claim: Removing a remote peering needs Network Contributor or custom peering read and delete roles. The network operator role is our choice.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering
+  quote: You must have Network Contributor or the custom roles of
+- id: C32
+  claim: Microsoft recommends at least one hub per region and only same-region spokes on it.
+  url: https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke
+  quote: We recommend that you use at least one hub per region and that you connect only spokes from the same region to those hubs.
+- id: C33
+  claim: Global peering to a firewall hub is not recommended and one firewall per region is.
+  url: https://learn.microsoft.com/en-us/azure/firewall/firewall-faq
+  quote: While global virtual network peering is supported, it isn't recommended due to potential performance and latency issues across regions. For optimal performance, deploy one firewall per region.
+- id: C34
+  claim: Use availability zones for hub services that support them.
+  url: https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke
+  quote: Use availability zones for Azure services in the hub that support them.
+- id: C35
+  claim: For new Azure Firewall deployments, do not specify availability zones.
+  url: https://learn.microsoft.com/en-us/azure/firewall/firewall-faq
+  quote: For new deployments, don't specify firewall availability zones.
+- id: C36
+  claim: A peering goes Disconnected when one link is deleted.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-faq
+  quote: Virtual network peering connections go into a Disconnected state when one virtual network peering link is deleted.
+- id: C37
+  claim: Connection monitor gives continuous connectivity monitoring.
+  url: https://learn.microsoft.com/en-us/azure/network-watcher/connection-monitor-overview
+  quote: Connection monitor provides unified and continuous network connectivity monitoring.
+- id: C38
+  claim: Connection monitor needs the Network Watcher extension on Azure source machines.
+  url: https://learn.microsoft.com/en-us/azure/network-watcher/connection-monitor-overview
+  quote: install the Network Watcher Agent virtual machine extension
+- id: C39
+  claim: The activity log alert page covers creating activity log alert rules. Write and delete operation scoping is not on that page.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-create-activity-log-alert-rule
+  quote: This article shows you how to create or edit an activity log, service health, or resource health alert rule in Azure Monitor.
+- id: C40
+  claim: The hub-spoke page says to turn on DDoS Protection on any perimeter virtual network.
+  url: https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke
+  quote: To protect against DDoS attacks, turn on Azure DDoS Protection on any perimeter virtual network.
+- id: C41
+  claim: The Well-Architected guide says to enable DDoS Protection for the virtual network. It does not use the word perimeter.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-network
+  quote: Enable Azure DDoS Protection for the virtual network.
+- id: C42
+  claim: Hub resources can be charged back to teams.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-network
+  quote: You can provision these resources in centralized hub models, and allocate charges to teams for the incurred cost.
+- id: C43
+  claim: The cost page advises a quarterly review for unused peerings, oversized gateways and unneeded services.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-cost-optimization
+  quote: Conduct quarterly network topology reviews to identify unused peering connections, oversized gateways, or unnecessary network services.
+- id: C44
+  claim: Peering traffic is charged.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering
+  quote: There's a nominal charge for ingress and egress traffic that utilizes a virtual network peering.
+- id: C45
+  claim: The peering overview sends readers to the networking limits for the number of peerings.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-peering-overview
+  quote: To learn more about the supported number of peerings, see Networking limits.
+- id: C46
+  claim: Connection troubleshoot diagnoses connectivity, and its tests include NSG diagnostic and next hop.
+  url: https://learn.microsoft.com/en-us/azure/network-watcher/connection-troubleshoot-manage
+  quote: Select Connectivity, NSG diagnostic, Next hop, and Port scanner.
+- id: C47
+  claim: Network security group flow logs retire on 30 September 2027.
+  url: https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-overview
+  quote: Network security group (NSG) flow logs retire on September 30, 2027.
+- id: C48
+  claim: Peered address space can be resized without downtime on the peered space.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-peering-overview
+  quote: You can resize the address space of Azure virtual networks that are peered without incurring any downtime on the currently peered address space.
+unverified:
+- The CLI page lists a default of False for each peering flag. A quote cannot tie that default to one flag, so it is not claimed.
+- The Azure subscription and service limits page could not be read to the networking section in this check. The 1,000 routes per route table figure and any peering limit value are open.
+- HUB-STD-030 cited the Well-Architected virtual network guide. No sentence on reviewing a change against a flow matrix was found, so the source link was removed and the line rests on the reference architecture only.
+- Quotes were read through a page summariser, not the raw page. The claim check could not reach learn.microsoft.com from the authoring sandbox, so none is machine-confirmed yet.
+- No line was deployed or tested in Azure by this change. The 2026-12-11 Azure run is described in each row's gap.
