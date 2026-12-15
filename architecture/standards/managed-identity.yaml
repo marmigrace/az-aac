@@ -30,9 +30,8 @@
 #
 # Still unverified: whether issuer and subject matching is case sensitive,
 # whether the audience is the same in sovereign clouds, whether the client ID
-# changes on recreation, whether a lock stops a federated credential delete, the
-# activity log operation names, the sign-in log retention for managed identities,
-# regional behaviour of the federated exchange and the --query property names.
+# changes on recreation, the activity log operation names, the sign-in log
+# retention for managed identities, regional behaviour of the federated exchange and the --query property names.
 # The companion covers role assignment scope, tagging and federation limits.
 # The creation procedure and actual workload token exchange remain open.
 #
@@ -247,7 +246,7 @@ requirements:
     level: must
     statement: "Put a CanNotDelete lock on the identity."
     rationale: A lock stops an ordinary delete request from removing an identity that workloads still use.
-    verify: "A lock with level `CanNotDelete` exists on the identity itself, and not only inherited from the group or subscription, because `az lock list` shows inherited locks too. A lock covers the control plane only. A lock on a resource also blocks deleting role assignments scoped on it. Whether the lock stops a federated credential delete is unverified."
+    verify: "A lock with level `CanNotDelete` exists on the identity itself, and not only inherited from the group or subscription, because `az lock list` shows inherited locks too. A lock covers the control plane only. A lock on a resource also blocks deleting role assignments scoped on it. One Azure CLI run on 15 December 2026 showed a lock on the identity refusing a federated credential delete with `ScopeLocked`, while a federated credential create succeeded (`infra/tests/azure/managed-identity/evidence-2026-12-15.md`)."
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources
     waf: ["RE:07"]
@@ -255,7 +254,7 @@ requirements:
       - architecture/patterns/security/user-assigned-managed-identity.md
       - architecture/runbooks/managed-identity.md
       - infra/tests/azure/managed-identity/evidence-2026-12-11.md
-    gap: "The module defaults to a CanNotDelete lock. Setting the lock to null omits it. On 11 December 2026 Azure refused identity deletion with ScopeLocked. The identity remained readable and the lock was still present. The test did not attempt to delete a federated credential or prevent an authorised operator removing the lock."
+    gap: "The module defaults to a CanNotDelete lock. Setting the lock to null omits it. On 11 December 2026 Azure refused identity deletion with ScopeLocked. The identity remained readable and the lock was still present. The 11 December test did not attempt to delete a federated credential. The 15 December Azure CLI run did: with the lock on, the delete was refused with `ScopeLocked` and a create succeeded (`infra/tests/azure/managed-identity/evidence-2026-12-15.md`). That was one run in East US, not Terraform. No test prevented an authorised operator removing the lock."
 
   - id: MI-STD-015
     topic: lifecycle
