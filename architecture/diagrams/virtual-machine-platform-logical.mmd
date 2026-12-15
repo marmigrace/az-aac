@@ -1,4 +1,6 @@
 flowchart LR
+  accTitle: Azure virtual machine logical architecture
+  accDescr: A private admin path reaches the VM. The VM requests identity tokens through local IMDS and uses them with a protected Azure service.
   consumer["External: workload team"]
   operator["External: authorised operator"]
   arm["Azure Resource Manager"]
@@ -8,7 +10,9 @@ flowchart LR
     vm["Virtual machine and guest"]
   end
   disks["Managed disks"]
+  imds["Host-local Azure Instance Metadata Service (IMDS)"]
   entra["External: Microsoft Entra ID"]
+  target["External: token-protected Azure service"]
   backup["External: backup service"]
   monitor["External: Azure Monitor"]
   consumer -->|"Request VM"| arm
@@ -18,6 +22,10 @@ flowchart LR
   operator -->|"Connect privately"| admin
   admin -->|"SSH or RDP"| vm
   vm -->|"Read and write"| disks
-  vm -->|"Get token"| entra
+  vm -->|"Request token"| imds
+  imds -->|"Obtain token"| entra
+  entra -->|"Return token"| imds
+  imds -->|"Return token"| vm
+  vm -->|"Present token"| target
   backup -->|"Protect supported VM data"| vm
   vm -->|"Send telemetry"| monitor

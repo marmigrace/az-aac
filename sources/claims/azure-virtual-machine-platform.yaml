@@ -184,3 +184,11 @@ claims:
     claim: 'Well-Architected pillars exist.'
     url: https://learn.microsoft.com/azure/well-architected/pillars
     quote: 'The Azure Well-Architected Framework pillars drive architectural excellence'
+  - id: C46
+    claim: The Well-Architected VM service guide covers Azure VMs and scale sets.
+    url: https://learn.microsoft.com/azure/well-architected/service-guides/virtual-machines
+    quote: "Architecture Best Practices for Azure Virtual Machines and Scale Sets"
+  - id: C47
+    claim: VM workloads request managed identity tokens from the host-local IMDS endpoint.
+    url: https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/how-managed-identities-work-vm
+    quote: "Your code that's running on the VM can request a token from the Azure Instance Metadata service endpoint, accessible only from within the VM"

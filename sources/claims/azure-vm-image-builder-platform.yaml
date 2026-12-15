@@ -464,11 +464,15 @@ claims:
     claim: "Run state values."
     url: https://learn.microsoft.com/python/api/azure-mgmt-imagebuilder/azure.mgmt.imagebuilder.models.imagetemplatelastrunstatus
     quote: "\"Running\", \"Canceling\", \"Succeeded\", \"PartiallySucceeded\", \"Failed\", and \"Canceled\"."
+  - id: VMIB-117
+    claim: "The AIB component in the container instance accesses firewall-protected storage."
+    url: https://learn.microsoft.com/azure/virtual-machines/linux/image-builder-networking
+    quote: "This action permits AIB's container instance to access the storage account through the firewall."
 unverified:
   - "Which Key Vault and which build types the public access limitation affects."
   - "Effect of deleting a gallery image version on consumers, recovery, the effect of deletion protections, and promotion and withdrawal methods."
   - "Whether staging storage account network exposure can be reduced."
-  - "Private endpoint support for artefact storage, the build VM path to it, which component reads files and when, and pipeline identity permissions."
+  - "Private endpoint support for artefact storage, the build VM route and identity for script downloads, and pipeline identity permissions."
   - "Current support status of triggers."
   - "Whether a public IP is deployed when no virtual network is supplied: the overview and networking pages differ. Check actual resources."
   - "Windows-specific network topology behaviour; the networking page is marked as applying to Linux VMs."
