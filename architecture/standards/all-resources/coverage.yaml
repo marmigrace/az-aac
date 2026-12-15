@@ -426,7 +426,7 @@ services:
     GR-003:
       status: partial
       checks: Required tag keys with non-blank values on the vault and its private endpoint.
-      gaps: Approved values and other resources. Azure definition does not reject whitespace. Vaults declared with azurerm, azapi_update_resource or other tools are not matched.
+      gaps: Approved values and other resources. Azure definition does not reject whitespace. Vaults declared with azurerm, azapi_update_resource or other tools are not matched. Azure evaluated this definition on 16 December 2026 and reported a vault with all four tags Compliant and an untagged one NonCompliant. That run assigned the definition by hand, not through the test kit.
       checkov: infra/policy-as-code/checkov/key-vault/checks/GR_003_key_vault_tags.py
       opa: infra/policy-as-code/opa/key-vault/GR_003.rego
       opa_test: infra/policy-as-code/opa/key-vault/GR_003_test.rego

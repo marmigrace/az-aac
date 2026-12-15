@@ -461,14 +461,26 @@ step5() {
 POLICY_MADE=()
 POLICY_WAIT=${POLICY_WAIT:-900}
 POLICY_POLL=${POLICY_POLL:-15}
+# Every name carries this run's token, so a result can only come from this run's
+# assignments, and a definition made by anyone else is never touched.
+POLICY_TOKEN=$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n')
 
+# Delete only what carries this run's token in its metadata.
 policy_cleanup() {
   local made left=0 scope="/subscriptions/$current_id/resourceGroups/$RG_NAME"
   for made in ${POLICY_MADE[@]+"${POLICY_MADE[@]}"}; do
-    az policy assignment delete --name "$made" --scope "$scope" --only-show-errors >/dev/null 2>&1 || left=1
+    if [[ $(az policy assignment show --name "$made" --scope "$scope" --query metadata.aac_run -o tsv --only-show-errors 2>/dev/null) == "$POLICY_TOKEN" ]]; then
+      az policy assignment delete --name "$made" --scope "$scope" --only-show-errors >/dev/null 2>&1 || left=1
+    elif az policy assignment show --name "$made" --scope "$scope" --only-show-errors >/dev/null 2>&1; then
+      left=1
+    fi
   done
   for made in ${POLICY_MADE[@]+"${POLICY_MADE[@]}"}; do
-    az policy definition delete --name "$made" --only-show-errors >/dev/null 2>&1 || left=1
+    if [[ $(az policy definition show --name "$made" --query metadata.aac_run -o tsv --only-show-errors 2>/dev/null) == "$POLICY_TOKEN" ]]; then
+      az policy definition delete --name "$made" --only-show-errors >/dev/null 2>&1 || left=1
+    elif az policy definition show --name "$made" --only-show-errors >/dev/null 2>&1; then
+      left=1
+    fi
   done
   if ((left)); then return 1; fi
   POLICY_MADE=()
@@ -477,19 +489,33 @@ policy_cleanup() {
 step_policy() {
   [[ -n ${SVC_POLICY_DIR:-} ]] || return 0
   local file gr name scope="/subscriptions/$current_id/resourceGroups/$RG_NAME" start waited
-  local states results="" bad=0 made=0 note
+  local line states results="" bad=0 made=0 note pid
   start=$(date +%s)
   for file in "$REPO/infra/policy-as-code/azure-policy/$SVC_POLICY_DIR"/GR-*.json; do
     gr=$(basename "$file" | cut -d- -f1-2)
-    name="aactest-$service-$gr-$suffix"
+    name="aactest-$code-$service-$gr-$POLICY_TOKEN"
     jq -c '.properties.policyRule' "$file" >"$WORK/policy-rule.json"
     jq -c '.properties.parameters // {}' "$file" >"$WORK/policy-params.json"
-    POLICY_MADE+=("$name")
+    # Refuse a name that is already taken. The token makes that a surprise.
+    if az policy definition show --name "$name" --only-show-errors >/dev/null 2>&1; then
+      record 5c policy FAIL "$gr: a definition of that name already exists. Nothing was changed."
+      policy_cleanup
+      return 1
+    fi
     if ! az policy definition create --name "$name" --mode "$(jq -r '.properties.mode' "$file")" \
-      --rules "$WORK/policy-rule.json" --params "$WORK/policy-params.json" --only-show-errors >"$WORK/policy-$gr.log" 2>&1 ||
-      ! az policy assignment create --name "$name" --policy "$name" --scope "$scope" --only-show-errors >>"$WORK/policy-$gr.log" 2>&1; then
+      --rules "$WORK/policy-rule.json" --params "$WORK/policy-params.json" \
+      --metadata aac_run="$POLICY_TOKEN" aac_marker="$SVC_MARKER" --only-show-errors >"$WORK/policy-$gr.log" 2>&1; then
       show_tail "$WORK/policy-$gr.log"
-      record 5c policy FAIL "$gr could not be defined or assigned to the kit's group."
+      record 5c policy FAIL "$gr could not be defined."
+      policy_cleanup
+      return 1
+    fi
+    # Owned from here, so cleanup removes it.
+    POLICY_MADE+=("$name")
+    if ! az policy assignment create --name "$name" --policy "$name" --scope "$scope" \
+      --metadata aac_run="$POLICY_TOKEN" aac_marker="$SVC_MARKER" --only-show-errors >>"$WORK/policy-$gr.log" 2>&1; then
+      show_tail "$WORK/policy-$gr.log"
+      record 5c policy FAIL "$gr could not be assigned to the kit's group."
       policy_cleanup
       return 1
     fi
@@ -499,9 +525,22 @@ step_policy() {
     record 5c policy FAIL "no definitions found in $SVC_POLICY_DIR."
     return 1
   fi
-  if ! az policy state trigger-scan --resource-group "$RG_NAME" --no-wait --only-show-errors >"$WORK/policy-scan.log" 2>&1; then
+  # Wait for the scan to finish before reading anything, and stop it at the deadline.
+  az policy state trigger-scan --resource-group "$RG_NAME" --only-show-errors >"$WORK/policy-scan.log" 2>&1 &
+  pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    if (($(date +%s) - start >= POLICY_WAIT)); then
+      kill "$pid" 2>/dev/null
+      wait "$pid" 2>/dev/null
+      record 5c policy FAIL "the policy scan did not finish in ${POLICY_WAIT}s."
+      policy_cleanup
+      return 1
+    fi
+    sleep 1
+  done
+  if ! wait "$pid"; then
     show_tail "$WORK/policy-scan.log"
-    record 5c policy FAIL "the policy scan could not be started."
+    record 5c policy FAIL "the policy scan failed."
     policy_cleanup
     return 1
   fi
@@ -510,19 +549,29 @@ step_policy() {
       states=$(az policy state list --resource-group "$RG_NAME" --filter "policyAssignmentName eq '$name'" \
         --query "[].complianceState" -o tsv --only-show-errors 2>/dev/null | sort | uniq -c | tr -s ' \n' ' ')
       [[ -n $states ]] && break
-      waited=$(($(date +%s) - start))
-      if ((waited >= POLICY_WAIT)); then break; fi
+      if (($(date +%s) - start >= POLICY_WAIT)); then break; fi
       sleep "$POLICY_POLL"
     done
     waited=$(($(date +%s) - start))
-    case $states in
-      "") results+="$name: no result after ${waited}s; "; bad=2 ;;
-      *NonCompliant*) results+="$name:$states(${waited}s); "; if ((bad == 0)); then bad=1; fi ;;
-      *) results+="$name:$states(${waited}s); " ;;
-    esac
+    # Allowlist: only the exact states Compliant and NonCompliant are understood.
+    local unknown=0 noncompliant=0
+    for line in $(printf '%s' "$states" | tr -s ' ' '\n' | grep -v '^[0-9]*$'); do
+      case $line in
+        Compliant) ;;
+        NonCompliant) noncompliant=1 ;;
+        *) unknown=1 ;;
+      esac
+    done
+    if [[ -z $states ]] || ((unknown)); then
+      results+="$name: no usable result (${states:-none}) after ${waited}s; "
+      bad=2
+    else
+      results+="$name:$states(${waited}s); "
+      if ((noncompliant && bad == 0)); then bad=1; fi
+    fi
   done
   if ! policy_cleanup; then
-    record 5c policy FAIL "a policy assignment or definition could not be removed. Check the subscription."
+    record 5c policy FAIL "a policy assignment or definition could not be removed or is not ours. Check the subscription."
     return 1
   fi
   note="Azure evaluated $made definitions on this group. ${results%; }."
@@ -844,5 +893,5 @@ before_change() {
   fi
 }
 step1 && step2 && step3 && step4 && step5 && svc_diagnostics &&
-  before_change before-proof && step_policy && svc_step6 && before_change before-drift && step7
+  before_change before-proof && step_policy && before_change before-proof && svc_step6 && before_change before-drift && step7
 exit 0

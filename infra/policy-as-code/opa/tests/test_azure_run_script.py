@@ -204,25 +204,37 @@ if a[:3] == ["rest", "--method", "post"] and "api.loganalytics.io" in opt("--url
     row = [3, 240] if ready else [0, None]
     print(json.dumps({"tables": [{"columns": [{"name": "rows"}, {"name": "ingest_seconds"}], "rows": [row]}]})); sys.exit(0)
 # Policy step. SC_POLICY_DEF_REFUSED, SC_POLICY_DELETE_FAILS, SC_NO_POLICY_STATE,
-# SC_POLICY_AFTER=N (rows show on the Nth read) and SC_POLICY_NONCOMPLIANT change the answer.
+# SC_POLICY_AFTER=N (rows show on the Nth read), SC_POLICY_NONCOMPLIANT, SC_POLICY_STATE_VALUE=<text>,
+# SC_POLICY_PREEXISTS (a definition of any name already exists), SC_POLICY_FOREIGN (the metadata is another run's)
+# and SC_POLICY_SCAN_HANGS (the scan never returns) change the answer.
 if a[:2] == ["policy", "definition"] or a[:2] == ["policy", "assignment"]:
     kind = "def:" if a[1] == "definition" else "asg:"
     name = opt("--name")
+    meta = st.setdefault("pmeta", {})
+    if a[2] == "show":
+        if os.environ.get("SC_POLICY_PREEXISTS") and kind == "def:" and not st.get("policy"): sys.exit(0)
+        if kind + name not in st.get("policy", []): sys.exit(1)
+        if q == "metadata.aac_run": print("another-run" if os.environ.get("SC_POLICY_FOREIGN") else meta.get(kind + name, ""))
+        sys.exit(0)
     if a[2] == "create":
         if os.environ.get("SC_POLICY_DEF_REFUSED"):
             sys.stderr.write("(AuthorizationFailed) not allowed to write policy\\n"); sys.exit(1)
         if kind == "asg:" and "/resourceGroups/" not in opt("--scope"): sys.exit(98)
         if kind == "def:" and not (os.path.exists(opt("--rules")) and os.path.exists(opt("--params"))): sys.exit(97)
+        token = next((x.split("=", 1)[1] for x in a if x.startswith("aac_run=")), "")
+        if not token: sys.exit(95)
+        meta[kind + name] = token
         st.setdefault("policy", []).append(kind + name); save(st); sys.exit(0)
     if os.environ.get("SC_POLICY_DELETE_FAILS"): sys.exit(1)
     st["policy"] = [x for x in st.get("policy", []) if x != kind + name]; save(st); sys.exit(0)
 if a[:3] == ["policy", "state", "trigger-scan"]:
-    if "--no-wait" not in a: sys.exit(96)
+    if "--no-wait" in a: sys.exit(96)
+    if os.environ.get("SC_POLICY_SCAN_HANGS"): time.sleep(60)
     st["scanned"] = True; save(st); sys.exit(0)
 if a[:3] == ["policy", "state", "list"]:
     st["policy_reads"] = st.get("policy_reads", 0) + 1; save(st)
     if st.get("scanned") and not os.environ.get("SC_NO_POLICY_STATE") and st["policy_reads"] >= int(os.environ.get("SC_POLICY_AFTER", "1")):
-        print("NonCompliant" if os.environ.get("SC_POLICY_NONCOMPLIANT") else "Compliant")
+        print(os.environ.get("SC_POLICY_STATE_VALUE") or ("NonCompliant" if os.environ.get("SC_POLICY_NONCOMPLIANT") else "Compliant"))
     sys.exit(0)
 if a[:2] == ["tag", "update"]:
     stored(next(x.split("=", 1)[1] for x in a if x.startswith("owner=")))
@@ -2121,8 +2133,15 @@ def test_a_policy_kit_assigns_each_definition_to_its_group_scans_reads_and_remov
     assigned = [x for x in log if x.startswith("az policy assignment create")]
     assert len(assigned) == len(made) and all("/resourceGroups/%s" % GROUP[service] in x for x in assigned)
     scans = [x for x in log if x.startswith("az policy state trigger-scan")]
-    assert scans == ["az policy state trigger-scan --resource-group %s --no-wait --only-show-errors" % GROUP[service]]
+    assert scans == ["az policy state trigger-scan --resource-group %s --only-show-errors" % GROUP[service]]
+    # Names carry the region code and one per-run token, and ownership is stamped.
+    names = {re.search(r"--name (\S+)", x).group(1) for x in made}
+    tokens = {n.rsplit("-", 1)[1] for n in names}
+    assert len(tokens) == 1 and re.fullmatch(r"[0-9a-f]{8}", tokens.pop())
+    assert all(n.startswith("aactest-eus-%s-GR-" % service) for n in names)
+    assert all("aac_run=" in x for x in made + assigned)
     # Assignments go before definitions, and Azure is read before anything is removed.
+    log = [x for x in log if " show " not in x]
     first_delete = next(i for i, x in enumerate(log) if " delete " in x)
     assert all("state list" not in x for x in log[first_delete:])
     assert log.index(scans[0]) < next(i for i, x in enumerate(log) if x.startswith("az policy state list"))
@@ -2157,7 +2176,7 @@ def test_no_result_from_azure_is_a_fail_and_stops_before_the_proof_steps(kit, se
     kit.env["SC_NO_POLICY_STATE"] = "1"
     done = run(kit, service)
     assert done.returncode == 1, done.stdout + done.stderr
-    assert "STEP 5c policy: FAIL" in done.stdout and "no result after" in done.stdout
+    assert "STEP 5c policy: FAIL" in done.stdout and "no usable result (none)" in done.stdout
     assert "STEP 6 " not in done.stdout and "STEP 7 " not in done.stdout
     assert state(kit)["policy"] == [] and state(kit)["group"] is False
 
@@ -2166,7 +2185,7 @@ def test_a_refused_definition_is_a_fail_with_nothing_left_behind(kit):
     kit.env["SC_POLICY_DEF_REFUSED"] = "1"
     done = run(kit, "key-vault")
     assert done.returncode == 1, done.stdout + done.stderr
-    assert "STEP 5c policy: FAIL - GR-001 could not be defined or assigned" in done.stdout
+    assert "STEP 5c policy: FAIL - GR-001 could not be defined." in done.stdout
     assert not any(x.startswith("az policy state") for x in calls(kit))
     assert state(kit)["group"] is False
 
@@ -2186,3 +2205,48 @@ def test_a_kit_without_a_policy_folder_makes_no_policy_call(kit, service):
     assert done.returncode == 0, done.stdout + done.stderr
     assert "STEP 5c" not in done.stdout
     assert not any(x.startswith("az policy") for x in calls(kit))
+
+
+@pytest.mark.parametrize("value", ["Unknown", "Exempt", "compliant", "Compliant,NonCompliant"])
+def test_only_the_exact_states_are_understood_and_anything_else_is_a_fail(kit, value):
+    fast_policy(kit)
+    kit.env["SC_POLICY_STATE_VALUE"] = value
+    done = run(kit, "key-vault")
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 5c policy: FAIL" in done.stdout and "no usable result" in done.stdout
+    assert state(kit)["policy"] == [] and state(kit)["group"] is False
+
+
+def test_a_scan_that_never_finishes_is_a_fail_and_nothing_is_read_or_left(kit):
+    fast_policy(kit)
+    kit.env["SC_POLICY_SCAN_HANGS"] = "1"
+    done = run(kit, "key-vault")
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 5c policy: FAIL - the policy scan did not finish" in done.stdout
+    assert not any(x.startswith("az policy state list") for x in calls(kit))
+    assert state(kit)["policy"] == []
+
+
+def test_a_definition_name_that_already_exists_is_refused_before_anything_is_written(kit):
+    kit.env["SC_POLICY_PREEXISTS"] = "1"
+    done = run(kit, "key-vault")
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 5c policy: FAIL - GR-001: a definition of that name already exists" in done.stdout
+    assert not any(x.startswith(("az policy definition create", "az policy definition delete")) for x in calls(kit))
+
+
+def test_a_definition_that_carries_another_runs_token_is_never_deleted(kit):
+    kit.env["SC_POLICY_FOREIGN"] = "1"
+    done = run(kit, "key-vault")
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 5c policy: FAIL" in done.stdout and "not ours" in done.stdout
+    assert not any(x.startswith(("az policy definition delete", "az policy assignment delete")) for x in calls(kit))
+
+
+def test_the_guard_runs_again_between_the_policy_step_and_the_proof_step(kit):
+    done = run(kit, "key-vault")
+    assert done.returncode == 0, done.stdout + done.stderr
+    log = calls(kit)
+    scan = next(i for i, x in enumerate(log) if x.startswith("az policy state trigger-scan"))
+    after = [x for x in log[scan:] if x.startswith("guard before-proof")]
+    assert len(after) == 1 and log.index(after[0], scan) < next(i for i, x in enumerate(log) if i > scan and "keyvault delete" in x)
