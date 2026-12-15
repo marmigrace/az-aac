@@ -48,13 +48,17 @@ claims:
   quote: for growing active and dead-letter message counts, entity size approaching its quota, server
     errors, and throttled requests. For Premium, include CPU and memory.
 - id: C11
-  claim: Tags are key-value metadata on Azure resources. The four keys and the must are repository rules (GR-003).
+  claim: Tags are key-value metadata on Azure resources. The four keys and the must are repository rules
+    (GR-003).
   url: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
-  quote: "Azure resource tags add metadata to your Azure resources through key-value pairs (tag name: tag value)."
+  quote: 'Azure resource tags add metadata to your Azure resources through key-value pairs (tag name:
+    tag value).'
 - id: C12
-  claim: The security baseline lists no Microsoft Defender plan for Service Bus.
+  claim: The security baseline page has a Microsoft Defender for Service / Product Offering entry. The
+    Supported value False sits in a table beside it and is not machine checked.
   url: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/service-bus-security-baseline
-  quote: "Service has an offering-specific Microsoft Defender solution to monitor and alert on security issues. Learn more. Supported Enabled By Default Configuration Responsibility False Not Applicable Not Applicable"
+  quote: Service has an offering-specific Microsoft Defender solution to monitor and alert on security
+    issues.
 - id: C13
   claim: Premium namespaces do not support express entities.
   url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-premium-messaging
@@ -66,47 +70,220 @@ claims:
 - id: C15
   claim: The default action is Allow, so it must be set to Deny when rules are added.
   url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-ip-filtering
-  quote: "The default value of the defaultAction is Allow. When you add virtual network or firewall rules, make sure you set the defaultAction to Deny."
+  quote: The default value of the defaultAction is Allow. When you add virtual network or firewall rules,
+    make sure you set the defaultAction to Deny.
 - id: C16
   claim: Trusted services can be let through and should always have a managed identity.
   url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-ip-filtering
-  quote: "When enabling trusted Microsoft services, always assign a Managed Identity."
+  quote: When enabling trusted Microsoft services, always assign a Managed Identity.
 - id: C17
   claim: Runtime audit logs are Premium only.
   url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/monitor-service-bus-reference
-  quote: "Runtime audit logs are currently available only in the premium tier."
+  quote: Runtime audit logs are currently available only in the premium tier.
 - id: C18
   claim: ReplicationLagDuration is the metric for time-based replication alerts.
   url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/monitor-service-bus-reference
-  quote: "Use ReplicationLagDuration for time-based alerts"
+  quote: Use ReplicationLagDuration for time-based alerts
 - id: C19
   claim: A ReadOnly lock blocks updates.
   url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
-  quote: "ReadOnly means authorized users can read a resource, but they can't delete or update it."
+  quote: ReadOnly means authorized users can read a resource, but they can't delete or update it.
 - id: C20
   claim: A CanNotDelete lock also blocks deleting role assignments.
   url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
-  quote: "A cannot-delete lock on a resource or resource group prevents the deletion of Azure RBAC assignments."
+  quote: A cannot-delete lock on a resource or resource group prevents the deletion of Azure RBAC assignments.
 - id: C21
   claim: A namespace lock does not stop auto-delete on idle.
   url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-expiration
-  quote: "Setting the Azure Resource Manager lock-level to CanNotDelete, on the namespace or at a higher level doesn't prevent entities with AutoDeleteOnIdle from being deleted."
+  quote: Setting the Azure Resource Manager lock-level to CanNotDelete, on the namespace or at a higher
+    level doesn't prevent entities with AutoDeleteOnIdle from being deleted.
 - id: C22
   claim: Autoscale of messaging units applies to Premium.
   url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/automate-update-messaging-units
-  quote: "This article applies only to the premium tier of Azure Service Bus."
+  quote: This article applies only to the premium tier of Azure Service Bus.
 - id: C23
   claim: The service guide advises deploying in a region with availability zones.
   url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
-  quote: "Deploy namespaces in a region that supports availability zones."
+  quote: Deploy namespaces in a region that supports availability zones.
 - id: C24
   claim: Role assignments should be scoped to an entity where possible.
   url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
-  quote: "Scope the assignment to a specific queue, topic, or subscription rather than the whole namespace when possible."
+  quote: Scope the assignment to a specific queue, topic, or subscription rather than the whole namespace
+    when possible.
 - id: C25
   claim: Unavoidable shared access policies should be narrowly scoped.
   url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
-  quote: "Scope each shared access policy to a single queue or topic, grant only the Listen or Send rights the client needs"
+  quote: Scope each shared access policy to a single queue or topic, grant only the Listen or Send rights
+    the client needs
+- id: C26
+  claim: Turn off public network access to remove internet exposure.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+  quote: Turn off public network access to eliminate internet exposure.
+- id: C27
+  claim: Set disableLocalAuth on the namespace to require Entra ID.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+  quote: Set disableLocalAuth on the namespace to reject SAS-based access and require Microsoft Entra
+    ID for all connections, which eliminates static shared secrets.
+- id: C28
+  claim: Enable soft delete and purge protection on the vault that holds a customer-managed key.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+  quote: Enable soft delete and purge protection on the vault.
+- id: C29
+  claim: Assign the built-in Service Bus policy definitions.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+  quote: Assign the built-in Service Bus policy definitions that check whether namespaces use customer-managed
+    keys, require Microsoft Entra ID authentication, use private endpoints, and have resource logs enabled.
+- id: C30
+  claim: The minimum TLS version property defaults to 1.2 in a template.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/transport-layer-security-configure-minimum-version
+  quote: property defaults to 1.2 unless you explicitly set it to another version.
+- id: C31
+  claim: The service guide advises a TLS 1.2 minimum.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+  quote: Enforce TLS 1.2 minimum version for all Service Bus client connections and disable legacy authentication
+    mechanisms such as older shared access signature formats.
+- id: C32
+  claim: The service guide advises dead-letter queue management.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+  quote: Implement dead letter queue management to prevent indefinite accumulation of failed messages.
+- id: C33
+  claim: The service guide advises sending security events to a SIEM.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+  quote: Implement automated alerting and response procedures for security events with integration into
+    Azure Sentinel or SIEM solutions for correlation across security infrastructure.
+- id: C34
+  claim: The service guide advises a regional recovery runbook.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+  quote: Document and rehearse a regional recovery runbook.
+- id: C35
+  claim: The service guide advises version control for configuration.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+  quote: Version control for Service Bus configuration ensures auditability and provides rollback capabilities
+    for infrastructure changes.
+- id: C36
+  claim: The service guide advises budget alerts at 50, 75 and 90 per cent.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+  quote: Trigger alerts at 50%, 75%, and 90% of budget and make proactive cost management decisions.
+- id: C37
+  claim: The service guide advises removing unneeded entities.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+  quote: Remove unnecessary queues, topics, and subscriptions no longer required to prevent unauthorized
+    access to unused messaging entities.
+- id: C38
+  claim: A replication lag alert uses a static threshold, Greater than and Minimum aggregation over a
+    lookback such as 10 to 15 minutes.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-geo-replication
+  quote: create an Azure Monitor metric alert rule for ReplicationLagDuration with Static threshold, Greater
+    than, and Minimum aggregation over a lookback period such as 10 to 15 minutes.
+- id: C39
+  claim: Geo-Replication is the recommended choice for most disaster recovery.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-service-bus
+  quote: For most disaster recovery scenarios, Geo-Replication is the recommended choice as it provides
+    complete data protection.
+- id: C40
+  claim: Test Geo-Replication by temporarily promoting the secondary region.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-service-bus
+  quote: To test Geo-Replication, temporarily promote the secondary region to primary and validate that
+    your client applications can switch between regions with minimal disruption.
+- id: C41
+  claim: Microsoft does not notify you automatically of a zone outage.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-service-bus
+  quote: Microsoft doesn't automatically notify you when a zone is down.
+- id: C42
+  claim: A customer-managed key can be enabled only on a new or empty namespace.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/configure-customer-managed-key
+  quote: The encryption can only be enabled for new or empty namespaces.
+- id: C43
+  claim: Expired messages are dropped unless dead-lettering on expiry is on.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-expiration
+  quote: If you leave the option disabled, expired messages are dropped.
+- id: C44
+  claim: At least one IP firewall rule or virtual network rule is needed.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-ip-filtering
+  quote: Specify at least one IP firewall rule or virtual network rule for the namespace to allow traffic
+    only from the specified IP addresses or subnet of a virtual network.
+- id: C45
+  claim: Operational logs capture management operations, not data operations.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/monitor-service-bus-reference
+  quote: Operational logs capture all management operations that are performed on the Azure Service Bus
+    namespace.
+- id: C46
+  claim: Operational logs record AutoDelete events for queues.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/monitor-service-bus-reference
+  quote: AutoDelete Delete Queue
+- id: C47
+  claim: Diagnostic error logs capture client side, throttling and quota errors.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/monitor-service-bus-reference
+  quote: Diagnostic error logs capture error messages for any client side, throttling, and Quota exceeded
+    errors.
+- id: C48
+  claim: With publicNetworkAccess Disabled, operations are restricted to private links.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-ip-filtering
+  quote: If you set it to Disabled, operations are restricted to private links only.
+- id: C49
+  claim: With default action Allow the service does not enforce IP and virtual network rules.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-ip-filtering
+  quote: If you set the default action to Allow, the service doesn't enforce IP filters and virtual
+    network rules.
+- id: C50
+  claim: The portal warning says Selected networks with no rule blocks public access.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-ip-filtering
+  quote: the namespace can't be accessed over public internet (using the access key).
+- id: C51
+  claim: Microsoft advises rotating shared access policy keys.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+  quote: rotate the primary and secondary keys regularly
+- id: C52
+  claim: Locks apply to the control plane only.
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  quote: Locks only apply to control plane Azure operations and not to data plane operations.
+- id: C53
+  claim: A CanNotDelete lock still lets authorised users modify a resource.
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  quote: CanNotDelete means authorized users can read and modify a resource, but they can't delete it.
+- id: C54
+  claim: After a forced promotion, delete and recreate the old primary.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-geo-replication
+  quote: the current best practice is to delete the old primary region and recreate it rather than allowing
+    it to resynchronize as a secondary.
+- id: C55
+  claim: Geo-Replication does not support large messages.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-geo-replication
+  quote: Large messages aren't supported yet.
+- id: C56
+  claim: Only a single secondary region is supported for Geo-Replication.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-geo-replication
+  quote: Currently only a single secondary region is supported.
+- id: C57
+  claim: Watch the EntityName dimension on the replication lag alert.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-geo-replication
+  quote: monitor the EntityName dimension so an affected entity isn't hidden by an aggregate
+- id: C58
+  claim: Asynchronous replication throttles producers at the configured maximum lag.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-geo-replication
+  quote: If the lag for an active secondary grows beyond the user configured maximum replication lag,
+    the primary starts throttling incoming requests.
 unverified:
-- Nothing was deployed or tested in Azure.
-- The effect of a ReadOnly lock on Service Bus scaling, promotion and entity changes is inferred, not tested.
+- Nothing was deployed or tested in Azure. Proof is mock Terraform tests and static policy tests only.
+  There is no live evidence and no runbook.
+- The effect of a ReadOnly lock on Service Bus scaling, promotion and entity changes is inferred, not
+  tested.
+- 'Open item: whether public network access Disabled still needs an IP or virtual network rule. The
+  ip-filtering page says Disabled restricts operations to private links only (claim C48), yet also says
+  that with no rules the namespace is reachable over the public internet, and its portal warning (claim
+  C50) says the opposite for Selected networks. The documented behaviour of Disabled favours private
+  links only. The module sends default action Allow with no rules; no live test has shown what Azure
+  does.'
+- The Supported False value in the security baseline Defender entry (claim C12) is in a table beside the
+  quoted text and is not machine checked.
+- 'That an unset autoDeleteOnIdle is treated by Azure as the maximum is not stated on the message
+  expiration page. The standard asks for the maximum and records the module leaving it unset.'
+- Microsoft built-in policy definitions for public access, TLS and authorization rules (policy reference)
+  were not re-read here.
+- The Azure Service Bus API version used by Azure Verified Module 0.5.0 is unchecked, so it is not shown
+  that minimum TLS 1.2 is applied.
+- Whether network security perimeter support is generally available is not stated on the page read, and
+  the page needs subscription feature flags.
+- The security baseline page (claim C12) is based on benchmark version 1.0 and points to the secure deployment
+  page. Treat it as stale.
+- Price, SLA percentage and regional availability of Premium and Geo-Replication were not read.
