@@ -55,11 +55,11 @@ claims:
   url: https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/high-availability-sla-local-zone-redundancy
   quote: By default, Azure SQL Managed Instance achieves availability through local redundancy
 - id: SQL-CLM-013
-  claim: Backup retention is configurable.
+  claim: Backup retention is 7 days by default and configurable from 1 to 35 days (Basic databases allow 1 to 7 days, see SQL-STD-026).
   url: https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview
   quote: 7 days by default, configurable between 1 and 35 days
 - id: SQL-CLM-014
-  claim: SQL Database backup storage redundancy can be set at creation and updated later.
+  claim: SQL Database backup storage redundancy can be updated later, except for Hyperscale (see SQL-CLM-070).
   url: https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview
   quote: You can configure backup storage redundancy when you create your database, and you can update it later.
 - id: SQL-CLM-015
@@ -108,10 +108,10 @@ claims:
   quote: 'When Microsoft Entra-only authentication is enabled for SQL Database, the following features aren''t
     supported:'
 - id: SQL-CLM-025
-  claim: Transactional replication on Managed Instance is unsupported with Entra-only authentication.
+  claim: Some Managed Instance features are unsupported with Entra-only authentication.
   url: https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-azure-ad-only-authentication
   quote: 'When Microsoft Entra-only authentication is enabled for SQL Managed Instance, the following features
-    aren''t supported: Transactional replication with Azure SQL Managed Instance'
+    aren''t supported:'
 - id: SQL-CLM-026
   claim: Managed Instance guide advises against db_owner and admin accounts for applications.
   url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
@@ -242,7 +242,7 @@ claims:
   quote: The service can be backed up by the Azure Backup service. Learn more. Supported Enabled By Default
     Configuration Responsibility False
 - id: SQL-CLM-055
-  claim: Hyperscale licence benefit end date.
+  claim: Hyperscale licence benefit for existing provisioned single databases ends in December 2026; recheck at the next review.
   url: https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tier-hyperscale
   quote: can continue to use Azure Hybrid Benefit to save on compute costs until December 2026.
 - id: SQL-CLM-056
@@ -261,6 +261,138 @@ claims:
   claim: Security best practice advises access through groups.
   url: https://learn.microsoft.com/en-us/azure/azure-sql/database/security-best-practice
   quote: Create Microsoft Entra groups, grant access to groups, and add individual members to the groups.
+- id: SQL-CLM-060
+  claim: 'The default for public network access on a logical server is Disable.'
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/connectivity-settings
+  quote: 'The default for the Public network access setting is Disable.'
+- id: SQL-CLM-061
+  claim: 'SQL Database guide advises Private Link.'
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
+  quote: 'Use Azure Private Link for SQL Database to enforce secure communication over private endpoints.'
+- id: SQL-CLM-062
+  claim: 'The server name can resolve to the public address, so DNS needs design.'
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/private-endpoint-overview
+  quote: 'Consider DNS configuration scenarios as well, as the FQDN of the service can resolve to the public IP address.'
+- id: SQL-CLM-063
+  claim: 'Do not use the Default connection policy with private endpoints.'
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/private-endpoint-overview
+  quote: "Don't use the Default connection policy with private endpoints."
+- id: SQL-CLM-064
+  claim: 'Managed Instance guide advises keeping the public endpoint off.'
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+  quote: 'Keep the public endpoint deactivated because it creates another attack surface'
+- id: SQL-CLM-065
+  claim: 'Update policy should be in deployment templates.'
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/update-policy
+  quote: "Make sure to add update policy configuration to your deployment templates, so that you don't rely on system defaults that might change over time."
+- id: SQL-CLM-066
+  claim: 'Always-up-to-date cannot be reverted.'
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/update-policy
+  quote: "Once you enable the Always-up-to-date policy, you can't go back to the SQL Server 2022, or SQL Server 2025 update policy for that instance."
+- id: SQL-CLM-067
+  claim: 'The SQL Server 2022 update policy has an end of life date.'
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/update-policy
+  quote: 'The SQL Server 2022 update policy reaches end of life in January 2028'
+- id: SQL-CLM-068
+  claim: 'SQL Database guide advises infrastructure as code.'
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
+  quote: 'Use infrastructure as code (IaC) technologies like Bicep and Azure Resource Manager templates to deploy Azure SQL databases to achieve consistent results and take advantage of reusability.'
+- id: SQL-CLM-069
+  claim: 'Geo-restore stops when backups move to local or zone redundant storage.'
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview
+  quote: 'Geo-restore is disabled as soon as a database is updated to use locally redundant or zone-redundant storage.'
+- id: SQL-CLM-070
+  claim: 'Hyperscale backup redundancy is set at creation only.'
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview
+  quote: "You can set backup storage redundancy for Hyperscale databases only during creation. You can't modify this setting after the resource is provisioned."
+- id: SQL-CLM-071
+  claim: 'General Purpose zone redundancy needs standard-series hardware.'
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-database
+  quote: 'Zone-redundant configuration is available only when standard-series (Gen5) hardware is selected.'
+- id: SQL-CLM-072
+  claim: 'Enabling Managed Instance zone redundancy ends in a failover.'
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-managed-instance
+  quote: 'Enabling or disabling zone redundancy is an online operation, but it ends with a failover that interrupts connections and ongoing transactions.'
+- id: SQL-CLM-073
+  claim: 'The Entra admin must be set before Entra-only authentication.'
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-azure-ad-only-authentication
+  quote: 'The Microsoft Entra admin must be set before enabling Microsoft Entra-only authentication.'
+- id: SQL-CLM-074
+  claim: 'SERVERPROPERTY shows whether Entra-only authentication is on.'
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-azure-ad-only-authentication
+  quote: 'Use the SERVERPROPERTY function with IsExternalAuthenticationOnly to check whether Microsoft Entra-only authentication is enabled for your server or managed instance.'
+- id: SQL-CLM-075
+  claim: 'TDE state is read from sys.dm_database_encryption_keys.'
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/transparent-data-encryption-tde-overview
+  quote: 'To find out the encryption status for a database, execute a select query from the sys.dm_database_encryption_keys DMV and check the status of the encryption_state_desc column.'
+- id: SQL-CLM-076
+  claim: 'TDE does not encrypt master.'
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/transparent-data-encryption-tde-overview
+  quote: "TDE can't be used to encrypt system databases, such as the master database, in SQL Database and SQL Managed Instance."
+- id: SQL-CLM-077
+  claim: 'Elastic jobs are listed under the page limitations for Entra-only authentication on SQL Database (features that are not supported).'
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-azure-ad-only-authentication
+  quote: 'Elastic jobs in Azure SQL Database'
+- id: SQL-CLM-078
+  claim: 'SQL Data Sync is listed under the page limitations for Entra-only authentication on SQL Database (features that are not supported).'
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-azure-ad-only-authentication
+  quote: 'SQL Data Sync'
+- id: SQL-CLM-079
+  claim: 'Reliability page: Managed Instance is locally redundant by default.'
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-managed-instance
+  quote: 'By default, SQL Managed Instance achieves redundancy by spreading compute nodes and data throughout a single datacenter in the primary region.'
+- id: SQL-CLM-080
+  claim: 'Transactional replication with Managed Instance is listed under the page limitations for Entra-only authentication, for both SQL Database and Managed Instance.'
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-azure-ad-only-authentication
+  quote: 'Transactional replication with Azure SQL Managed Instance'
+- id: SQL-CLM-081
+  claim: 'Lowest minimum TLS version for SQL Database is 1.2.'
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/connectivity-settings
+  quote: 'Currently, the lowest minimum TLS version supported by Azure SQL Database is TLS 1.2.'
+- id: SQL-CLM-082
+  claim: Managed Instance public endpoint connections use port 3342, which cannot be changed.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/public-endpoint-configure
+  quote: Port 3342 is used for public endpoint connections to SQL managed instance, and can't be changed currently.
+- id: SQL-CLM-083
+  claim: The Azure CLI turns the Managed Instance public endpoint off with --public-data-endpoint-enabled false.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/public-endpoint-configure
+  quote: az sql mi update --subscription {subscription-id} --resource-group {rg-name} --name {mi-name} --public-data-endpoint-enabled false
+- id: SQL-CLM-084
+  claim: Servers can be configured with no minimum TLS version, so a Managed Instance value can be unset.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/minimal-tls-version-configure
+  quote: Servers configured with no minimum TLS version and connecting with TLS 1.0/1.1 should be upgraded to minimum TLS version 1.2.
+- id: SQL-CLM-085
+  claim: Managed Instance zone redundancy is supported only in select regions, and limited capacity can block changes.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-managed-instance
+  quote: Zone redundancy for SQL Managed Instance is supported in select regions.
+- id: SQL-CLM-086
+  claim: Next-gen General Purpose zone redundancy needs Elastic SAN ZRS, which is not in every supported region.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-managed-instance
+  quote: Zone redundancy for this service tier requires Azure Elastic SAN ZRS, which isn't available in every region that supports zone redundancy for SQL Managed Instance.
+- id: SQL-CLM-087
+  claim: Managed Instance backup storage redundancy is changed and finished before zone redundancy is enabled.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-managed-instance
+  quote: If you need to change the backup storage redundancy first, apply that change and wait for it to complete before enabling zone redundancy.
+- id: SQL-CLM-088
+  claim: Failover groups are the recommended route to recover from a regional disruption on Managed Instance.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-managed-instance
+  quote: To achieve higher levels of recoverability if a regional disruption occurs, you should configure failover groups.
+- id: SQL-CLM-089
+  claim: A customer-managed TDE key vault must have soft delete and purge protection on.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/transparent-data-encryption-byok-overview
+  quote: Soft-delete and purge protection features must be enabled on the Azure Key Vault.
+- id: SQL-CLM-090
+  claim: SQL Insights (preview) is listed as unsupported with Entra-only authentication.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-azure-ad-only-authentication
+  quote: SQL Insights (preview)
+- id: SQL-CLM-091
+  claim: EXEC AS for Entra group member accounts is listed as unsupported with Entra-only authentication.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/database/authentication-azure-ad-only-authentication
+  quote: statement for Microsoft Entra group member accounts
+- id: SQL-CLM-092
+  claim: The SQL Database guide suggests database-level auditing for large OLTP workloads or many databases.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
+  quote: For large OLTP workloads or environments with many databases, consider using database-level auditing instead of server-level auditing.
 unverified:
 - The security baseline (benchmark v1.0) and the security best practice playbook are summarised in a few rows,
   not mapped line by line.
@@ -279,3 +411,7 @@ unverified:
   and the Azure Backup overview does not list Azure SQL Database.'
 - 'Learn conflict: the Managed Instance guide says point-in-time restore goes to a new instance; the restore
   page says the same instance is the default.'
+- 'Learn conflict: connectivity settings says public network access defaults to Disable; the private endpoint page says Deny public network access is not selected by default after adding an endpoint. SQL-STD-001 sets it explicitly.'
+- 'Learn conflict: the soft-delete restore window for older deleted servers is 7 days by default for servers older than 90 days on deleted-logical-server-restore, and the reliability page for SQL Database gives two years as the age threshold. The standard relies on neither.'
+- 'Learn conflict: connectivity settings recommends minimum TLS 1.2 after testing and also advises setting no minimum when client requirements are unknown.'
+- 'The Azure Backup overview was not quoted; the standard relies only on the security baseline row (SQL-CLM-054, a table row that is verbatim only after the table markup is removed).'

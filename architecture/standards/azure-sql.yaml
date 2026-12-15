@@ -1,97 +1,552 @@
-version: 1
+# Azure SQL (SQL Database logical server and SQL Managed Instance) standard, version 2.
+#
+# Converted from version 1 on 2026-12-12 by the author role and repaired the same day after
+# independent review. The 12 SQL-STD IDs are kept. Compound lines are split: the first outcome
+# keeps the old ID and each further outcome has the next unused ID (SQL-STD-014 onward).
+# No ID is retired, so no `replaces` is used. SQL-STD-030 and SQL-STD-031 are new `should` lines.
+#
+# Learn pages opened in full on 2026-12-12 (author, then the independent verifier, which opened
+# every cited page and matched every claim quote): connectivity-settings, the SQL Database and
+# SQL Managed Instance Well-Architected service guides, private-endpoint overview, Entra-only
+# authentication, TDE overview, TDE customer-managed key, security best practice, Defender for
+# SQL, SQL Database and Managed Instance automated backups, point-in-time restore, long-term
+# retention, serverless, Hyperscale, backup immutability, deleted-server restore, firewall
+# configuration, the Azure SQL security baseline, availability, reliability for both services,
+# minimal TLS and public endpoint for Managed Instance, MI update policy, resource locks and tags.
+# The five Well-Architected checklist pages were opened on the same day to correct the codes.
+#
+# Nothing sets, checks or proves any line yet. No Terraform module, policy, test kit, runbook
+# or Azure proof run exists for Azure SQL (resource-coverage.yaml: kit null, azure_proof null);
+# infra/tests/azure/lib.sh holds only an access-only resource group scaffold. Every line
+# therefore has a gap and no set_by, checked_by or proven_by. The `default.input` names are
+# plain adopter inputs: no module variable of that name exists yet.
+# The reference architecture says "Last reviewed: Unverified".
+#
+# Well-Architected codes were rechecked against the five checklist pages on 2026-12-12.
+# Performance Efficiency has no line: its Learn items for these services are workload tuning
+# (query store, automatic tuning, MAXDOP, drivers), which this standard does not set.
+# Cost Optimization is limited to tags (SQL-STD-012) and the backup redundancy cost note;
+# tier, serverless, reservation and stop/start choices are recorded as owner decisions, not lines.
+# Not required here, by repository choice: a user-assigned managed identity as the server or
+# instance identity, immutable audit storage, customer-managed key rotation, and a dedicated
+# route table and NSG per Managed Instance subnet. Private endpoints for Managed Instance
+# are not covered either.
+#
+# Scope note for the owner: SQL-STD-009 and SQL-STD-024 do not say "production". Version 1
+# had no production qualifier, so the scope is kept as it was.
+#
+# Values the adopting organisation supplies are written [your: what it is].
+version: 2
 resource: Azure SQL (incl. Managed Instance)
-musts:
-- id: SQL-STD-001
-  waf: ["SE:06"]
-  must: 'Keep access private. SQL Database: public access off, private endpoint, private DNS. Managed Instance:
-    public endpoint off, NSG inbound from named sources only, keeping service-aided rules.'
-  unless: An approved GR-001 exception allows public access from named addresses only (NSG rules on Managed
-    Instance), never through the Allow Azure services (0.0.0.0) rule.
-  source: https://learn.microsoft.com/en-us/azure/azure-sql/database/private-endpoint-overview
-  set_by: null
-  checked_by: null
-- id: SQL-STD-003
-  waf: ["SE:05", "SE:08"]
-  must: Use Microsoft Entra-only authentication on the logical server or managed instance, with SQL authentication
-    turned off.
-  unless: A client or required feature (for example elastic jobs or transactional replication) cannot work
-    with Entra-only authentication. Use SQL authentication under an approved exception.
-  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
-  set_by: null
-  checked_by: null
-- id: SQL-STD-013
-  waf: ["SE:05"]
-  must: Give application identities no server administrator, Microsoft Entra admin or db_owner rights (applying
-    this to SQL Database is a repository choice).
-  unless: An approved exception names the identity and the reason.
-  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
-  set_by: null
-  checked_by: null
-- id: SQL-STD-004
-  waf: ["SE:07"]
-  must: Set the SQL Database minimum TLS version to 1.2 or later after testing clients; it cannot return to
-    the default. Managed Instance already enforces 1.2.
-  source: https://learn.microsoft.com/en-us/azure/azure-sql/database/connectivity-settings
-  set_by: null
-  checked_by: null
-- id: SQL-STD-005
-  waf: ["SE:07"]
-  must: Keep transparent data encryption on for every user database, including older and restored ones.
-  source: https://learn.microsoft.com/en-us/azure/azure-sql/database/transparent-data-encryption-tde-overview
-  set_by: null
-  checked_by: null
-- id: SQL-STD-006
-  waf: ["OE:07", "SE:10"]
-  must: Turn on SQL auditing for every database, and diagnostic settings for database and instance logs and
-    metrics, each sent to a destination your organisation approves.
-  source: https://learn.microsoft.com/en-us/azure/azure-sql/database/security-best-practice
-  set_by: null
-  checked_by: null
-- id: SQL-STD-007
-  waf: ["SE:10"]
-  must: Turn on Defender for SQL for every server and instance (Microsoft advises subscription level), with
-    vulnerability assessment and alerts sent to a named security recipient.
-  unless: A non-production environment, where the security owner accepts the risk.
-  source: https://learn.microsoft.com/en-us/azure/azure-sql/database/azure-defender-for-sql
-  set_by: null
-  checked_by: null
-- id: SQL-STD-008
-  waf: ["OE:07", "RE:10"]
-  must: Alert a named owner on failed connections (SQL Database), Resource Health (Managed Instance), storage
-    use, any failover group lag and lost TDE key access (partly repository choice).
-  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
-  set_by: null
-  checked_by: null
-- id: SQL-STD-009
-  waf: ["RE:05"]
-  must: 'Use a tier with zone redundancy and turn it on (Hyperscale: at creation, with an HA replica); Hyperscale
-    and Managed Instance need ZRS or GZRS backups (on all: repository choice).'
-  unless: The region, its capacity or hardware cannot provide it, or the business owner records that recovery
-    targets allow loss of a zone.
-  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
-  set_by: null
-  checked_by: null
-- id: SQL-STD-010
-  waf: ["RE:04", "RE:09"]
-  must: Record RPO, RTO and retention per database; set PITR, backup redundancy and long-term retention (or
-    none) to match; time a restore before go-live and at the data owner's interval (repository choice).
-  source: https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview
-  set_by: null
-  checked_by: null
-- id: SQL-STD-011
-  waf: ["RE:07"]
-  must: Put a CanNotDelete lock on each production logical server and managed instance (repository choice).
-  source: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
-  set_by: null
-  checked_by: null
-- id: SQL-STD-012
-  waf: ["CO:03", "SE:03"]
-  must: Tag the server, databases, pools, instance and private endpoint with cost_centre, owner, environment
-    and data_classification (repository tag keys).
-  source: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/tag-resources
-  set_by: null
-  checked_by: null
+sources_checked: '2026-12-12'
+review_by: '2027-06-12'
+
+requirements:
+  - id: SQL-STD-001
+    topic: network
+    level: must
+    statement: "Turn off public network access on the logical server."
+    rationale: A reachable public endpoint lets anyone on the internet try to sign in to the databases.
+    when: The databases are Azure SQL Database, on a logical server.
+    verify: >-
+      `publicNetworkAccess` on the `Microsoft.Sql/servers` resource is `Disabled`. Set it
+      explicitly. Learn conflict: the connectivity page says the default is Disable, and the
+      private endpoint page says adding a private endpoint does not block public routing by
+      default. With public access disabled, firewall rules cannot be added or changed
+      (error 42101), so create them first if an approved exception needs them.
+    exception: >-
+      An approved GR-001 exception allows public access from named addresses only, as
+      server firewall rules. The Allow Azure services rule (0.0.0.0) is never allowed,
+      because it admits services in other customers' subscriptions.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/azure-sql/database/private-endpoint-overview
+    waf: ["SE:06"]
+    default:
+      value: Disabled
+      input: public_network_access
+      source: https://learn.microsoft.com/en-us/azure/azure-sql/database/connectivity-settings
+      note: The connectivity page states the default as Disable, but the private endpoint page says it is not selected after adding an endpoint, so set it.
+    gap: No Terraform module, policy or test exists for Azure SQL, so nothing sets, checks or proves this line.
+
+  - id: SQL-STD-014
+    topic: network
+    level: must
+    statement: "Use a private endpoint for client connections to the logical server."
+    rationale: Without a private endpoint, clients can only reach the server over the public internet.
+    when: The databases are Azure SQL Database, on a logical server.
+    verify: >-
+      An approved private endpoint connection exists on the server. Clients connect with
+      `<server>.database.windows.net`, not the private IP address or the privatelink name,
+      because those logins fail by design. The connection policy is Redirect or Proxy,
+      not Default.
+    exception: >-
+      An approved GR-001 exception allows public access from named addresses only. See
+      SQL-STD-001 for the limits.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
+    waf: ["SE:06"]
+    gap: No Terraform module, policy or test exists for Azure SQL. Redirect needs ports 1433 to 65535 open to the private endpoint network, and nothing checks that.
+
+  - id: SQL-STD-015
+    topic: network
+    level: must
+    statement: "Resolve the server name to the private endpoint address through private DNS."
+    rationale: A name that still resolves to the public address sends clients around the private endpoint.
+    when: The databases are Azure SQL Database, on a logical server with a private endpoint.
+    verify: >-
+      From a client network, `<server>.database.windows.net` resolves to the private IP
+      address of the endpoint, through a private DNS zone linked to that network.
+    exception: >-
+      An approved GR-001 exception allows public access from named addresses only. See
+      SQL-STD-001 for the limits.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/azure-sql/database/private-endpoint-overview
+    waf: ["SE:06"]
+    gap: No Terraform module, policy or test exists for Azure SQL, so the DNS zone is not set or checked. The private endpoint page names DNS scenarios only briefly.
+
+  - id: SQL-STD-016
+    topic: network
+    level: must
+    statement: "Turn off the public endpoint on the managed instance."
+    rationale: A public endpoint makes the instance reachable from the internet on port 3342.
+    when: The resource is an Azure SQL Managed Instance.
+    verify: >-
+      The public endpoint setting on the instance is off, and no inbound NSG rule for the
+      public endpoint remains (port 3342). The Azure CLI option is `--public-data-endpoint-enabled`
+      and the PowerShell option is `-PublicDataEndpointEnabled`; the ARM property name was not
+      opened on Learn, so read the instance record and report the field used.
+    exception: >-
+      An approved GR-001 exception allows public access from named IP address ranges
+      only, set as network security group rules.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+    waf: ["SE:06"]
+    gap: No Terraform module, policy or test exists for Azure SQL Managed Instance, so nothing sets, checks or proves this line.
+
+  - id: SQL-STD-017
+    topic: network
+    level: must
+    statement: "Allow inbound traffic to the managed instance subnet from named sources only."
+    rationale: A broad inbound rule exposes the instance to every network that can route to its subnet.
+    when: The resource is an Azure SQL Managed Instance.
+    verify: >-
+      A network security group is on the delegated subnet. Its custom inbound rules name
+      sources and deny the rest. The rules the service adds for management traffic are
+      kept and not edited.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+    waf: ["SE:06"]
+    gap: No Terraform module, policy or test exists for Azure SQL Managed Instance. Nothing checks the subnet rules.
+
+  - id: SQL-STD-003
+    topic: identity
+    level: must
+    statement: "Turn on Entra-only authentication."
+    rationale: Left on, SQL authentication allows sign-in with passwords that sit outside central identity controls.
+    verify: >-
+      `azureADOnlyAuthentication` is `true` on `azureADOnlyAuthentications/default` of the
+      logical server or managed instance, and `SELECT SERVERPROPERTY('IsExternalAuthenticationOnly')`
+      returns 1. A server admin login named `CloudSA...` does not mean SQL authentication is on.
+      The Entra admin must be set first. The SQL Server Contributor and SQL Managed Instance
+      Contributor roles cannot change this setting.
+    exception: >-
+      A client or required feature (for example elastic jobs or transactional replication)
+      cannot work with Entra-only authentication. Use SQL authentication under an approved
+      exception. Learn also lists SQL Data Sync, change data capture and SQL Insights (preview)
+      (Database), SQL Agent job ownership by group members and SQL Insights (Managed Instance),
+      and `EXEC AS` for Entra group member accounts (both); name the feature in the record. The
+      exception excuses only SQL authentication; the Entra admin, TLS and network lines still apply.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
+    waf: ["SE:05", "SE:08"]
+    default:
+      value: true
+      input: entra_only_authentication
+      source: our-choice
+      note: Both service guides advise Entra-only authentication, and neither page gives a property default.
+    gap: No Terraform module, policy or test exists for Azure SQL. The built-in Entra-only Azure Policy is not assigned here, and it blocks restoring a soft-deleted server.
+
+  - id: SQL-STD-013
+    topic: identity
+    level: must
+    statement: "Give application identities no server administrator, Entra admin or db_owner rights."
+    rationale: An application with administrator rights can change security settings and read every database.
+    verify: >-
+      No application identity is the server administrator, the Entra admin or a member of
+      `db_owner` on any database. The service guide for Managed Instance advises this; applying it
+      to SQL Database is a repository choice.
+    exception: An approved exception names the identity and the reason.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+    waf: ["SE:05"]
+    gap: No role assignment or database membership is set, checked or proven here.
+
+  - id: SQL-STD-004
+    topic: encryption
+    level: must
+    statement: "Set the minimum TLS version to 1.2 on the logical server."
+    rationale: Older TLS versions have known weaknesses that expose credentials and queries in transit.
+    when: The databases are Azure SQL Database, on a logical server.
+    verify: >-
+      `minimalTlsVersion` on the `Microsoft.Sql/servers` resource is `1.2`. Test clients first,
+      because a failing client gets error 47072. After an explicit minimum is set it cannot return
+      to the default. The page says the lowest version available is 1.2 and TLS 1.0 and 1.1 are
+      retired. Managed Instance enforces 1.2, but its `minimalTlsVersion` can still read as unset
+      (`0`), so also read `minimalTlsVersion` on the instance (`az sql mi show --query minimalTlsVersion`).
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/azure-sql/database/connectivity-settings
+    waf: ["SE:07"]
+    default:
+      value: "1.2"
+      input: minimal_tls_version
+      source: https://learn.microsoft.com/en-us/azure/azure-sql/database/connectivity-settings
+      note: The service guide suggests 1.3 where practical, but 1.2 as the minimum also accepts 1.3 connections, so 1.3 is not required.
+    gap: >-
+      No Terraform module, policy or test exists for Azure SQL, so nothing sets or checks the setting.
+      The connectivity page recommends 1.2 after testing, and also advises setting no minimum when
+      client requirements are unknown, so test clients first. The basis is a repository choice because the page does both; the owner should confirm it. The Managed Instance value is not scoped
+      by this line; check it as described in the verify text.
+
+  - id: SQL-STD-005
+    topic: encryption
+    level: must
+    statement: "Keep transparent data encryption on for every user database."
+    rationale: Without it, data files and backups are readable by anyone who obtains the storage.
+    verify: >-
+      `encryption_state_desc` in `sys.dm_database_encryption_keys` shows `ENCRYPTED` for each user
+      database, including older and restored ones. System databases such as `master` cannot be
+      encrypted, and `tempdb` is always encrypted by the service. Databases created before May 2017
+      (Database) or before February 2019 (Managed Instance) are not encrypted by default, and a
+      restore, copy or geo-replica of an unencrypted source stays unencrypted.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/azure-sql/database/transparent-data-encryption-tde-overview
+    waf: ["SE:07"]
+    default:
+      value: true
+      input: transparent_data_encryption_enabled
+      source: our-choice
+      note: The page says new databases are encrypted by default. This default keeps it on for older and restored databases too.
+    gap: No Terraform module, policy or test exists for Azure SQL. An authorised user can switch TDE off with ALTER DATABASE, so a one-off check is not enough.
+
+  - id: SQL-STD-006
+    topic: monitoring
+    level: must
+    statement: "Turn on SQL auditing for every database."
+    rationale: Without audit records, misuse of the data cannot be investigated.
+    verify: >-
+      Auditing is enabled at the logical server or managed instance, so existing and new databases
+      are audited, and it writes to a destination in [your: approved audit destinations]. Database-level
+      auditing on every database is accepted only where a performance reason (large OLTP workload or many
+      databases) is recorded, because the SQL Database guide suggests it for those cases.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/azure-sql/database/security-best-practice
+    waf: ["OE:07", "SE:10"]
+    gap: No Terraform module, policy or test exists for Azure SQL. Immutable audit storage is advised by the service guides and is not required here. Server-level auditing is the repository default.
+
+  - id: SQL-STD-018
+    topic: monitoring
+    level: must
+    statement: "Turn on diagnostic settings for database and instance logs and metrics."
+    rationale: Without a diagnostic setting, resource logs and metrics are not collected for alerts or investigation.
+    verify: >-
+      A diagnostic setting exists on each database (Database) or on the instance (Managed Instance)
+      and sends the chosen log categories and metrics to a destination in [your: approved log destinations].
+      Resource-log category names were not checked on Learn here; list those chosen in the record.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+    waf: ["OE:07", "SE:10"]
+    gap: No Terraform module, policy or test exists for Azure SQL. The instance-level advice is from the Managed Instance guide; the Database side is repository choice.
+
+  - id: SQL-STD-007
+    topic: threat
+    level: must
+    statement: "Turn on Defender for SQL for every logical server and managed instance."
+    rationale: Without it, SQL injection, anomalous access and known vulnerabilities go unflagged.
+    verify: >-
+      The Defender for SQL plan is on, at subscription level (advised) or on each server or
+      instance. One server or instance is billed as one node for all its databases.
+    exception: A non-production environment, where the security owner accepts the risk.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/azure-sql/database/azure-defender-for-sql
+    waf: ["SE:10"]
+    default:
+      value: true
+      input: defender_for_sql_enabled
+      source: our-choice
+      note: The page recommends enabling at subscription level but states no setting value.
+    gap: No Terraform module, policy or test exists for Azure SQL. Subscription-level enablement is outside this standard's code.
+
+  - id: SQL-STD-019
+    topic: threat
+    level: must
+    statement: "Send Defender for SQL vulnerability assessment results and alerts to a named security recipient."
+    rationale: Findings that nobody receives are not acted on.
+    exception: A non-production environment, where the security owner accepts the risk.
+    verify: >-
+      Vulnerability assessment is on and an alert route to a named security recipient or security
+      operations exists for the server or instance.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+    waf: ["SE:10"]
+    gap: No Terraform module, policy or test exists for Azure SQL. The guide advises routing detection alerts through Defender for Cloud; the named recipient is repository design.
+
+  - id: SQL-STD-008
+    topic: monitoring
+    level: must
+    statement: "Alert a named owner on failed connections to the logical server."
+    rationale: A rise in failed connections can be an outage or an attack that nobody sees.
+    when: The databases are Azure SQL Database, on a logical server.
+    verify: >-
+      An alert rule on failed connections routes to a named owner. The metrics reference lists system
+      and user-error failures separately; record which the rule covers.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
+    waf: ["OE:07", "RE:10"]
+    gap: "No alert rule or threshold exists. The threshold is [your: failed connection threshold]."
+
+  - id: SQL-STD-020
+    topic: monitoring
+    level: must
+    statement: "Alert a named owner on Resource Health events for the managed instance."
+    rationale: Without it, an unplanned or planned event is noticed only when users report it.
+    when: The resource is an Azure SQL Managed Instance.
+    verify: A Resource Health alert rule for the instance routes to a named owner.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+    waf: ["OE:07", "RE:10"]
+    gap: No alert rule exists.
+
+  - id: SQL-STD-021
+    topic: monitoring
+    level: must
+    statement: "Alert a named owner when storage use reaches [your: storage alert threshold]."
+    rationale: A full instance or database stops writes, and backups can fail.
+    verify: A storage-use alert rule routes to a named owner.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+    waf: ["OE:07", "RE:10"]
+    gap: No alert rule exists. The Managed Instance guide advises tracking storage to prevent backup failures; the SQL Database side and the threshold are repository choice.
+
+  - id: SQL-STD-022
+    topic: monitoring
+    level: must
+    statement: "Alert a named owner when replication lag exceeds the recovery point objective."
+    rationale: Lag above the objective means a failover would lose more data than the business accepts.
+    when: A failover group or geo-replication is in use.
+    verify: >-
+      An alert rule on replication lag against [your: recovery point objective] routes to a named owner.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
+    waf: ["OE:07", "RE:10"]
+    gap: No alert rule exists. The Managed Instance guide advises this for failover groups; the SQL Database page says lag estimates data loss on forced failover.
+
+  - id: SQL-STD-023
+    topic: monitoring
+    level: must
+    statement: "Alert a named owner when access to a customer-managed TDE key is lost."
+    rationale: The databases become inaccessible if key access is not restored within the documented window.
+    when: The server or instance uses a customer-managed TDE key.
+    verify: >-
+      An alert rule for loss of key vault access routes to a named owner, so access can be restored
+      within the 30-minute window the page describes.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/azure-sql/database/transparent-data-encryption-byok-overview
+    waf: ["OE:07", "RE:10"]
+    gap: No alert rule exists. The page advises the alert; making it a requirement is repository choice. Vault protection is SQL-STD-031; customer-managed key rotation and backup have no line yet.
+
+  - id: SQL-STD-009
+    topic: resilience
+    level: must
+    statement: "Turn on zone redundancy for each database and elastic pool, which needs a supporting tier."
+    rationale: Without it, the loss of one availability zone can take the database offline.
+    when: The databases are Azure SQL Database.
+    verify: >-
+      The database or elastic pool is zone redundant. Basic and Standard (DTU) tiers do not support it. General
+      Purpose needs standard-series (Gen5) hardware and costs extra. Hyperscale sets it at creation
+      only and needs a high availability replica. A server whose databases are all non-zone-redundant
+      has a `master` database that is not zone redundant either.
+    exception: >-
+      The region, its capacity or hardware cannot provide it, or the business owner records that
+      recovery targets allow loss of a zone.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
+    waf: ["RE:05"]
+    default:
+      value: true
+      input: zone_redundant
+      source: our-choice
+      note: The service guide advises zone redundancy and gives no setting value.
+    gap: No Terraform module, policy or test exists for Azure SQL. The built-in zone redundancy Azure Policy is not assigned here. This row has no production scope, so it also reads on development databases, where zone redundancy adds cost. The owner decides whether to add a non-production exception.
+
+  - id: SQL-STD-024
+    topic: resilience
+    level: must
+    statement: "Turn on zone redundancy for each managed instance."
+    rationale: Without it, the loss of one availability zone can take the instance offline.
+    when: The resource is an Azure SQL Managed Instance.
+    verify: >-
+      Zone redundancy is enabled on the instance. It is off by default. Enabling or disabling it is
+      online but ends in a failover that interrupts connections, and limited capacity can block it.
+      Zone redundancy is supported only in select regions, needs zone-redundant or geo-zone-redundant
+      backup storage first (SQL-STD-025), and Next-gen General Purpose also needs Elastic SAN ZRS,
+      which is not in every such region. It adds cost for the instance and its backups. The property
+      name was not checked on Learn here.
+    exception: >-
+      The region, its capacity or hardware cannot provide it, or the business owner records that
+      recovery targets allow loss of a zone.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-managed-instance
+    waf: ["RE:05"]
+    gap: No Terraform module, policy or test exists for Azure SQL Managed Instance. Local redundancy is the default. This row has no production scope, so it also reads on development instances, where zone redundancy adds cost. The owner decides whether to add a non-production exception.
+
+  - id: SQL-STD-025
+    topic: resilience
+    level: must
+    statement: "Store backups in zone-redundant or geo-zone-redundant storage."
+    rationale: Backups held in locally redundant storage are lost with their datacenter.
+    when: Zone redundancy is on for any database, elastic pool or managed instance.
+    verify: >-
+      Backup storage redundancy is `Zone` or `GeoZone`. Hyperscale and Managed Instance need it for
+      zone redundancy; applying it to every zone-redundant resource is a repository choice. GZRS also
+      gives the geo copy that geo-restore needs. On Managed Instance, set it and wait for it to finish
+      before enabling zone redundancy. Hyperscale sets backup redundancy at creation only.
+    exception: >-
+      The region, its capacity or hardware cannot provide it, or the business owner records that
+      recovery targets allow loss of a zone.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-managed-instance
+    waf: ["RE:05", "RE:09"]
+    gap: No Terraform module, policy or test exists for Azure SQL. Changing redundancy on Managed Instance also starts a failover.
+
+  - id: SQL-STD-010
+    topic: recovery
+    level: must
+    statement: "Record the recovery point, recovery time and retention targets for each database."
+    rationale: Without recorded targets, nobody can say whether the backups and failover meet the business need.
+    verify: >-
+      Each database has a record with [your: recovery point objective], [your: recovery time objective]
+      and [your: retention period], approved by the data owner.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview
+    waf: ["RE:04", "RE:09"]
+    gap: No record exists. The targets are business inputs and have no default.
+
+  - id: SQL-STD-026
+    topic: recovery
+    level: must
+    statement: "Set point-in-time retention, backup redundancy and long-term retention to match the recorded targets."
+    rationale: Default backup settings may not meet the recorded objectives or retention.
+    verify: >-
+      Short-term retention, backup storage redundancy and the long-term retention policy (or a
+      record that none is needed) match SQL-STD-010. Basic databases allow 1 to 7 days. Geo-restore
+      is disabled as soon as a database moves to locally or zone-redundant backup storage.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview
+    waf: ["RE:04", "RE:09", "CO:10"]
+    default:
+      value: 7
+      unit: days
+      input: pitr_retention_days
+      source: https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview
+      note: Seven days is the service default (1 to 35 days). Raise it to meet the recorded retention target.
+    gap: No Terraform module, policy or test exists for Azure SQL.
+
+  - id: SQL-STD-027
+    topic: recovery
+    level: must
+    statement: "Test a timed restore before go-live and every [your: restore test interval]."
+    rationale: A restore that was never timed can miss the recovery time target when it is needed.
+    verify: >-
+      A dated restore record inside the interval shows the elapsed time against the recovery time
+      objective. For Managed Instance include instance provisioning time where recovery needs a new
+      instance. Learn conflict: the guide says point-in-time restore goes to a new instance; the
+      restore page says the same instance is the default.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview
+    waf: ["RE:04", "RE:09"]
+    gap: No restore has been run and no runbook exists.
+
+  - id: SQL-STD-011
+    topic: lifecycle
+    level: must
+    statement: "Put a CanNotDelete lock on each production logical server or managed instance."
+    rationale: Deleting a server deletes its databases and their point-in-time backups.
+    verify: A lock with level `CanNotDelete` exists on the logical server or managed instance.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+    waf: ["SE:08"]
+    gap: >-
+      No Terraform module sets the lock. Whether locks on the instance subnet network, its resource
+      group or the subscription affect Managed Instance management operations was not checked on Learn.
+
+  - id: SQL-STD-028
+    topic: lifecycle
+    level: should
+    statement: "Set the update policy explicitly on each managed instance."
+    rationale: The default update policy depends on the tool and API version and can change, so an unset value changes engine features and restore paths.
+    when: The resource is an Azure SQL Managed Instance.
+    verify: >-
+      The deployment sets the update policy (`databaseFormat`, `--database-format` or the portal choice),
+      and `serverproperty('ProductUpdateType')` returns `CU` or `Continuous` as recorded. The chosen
+      policy is recorded as [your: update policy]. The SQL Server 2022 policy reaches end of life in
+      January 2028. Always-up-to-date cannot be reverted, and failover group pairs must match.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/update-policy
+    waf: ["SE:08", "OE:11"]
+    gap: No Terraform module or test exists for Azure SQL Managed Instance.
+
+  - id: SQL-STD-029
+    topic: change
+    level: should
+    statement: "Deploy each server, instance and database from infrastructure as code."
+    rationale: Manual changes drift from the recorded configuration and cannot be reviewed.
+    verify: Each resource has a deployment record from a reviewed template or module. Portal-created resources have a recorded reason.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
+    waf: ["OE:05"]
+    gap: No Terraform module exists for Azure SQL.
+
+  - id: SQL-STD-030
+    topic: recovery
+    level: should
+    statement: "Record the regional recovery design that meets the recorded recovery targets."
+    rationale: Zone redundancy and local backups do not recover the data after the loss of a whole region.
+    verify: >-
+      A record names the design that meets SQL-STD-010 for a regional outage: a failover group, active
+      geo-replication, or geo-restore from GRS or GZRS backups, or states that none is needed and why.
+      Managed Instance failover groups need a matching update policy on both instances.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-managed-instance
+    waf: ["RE:09"]
+    gap: No record, Terraform module or test exists for Azure SQL.
+
+  - id: SQL-STD-031
+    topic: encryption
+    level: should
+    statement: "Keep soft delete and purge protection on for the key vault that holds a customer-managed TDE key."
+    rationale: Deleting the vault or key makes the databases inaccessible.
+    when: The server or instance uses a customer-managed TDE key.
+    verify: The key vault or managed HSM that holds the TDE protector has soft delete and purge protection on.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/azure-sql/database/transparent-data-encryption-byok-overview
+    waf: ["SE:07"]
+    gap: No Terraform module, policy or test exists for Azure SQL. The service refuses to set the protector otherwise, so this is a check of the vault record.
+
+  - id: SQL-STD-012
+    topic: cost
+    level: must
+    statement: "Tag each resource with cost_centre, owner, environment and data_classification."
+    rationale: Untagged resources cannot be traced to an owner or charged back.
+    verify: >-
+      The server, databases, elastic pools, instance and private endpoint each carry the four tags
+      with non-blank values. The tag keys are repository choices.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/tag-resources
+    waf: ["CO:03", "SE:03"]
+    gap: No Terraform module or policy check exists for Azure SQL. GR-003 covers the tags in general.
+
 microsoft:
+  service_guide: true
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-database
   other_sources:
   - https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-sql-managed-instance
@@ -100,8 +555,6 @@ microsoft:
   - https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/azure-sql-security-baseline
   - https://learn.microsoft.com/en-us/azure/azure-sql/database/security-best-practice
   - https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/minimal-tls-version-configure
-  sources_checked: '2026-12-08'
-  review_by: '2027-06-08'
   recommendations:
   - id: SQL-MS-001
     pillar: reliability
@@ -227,7 +680,7 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/data/azure-sql-platform.md
-    note: Local redundancy is the default; zone and tier choice are yours. See SQL-STD-009.
+    note: Local redundancy is the default; zone and tier choice are yours. See SQL-STD-024.
   - id: SQL-MS-016
     pillar: reliability
     section: configuration
@@ -669,7 +1122,7 @@ microsoft:
     section: configuration
     summary: 'SQL Database: Turn on resource logs.'
     answer: not-covered
-    note: No diagnostic settings are defined. See SQL-STD-006.
+    note: No diagnostic settings are defined. See SQL-STD-018.
   - id: SQL-MS-153
     pillar: security
     section: configuration
@@ -793,7 +1246,7 @@ microsoft:
     section: configuration
     summary: 'SQL Database: Consider serverless for intermittent single databases.'
     answer: not-covered
-    note: Serverless is not assessed. Long-term retention (SQL-STD-010) and geo-replication stop auto-pause.
+    note: Serverless is not assessed. Long-term retention (SQL-STD-026) and geo-replication stop auto-pause.
   - id: SQL-MS-074
     pillar: cost-optimization
     section: configuration
@@ -818,7 +1271,7 @@ microsoft:
     - architecture/reference-architectures/data/azure-sql-platform.md
     - architecture/tech-select-guide/technology-selection-guide-databases.md
     note: Licence position is unverified. For existing provisioned Hyperscale single databases the benefit
-      lasts only until December 2026.
+      ends in December 2026; recheck at the next review.
   - id: SQL-MS-077
     pillar: cost-optimization
     section: configuration
@@ -859,7 +1312,7 @@ microsoft:
     summary: 'Managed Instance: Stop General Purpose instances when idle; zone redundancy and failover groups
       prevent it.'
     answer: not-covered
-    note: Not designed. SQL-STD-009 zone redundancy blocks stop for production.
+    note: Not designed. SQL-STD-024 zone redundancy blocks stop for production.
   - id: SQL-MS-083
     pillar: cost-optimization
     section: configuration
@@ -893,8 +1346,8 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/data/azure-sql-platform.md
-    note: Restore testing is advised; Azure Backup is not discussed. The Azure Backup overview does not list
-      Azure SQL Database, and the security baseline (benchmark v1.0) marks Azure Backup unsupported. Confirm
+    note: Restore testing is advised; Azure Backup is not discussed. The security baseline (benchmark v1.0)
+      marks Azure Backup unsupported. Confirm
       support before relying on it; use built-in point-in-time and long-term retention.
   - id: SQL-MS-088
     pillar: operational-excellence
@@ -979,8 +1432,8 @@ microsoft:
     section: configuration
     summary: 'SQL Database: Use Azure Backup for central, long-term and cross-region recovery.'
     answer: not-covered
-    note: Azure Backup is not discussed. The Azure Backup overview does not list Azure SQL Database, and the
-      security baseline (benchmark v1.0) marks Azure Backup unsupported. Confirm support before relying on
+    note: Azure Backup is not discussed. The security baseline (benchmark v1.0) marks Azure
+      Backup unsupported. Confirm support before relying on
       it; use built-in point-in-time and long-term retention.
   - id: SQL-MS-100
     pillar: operational-excellence

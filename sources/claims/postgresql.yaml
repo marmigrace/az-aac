@@ -1,0 +1,266 @@
+document: architecture/standards/postgresql.md
+claims:
+- id: C1
+  claim: "Microsoft recommends blocking public connectivity when private connectivity is available."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
+  quote: "Prevent internet exposure by blocking public connectivity to your PostgreSQL flexible server when private connectivity is available."
+- id: C2
+  claim: "Microsoft recommends preferring Entra authentication."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
+  quote: "Prefer Microsoft Entra authentication for PostgreSQL flexible server to centralize identity controls and reduce dependency on local database passwords."
+- id: C3
+  claim: "Microsoft advises SCRAM if local users are needed."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
+  quote: "If local PostgreSQL users are required, use SCRAM authentication and strong password practices to reduce password compromise risk."
+- id: C4
+  claim: "Microsoft recommends diagnostic settings for audit logs."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
+  quote: "Send PostgreSQL flexible server audit logs to Log Analytics by using diagnostic settings and Azure Policy assignments for the audit category group."
+- id: C5
+  claim: "Microsoft recommends locks on production servers and dependent resources."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
+  quote: "Use management locks on production PostgreSQL flexible servers and dependent resources to reduce accidental deletion or disruptive configuration changes."
+- id: C6
+  claim: "Microsoft recommends tags for governance."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
+  quote: "Apply tags such as workload, environment, data classification, owner, and compliance scope to PostgreSQL flexible servers and related resources"
+- id: C7
+  claim: "Microsoft says geo-redundant backup is chosen at creation when the recovery plan needs the paired region."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
+  quote: "Configure geo-redundant backup when you create the server if your disaster recovery plan requires restore capability in the Azure paired region."
+- id: C8
+  claim: "Private Link is a recommended alternative to virtual network integration."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private-link
+  quote: "This functionality is a recommended alternative to the networking capabilities provided by virtual network integration."
+- id: C9
+  claim: "Private endpoints are not supported on servers with virtual network integration."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private-link
+  quote: "The use of private endpoints isn't currently supported on servers created with virtual network integration."
+- id: C10
+  claim: "With no public traffic configured and private endpoints created, the server is reachable only through them."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private-link
+  quote: "If you don't configure any public traffic or service endpoint and you create private endpoints, the Azure Database for PostgreSQL flexible server is accessible only through private endpoints."
+- id: C11
+  claim: "A private endpoint does not by itself restrict public network access."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private-link
+  quote: "Private endpoints provide a privately accessible IP address for the Azure service but don't necessarily restrict public network access to it."
+- id: C12
+  claim: "Turning TLS off is a configuration Microsoft says not to use."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/security/security-tls
+  quote: "Disable TLS by setting `require_secure_transport` to `OFF` and setting the client-side to `sslmode=disable`."
+- id: C13
+  claim: "The service supports TLS 1.2 and 1.3."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/security/security-tls
+  quote: "Azure Database for PostgreSQL supports TLS versions 1.2 and 1.3."
+- id: C14
+  claim: "The best TLS configuration sets the minimum version to TLS 1.3."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/security/security-tls
+  quote: "Enforce the latest, most secure TLS version by setting the `ssl_min_protocol_version` parameter to `TLSv1.3`."
+- id: C15
+  claim: "Where TLS 1.2 is needed, Microsoft says not to set the minimum version."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/security/security-tls
+  quote: "If you must support TLS 1.2, don't set the minimal version."
+- id: C16
+  claim: "Microsoft recommends zone-redundant deployments for production servers."
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql
+  quote: "We recommend zone-redundant deployments for production servers."
+- id: C17
+  claim: "Both high availability types need General Purpose or Memory Optimized."
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql
+  quote: "Both types of high availability require General Purpose or Memory Optimized tiers."
+- id: C18
+  claim: "Zonal high availability does not protect against a zone outage."
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql
+  quote: "However, it doesn't protect against an outage in that zone."
+- id: C19
+  claim: "New zone-redundant high availability deployments are blocked in some regions."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/overview
+  quote: "New zone-redundant high availability deployments are temporarily blocked in these regions."
+- id: C20
+  claim: "Major versions are supported until community end of life."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy
+  quote: "Azure Database for PostgreSQL supports each major PostgreSQL version from the date Azure begins offering support until the version reaches end of life (end of support) as defined by the PostgreSQL community."
+- id: C21
+  claim: "After retirement the engine gets no bug or security patches."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy
+  quote: "Azure Database for PostgreSQL stops applying bug or security patches to the database engine."
+- id: C22
+  claim: "PostgreSQL 14 standard support runs from 29-Jun-2022 to 31-Jan-2027."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy
+  quote: "29-Jun-2022 | 31-Jan-2027"
+- id: C23
+  claim: "PostgreSQL 15 standard support ends on 11-Nov-2027."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy
+  quote: "15-May-2023 | 11-Nov-2027"
+- id: C24
+  claim: "Backup retention defaults to seven days and extends to 35."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore
+  quote: "The default backup retention period is seven days, but you can extend the period to a maximum of 35 days."
+- id: C25
+  claim: "Geo-redundant backup storage can only be set at server creation."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore
+  quote: "You can configure geo-redundant storage for backup only during server creation. After a server is provisioned, you can't change the backup storage redundancy option."
+- id: C26
+  claim: "A geo-restore uses only the last available backup in the paired region."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore
+  quote: "You can restore only to the last available backup data that's available at the paired region. Currently, PITR of geo-redundant backups isn't available."
+- id: C27
+  claim: "Deleting a server deletes its backups."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore
+  quote: "If you delete a server, all backups that belong to the server are also deleted and can't be recovered."
+- id: C28
+  claim: "The same page also says deleted servers can be restored."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore
+  quote: "You can restore deleted servers."
+- id: C29
+  claim: "Periodic point-in-time restore is the way to check backups."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore
+  quote: "The best way to check backups is to perform periodic PITR and ensure that backups are valid and restorable."
+- id: C30
+  claim: "A restore does not copy firewall rules, private endpoints or parameters."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore
+  quote: "Ensure that appropriate server-level firewall rules, private endpoints, and virtual network rules are in place for user connections. These rules aren't copied from the original server."
+- id: C31
+  claim: "Defender for open-source relational databases covers flexible server on all pricing tiers."
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-databases-introduction
+  quote: "Flexible Server: All pricing tiers."
+- id: C32
+  claim: "Enabling the plan turns Defender on by default for the PostgreSQL resource."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/security/security-defender-for-cloud
+  quote: "If you enable the open-source relational databases feature in your Microsoft Defender plan, you see that Microsoft Defender is automatically enabled by default for your Azure Database for PostgreSQL resource."
+- id: C33
+  claim: "Microsoft says to use custom maintenance schedules for production only."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-maintenance
+  quote: "Use custom schedules for production environments only."
+- id: C34
+  claim: "Servers on custom schedules are updated at least seven days after system-managed ones."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-maintenance
+  quote: "Servers with custom schedules follow at least seven days later within a region."
+- id: C35
+  claim: "The Well-Architected guide recommends custom maintenance windows."
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/postgresql
+  quote: "Schedule custom maintenance windows to apply service updates."
+- id: C36
+  claim: "The Well-Architected guide recommends testing backup and restore."
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/postgresql
+  quote: "Test your backup and restore strategy regularly."
+- id: C37
+  claim: "The server goes read-only at 95 percent storage use."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-limits
+  quote: "When the storage usage reaches 95% or if the available capacity is less than 5 GiB (whichever is more), the system automatically switches the server to read-only mode to avoid errors associated with disk-full situations."
+- id: C38
+  claim: "Microsoft recommends storage alerts."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-limits
+  quote: "We recommend setting alert rules for `storage used` or `storage percent` when they exceed certain thresholds so that you can proactively take action such as increasing the storage size."
+- id: C39
+  claim: "Microsoft gives 80 percent as an example storage alert threshold."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-limits
+  quote: "For example, you can set an alert if the storage percentage exceeds 80% usage."
+- id: C40
+  claim: "The availability metric exists and supports alerts."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/monitor/concepts-monitoring
+  quote: "The `is-db-alive` metric is a database server availability metric for an Azure Database for PostgreSQL flexible server."
+- id: C41
+  claim: "The key mode is chosen at creation and cannot change."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/security/security-data-encryption
+  quote: "You can select the mode only at server creation time. You can't change the mode from one to another for the lifetime of the server."
+- id: C42
+  claim: "Vaulted backup (v1) supports one weekly backup."
+  url: https://learn.microsoft.com/en-us/azure/backup/backup-azure-database-postgresql-flex-support-matrix
+  quote: "For vaulted backups, only one weekly backup is currently supported."
+- id: C43
+  claim: "Vaulted backup does not support Premium SSD v2."
+  url: https://learn.microsoft.com/en-us/azure/backup/backup-azure-database-postgresql-flex-support-matrix
+  quote: "Vaulted backup for flexible servers on Premium SSD v2 storage is not supported."
+- id: C44
+  claim: "The v2 preview adds daily schedules."
+  url: https://learn.microsoft.com/en-us/azure/backup/backup-azure-database-postgresql-flex-support-matrix
+  quote: "Supports daily backup schedules with a recovery point objective (RPO) of one day"
+- id: C45
+  claim: "The security overview recommends private endpoints."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
+  quote: "**Use private endpoints**: Connect to your PostgreSQL flexible server through Azure Private Link so database traffic stays on a private IP address in your virtual network."
+- id: C46
+  claim: "The security overview lists virtual network integration as an option."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
+  quote: "**Use virtual network integration**: Deploy PostgreSQL flexible server with private access when you need virtual network-level isolation for client access and outbound connectivity to dependent Azure services."
+- id: C47
+  claim: "Microsoft says to use managed identities for application access."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
+  quote: "**Use managed identities for application access**: Authenticate Azure-hosted applications to PostgreSQL flexible server with managed identities instead of storing credentials in application code or configuration."
+- id: C48
+  claim: "Backup immutability cannot be turned off and retention cannot then be decreased."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore
+  quote: "You can't disable backup immutability after you enable it. You can't decrease the backup retention period, but you can increase it up to three times."
+- id: C49
+  claim: "Backup immutability keeps backups after the server is deleted."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore
+  quote: "When backup immutability is enabled, you can't delete backups during the configured retention period, even if you delete the server."
+- id: C50
+  claim: "The service selects zone-redundant backup storage by region."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore
+  quote: "Azure Database for PostgreSQL automatically selects this option for regions that support availability zones."
+- id: C51
+  claim: "The service sets locally redundant backup storage for same-zone or no-HA servers by default."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore
+  quote: "By default, the service sets backup storage for servers with same-zone high availability (HA) or no high-availability configuration to locally redundant."
+- id: C52
+  claim: "Geo-redundant backup doubles the local backup size."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore
+  quote: "If you configure your server with geo-redundant backup, the backup data is also copied to the Azure paired region. So, your backup size is twice the size of the local backup copy."
+- id: C53
+  claim: "A restore does not apply the original server parameters."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore
+  quote: "The values of all parameters on the original server aren't automatically applied to the new server."
+- id: C54
+  claim: "After a restore, logins and database permissions and alerts must be set up."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore
+  quote: "Ensure that appropriate logins and database-level permissions are in place."
+- id: C55
+  claim: "A restore cannot cross public and private access."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore
+  quote: "You can't perform PITR across public and private access."
+- id: C56
+  claim: "A system-managed maintenance schedule picks a one-hour window between 11 PM and 7 AM."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-maintenance
+  quote: "With a system-managed schedule, the system chooses any one-hour window between 11:00 PM and 7:00 AM in your server region's time."
+- id: C57
+  claim: "Updates cannot be deferred after notice."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-maintenance
+  quote: "After you're notified, you can't defer updates."
+- id: C58
+  claim: "Custom-window servers can reschedule maintenance by up to 14 days."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-maintenance
+  quote: "Maintenance can be rescheduled by up to 14 days from the initially notified schedule date."
+- id: C59
+  claim: "Rescheduling needs a custom maintenance window."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-maintenance
+  quote: "A server using a custom managed maintenance window."
+- id: C60
+  claim: "Burstable servers cannot reschedule maintenance."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-maintenance
+  quote: "Rescheduling maintenance isn't supported for Burstable compute tier servers."
+- id: C61
+  claim: "Development servers on a system-managed schedule see updates first."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-maintenance
+  quote: "To receive early updates for development and test servers, use a system-managed schedule."
+- id: C62
+  claim: "Microsoft says you can enable storage autogrow to avoid running out of storage."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-limits
+  quote: "You can enable storage autogrow to avoid these issues and automatically scale your storage based on your workload demands."
+- id: C63
+  claim: "Storage scale-up needs a restart and grows in 2x steps."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-limits
+  quote: "Server storage can only be scaled in 2x increments."
+- id: C64
+  claim: "Storage cannot be reduced after it is set."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-limits
+  quote: "After you configure the storage size, you can't reduce it."
+- id: C65
+  claim: "A server cannot be moved to another availability zone by hand."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-limits
+  quote: "We currently don't support manually moving servers to a different availability zone."
+- id: C66
+  claim: "Only the connection_throttle Defender assessment is marked preview."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/security/security-defender-for-cloud
+  quote: "Set `connection_throttle` to `on` for PostgreSQL Servers (preview)"

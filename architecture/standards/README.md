@@ -40,11 +40,11 @@ Meet these whatever you provision. Policy code checks parts of them. See [what i
 | Container Apps | [12 musts](container-apps.md) |
 | Container Instances | Not written |
 | GitHub Container Registry | Not written |
-| PostgreSQL | [11 musts](postgresql.md) |
-| Azure SQL (incl. Managed Instance) | [12 musts](azure-sql.md) |
+| PostgreSQL | [15 musts, 7 shoulds](postgresql.md) |
+| Azure SQL (incl. Managed Instance) | [26 musts, 4 shoulds](azure-sql.md) |
 | SQL Server and Oracle on VMs | Not written |
 | Oracle Database@Azure | Not written |
-| Blob Storage | [11 musts](blob-storage.md) |
+| Blob Storage | [16 musts, 6 shoulds](blob-storage.md) |
 | Azure Files | Not written |
 | MySQL | Not written |
 | Managed Redis | Not written |

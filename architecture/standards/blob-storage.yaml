@@ -1,11 +1,47 @@
-version: 1
+# Blob Storage standard, version 2.
+#
+# Scope: Azure Blob Storage on a standard general-purpose v2 storage account with a flat
+# namespace, which is what infra/terraform/modules/data/blob-storage builds. Accounts with a
+# hierarchical namespace (Data Lake Storage), premium block blob accounts, Azure Files, queues
+# and tables are out of scope until their own standards exist. On a hierarchical namespace
+# account blob versioning is not supported (BLOB-STD-010, BLOB-STD-017 apply only to a flat
+# namespace).
+#
+# Provenance: an author rewrote the version 1 file on 2026-12-12 and repaired it the same day
+# after reopening the Microsoft Learn pages listed in sources/claims/blob-storage.yaml. The
+# module tests are plan tests with a mock provider, so every module test named in a proven_by list
+# is a plan test and was never run against Azure. No Azure evidence file exists for Blob Storage under
+# infra/tests/azure, and no Azure Policy definition is deployed or assigned
+# (infra/policy-as-code/BlobStorage.md), so nothing here is proven against a live account.
+#
+# Performance Efficiency has no line on purpose. Performance targets, account type (premium block
+# blob accounts are out of scope), region placement and blob naming are workload design that the
+# adopter owns, not an account setting every account must share. BLOB-STD-016 carries PE:04 for
+# throttling measurement only.
+#
+# Not set by the module and not in any row: change feed, infrastructure encryption (it can only
+# be enabled when the account is created), copy scope, blob inventory, Storage insights, SFTP and
+# encryption scope hygiene, network security perimeter association, Azure RBAC least privilege
+# for data roles, and a documented recovery plan with recovery time and recovery point targets.
+#
+# Values the adopting organisation supplies are written [your: what it is].
+version: 2
 resource: Blob Storage
-musts:
+sources_checked: '2026-12-12'
+review_by: '2027-06-12'
+
+requirements:
   - id: BLOB-STD-001
-    waf: ["SE:06", "SE:08"]
-    must: "Turn off public network access and connect through a private endpoint."
-    unless: "Outside clients, or a trusted Azure service such as diagnostic settings, need access, approved as a GR-001 exception."
+    topic: network
+    level: must
+    statement: Turn off public network access to the storage account.
+    rationale: Anyone on the internet could try to reach the blob endpoint.
+    verify: '`public_network_access_enabled` is `false` and the firewall `default_action` is `Deny`.'
+    exception: >-
+      Outside clients, or a trusted Azure service, need access, approved as a GR-001 exception.
+    basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+    waf: ["SE:06", "SE:08"]
     set_by: infra/terraform/modules/data/blob-storage
     checked_by: GR-001
     proven_by:
@@ -15,19 +51,109 @@ musts:
       - infra/policy-as-code/opa/blob-storage/GR_001.rego
       - infra/policy-as-code/opa/blob-storage/GR_001_test.rego
       - infra/policy-as-code/azure-policy/blob-storage/GR-001-blob-storage-public-access.json
-  - id: BLOB-STD-002
-    waf: ["SE:05", "SE:08"]
-    must: "Disallow Shared Key and anonymous access, so clients authorise with Microsoft Entra ID."
-    unless: "Shared Key only: a client cannot use Entra ID, approved as a time-limited exception."
+    gap: >-
+      The checks read public network access only. Nothing checks the firewall default action
+      (a repository choice, kept as defence in depth) or the trusted-service bypass. The version 1
+      exception named diagnostic settings as a trusted service. The trusted-services page lists
+      services that can use a network security exception, but none of the pages opened says
+      whether that exception still works when public network access is Disabled, so an approved
+      exception may also need the public endpoint turned on with firewall rules. Checkov, OPA and
+      Azure Policy all reject the value SecuredByPerimeter, so an account that a network security
+      perimeter controls needs a GR-001 exception today. Hierarchical namespace accounts are outside
+      this standard (see the scope note above), and their versioning and lifecycle rows
+      (BLOB-STD-010, BLOB-STD-017, BLOB-STD-022) do not apply to them. The owner should confirm that
+      hierarchical namespace condition and whether such accounts need a standard of their own.
+
+  - id: BLOB-STD-012
+    topic: network
+    level: must
+    statement: Use a private endpoint to connect clients to the storage account.
+    rationale: With public access off, a client without a private path cannot reach the data.
+    verify: A private endpoint with sub-resource `blob` exists in the client network, and its private DNS zone group is set.
+    exception: >-
+      Outside clients, or a trusted Azure service, need access over the public endpoint, approved as a GR-001 exception.
+    basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+    waf: ["SE:06"]
     set_by: infra/terraform/modules/data/blob-storage
-    checked_by: null
     proven_by:
       - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
-  - id: BLOB-STD-003
-    waf: ["SE:07"]
-    must: "Require secure transfer and a minimum of TLS 1.2."
+    gap: >-
+      No guardrail checks the private endpoint, and nothing has resolved the name from a client
+      network. The exception is carried over from the version 1 combined requirement, which
+      allowed a GR-001 exception for outside clients. Owner to confirm it.
+
+  - id: BLOB-STD-002
+    topic: identity
+    level: must
+    statement: Disable Shared Key authorisation so clients use Entra ID.
+    rationale: An account key gives full data access to anyone who holds it and cannot be limited to one person.
+    verify: '`shared_access_key_enabled` is `false`. `default_to_oauth_authentication` is `true` (a repository choice).'
+    exception: >-
+      A client cannot use Microsoft Entra ID, approved as a time-limited exception.
+    basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+    waf: ["SE:05", "SE:08"]
+    set_by: infra/terraform/modules/data/blob-storage
+    proven_by:
+      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
+    gap: >-
+      Nothing checks it. Disabling Shared Key also disables service and account shared access
+      signatures, and some Azure services that use Shared Key then stop working.
+
+  - id: BLOB-STD-013
+    topic: identity
+    level: must
+    statement: Disable anonymous read access to containers and blobs.
+    rationale: Any client on the internet could read an anonymous container.
+    verify: '`allow_nested_items_to_be_public` is `false`.'
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+    waf: ["SE:05", "SE:08"]
+    set_by: infra/terraform/modules/data/blob-storage
+    proven_by:
+      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
+    gap: Nothing checks it.
+
+  - id: BLOB-STD-009
+    topic: identity
+    level: must
+    statement: Disable cross-tenant object replication.
+    rationale: Replication could copy data to an account in a tenant the organisation does not control.
+    verify: '`cross_tenant_replication_enabled` is `false`.'
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/storage/blobs/security-recommendations
+    waf: ["SE:04"]
+    set_by: infra/terraform/modules/data/blob-storage
+    proven_by:
+      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
+    gap: Nothing checks it.
+
+  - id: BLOB-STD-018
+    topic: identity
+    level: should
+    statement: Set a SAS expiration policy that blocks out-of-policy tokens.
+    rationale: A long-lived or open-ended SAS token stays valid long after the work it was issued for.
+    when: The account issues shared access signatures, such as user delegation SAS tokens.
+    verify: The account has a SAS expiration period and the expiration action is block, not log.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/storage/common/sas-expiration-policy
+    waf: ["SE:05", "SE:09"]
+    gap: >-
+      The module sets no SAS policy and no check or test covers it. The expiry period is an adopter
+      input. The page makes log the default and strongly recommends block. Block does not apply to
+      a user delegation SAS used through the HDFS endpoint or a service SAS with a stored access
+      policy, and the policy has no effect on a user delegation SAS when set above seven days.
+
+  - id: BLOB-STD-003
+    topic: encryption
+    level: must
+    statement: Require secure transfer (HTTPS only) on the storage account.
+    rationale: Data and credentials sent over HTTP can be read or changed on the network.
+    verify: '`https_traffic_only_enabled` is `true`.'
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+    waf: ["SE:07"]
     set_by: infra/terraform/modules/data/blob-storage
     checked_by: GR-002
     proven_by:
@@ -37,46 +163,278 @@ musts:
       - infra/policy-as-code/opa/blob-storage/GR_002.rego
       - infra/policy-as-code/opa/blob-storage/GR_002_test.rego
       - infra/policy-as-code/azure-policy/blob-storage/GR-002-blob-storage-tls.json
-  - id: BLOB-STD-004
-    waf: ["RE:05"]
-    must: "Use zone-redundant storage (ZRS or GZRS)."
-    unless: "The region has no availability zones, the data needs the archive tier, or the zone risk is accepted."
-    source: https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy
-    set_by: infra/terraform/modules/data/blob-storage
-    checked_by: null
-    proven_by:
-      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
-  - id: BLOB-STD-005
-    waf: ["RE:09"]
-    must: "Turn on blob and container soft delete with at least seven days of retention."
-    unless: "Blob soft delete only: a separate account holds often overwritten data."
+    gap: The Azure Policy file lists BLOB-STD-003 for both secure transfer and TLS. TLS is now BLOB-STD-014.
+
+  - id: BLOB-STD-014
+    topic: encryption
+    level: must
+    statement: Require a minimum of TLS 1.2 on the storage account.
+    rationale: TLS 1.0 and 1.1 do not support modern cryptographic algorithms.
+    verify: '`min_tls_version` is `TLS1_2`.'
+    basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+    waf: ["SE:07"]
     set_by: infra/terraform/modules/data/blob-storage
-    checked_by: null
+    checked_by: GR-002
     proven_by:
       - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
-  - id: BLOB-STD-006
-    waf: ["RE:07"]
-    must: "Apply a CanNotDelete lock to the storage account."
-    source: https://learn.microsoft.com/en-us/azure/storage/blobs/security-recommendations
+      - infra/policy-as-code/checkov/blob-storage/checks/GR_002_blob_storage_tls.py
+      - infra/policy-as-code/checkov/blob-storage/tests/test_blob_storage.py
+      - infra/policy-as-code/opa/blob-storage/GR_002.rego
+      - infra/policy-as-code/opa/blob-storage/GR_002_test.rego
+      - infra/policy-as-code/azure-policy/blob-storage/GR-002-blob-storage-tls.json
+    default:
+      value: TLS1_2
+      input: min_tls_version
+      source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+      note: The service guide advises a minimum of TLS 1.2. The module hard-codes TLS1_2 and has no input of this name. TLS 1.3 cannot be set as a minimum, though the policy and check tolerate it.
+    gap: >-
+      An account created without a minimum TLS version set accepts TLS 1.0 and
+      above (the portal sets 1.2), which is why the module sets it explicitly.
+
+  - id: BLOB-STD-021
+    topic: encryption
+    level: should
+    statement: Encrypt data at rest with a customer-managed key in Key Vault.
+    rationale: Microsoft-managed keys give the organisation no control over key rotation or revocation.
+    when: The organisation requires its own control of the encryption key.
+    verify: The account encryption uses a Key Vault key, and the vault has soft delete and purge protection on.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+    waf: ["SE:07"]
+    gap: >-
+      The module does not set a customer-managed key and nothing checks it. The service guide only
+      says to consider one, so this line is a repository choice. Deleting the key or vault can make
+      the data unreadable. The account needs an identity that can use the key, and the vault must
+      be reachable from the account. Neither was checked.
+
+  - id: BLOB-STD-004
+    topic: resilience
+    level: must
+    statement: Use zone-redundant storage (ZRS or GZRS).
+    rationale: A zone failure in the region would make a locally redundant account unavailable.
+    verify: '`account_replication_type` is `ZRS` or `GZRS`.'
+    exception: >-
+      The region has no availability zones, the data needs the archive tier, or the zone risk is accepted.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy
+    waf: ["RE:05"]
+    default:
+      value: ZRS
+      input: account_replication_type
+      source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+      note: The service guide advises ZRS or GZRS. ZRS is the module default, and GZRS is a choice where a regional disaster must be covered.
     set_by: infra/terraform/modules/data/blob-storage
-    checked_by: null
+    proven_by:
+      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
+    gap: >-
+      Nothing checks it. The archive tier is not supported on ZRS, GZRS or RA-GZRS accounts. The
+      module accepts only ZRS and GZRS and rejects LRS, so the exception cannot be used without
+      a module change.
+      Recovery time and recovery point targets, secondary-region reads and a failover plan have no line.
+
+  - id: BLOB-STD-005
+    topic: recovery
+    level: must
+    statement: Turn on blob soft delete with at least seven days of retention.
+    rationale: A deleted blob could not be recovered after a mistake or an attack.
+    verify: '`blob_properties.delete_retention_policy.days` is 7 or more.'
+    exception: >-
+      A separate account holds often overwritten data.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+    waf: ["RE:09"]
+    default:
+      value: 7
+      unit: days
+      input: soft_delete_retention_days
+      source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+      note: The service guide gives seven days as the minimum recommended period. The module applies the same input to container soft delete.
+    set_by: infra/terraform/modules/data/blob-storage
+    proven_by:
+      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
+    gap: Nothing checks it, and no restore has been run.
+
+  - id: BLOB-STD-015
+    topic: recovery
+    level: must
+    statement: Turn on container soft delete with at least seven days of retention.
+    rationale: A deleted container and its blobs could not be recovered, and versioning does not help.
+    verify: '`blob_properties.container_delete_retention_policy.days` is 7 or more, and not longer than blob soft delete retention.'
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-container-overview
+    waf: ["RE:09"]
+    set_by: infra/terraform/modules/data/blob-storage
+    proven_by:
+      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
+    gap: >-
+      Nothing checks it, and no container restore has been run. The page gives seven days as the default and advises a minimum of seven. The module sets container retention from `soft_delete_retention_days`, the same input as blob soft delete, so it has no input of its own. The "not longer than blob soft
+      delete" part holds only because the module uses one input for both. No test asserts it.
+
+  - id: BLOB-STD-010
+    topic: recovery
+    level: must
+    statement: Turn on blob versioning.
+    rationale: An overwrite or delete of a blob could not be undone.
+    when: The account has no hierarchical namespace.
+    verify: '`blob_properties.versioning_enabled` is `true`.'
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/storage/blobs/versioning-overview
+    waf: ["RE:09"]
+    set_by: infra/terraform/modules/data/blob-storage
+    proven_by:
+      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
+    gap: >-
+      Nothing checks it, and no earlier version has been restored. Versioning protects single blobs
+      only. It does not recover a deleted container or account. Data written through the Data Lake
+      Storage APIs is not versioned.
+
+  - id: BLOB-STD-022
+    topic: recovery
+    level: should
+    statement: Turn on point-in-time restore for block blob data.
+    rationale: Blobs overwritten or corrupted in place could not be rolled back to an earlier time.
+    when: The account has no hierarchical namespace and blob data is overwritten or corrupted at object level.
+    verify: 'Point-in-time restore is enabled on the blob service, with a restore window set by the adopter [your: restore window].'
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+    waf: ["RE:09"]
+    gap: >-
+      The module does not set it or change feed, and no check or test covers it. The service guide lists point-in-time restore beside soft delete and
+      versioning. Its prerequisites and limits were not reopened for this standard, so confirm them
+      before it becomes a must. It does not recover a deleted container or account.
+
+  - id: BLOB-STD-019
+    topic: recovery
+    level: should
+    statement: Configure vaulted backup for block blob data.
+    rationale: Data in the same account cannot be recovered if the account is deleted or attacked.
+    when: The data cannot be rebuilt from another source.
+    verify: A backup instance in a Backup vault protects the storage account, and a restore to another account has been tested.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+    waf: ["RE:09"]
+    gap: >-
+      No module, check or test covers it. Backup support for accounts behind private endpoints or
+      a network security perimeter was not checked, and that fact is unresolved.
+
+  - id: BLOB-STD-020
+    topic: recovery
+    level: should
+    statement: Apply an immutability policy to blob data held for legal or regulatory retention.
+    rationale: A privileged user could change or delete data that must be kept unaltered.
+    when: A legal or regulatory rule requires the data to be kept unaltered for a set period.
+    verify: A time-based retention policy or legal hold covers the container or blob, and a regulated policy is locked.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+    waf: ["RE:09"]
+    gap: >-
+      No module, check or test covers it. A locked policy cannot be removed, and a lifecycle delete
+      does not work on blobs in an immutable container. The retention period is an adopter input.
+
+  - id: BLOB-STD-007
+    topic: monitoring
+    level: must
+    statement: Send blob service logs to a monitored destination with a diagnostic setting.
+    rationale: Without a diagnostic setting no resource logs are kept, so access and deletions cannot be investigated.
+    verify: A diagnostic setting on the blob service sends StorageRead, StorageWrite and StorageDelete to a monitored destination other than the account itself.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage
+    waf: ["OE:07", "SE:10"]
+    set_by: infra/terraform/modules/data/blob-storage
+    proven_by:
+      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
+    gap: >-
+      Nothing checks it. No log row from a Blob Storage account has been seen in a workspace.
+     
+
+  - id: BLOB-STD-016
+    topic: monitoring
+    level: should
+    statement: Create metric alert rules for throttling, availability and egress on the blob service.
+    rationale: A throttled or failing storage account would go unnoticed until clients complain.
+    verify: Alert rules exist on the Transactions, Availability and Egress metrics, and each routes to a monitored action group.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage
+    waf: ["OE:07", "PE:04", "RE:10"]
+    gap: >-
+      No module, check or test covers it. The page names a 99 percent availability and 500 GiB daily
+      egress condition. Each threshold is an adopter input.
+
+  - id: BLOB-STD-011
+    topic: threat
+    level: must
+    statement: Turn on Defender for Storage.
+    rationale: Unusual access to the account would not raise an alert.
+    exception: >-
+      A non-production environment, where the security owner accepts the risk.
+    verify: The Defender for Storage plan is on for the storage account or its subscription, shown in Defender for Cloud plan settings.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-storage-introduction
+    waf: ["SE:10"]
+    set_by: infra/terraform/modules/data/blob-storage
+    proven_by:
+      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
+    gap: >-
+      The module sets the plan only. Malware scanning and sensitive data threat detection are
+      separate features and the module leaves them at their defaults, so neither is required or
+      proven here. Nothing checks it, and the module's `azurerm_security_center_storage_defender` test proves only that the resource is planned, not that the plan is on. The
+      non-production exception is a repository choice, carried from version 1. Whether malware
+      scanning should be a line of its own is an owner decision.
+
+  - id: BLOB-STD-017
+    topic: lifecycle
+    level: must
+    statement: Delete old blob versions with a lifecycle management rule.
+    rationale: Every write adds a version that is billed until it is deleted.
+    when: The account has no hierarchical namespace.
+    verify: A management policy rule is enabled with a version delete action of `delete_after_days_since_creation`.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+    waf: ["CO:10"]
+    default:
+      value: 90
+      unit: days
+      input: version_retention_days
+      source: our-choice
+      note: The module default. A version's age counts from when its data was first written, so a long-lived blob's old version can be deleted almost at once.
+    set_by: infra/terraform/modules/data/blob-storage
+    proven_by:
+      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
+    gap: >-
+      Nothing checks it, and no policy run has been observed. There is no tiering or expiry plan for
+      current blobs. Keep fewer than 1,000 versions per blob.
+
+  - id: BLOB-STD-006
+    topic: change
+    level: must
+    statement: Apply a CanNotDelete lock to the storage account.
+    rationale: Someone could delete the account and its data in one action.
+    verify: A management lock on the account has level `CanNotDelete`.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/storage/common/lock-account-resource
+    waf: ["SE:08", "RE:07"]
+    set_by: infra/terraform/modules/data/blob-storage
     proven_by:
       - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/blob-storage/BLOB_STD_006.rego
       - infra/policy-as-code/opa/blob-storage/BLOB_STD_006_test.rego
-  - id: BLOB-STD-007
-    waf: ["OE:07"]
-    must: "Send blob service logs to a monitored destination with a diagnostic setting."
-    source: https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage
-    set_by: infra/terraform/modules/data/blob-storage
-    checked_by: null
-    proven_by:
-      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
+    gap: >-
+      The lock protects the account only. A CannotDelete lock permits modifying the account
+      configuration (only ReadOnly blocks that), and it does not stop deletion or overwrite of
+      containers or blobs. The OPA rule is a requirement-level check with no guardrail ID, and for
+      a new account it accepts any CanNotDelete lock in the same module. The module allows
+      `lock = null` with an approved exception, which this row has no field for.
+
   - id: BLOB-STD-008
-    waf: ["CO:03", "SE:03"]
-    must: "Tag the storage account with non-blank cost_centre, owner, environment and data_classification (repository tag keys)."
+    topic: cost
+    level: must
+    statement: Tag the storage account with non-blank cost_centre, owner, environment and data_classification.
+    rationale: Spend and ownership cannot be traced without the tags.
+    verify: The account and its private endpoint carry all four tags with non-blank values.
+    basis: our-choice
     source: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+    waf: ["CO:03", "SE:03"]
     set_by: infra/terraform/modules/data/blob-storage
     checked_by: GR-003
     proven_by:
@@ -86,28 +444,8 @@ musts:
       - infra/policy-as-code/opa/blob-storage/GR_003.rego
       - infra/policy-as-code/opa/blob-storage/GR_003_test.rego
       - infra/policy-as-code/azure-policy/blob-storage/GR-003-blob-storage-tags.json
-  - id: BLOB-STD-009
-    waf: ["SE:04"]
-    must: "Disallow cross-tenant object replication."
-    source: https://learn.microsoft.com/en-us/azure/storage/blobs/security-recommendations
-    set_by: infra/terraform/modules/data/blob-storage
-    checked_by: null
-    proven_by:
-      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
-  - id: BLOB-STD-010
-    waf: ["RE:09", "CO:10"]
-    must: "Turn on blob versioning, with a lifecycle rule that deletes old versions."
-    source: https://learn.microsoft.com/en-us/azure/storage/blobs/versioning-overview
-    set_by: infra/terraform/modules/data/blob-storage
-    checked_by: null
-    proven_by:
-      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
-  - id: BLOB-STD-011
-    waf: ["SE:10"]
-    must: "Turn on Microsoft Defender for Storage."
-    unless: "A non-production environment, where the security owner accepts the risk."
-    source: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-storage-introduction"
-    set_by: infra/terraform/modules/data/blob-storage
-    checked_by: null
-    proven_by:
-      - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
+    gap: >-
+      The four tag keys are a repository choice. The cost line has no budget, default access tier
+      or SFTP and encryption scope hygiene requirement. The Azure Policy rule does not catch a
+      whitespace-only tag, while Checkov and OPA do, and the module tag validation is the other
+      whitespace guard.

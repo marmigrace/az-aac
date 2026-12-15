@@ -1,0 +1,178 @@
+document: architecture/standards/blob-storage.md
+claims:
+- id: BLOB-CLM-001
+  claim: The Well-Architected guide advises disabling all public traffic to the storage account.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+  quote: Disable all public traffic to the storage account.
+- id: BLOB-CLM-002
+  claim: The guide advises private endpoints for clients in Azure and the public endpoint only for clients outside Azure.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+  quote: Create private endpoints for clients that run in Azure. Enable the public endpoint only if clients and services external to Azure require direct access to your storage account.
+- id: BLOB-CLM-003
+  claim: Disallowing Shared Key also disables service and account shared access signatures.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+  quote: This disables not only account key access but also service and account shared access signature tokens because they're based on account keys.
+- id: BLOB-CLM-004
+  claim: The guide advises disabling anonymous read access to containers and blobs.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+  quote: Disable anonymous read access to containers and blob
+- id: BLOB-CLM-005
+  claim: The guide advises enabling the secure transfer required option on all storage accounts.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+  quote: Enabling this setting for all your storage accounts ensures that all requests made against the storage account must take place over secure connections.
+- id: BLOB-CLM-006
+  claim: The guide advises a minimum TLS version of 1.2.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+  quote: so clients can send and receive data by using the minimum version of TLS 1.2.
+- id: BLOB-CLM-007
+  claim: The guide advises ZRS or GZRS for maximum availability and durability.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+  quote: For maximum availability and durability, configure your account by using zone-redundant storage (ZRS) or GZRS.
+- id: BLOB-CLM-008
+  claim: The archive tier is not supported on ZRS, GZRS or RA-GZRS accounts.
+  url: https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy
+  quote: The archive tier for Blob Storage is supported for LRS, GRS, and RA-GRS accounts, but not for ZRS, GZRS, or RA-GZRS accounts.
+- id: BLOB-CLM-009
+  claim: Block blob storage accounts support LRS and ZRS in certain regions.
+  url: https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy
+  quote: Block blob storage accounts support locally redundant storage (LRS) and zone redundant storage (ZRS) in certain regions.
+- id: BLOB-CLM-010
+  claim: The guide gives seven days as the minimum recommended soft delete retention.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+  quote: The minimum recommended retention period is seven days.
+- id: BLOB-CLM-011
+  claim: Container soft delete retention defaults to seven days, and Microsoft advises a minimum of seven.
+  url: https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-container-overview
+  quote: The default retention period is seven days. Choose a minimum of seven days and increase the retention period as needed based on data volume and how long it might take to detect and respond to data‑loss events.
+- id: BLOB-CLM-012
+  claim: Blob soft delete retention shorter than container soft delete retention can leave a restored container with missing blobs.
+  url: https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-container-overview
+  quote: If blob soft delete retention is shorter than container soft delete retention, the blobs inside a restored container might already be permanently deleted before the container retention period expires.
+- id: BLOB-CLM-013
+  claim: Microsoft advises enabling container soft delete to restore a deleted container.
+  url: https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-container-overview
+  quote: Container soft delete, to restore a container that you deleted.
+- id: BLOB-CLM-014
+  claim: A lock protects the account itself, not the data in it.
+  url: https://learn.microsoft.com/en-us/azure/storage/blobs/security-recommendations
+  quote: Locking a storage account doesn't prevent data within that account from being deleted. It only prevents the account itself from being deleted.
+- id: BLOB-CLM-015
+  claim: The guide advises a Resource Manager lock so the account cannot be deleted.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+  quote: Locking an account prevents it from being deleted and causing data loss.
+- id: BLOB-CLM-016
+  claim: The guide advises diagnostic settings that route resource logs to an Azure Monitor Logs workspace.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+  quote: Use diagnostic settings to route resource logs to an Azure Monitor Logs workspace.
+- id: BLOB-CLM-017
+  claim: A storage account cannot send its logs to itself.
+  url: https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage
+  quote: You can't send logs to the same storage account that you're monitoring with this setting.
+- id: BLOB-CLM-018
+  claim: Resource logs are collected only after a diagnostic setting routes them.
+  url: https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage
+  quote: Resource logs aren't collected and stored until you create a *diagnostic setting* and route the logs to one or more locations.
+- id: BLOB-CLM-019
+  claim: Microsoft lists three recommended metric alert rules for Blob Storage.
+  url: https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage
+  quote: The following table lists common and recommended alert rules for Azure Blob Storage and the proper metric to use for the alert
+- id: BLOB-CLM-020
+  claim: The tagging page supports tags for cost tracking, chargeback and showback.
+  url: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  quote: Tags support detailed cost tracking for chargeback or showback reporting across departments and business units.
+- id: BLOB-CLM-021
+  claim: Microsoft advises disallowing cross-tenant object replication.
+  url: https://learn.microsoft.com/en-us/azure/storage/blobs/security-recommendations
+  quote: Disallow cross-tenant object replication to require that the source and destination accounts participating in an object replication policy are in the same tenant.
+- id: BLOB-CLM-022
+  claim: Versioning is not supported on accounts with a hierarchical namespace.
+  url: https://learn.microsoft.com/en-us/azure/storage/blobs/versioning-overview
+  quote: Storage accounts with a hierarchical namespace enabled for use with Azure Data Lake Storage aren't currently supported.
+- id: BLOB-CLM-023
+  claim: Versioning does not protect against container or account deletion.
+  url: https://learn.microsoft.com/en-us/azure/storage/blobs/versioning-overview
+  quote: Blob versioning can't help you recover from the accidental deletion of a storage account or container.
+- id: BLOB-CLM-024
+  claim: The guide advises enabling container soft delete, blob soft delete, versioning and point-in-time restore.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+  quote: enable the container soft delete, blob soft delete, versioning, and point-in-time restore options.
+- id: BLOB-CLM-025
+  claim: The guide advises a lifecycle policy that deletes old blob versions when versioning is on.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+  quote: If you enable versioning, use a lifecycle management policy to automatically delete old blob versions.
+- id: BLOB-CLM-026
+  claim: A version's age counts from when its data was first written, so a lifecycle rule can delete a version almost at once.
+  url: https://learn.microsoft.com/en-us/azure/storage/blobs/versioning-overview
+  quote: A version's age is based on when you originally wrote its data, not when it became a previous version.
+- id: BLOB-CLM-027
+  claim: Microsoft recommends fewer than 1,000 versions per blob.
+  url: https://learn.microsoft.com/en-us/azure/storage/blobs/versioning-overview
+  quote: Microsoft recommends maintaining fewer than 1,000 versions per blob.
+- id: BLOB-CLM-028
+  claim: The guide advises enabling Defender for Storage to detect threats.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+  quote: Enable Microsoft Defender for Storage to detect threats.
+- id: BLOB-CLM-029
+  claim: Malware scanning is a paid, configurable feature of the new Defender for Storage plan.
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-storage-introduction
+  quote: Malware scanning is a configurable feature in the new Defender for Storage plan that is priced per GB scanned.
+- id: BLOB-CLM-030
+  claim: Sensitive data threat detection is a configurable feature that costs nothing extra.
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-storage-introduction
+  quote: Sensitive data threat detection is a configurable feature in the new Defender for Storage plan. You can enable or disable it at no additional cost.
+- id: BLOB-CLM-031
+  claim: The guide advises a SAS expiration policy with log or block actions.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+  quote: Define SAS expiration policy and actions to control how such out-of-policy tokens are handled by logging their use or explicitly blocking them.
+- id: BLOB-CLM-032
+  claim: The guide advises vaulted backup for Azure Blob as part of the backup strategy.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+  quote: Configure vaulted backup for Azure Blob as a part of your backup strategy.
+- id: BLOB-CLM-033
+  claim: The guide advises immutability policies to protect critical objects.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+  quote: Apply immutability policies to protect critical objects.
+- id: BLOB-CLM-034
+  claim: Data is encrypted at rest by default with Microsoft-managed keys, and customer-managed keys in Key Vault give more control.
+  url: https://learn.microsoft.com/en-us/azure/storage/blobs/security-recommendations
+  quote: Azure Storage encrypts all data at rest by default using Microsoft-managed keys. For enhanced control, configure customer-managed keys with Azure Key Vault to manage encryption keys directly.
+- id: BLOB-CLM-035
+  claim: The guide only says to consider your own encryption key.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+  quote: Consider using your own encryption key to protect the data in your storage account.
+- id: BLOB-CLM-036
+  claim: The SAS expiration policy page strongly recommends the Block action.
+  url: https://learn.microsoft.com/en-us/azure/storage/common/sas-expiration-policy
+  quote: We strongly recommend using Block action to ensure that if a SAS token has passed the validity of the expiration period set on the storage account, then access to storage must be blocked.
+- id: BLOB-CLM-037
+  claim: The SAS expiration policy has no effect on a user delegation SAS when set above seven days.
+  url: https://learn.microsoft.com/en-us/azure/storage/common/sas-expiration-policy
+  quote: If the SAS expiration policy is set to a value greater than 7 days, then the policy has no effect for a user delegation SAS.
+- id: BLOB-CLM-038
+  claim: The SAS expiration action is not supported for HDFS user delegation SAS or a service SAS with a stored access policy.
+  url: https://learn.microsoft.com/en-us/azure/storage/common/sas-expiration-policy
+  quote: SAS Expiration Action is not supported for user delegation SAS through the HDFS endpoint or service-level shared access signatures with a stored access policy.
+- id: BLOB-CLM-039
+  claim: A CannotDelete lock permits modifying the storage account configuration.
+  url: https://learn.microsoft.com/en-us/azure/storage/common/lock-account-resource
+  quote: A CannotDelete lock prevents users from deleting a storage account, but permits reading and modifying its configuration.
+- id: BLOB-CLM-040
+  claim: A lock does not protect containers or blobs from deletion or overwrite.
+  url: https://learn.microsoft.com/en-us/azure/storage/common/lock-account-resource
+  quote: Locking a storage account does not protect containers or blobs within that account from being deleted or overwritten.
+- id: BLOB-CLM-041
+  claim: Azure Storage cannot enforce TLS 1.3 as the minimum TLS version, and TLS 1.2 is the recommended minimum.
+  url: https://learn.microsoft.com/en-us/azure/storage/common/transport-layer-security-configure-minimum-version
+  quote: While Azure Storage now supports TLS 1.3, it doesn't currently support enforcing TLS 1.3 as the minimum TLS version for Azure Storage accounts. The recommended minimum TLS version is TLS 1.2.
+- id: BLOB-CLM-042
+  claim: An account with no minimum TLS version set permits TLS 1.0 and above.
+  url: https://learn.microsoft.com/en-us/azure/storage/common/transport-layer-security-configure-minimum-version
+  quote: The storage account permits requests sent with TLS version 1.0 or greater if the property isn't set.
+- id: BLOB-CLM-043
+  claim: A network security exception lets an Azure service outside the network boundary reach the storage account.
+  url: https://learn.microsoft.com/en-us/azure/storage/common/storage-network-security-trusted-azure-services
+  quote: If you need to enable traffic from an Azure service outside of your network boundary, you can add a network security exception.
+- id: BLOB-CLM-044
+  claim: The guide advises keeping frequently overwritten blobs out of an account with soft delete on.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
+  quote: If you enable soft delete, then place blobs that are frequently overwritten into an account that doesn't have soft delete enabled.
