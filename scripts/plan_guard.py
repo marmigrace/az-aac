@@ -8,9 +8,9 @@ AAC_PLAN_EVIDENCE and AAC_PLAN_ARCHIVES point to the separate review material
 used by dependency_inventory.py. A matching digest alone cannot clear gaps.
 
 The scope's accepted_gaps must equal the report's gaps, name for name. Accepted
-gaps mean unverified code runs on the operator's machine. Acceptance cannot
-cover the kit's own provider platforms or module content.
-plan_scope_template.py writes the list into a scope template.
+gaps mean unverified code runs on the operator's machine, including module code.
+Acceptance cannot cover the provider platforms in the kit's Terraform root.
+plan_scope_template.py lists the gaps for review. It accepts none of them.
 """
 import hashlib
 import json
@@ -31,23 +31,8 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = {"create": {"plan"}, "retry": {"apply-retry"}, "repair": {"fix"}, "unlock": {"unlock"},
          "destroy": {"destroy", "destroy-unlocked"}, "destroy-retry": {"destroy-retry"}}
 CLEANUP = {"unlock", "destroy", "destroy-retry"}
+MAX_SCOPE_SECONDS = 24 * 60 * 60
 LOCKED = {"managed-identity", "event-hubs", "key-vault", "log-analytics-workspace"}
-# The Terraform each kit runs, under infra/terraform: its root, then every module
-# it calls. A test keeps this in step with service.sh and the sources.
-KITS = {
-    "container-registry": ("examples/container-registry", "containers/container-registry"),
-    "event-hubs": ("examples/event-hubs", "integration/event-hubs"),
-    "hub-spoke-platform": ("environments/reference-landing-zone", *("networking/" + name for name in (
-        "virtual-network", "firewall-policy", "azure-firewall", "route-table", "network-security-group",
-        "private-dns-zone", "private-endpoint"))),
-    "key-vault": ("examples/key-vault", "security/key-vault", "management/diagnostic-setting"),
-    "kubernetes-service": ("examples/kubernetes-service", "containers/kubernetes-service",
-                           "management/diagnostic-setting"),
-    "log-analytics-workspace": ("examples/log-analytics-workspace", "management/log-analytics-workspace"),
-    "managed-identity": ("examples/managed-identity", "security/managed-identity"),
-    "postgresql-flexible-server": ("examples/postgresql-flexible-server", "data/postgresql-flexible-server"),
-    "virtual-network": ("examples/virtual-network", "networking/virtual-network"),
-}
 PRECHECKS = {"preflight", "prepare", "before-proof", "before-drift", "delete-member", "delete-empty-group"}
 # Only the change made by each kit may be reversed. The exact instance is
 # separately pinned, including its module path and index.
@@ -100,7 +85,8 @@ def authority(work, service, group, sub, revision):
     require(service in DRIFT and s["service"] == service and s["group"] == group and s["revision"] == revision)
     require(sub and s["subscription_sha256"] == sha256(sub.encode()))
     require(all(isinstance(s[k], str) and s[k].strip() for k in ("approved_by", "change")))
-    require(type(s["expires"]) is int and time.time() < s["expires"], "expired authority")
+    now = time.time()
+    require(type(s["expires"]) is int and now < s["expires"] <= now + MAX_SCOPE_SECONDS, "expired or unbounded authority")
     for field in ("temporary_ids", "prerequisites", "operations"):
         require(type(s[field]) is list and len(set(s[field])) == len(s[field]))
     ops = set(s["operations"])
@@ -139,23 +125,41 @@ def inventory_command():
     return command
 
 
+def kit_code(service):
+    """The Terraform a kit runs: its root, then each module it copies. Read from its own harness file."""
+    require(service in DRIFT)
+    text = (ROOT / "infra/tests/azure" / service / "service.sh").read_text(encoding="utf-8")
+
+    def setting(name, pattern):
+        lines = re.findall(rf"^SVC_{name}=(.*)$", text, re.M)
+        require(len(lines) <= 1)
+        if not lines:
+            return ""
+        match = re.fullmatch(pattern, lines[0].strip())
+        require(match)
+        return match[1]
+
+    module = r"[a-z0-9-]+/[a-z0-9-]+"
+    source = setting("TF_SOURCE", r"((?:examples|environments)/[a-z0-9-]+)") or "examples/" + service
+    names = [setting("MODULE", "(" + module + ")")]
+    names += setting("EXTRA_MODULES", rf'"?((?:{module})(?: {module})*)"?').split()
+    require(names[0] and len(set(names)) == len(names))
+    return "infra/terraform/" + source, ["infra/terraform/modules/" + name for name in names]
+
+
 def unverified(data, service):
-    """Name what the kit's own code still lacks. Accepting a gap cannot cover it."""
-    root, *modules = KITS[service]
-    root = "infra/terraform/" + root
-    folders = tuple(path + "/" for path in [root, *("infra/terraform/modules/" + m for m in modules)])
+    """Name the kit root's unverified providers. Accepting a gap cannot cover them."""
+    root, _ = kit_code(service)
     rows = [r for r in data["terraform"]["roots"] if r["path"] == root]
     missing = [] if len(rows) == 1 and rows[0]["providers"] else [root + ": no single root with providers"]
     missing += [f"{root}: {p['source']}@{p['version']} platforms" for r in rows for p in r["providers"]
                 if set(p["platforms"].values()) != {"matched"}]
-    missing += [f"{m['path']}: {m['name']} module content" for m in data["terraform"]["modules"]
-                if m["path"].startswith(folders) and m["content"] != "matched"]
     return missing
 
 
 def inventory(expected, accepted, service):
     require(isinstance(expected, str) and re.fullmatch("[0-9a-f]{64}", expected))
-    require(service in KITS and isinstance(accepted, list), "unknown kit or no accepted list")
+    require(service in DRIFT and isinstance(accepted, list), "unknown kit or no accepted list")
     command = inventory_command() + ["--expect-sha256", expected]
     result = subprocess.run(command, capture_output=True, stdin=subprocess.DEVNULL)
     data = parse(result.stdout)
@@ -165,7 +169,7 @@ def inventory(expected, accepted, service):
     require(data["gaps"] == accepted, "unaccepted inventory gaps")
     state = ("incomplete", 2) if accepted else ("complete", 0)
     require((data["status"], result.returncode) == state, "inventory incomplete")
-    require(not unverified(data, service), "unverified kit code")
+    require(not unverified(data, service), "unverified kit providers")
     inputs = data["inputs"]
     require(isinstance(inputs, dict) and all(
         path.strip() and not Path(path).is_absolute() and not {"", ".", ".."}.intersection(path.split("/"))
@@ -472,6 +476,8 @@ def decide(args, values, evidence):
     require(op in FILES.keys() | PRECHECKS | {"group-cleanup"} and service in DRIFT)
     evidence.update(operation=op, revision=revision())
     s = authority(work, service, group, sub, evidence["revision"])
+    evidence.update(inventory_sha256=s["inventory_sha256"],
+                    accepted_gaps_sha256=sha256(canonical(s["accepted_gaps"])))
     require(op in PRECHECKS or op in s["operations"])
     require(os.environ.get("ARM_SUBSCRIPTION_ID", sub) == sub)
     require(run("az", "account", "show", "--query", "id", "-o", "tsv", "--only-show-errors").decode().strip() == sub)
@@ -576,7 +582,7 @@ def main():
         require(data.pop() == "")
         digest = decide(sys.argv[1:], data, evidence)
         evidence.update(outcome="allow", gap=None)
-    except (ValueError, OSError, KeyError, TypeError, AttributeError, IndexError, RecursionError):
+    except Exception:  # Any failure holds and leaves a record. SystemExit and Ctrl-C still stop the process.
         print("Decision refused. Verify scope, expiry, dependencies, plan, policy coverage and ownership.", file=sys.stderr)
     if len(sys.argv) > 3:
         try:

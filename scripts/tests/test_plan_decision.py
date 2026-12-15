@@ -143,6 +143,8 @@ def test_acr_run_rechecks_before_proof_drift_and_cleanup(prepared):
     case.provision_stub()
     assert case.original == g.file_hash(case.binary) and case.evaluations == 1
     assert case.evidence["revision"] == REV and "CKV_AAC_ACR_001" in case.evidence["checks"]
+    assert case.evidence["inventory_sha256"] == INVENTORY
+    assert case.evidence["accepted_gaps_sha256"] == g.sha256(g.canonical(case.scope["accepted_gaps"]))
     assert len(case.evidence["binding"]) == 64
     output = g.canonical(case.evidence)
     for private in (b"synthetic-value", b"synthetic saved binary", ID.encode(), NAME.encode()):

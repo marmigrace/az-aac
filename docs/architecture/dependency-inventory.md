@@ -107,6 +107,7 @@ A missing mapping or absent platform hash stays `unverified`. Examples and envir
 Supply evidence only for selected releases. The verifier rejects unused entries.
 With `--archives /path/to/archives`, supply every reviewed module file. Name each file by its reviewed digest without a suffix.
 The verifier hashes the supplied bytes without extracting them. A review digest alone leaves content unverified.
+A matching archive still leaves a gap. Nothing compares it with the files that `terraform init` unpacks and runs.
 The [synthetic fixtures](../../scripts/tests/test_provider_lock_files.py) demonstrate both formats. Their values are unsuitable for real decisions.
 
 ## Exercise a supplier alert
@@ -146,7 +147,7 @@ Record the approver, time and scope. Recreate the plan and policy decision. A ne
 ## Accept gaps for a test kit run
 
 **Accepted gaps mean unverified code runs on your machine, with your Azure sign-in.**
-This includes Python packages, command-line tools and code nested inside Azure Verified Modules.
+This includes Python packages, command-line tools and all code in Azure Verified Modules.
 That code can change or delete anything your sign-in can reach. Use a test subscription that holds nothing else.
 Accepting a gap does not verify it.
 
@@ -157,9 +158,24 @@ The [plan verifier](../../scripts/plan_guard.py) allows a kit only when all thes
   A new, changed, removed or unlisted gap holds the run. Patterns and wildcards match nothing.
 - The report has no errors, and its digest matches `inventory_sha256`.
 - Every provider in the kit's Terraform root is `matched` on all four platforms.
-- Every Azure Verified Module that the kit calls directly has `matched` content.
+- The scope file expires within 24 hours of each decision.
 
-The last two need [review evidence](#compare-separately-reviewed-evidence). Listing their gaps does not clear them.
+The verifier reads the kit's root and modules from the kit's own `service.sh`.
+A test fails if the root calls a local module that `service.sh` does not copy.
+
+What the verifier checks about providers:
+
+- `matched` means your reviewed hash occurs in the repository's lock file.
+- Terraform checks downloaded providers against the lock file during `terraform init`.
+- The verifier does not inspect installed provider files.
+
+What it does not check about modules:
+
+- A module archive digest never clears a module gap. Every remote module stays a gap, even with a matching archive.
+- Nothing compares an archive with the files that `terraform init` unpacks and runs.
+  Registry module files are not covered by the lock file.
+- Accept a module's gaps only if you accept running code that nothing has compared with a review.
+
 List every hash that any lock records for a provider release, including Windows hashes, after you verify it.
 A hash missing from your list is an error, and errors always hold.
 The [Azure test workflow](../../.github/workflows/azure-test.yml) supplies no scope file, so its runs stay held.
@@ -167,14 +183,21 @@ The [Azure test workflow](../../.github/workflows/azure-test.yml) supplies no sc
 To prepare a scope file:
 
 1. Activate the Python environment that has the [requirements](../../scripts/requirements.txt). Use a clean checkout.
-2. Set `AAC_PLAN_EVIDENCE`, and `AAC_PLAN_ARCHIVES` for module kits, to the absolute paths of your review material.
+2. Set `AAC_PLAN_EVIDENCE` to the absolute path of your review file. Set `AAC_PLAN_ARCHIVES` too if you supply module archives.
 3. Run `python3 scripts/plan_scope_template.py <kit> > /private/path/scope.json`, with a path outside the repository.
-   Exit 0 means the kit's own code is verified. Exit 2 lists what still holds the kit. Exit 1 writes no template.
-4. Read `accepted_gaps`. If you do not accept every entry, stop.
-5. Fill every blank field, including `approved_by`, yourself. The script approves nothing.
-6. Set `AAC_PLAN_SCOPE` to the file and `AAC_PLAN_SCOPE_SHA256` to its SHA-256.
+   Exit 0 means the kit's providers are matched. Exit 2 lists what still holds the kit. Exit 1 writes no template.
+4. The template leaves `accepted_gaps` empty. It lists every gap under `review_these`, in four groups:
+   `repository-wide`, `workflows`, `this-kit` and `other-terraform`. Read each group. If you do not accept one, stop.
+5. For each group you accept, run `python3 scripts/plan_scope_template.py <kit> --accept <group>`. Name every group in one run.
+   It prints the exact list to paste into `accepted_gaps`. The guard needs all four groups, in report order.
+6. Delete `review_these`. The guard refuses a file that still has it.
+7. Fill every blank field, including `approved_by`, yourself. The script approves nothing.
+   Set `expires` to a Unix time within 24 hours.
+8. Set `AAC_PLAN_SCOPE` to the file and `AAC_PLAN_SCOPE_SHA256` to its SHA-256.
 
 It worked when the harness passes preflight. After any change to the checkout or evidence, make a new template.
+Every decision in `decisions.jsonl` records the inventory digest and a digest of the accepted gaps.
+An unexpected error holds the run and writes a hold record. It never allows it.
 
 ## Pipeline changes
 
