@@ -13,6 +13,7 @@ name: drift
 on:
   schedule:
     - cron: "0 6 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -38,22 +39,24 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - run: "pip install --only-binary=:all: -r scripts/requirements.txt"
+      # Only what the drift script imports, at the versions in scripts/requirements.txt.
+      - run: "pip install --only-binary=:all: jsonschema==4.26.0 pyyaml==6.0.4"
       # OWNER DECISION, NOT DRAFTED: sign in with azure/login under the read-only
       # identity here (needs id-token: write on this job and an environment or
       # branch subject on the federated credential). Left out on purpose.
+      # Exit 0 passed, 1 drift, 2 the resource could not be read or the input was bad.
       - name: Check the deployed resource
         id: drift
         env:
           AAC_RESOURCE_ID: ${{ secrets.AAC_DRIFT_RESOURCE_ID }}
         run: |
-          set -euo pipefail
-          python scripts/check_as_built_by_id.py "$SERVICE" --evidence "$RUNNER_TEMP/drift.md" > /dev/null
-      - name: Record the result
-        if: always() && hashFiles(format('{0}/drift.md', runner.temp)) != ''
-        run: cat "$RUNNER_TEMP/drift.md" >> "$GITHUB_STEP_SUMMARY"
+          set -uo pipefail
+          code=0
+          python scripts/check_as_built_by_id.py "$SERVICE" --evidence "$RUNNER_TEMP/drift.md" > /dev/null || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ -f "$RUNNER_TEMP/drift.md" ]; then cat "$RUNNER_TEMP/drift.md" >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Open or update the drift issue
-        if: failure()
+        if: steps.drift.outputs.code == '1'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -77,3 +80,7 @@ jobs:
           else
             gh issue create --title "$TITLE" --body-file issue.md
           fi
+      # Drift or a read error both fail the run. Only drift opens an issue.
+      - name: Fail the run unless the check passed
+        if: always() && steps.drift.outputs.code != '0'
+        run: exit 1

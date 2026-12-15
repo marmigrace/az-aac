@@ -41,7 +41,5 @@ jobs:
           set -euo pipefail
           [[ $PATTERN =~ ^[a-z0-9-]+$ && -d "infra/terraform/examples/$PATTERN" ]] || { echo "::error::Unknown pattern folder."; exit 1; }
           dir="infra/terraform/examples/$PATTERN"
-          lockfile=()
-          [[ -f "$dir/.terraform.lock.hcl" ]] && lockfile=(-lockfile=readonly)
-          terraform -chdir="$dir" init -backend=false -input=false "${lockfile[@]}"
+          terraform -chdir="$dir" init -backend=false -input=false -lockfile=readonly
           terraform -chdir="$dir" validate
