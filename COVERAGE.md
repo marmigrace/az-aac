@@ -6,6 +6,8 @@ Generated from [architecture/resource-coverage.yaml](architecture/resource-cover
 
 **74 resources:** 74 full, 0 outline and 0 missing reference architectures, 75 patterns, 61 Terraform modules and 1 composition(s) across 58 resources, 17 with policy checks, 74 resource standards, 74 runbooks, 28 tested in Azure.
 
+19 of the 28 tested rows rest on a direct Terraform apply, re-plan and destroy only. They had no drift-repair, as-built, delete-lock or policy checks. The other 9 rows have a test kit run. Each row's evidence file says which it is.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/coverage/summary-dark.svg">
   <img src="assets/coverage/summary-light.svg" width="100%" alt="Bar chart of how many resources have each layer, and where the programme topics stand. The numbers are in the line above.">

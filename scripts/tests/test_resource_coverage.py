@@ -336,3 +336,17 @@ def test_composition_does_not_inherit_unrelated_module_policy_credit(tmp_path):
     data = row(composition='infra/terraform/environments/reference-landing-zone')
     coverage = {'services': {'data/m': {'GR-001': {'status': 'implemented'}}}}
     assert row_cells(data['resources'][0], coverage, root)[5] == '–'
+
+
+def test_direct_note_counts_rows_without_a_test_kit(tmp_path):
+    from check_resource_coverage import direct_note
+    (tmp_path / "infra/tests/azure/kit").mkdir(parents=True)
+    (tmp_path / "infra/tests/azure/kit/service.sh").write_text("")
+    register = {"resources": [
+        {"azure_proof": {"evidence": "infra/tests/azure/kit/e.md"}},
+        {"azure_proof": {"evidence": "infra/tests/azure/direct/e.md"}},
+        {"azure_proof": None},
+    ]}
+    note = direct_note(register, tmp_path)
+    assert note[0].startswith("1 of the 2 tested rows rest on a direct Terraform")
+    assert direct_note({"resources": []}, tmp_path) == []
