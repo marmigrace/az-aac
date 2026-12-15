@@ -340,7 +340,7 @@ state.
 | --- | --- |
 | Add a role assignment | The owner approves the task and scope. Add it to the code and the record, then test (steps 5 to 7) |
 | Remove a role assignment | Confirm no workload needs it, remove it through a plan, then test refusal. The change can take time to apply |
-| Add or change a federated credential | Record the new issuer and subject first. Change one credential at a time, because concurrent changes fail with HTTP 409. Allow minutes before you test. If the lock blocks the change, lift it as in the [delete runbook](../../runbooks/managed-identity.md#delete-the-identity). Whether it does is untested |
+| Add or change a federated credential | Record the new issuer and subject first. Change one credential at a time, because concurrent changes fail with HTTP 409. Allow minutes before you test. Removing a credential while the lock is on was refused with `ScopeLocked`, and creating one succeeded (one Azure CLI run in East US, and the Terraform path was not tested). Lift the lock before a removal, as in the [delete runbook](../../runbooks/managed-identity.md#delete-the-identity) |
 | Retire the identity | [Delete the identity](../../runbooks/managed-identity.md#delete-the-identity). The approver agrees first |
 | Move to another region | Create a new identity, move the assignments and credentials, then retire the old one. This is untested |
 
@@ -365,8 +365,7 @@ untested.
   `not_applicable` reasons (network, encryption and threat protection) hold.
   Inline marks point here.
 - **Still unverified:** case sensitivity of issuer and subject matching, whether
-  the client ID changes on recreation, whether the lock stops a federated
-  credential delete, the activity log operation names, the retention of
+  the client ID changes on recreation, the activity log operation names, the retention of
   managed identity sign-in logs, region behaviour of the federated exchange and
   the `--query` property names. No claims file exists.
 - **Pages the verifier did not open:** the federated credential create trust

@@ -83,7 +83,7 @@ does not check that. Shorten the name for those hosts.
 | `name` | The identity name |
 
 Role assignments are your input and this module makes none (MI-STD-002).
-The lock stops a federated credential delete (see the credential section above).
+In one Azure CLI run in East US the lock refused a federated credential delete. The Terraform path was not tested (see the credential section above).
 
 ## Why not the Azure Verified Module
 

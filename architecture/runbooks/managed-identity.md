@@ -58,8 +58,10 @@ the plan replaces or destroys the identity.
   [workload cannot sign in](#workload-cannot-sign-in).
 - **A lock on the identity also blocks deleting role assignments scoped on it.**
   Lift the lock before you remove them, and restore it after.
-- **A lock may also block removing a federated credential through a plan.** The
-  standard marks this unverified. If the lock blocks it, lift the lock first
+- **A lock on the identity blocks deleting a federated credential.** One Azure CLI
+  run showed `ScopeLocked` on the delete, while creating a credential succeeded
+  ([evidence](../../infra/tests/azure/managed-identity/evidence-2026-12-15.md)).
+  Delete through a plan was not tested. Lift the lock first
   ([Delete the identity](#delete-the-identity), step 4) and restore it after.
 
 ## Roles
@@ -143,9 +145,10 @@ host or workload. The identity and security owner runs it.
 
 3. List the federated credentials. Expected: each row matches a record row, with an
    exact subject for one workload (MI-STD-005, MI-STD-006). If not, remove the
-   credential through a plan, after approval. If the lock blocks the removal (not
-   verified), lift it first ([Delete the identity](#delete-the-identity), step 4)
-   and restore it after.
+   credential through a plan, after approval. The lock blocks the removal (one Azure
+   CLI run, see the lock note under
+   [Data loss and one-way choices](#data-loss-and-one-way-choices)), so lift it first
+   ([Delete the identity](#delete-the-identity), step 4) and restore it after.
 
    ```sh
    az identity federated-credential list --resource-group <resource-group> \
