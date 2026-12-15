@@ -90,9 +90,9 @@ The diagram shows how a single requirement connects those two checks.
 <!-- coverage-summary:start -->
 | Resources mapped | Reference architectures | Patterns | Terraform modules | Resource standards | Runbooks | Tested in Azure |
 | :--------------: | :---------------------: | :------: | :---------------: | :----------------: | :------: | :-------------: |
-|        74        |            74           |    75    |         61        |         74         |    74    |        9        |
+|        74        |            74           |    75    |         61        |         74         |    74    |        28       |
 
-<sub>Counts as of 13 December 2026, generated from [Coverage](COVERAGE.md) by `python scripts/check_resource_coverage.py --write`. Present does not mean complete, reviewed or approved. Only the Tested in Azure column comes from a recorded Azure test run.</sub>
+<sub>Counts as of 15 December 2026, generated from [Coverage](COVERAGE.md) by `python scripts/check_resource_coverage.py --write`. Present does not mean complete, reviewed or approved. Only the Tested in Azure column comes from a recorded Azure test run.</sub>
 <!-- coverage-summary:end -->
 
 The [network handover](docs/architecture/network-foundations/README.md)

@@ -159,7 +159,7 @@ Provisioning requirements are recorded in the
 | --- | --- | --- |
 | NAT-SRC-001 | Request to author a NAT Gateway platform design | Not a versioned record. Business requirements unverified |
 | NAT-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository guardrails. Applicability assessed here |
-| NAT-SRC-003 | Microsoft Learn pages linked in this document | Read 2026-12-08, no source check record. Not tested in Azure |
+| NAT-SRC-003 | Microsoft Learn pages linked in this document | Read 2026-12-08, no source check record. Behaviour not tested |
 
 | Requirement ID | Platform requirement and source | Target or acceptance criteria | Design and decision | Validation and evidence |
 | --- | --- | --- | --- | --- |

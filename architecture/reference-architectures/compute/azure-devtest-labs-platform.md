@@ -445,7 +445,7 @@ account and key vaults are unverified.
 
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| DL-REQ-001–006 | [DevTest Labs shutdown pattern](../../patterns/compute/devtestlabs-standard.md) (guidance, offline example only). See the [compute index](../../patterns/compute/README.md). | Configures a lab shutdown schedule by default, with an optional `new_lab` input for a lab, network, policies and disposable Linux VM. Untested in Azure. |
+| DL-REQ-001–006 | [DevTest Labs shutdown pattern](../../patterns/compute/devtestlabs-standard.md) (guidance, offline example only). See the [compute index](../../patterns/compute/README.md). | Configures a lab shutdown schedule by default, with an optional `new_lab` input for a lab, network, policies and disposable Linux VM. The `new_lab` path had a direct Azure apply on 2026-12-15. |
 
 ## Well-Architected Framework and evidence
 

@@ -686,7 +686,7 @@ Suggested gates require agreement with the repository owner. All remain open.
 [Shared baseline](selection-platform-common.md),
 [ADR catalogue](../../standards/decisions/README.md) and
 [diagram standard](../../diagrams/README.md). Product statements cite the
-Microsoft Learn pages linked below, checked 2026-12-08 and not tested in Azure.
+Microsoft Learn pages linked below, checked 2026-12-08. The steps in this document have not been run as written.
 Statements marked unverified have not been checked.
 
 [adf-shir]: https://learn.microsoft.com/azure/data-factory/create-self-hosted-integration-runtime

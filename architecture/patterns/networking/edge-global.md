@@ -81,7 +81,7 @@ The profile and endpoint registrations belong to this example. The two sites, th
 
 From the example directory, set `LAB_DIR` to a protected directory outside this repository.
 Keep a separate directory for each service's settings and saved plan.
-These steps are untested in Azure. Never point the example at a live service.
+These steps have not been run as written. Never point the example at a live service.
 
 1. Confirm both site owners approve probes. Verify the endpoints serve the same synthetic response under the intended host header.
 2. Run `terraform init -backend-config="$LAB_DIR/lab.hcl"` in the example using the isolated state settings. Verify the expected key.

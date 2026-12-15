@@ -7,7 +7,8 @@ review_by: '2027-06-08'
 
 # Azure Monitor platform operations and recovery
 
-> **No step in this runbook has been tested.** Nothing has been deployed to Azure.
+> **No step in this runbook has been tested.** A direct apply and destroy of the diagnostic setting
+> example on 2026-12-15 did not run these steps.
 > The writer did not open the Microsoft Learn pages cited here. An evidence verifier
 > read them on 2026-12-10. A statement marked unverified was not confirmed there, and
 > any statement with no mark has not been checked against the pages by a person. The commands

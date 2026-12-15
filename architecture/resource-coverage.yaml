@@ -87,7 +87,10 @@ resources:
   kit: null
   programme: true
   priority: null
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-15'
+    result: PASS
+    evidence: infra/tests/azure/private-connectivity/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/networking/private-service-connectivity-platform.md
   patterns:
   - architecture/patterns/networking/privatelink-standard.md
@@ -117,7 +120,10 @@ resources:
   kit: null
   programme: true
   priority: null
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-15'
+    result: PASS
+    evidence: infra/tests/azure/edge-traffic-management/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
   standard: architecture/standards/edge-traffic-management.yaml
   patterns:
@@ -131,7 +137,10 @@ resources:
   kit: null
   programme: false
   priority: null
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-15'
+    result: PASS
+    evidence: infra/tests/azure/regional-traffic-management/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/networking/regional-traffic-management-platform.md
   standard: architecture/standards/regional-traffic-management.yaml
   patterns:
@@ -146,9 +155,9 @@ resources:
   programme: true
   priority: 2
   azure_proof:
-    date: '2026-12-11'
+    date: '2026-12-15'
     result: PASS
-    evidence: infra/tests/azure/container-registry/evidence-2026-12-11.md
+    evidence: infra/tests/azure/container-registry/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/containers/azure-container-registry-platform.md
   patterns:
   - architecture/patterns/containers/private-acr.md
@@ -165,9 +174,9 @@ resources:
   programme: true
   priority: 9
   azure_proof:
-    date: '2026-12-11'
+    date: '2026-12-15'
     result: PASS
-    evidence: infra/tests/azure/kubernetes-service/evidence-2026-12-11.md
+    evidence: infra/tests/azure/kubernetes-service/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
   patterns:
   - architecture/patterns/containers/private-aks.md
@@ -195,7 +204,10 @@ resources:
   kit: null
   programme: true
   priority: null
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-15'
+    result: PASS
+    evidence: infra/tests/azure/container-instances/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/containers/azure-container-instances-platform.md
   standard: architecture/standards/container-instances.yaml
   patterns:
@@ -224,9 +236,9 @@ resources:
   priority: 10
   # Proven in australiaeast, not East US: PostgreSQL provisioning is restricted in East US on the test subscription.
   azure_proof:
-    date: '2026-12-11'
+    date: '2026-12-15'
     result: PASS
-    evidence: infra/tests/azure/postgresql-flexible-server/evidence-2026-12-11.md
+    evidence: infra/tests/azure/postgresql-flexible-server/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
   patterns:
   - architecture/patterns/data/private-postgresql-flexible-server.md
@@ -242,7 +254,10 @@ resources:
   kit: null
   programme: true
   priority: 11
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-15'
+    result: PASS
+    evidence: infra/tests/azure/azure-sql/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/data/azure-sql-platform.md
   standard: architecture/standards/azure-sql.yaml
   patterns:
@@ -311,7 +326,10 @@ resources:
   kit: null
   programme: false
   priority: null
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-15'
+    result: PASS
+    evidence: infra/tests/azure/mysql/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/data/azure-database-for-mysql-platform.md
   standard: architecture/standards/mysql.yaml
   patterns:
@@ -325,7 +343,10 @@ resources:
   kit: null
   programme: false
   priority: null
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-15'
+    result: PASS
+    evidence: infra/tests/azure/managed-redis/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/data/azure-managed-redis-platform.md
   standard: architecture/standards/managed-redis.yaml
   patterns:
@@ -352,7 +373,10 @@ resources:
   kit: null
   programme: false
   priority: null
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-15'
+    result: PASS
+    evidence: infra/tests/azure/database-migration-service/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/data/azure-database-migration-service-platform.md
   standard: architecture/standards/database-migration-service.yaml
   patterns:
@@ -421,7 +445,10 @@ resources:
   kit: null
   programme: false
   priority: null
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-15'
+    result: PASS
+    evidence: infra/tests/azure/managed-disks/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/data/azure-managed-disks-platform.md
   standard: architecture/standards/managed-disks.yaml
   patterns:
@@ -505,7 +532,10 @@ resources:
   kit: null
   programme: false
   priority: null
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-15'
+    result: PASS
+    evidence: infra/tests/azure/functions/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/compute/azure-functions-platform.md
   standard: architecture/standards/functions.yaml
   patterns:
@@ -561,7 +591,10 @@ resources:
   kit: null
   programme: false
   priority: null
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-15'
+    result: PASS
+    evidence: infra/tests/azure/batch/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/compute/azure-batch-platform.md
   standard: architecture/standards/batch.yaml
   patterns:
@@ -602,7 +635,10 @@ resources:
   kit: null
   programme: false
   priority: null
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-15'
+    result: PASS
+    evidence: infra/tests/azure/devtest-labs/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/compute/azure-devtest-labs-platform.md
   standard: architecture/standards/devtest-labs.yaml
   patterns:
@@ -617,9 +653,9 @@ resources:
   programme: true
   priority: 3
   azure_proof:
-    date: '2026-12-11'
+    date: '2026-12-15'
     result: PASS
-    evidence: infra/tests/azure/event-hubs/evidence-2026-12-11.md
+    evidence: infra/tests/azure/event-hubs/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md
   patterns:
   - architecture/patterns/integration/private-event-hubs.md
@@ -633,7 +669,10 @@ resources:
   kit: null
   programme: false
   priority: null
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-15'
+    result: PASS
+    evidence: infra/tests/azure/event-grid/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/integration/azure-event-grid-platform.md
   patterns:
   - architecture/patterns/integration/event-grid-event-distribution.md
@@ -647,7 +686,10 @@ resources:
   kit: null
   programme: true
   priority: 12
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-15'
+    result: PASS
+    evidence: infra/tests/azure/service-bus/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
   patterns:
   - architecture/patterns/integration/servicebus-standard.md
@@ -715,7 +757,10 @@ resources:
   kit: null
   programme: false
   priority: null
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-15'
+    result: PASS
+    evidence: infra/tests/azure/app-configuration/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/integration/azure-app-configuration-platform.md
   standard: architecture/standards/app-configuration.yaml
   patterns:
@@ -756,7 +801,10 @@ resources:
   kit: null
   programme: true
   priority: null
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-15'
+    result: PASS
+    evidence: infra/tests/azure/ai-search/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/ai/azure-ai-search-platform.md
   standard: architecture/standards/ai-search.yaml
   patterns:
@@ -799,9 +847,9 @@ resources:
   programme: true
   priority: 5
   azure_proof:
-    date: '2026-12-11'
+    date: '2026-12-15'
     result: PASS
-    evidence: infra/tests/azure/managed-identity/evidence-2026-12-11.md
+    evidence: infra/tests/azure/managed-identity/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/security/platform-identity-access.md
   patterns:
   - architecture/patterns/security/identity-standard.md
@@ -817,9 +865,9 @@ resources:
   programme: true
   priority: 6
   azure_proof:
-    date: '2026-12-11'
+    date: '2026-12-15'
     result: PASS
-    evidence: infra/tests/azure/key-vault/evidence-2026-12-11.md
+    evidence: infra/tests/azure/key-vault/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/security/secrets-key-management-platform.md
   patterns:
   - architecture/patterns/security/private-key-vault.md
@@ -859,7 +907,10 @@ resources:
   kit: null
   programme: true
   priority: 4
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-15'
+    result: PASS
+    evidence: infra/tests/azure/diagnostic-setting/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/management/azure-monitor-platform.md
   patterns:
   - architecture/patterns/management/central-monitoring.md
@@ -874,9 +925,9 @@ resources:
   programme: false
   priority: null
   azure_proof:
-    date: '2026-12-11'
+    date: '2026-12-15'
     result: PASS
-    evidence: infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md
+    evidence: infra/tests/azure/log-analytics-workspace/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/management/log-analytics-workspace-platform.md
   patterns:
   - architecture/patterns/management/private-log-analytics-workspace.md
@@ -932,7 +983,10 @@ resources:
   kit: null
   programme: false
   priority: null
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-15'
+    result: PASS
+    evidence: infra/tests/azure/automation/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/management/azure-automation-platform.md
   standard: architecture/standards/automation.yaml
   patterns:
@@ -1052,7 +1106,10 @@ resources:
   kit: null
   programme: false
   priority: null
-  azure_proof: null
+  azure_proof:
+    date: '2026-12-15'
+    result: PASS
+    evidence: infra/tests/azure/nat-gateway/evidence-2026-12-15.md
   architecture: architecture/reference-architectures/networking/nat-gateway-platform.md
   standard: architecture/standards/nat-gateway.yaml
   patterns:
