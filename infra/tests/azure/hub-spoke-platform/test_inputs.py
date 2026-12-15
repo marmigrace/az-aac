@@ -11,8 +11,9 @@ ROOT = KIT.parents[2]
 INPUT = ROOT / "overlay/synthetic/generated/terraform.tfvars.json"
 SETUP = '''
 set -eu
+location=$1
+shift
 KIT=$1
-location=eastus
 unset HUB_SPOKE_TFVARS
 code=eus
 suffix=001
@@ -23,7 +24,8 @@ NSG_ID="/subscriptions/test/resourceGroups/$SVC_RG/providers/Microsoft.Network/n
 
 
 def shell(script, *args):
-    return subprocess.run(["bash", "-c", SETUP + script, "test", KIT, *args],
+    location = json.loads(INPUT.read_text())["location"]
+    return subprocess.run(["bash", "-c", SETUP + script, "test", location, KIT, *args],
                           capture_output=True, text=True, check=False)
 
 
