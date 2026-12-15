@@ -10,6 +10,7 @@ SVC_TITLE="Kubernetes Service"
 # Shorter than the other kits' names: the node group name below holds this one
 # and the cluster name, and Azure allows 80 characters.
 SVC_RG="rg-aacaks-test-${code}-${suffix}"
+SVC_POLICY_DIR=aks
 SVC_MARKER=aac-kubernetes-service-test
 SVC_PROVIDERS="Microsoft.ContainerService Microsoft.Compute Microsoft.Network Microsoft.ManagedIdentity Microsoft.PolicyInsights"
 SVC_MODULE=containers/kubernetes-service

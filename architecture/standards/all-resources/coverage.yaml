@@ -415,7 +415,7 @@ services:
     GR-001:
       status: partial
       checks: Public network access disabled on the vault.
-      gaps: Private endpoint, DNS, firewall rules, routing and reachability. Vaults declared with azurerm, azapi_update_resource or other tools are not matched. Azure definition aliases are not verified.
+      gaps: Private endpoint, DNS, firewall rules, routing and reachability. Vaults declared with azurerm, azapi_update_resource or other tools are not matched. Azure evaluated this definition on 16 December 2026 and reported a vault with public access off Compliant and one with it on NonCompliant. That run assigned the definition by hand, not through the test kit.
       checkov: infra/policy-as-code/checkov/key-vault/checks/GR_001_key_vault_network.py
       opa: infra/policy-as-code/opa/key-vault/GR_001.rego
       opa_test: infra/policy-as-code/opa/key-vault/GR_001_test.rego
@@ -426,7 +426,7 @@ services:
     GR-003:
       status: partial
       checks: Required tag keys with non-blank values on the vault and its private endpoint.
-      gaps: Approved values and other resources. Azure definition does not reject whitespace. Vaults declared with azurerm, azapi_update_resource or other tools are not matched.
+      gaps: Approved values and other resources. Azure definition does not reject whitespace. Vaults declared with azurerm, azapi_update_resource or other tools are not matched. Azure evaluated this definition on 16 December 2026 and reported a vault with all four tags Compliant and an untagged one NonCompliant. That run assigned the definition by hand, not through the test kit.
       checkov: infra/policy-as-code/checkov/key-vault/checks/GR_003_key_vault_tags.py
       opa: infra/policy-as-code/opa/key-vault/GR_003.rego
       opa_test: infra/policy-as-code/opa/key-vault/GR_003_test.rego
@@ -437,7 +437,7 @@ services:
       status: partial
       checks: Require the Key Vault data plane to use Azure role-based access control.
       gaps: The model flag cannot prove role scope, inheritance or time-limited elevation. The plan checks target azapi_resource
-        vaults only. Count the overlapping KV-STD-004 result once.
+        vaults only. Count the overlapping KV-STD-004 result once. Azure evaluated this definition on 16 December 2026 and reported an RBAC vault Compliant and an access-policy vault NonCompliant. That run assigned the definition by hand, not through the test kit.
       checkov: infra/policy-as-code/checkov/key-vault/checks/GR_005_key_vault_rbac.py
       opa: infra/policy-as-code/opa/key-vault/GR_005.rego
       opa_test: infra/policy-as-code/opa/key-vault/GR_005_test.rego
@@ -449,7 +449,7 @@ services:
       status: partial
       checks: Enable Key Vault purge protection.
       gaps: The flag cannot prove credential hygiene, rotation, recovery or key custody. The plan checks target azapi_resource
-        vaults only. Count the overlapping KV-STD-005 result once.
+        vaults only. Count the overlapping KV-STD-005 result once. Azure evaluated this definition on 16 December 2026 and reported a purge-protected vault Compliant and an unprotected one NonCompliant. That run assigned the definition by hand, not through the test kit.
       checkov: infra/policy-as-code/checkov/key-vault/checks/GR_006_key_vault_purge_protection.py
       opa: infra/policy-as-code/opa/key-vault/GR_006.rego
       opa_test: infra/policy-as-code/opa/key-vault/GR_006_test.rego

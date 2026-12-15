@@ -5,6 +5,7 @@
 
 SVC_TITLE="Container Registry"
 SVC_RG="rg-aactest-acr-test-${code}-${suffix}"
+SVC_POLICY_DIR=acr
 SVC_MARKER=aac-container-registry-test
 SVC_PROVIDERS="Microsoft.ContainerRegistry"
 SVC_MODULE=containers/container-registry

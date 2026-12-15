@@ -9,6 +9,7 @@
 
 SVC_TITLE="Key Vault"
 SVC_RG="rg-aactest-kv-test-${code}-${suffix}"
+SVC_POLICY_DIR=key-vault
 SVC_MARKER=aac-key-vault-test
 SVC_PROVIDERS="Microsoft.KeyVault Microsoft.Network Microsoft.Authorization"
 SVC_MODULE=security/key-vault
