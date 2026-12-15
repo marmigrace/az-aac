@@ -51,8 +51,7 @@ resource "azurerm_private_endpoint" "service" {
   }
 }
 
-# Leave log_analytics_destination_type unset. Azure does not keep Dedicated for the Storage categories,
-# so setting it shows as drift on every plan.
+# Leave log_analytics_destination_type unset: Azure drops Dedicated here, so it shows as drift.
 resource "azurerm_monitor_diagnostic_setting" "blob" {
   name                       = "lake-operations"
   target_resource_id         = "${azurerm_storage_account.this.id}/blobServices/default"

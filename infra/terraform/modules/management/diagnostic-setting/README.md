@@ -66,8 +66,11 @@ reference for that service. Key Vault (`AuditEvent`) and Kubernetes Service
 (`kube-audit-admin`) are verified in the recorded diagnostics evidence.
 
 Azure keeps `"Dedicated"` only for categories that have a resource-specific table.
-Key Vault `AuditEvent`, Kubernetes Service `kube-audit-admin` and Service Bus
-`OperationalLogs` and `RuntimeAuditLogs` re-plan with no change. For the Storage categories
+Key Vault `AuditEvent` and Kubernetes Service `kube-audit-admin` re-plan with
+no change in the recorded evidence. Service Bus `OperationalLogs` and
+`RuntimeAuditLogs` also re-planned with no change in a 15 December 2026 Azure
+run, but the repository's Service Bus module does not set the attribute, so that
+run does not come from the module as written. For the Storage categories
 (`StorageRead`, `StorageWrite`, `StorageDelete`) and the Container Apps
 categories, Azure drops the value, so setting it shows as drift on every plan.
 The Blob storage, Data Lake Storage, Azure Files and Container Apps modules
