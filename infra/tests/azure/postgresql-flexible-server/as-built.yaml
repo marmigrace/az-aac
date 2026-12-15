@@ -53,6 +53,19 @@ checks:
   - requirement: PG-STD-014
     path: properties.authConfig.passwordAuth
     equals: Disabled
+  # PG-STD-012 to 014 repeat reads listed above. No run has recorded them under
+  # these IDs.
+  - requirement: PG-STD-012
+    read: /firewallRules
+    path: value
+    equals: []
+  - requirement: PG-STD-013
+    read: /configurations/ssl_min_protocol_version
+    path: properties.value
+    in: [TLSv1.2, TLSv1.3]
+  - requirement: PG-STD-014
+    path: properties.authConfig.passwordAuth
+    equals: Disabled
 notes:
   PG-STD-001: the firewall rule read here goes through the REST API. The CLI refuses to list rules on a server without public access, so run.sh step 6 cannot prove the list empty by that path
   PG-STD-004: the Microsoft Entra administrator name must be 63 characters or fewer. Observed in one run, not checked against Microsoft Learn. The kit refuses a longer name in step 1
