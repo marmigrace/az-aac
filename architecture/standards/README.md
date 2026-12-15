@@ -48,14 +48,14 @@ For AI workloads also apply the [nine AI guardrails](all-resources/ai-profile.md
 | Regional traffic management | [14 musts, 2 shoulds](regional-traffic-management.md) |
 | Container Registry | [26 musts](container-registry.md) |
 | Kubernetes Service (AKS) | [11 musts](aks.md) |
-| Container Apps | [12 musts](container-apps.md) |
+| Container Apps | [35 musts, 12 shoulds](container-apps.md) |
 | Container Instances | [16 musts, 1 should](container-instances.md) |
 | GitHub Container Registry | [16 musts, 1 should](github-container-registry.md) |
-| PostgreSQL | [11 musts](postgresql.md) |
-| Azure SQL (incl. Managed Instance) | [12 musts](azure-sql.md) |
+| PostgreSQL | [15 musts, 7 shoulds](postgresql.md) |
+| Azure SQL (incl. Managed Instance) | [26 musts, 4 shoulds](azure-sql.md) |
 | SQL Server and Oracle on VMs | [19 musts, 1 should](database-engines-on-vms.md) |
 | Oracle Database@Azure | [12 musts](oracle-database-at-azure.md) |
-| Blob Storage | [11 musts](blob-storage.md) |
+| Blob Storage | [16 musts, 6 shoulds](blob-storage.md) |
 | Azure Files | [18 musts, 1 should](azure-files.md) |
 | MySQL | [16 musts, 1 should](mysql.md) |
 | Managed Redis | [16 musts, 1 should](managed-redis.md) |
@@ -79,10 +79,10 @@ For AI workloads also apply the [nine AI guardrails](all-resources/ai-profile.md
 | Arc-enabled servers | [15 musts, 1 should](arc-enabled-servers.md) |
 | VM Image Builder | [14 musts, 1 should](vm-image-builder.md) |
 | DevTest Labs | [10 musts, 1 should](devtest-labs.md) |
-| Event Hubs | [11 musts](event-hubs.md) |
+| Event Hubs | [22 musts, 12 shoulds](event-hubs.md) |
 | Event Grid | [19 musts, 1 should](event-grid.md) |
-| Service Bus | [12 musts](service-bus.md) |
-| API Management | [12 musts](api-management.md) |
+| Service Bus | [24 musts, 16 shoulds](service-bus.md) |
+| API Management | [39 musts, 19 shoulds](api-management.md) |
 | API Center | [15 musts, 1 should](api-center.md) |
 | Application communication | [23 musts, 1 should](application-communication.md) |
 | Workflow and data movement (Logic Apps, Data Factory) | [14 musts](workflow-data-movement.md) |

@@ -29,6 +29,7 @@ def scope():
     return {
         "service": "managed-identity", "group": GROUP, "revision": "a" * 40,
         "subscription_sha256": g.sha256(SUB.encode()), "inventory_sha256": "b" * 64,
+        "accepted_gaps": [],
         "expires": 2000000000, "approved_by": "test owner", "change": "example",
         "operations": ["create", "retry", "repair", "unlock", "destroy", "destroy-retry", "group-cleanup", "delete-probe", "drift-test"],
         "drift_address": IDENTITY, "prerequisites": [], "temporary_ids": list(IDs.values()),
@@ -140,7 +141,7 @@ def test_disallow_unowned_or_unauthorised_teardown(op):
 
 def test_real_checkout_inventory_is_a_hold():
     with pytest.raises(ValueError, match="inventory"):
-        g.inventory("b" * 64)
+        g.inventory("b" * 64, [], "managed-identity")
 
 
 def test_expired_or_replaced_permission(tmp_path, monkeypatch):

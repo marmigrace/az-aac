@@ -58,7 +58,7 @@ class Scenario:
         self.time = EXPIRES - 1
         self.scope = {
             "service": SERVICE, "group": GROUP, "revision": REV, "subscription_sha256": g.sha256(SUB.encode()),
-            "inventory_sha256": INVENTORY, "approved_by": "synthetic owner", "change": "fixture",
+            "inventory_sha256": INVENTORY, "accepted_gaps": [], "approved_by": "synthetic owner", "change": "fixture",
             "expires": EXPIRES, "operations": ["create", "drift-test", "repair", "group-cleanup", "delete-registry"],
             "targets": {ADDRESS: {"name": NAME, "id": ID, "type": META["type"]}},
             "temporary_ids": [ID], "prerequisites": [], "drift_address": ADDRESS,
@@ -94,7 +94,8 @@ class Scenario:
             return g.canonical({"values": {"root_module": {"resources": items}}})
         pytest.fail("unexpected external command")
 
-    def verify_inventory(self, expected):
+    def verify_inventory(self, expected, accepted, service):
+        assert (accepted, service) == (self.scope["accepted_gaps"], SERVICE)
         if expected != self.inventory:
             raise ValueError("inventory changed")
         return expected
@@ -216,13 +217,17 @@ def test_group_cleanup_rejects_unproven_ownership(prepared, fault):
         case.decide("group-cleanup", owner)
 
 
+TERRAFORM = {"modules": [], "roots": [{"path": "infra/terraform/examples/container-registry", "providers": [
+    {"source": "example", "version": "1.0.0", "platforms": {"linux_amd64": "matched"}}]}]}
+
+
 @pytest.mark.parametrize("fault", [
     None, "exit", "digest", "schema", "status", "gaps", "errors", "inputs", "not mapping",
     "missing name", "absolute path", "parent path", "invalid hash", "wrong case",
 ])
 def test_inventory_cli_contract(monkeypatch, fault):
     report = {"schema": "az-aac/dependency-inventory/v1", "status": "complete",
-              "gaps": [], "errors": [], "inputs": {"main.tf": "e" * 64}}
+              "gaps": [], "errors": [], "inputs": {"main.tf": "e" * 64}, "terraform": TERRAFORM}
     if fault in ("schema", "status"):
         report[fault] = "unknown"
     if fault in ("gaps", "errors"):
@@ -244,10 +249,10 @@ def test_inventory_cli_contract(monkeypatch, fault):
 
     monkeypatch.setattr(g, "subprocess", SimpleNamespace(run=cli, DEVNULL=-1))
     if fault is None:
-        assert g.inventory(expected) == expected
+        assert g.inventory(expected, [], SERVICE) == expected
     else:
         with pytest.raises(ValueError):
-            g.inventory(expected)
+            g.inventory(expected, [], SERVICE)
 
 
 def test_recheck_resource_list_at_the_point_of_deletion(prepared):
@@ -299,7 +304,7 @@ def test_inventory_replays_the_review_material(tmp_path, monkeypatch):
     monkeypatch.setenv("AAC_PLAN_EVIDENCE", str(evidence))
     monkeypatch.setenv("AAC_PLAN_ARCHIVES", str(archives))
     raw = g.canonical({"schema": "az-aac/dependency-inventory/v1", "status": "complete", "gaps": [], "errors": [],
-                       "inputs": {"main.tf": INVENTORY}})
+                       "inputs": {"main.tf": INVENTORY}, "terraform": TERRAFORM})
     expected = g.sha256(raw)
 
     def cli(args, **kwargs):
@@ -307,10 +312,10 @@ def test_inventory_replays_the_review_material(tmp_path, monkeypatch):
         return SimpleNamespace(stdout=raw, returncode=0)
 
     monkeypatch.setattr(g, "subprocess", SimpleNamespace(run=cli, DEVNULL=-1))
-    assert g.inventory(expected) == expected
+    assert g.inventory(expected, [], SERVICE) == expected
     monkeypatch.setenv("AAC_PLAN_EVIDENCE", "relative.json")
     with pytest.raises(ValueError):
-        g.inventory(expected)
+        g.inventory(expected, [], SERVICE)
 
 
 def test_linked_decision_file_cannot_overwrite_another_file(tmp_path, monkeypatch, capsys):

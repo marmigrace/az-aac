@@ -1,135 +1,860 @@
-version: 1
+# API Management standard, version 2.
+#
+# Repaired 2026-12-12 after independent review. Changes against the first
+# version 2 draft: APIM-STD-050 is back to a must as in version 1, APIM-STD-016
+# is a should, APIM-STD-013 lost its Basic v2 exception, and APIM-STD-025
+# again covers all Key Vault access. See the repair file for the owner list.
+#
+# Converted from version 1 on 2026-12-12 from a research packet. The packet
+# re-verified the 12 original lines and 14 of the 104 recommendation rows.
+# The other 90 recommendation rows are not re-verified and none became a
+# requirement. Open conflicts are recorded in the gap fields. review_by is
+# early to catch the built-in analytics retirement on 15 March 2027.
+version: 2
 resource: API Management
-musts:
+sources_checked: '2026-12-12'
+review_by: '2027-03-01'
+requirements:
 - id: APIM-STD-001
-  proven_by:
-    - architecture/patterns/integration/apim-standard.md
-    - architecture/runbooks/api-management.md
-    - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
-  waf: ["RE:05", "PE:03"]
-  must: 'Do not run production on the Developer or Basic v2 tier (Basic v2: repository choice). Turn on zone redundancy where the tier and region support it; on v2 tiers, set it when you create the instance.'
-  unless: 'Zone redundancy only: tier or region lacks zones, or measured cross-zone latency is too high and the workload owner accepts the risk.'
+  topic: resilience
+  level: must
+  statement: Run production on a tier that has a service level agreement, not Developer.
+  rationale: The Developer tier has no service level agreement, so an outage or a platform change takes production down.
+  verify: The `sku.name` of each production instance is not `Developer`.
+  basis: microsoft-recommends
   source: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management
-  set_by: infra/terraform/modules/integration/api-management
-  checked_by: null
+  waf:
+  - RE:05
+  - PE:03
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  gap: 'The module only builds the Developer test profile and refuses production use (mock plan tests APIM_STD_001_nonproduction and APIM_STD_001_refuse_production). It does not set or prove the production rule that a tier with a service level agreement is used, because it cannot build a production instance. No policy check covers it and nothing has run in Azure.'
 - id: APIM-STD-002
-  proven_by:
-    - architecture/patterns/integration/apim-standard.md
-    - architecture/runbooks/api-management.md
-    - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
-  waf: ["SE:06"]
-  must: 'Close the gateway to the internet: internal VNet mode, Premium v2 or workspace gateway private injection (set at creation), or a private endpoint with private DNS and public access off.'
-  unless: An approved GR-001 exception allows internet clients behind a web application firewall; if there is none, or the tier has no private option, it names why and the compensating control.
+  topic: network
+  level: must
+  statement: Restrict gateway client access to private networks.
+  rationale: An internet-reachable gateway lets anyone try to call the APIs.
+  verify: 'Clients reach the gateway through one of: internal virtual network mode (classic Developer and Premium), Premium v2 injection, workspace gateway injection (set at creation), or a private endpoint with public network access off (APIM-STD-017 and APIM-STD-018). Basic v2, Consumption, workspace gateways and classic injected instances have no private endpoint. When the gateway is private, the developer portal and the service configuration endpoints are also disabled or restricted to named networks (APIM-STD-051 and APIM-STD-056).'
+  exception: An approved GR-001 exception allows internet clients behind a web application firewall. If no private option exists on the tier, the exception names why and the compensating control.
+  basis: microsoft-recommends
   source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  waf:
+  - SE:06
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
   set_by: infra/terraform/modules/integration/api-management
-  checked_by: null
+  gap: 'Microsoft states that only the Gateway endpoint supports inbound Private Link connections, so a private endpoint does not by itself close the developer portal or the configuration endpoints. In Standard v2 with a private endpoint, a custom gateway domain name must be publicly resolvable. The module sets internal virtual network mode for the Developer test profile, which covers the gateway injection part only, and its mock plan tests check that. The developer portal and configuration endpoint part is runbook-only (gateway path step 6) and is not set or tested by the module. No policy check covers it and nothing has run in Azure.'
 - id: APIM-STD-003
-  proven_by:
-    - architecture/patterns/integration/apim-standard.md
-    - architecture/runbooks/api-management.md
-  waf: ["SE:05"]
-  must: Authenticate each API's callers with OAuth 2.0 or client certificates, not a subscription key alone. Give no client app an all-access or all-APIs (security baseline) subscription key.
-  unless: 'Authentication only: the API is anonymous by design and the security owner records it.'
+  topic: identity
+  level: must
+  statement: Authenticate each API caller with OAuth 2.0 or client certificates, not a subscription key alone.
+  rationale: A subscription key identifies a subscription and is easy to share or leak.
+  verify: Each API validates an OAuth 2.0 token or a client certificate. The Well-Architected guide prefers OAuth 2.0 flows to preshared keys.
+  exception: The API is anonymous by design and the security owner records it.
+  basis: microsoft-recommends
   source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
-  set_by: null
-  checked_by: null
+  waf:
+  - SE:05
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  gap: Two Microsoft pages word this differently. The service security page says to authenticate callers with OAuth 2.0 or client certificates instead of subscription keys. The Well-Architected guide says to require OAuth 2.0 flows instead of only preshared keys, and it counts client certificates among preshared keys. This line follows the service security page and allows client certificates; the owner can choose to require OAuth 2.0. The pattern and runbook describe how to check this for the Developer test profile. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.
 - id: APIM-STD-004
-  proven_by:
-    - architecture/patterns/integration/apim-standard.md
-    - architecture/runbooks/api-management.md
-    - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
-  waf: ["SE:05"]
-  must: 'Authenticate every backend call: managed identity where it accepts Microsoft Entra ID, else a client certificate or secret credential. Use an identity for Key Vault, system-assigned if firewalled.'
-  unless: 'Workspace APIs: Microsoft pages disagree on managed identity support. If it fails there, use another credential, held as a secret named value.'
+  topic: identity
+  level: must
+  statement: Authenticate every backend call, with a managed identity where the backend supports it.
+  rationale: An unauthenticated backend call lets anyone who finds the backend use it.
+  verify: Each backend sets a managed identity credential, or else a client certificate or a secret credential held as a secret named value, either on the backend entity or through an authentication policy such as `authentication-managed-identity`. For workspace APIs use another credential held as a secret named value.
+  exception: The backend is anonymous or public by design (for example a mock response or a public third-party service) and the security owner records it. Service Fabric backends are outside the built-in backend authentication policy, so record the credential used.
+  basis: microsoft-recommends
   source: https://learn.microsoft.com/en-us/azure/api-management/policy-reference
-  set_by: null
-  checked_by: null
+  waf:
+  - SE:05
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
+  gap: 'Open conflict, not resolved: the workspaces page says workspaces use the service identity, while the managed identity page and the retirement page say workspace APIs do not support managed identity, so treat the fallback credential as the expected path in workspaces until the owner confirms. The built-in policy source says it does not apply to Service Fabric backends. API Management does not validate which backend a managed identity token is sent to, so define managed identity backends as backend entities and limit policy edit rights (APIM-STD-027). Token forwarding has no requirement of its own yet. The module mock plan test APIM_STD_004_gateway_identity checks only that the service has a system-assigned identity. It does not check that any backend carries a credential, so the line is not proven by it. The owner sets the rest. No policy check covers it and nothing has run in Azure.'
 - id: APIM-STD-005
-  proven_by:
-    - architecture/patterns/integration/apim-standard.md
-    - architecture/runbooks/api-management.md
-  waf: ["SE:09"]
-  must: Keep secret named values and custom domain certificates in Key Vault, not managed ones, with no secret in policy text (repository choice). A private certificate vault needs a KV-STD-003 exception.
-  unless: 'Workspace named values cannot use Key Vault: mark them secret.'
+  topic: encryption
+  level: must
+  statement: Keep secret named values in Key Vault.
+  rationale: A secret held in the service is not rotated or audited with the vault.
+  verify: Each secret named value is a Key Vault reference to a versionless secret identifier.
+  exception: Workspace named values cannot use Key Vault. Mark them secret.
+  basis: microsoft-recommends
   source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
-  set_by: null
-  checked_by: null
+  waf:
+  - SE:09
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  gap: The pattern and runbook describe how to check this for the Developer test profile. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.
 - id: APIM-STD-006
-  proven_by:
-    - architecture/patterns/integration/apim-standard.md
-    - architecture/runbooks/api-management.md
-    - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
-  waf: ["SE:07", "SE:08"]
-  must: Disable SSL 3.0, TLS 1.0, TLS 1.1 and weak ciphers, keep backend certificate and name validation on, and expose APIs only over HTTPS or WSS (security baseline).
-  unless: Workspace gateways cannot change protocols or ciphers; Consumption and v2 tiers cannot change ciphers. Validation and the HTTPS or WSS rule still apply.
+  topic: encryption
+  level: must
+  statement: Turn off SSL 3.0, TLS 1.0, TLS 1.1 and weak ciphers.
+  rationale: Old protocols and weak ciphers allow traffic to be read or altered.
+  verify: Client-side and backend-side protocol and cipher settings turn them off.
+  exception: Workspace gateways cannot change protocols or ciphers. Consumption and v2 tiers cannot change ciphers.
+  basis: microsoft-recommends
   source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  waf:
+  - SE:07
+  - SE:08
+  default:
+    value: '1.2'
+    input: minimum_tls_version
+    source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+    note: Microsoft says to turn off TLS 1.0 and 1.1, which makes TLS 1.2 the lowest version.
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
   set_by: infra/terraform/modules/integration/api-management
-  checked_by: null
+  gap: The module sets this for the Developer test profile and its mock plan tests check it. No policy check covers it and nothing has run in Azure.
 - id: APIM-STD-007
-  proven_by:
-    - architecture/patterns/integration/apim-standard.md
-    - architecture/runbooks/api-management.md
-    - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
-  waf: ["OE:07", "RE:10", "PE:04"]
-  must: Send gateway resource logs to a monitored destination, and alert on gateway capacity (CPU and memory on v2 and workspace gateways) and request errors.
-  unless: The Consumption tier has no resource logs; alerts still apply to the metrics it offers.
+  topic: monitoring
+  level: must
+  statement: Send gateway resource logs to a monitored destination.
+  rationale: Without logs, abuse and failures cannot be investigated.
+  verify: A diagnostic setting sends gateway logs to a Log Analytics workspace, event hub or storage account. Use resource-specific tables where the destination supports them.
+  exception: The Consumption tier has no resource logs.
+  basis: microsoft-recommends
   source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  waf:
+  - OE:07
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
   set_by: infra/terraform/modules/integration/api-management
-  checked_by: null
+  gap: The module sets this for the Developer test profile and its mock plan tests check it. No policy check covers it and nothing has run in Azure.
 - id: APIM-STD-008
-  proven_by:
-    - architecture/patterns/integration/apim-standard.md
-    - architecture/runbooks/api-management.md
-  waf: ["SE:10"]
-  must: Turn on Microsoft Defender for APIs and onboard the instance's REST APIs, a few at a time while watching capacity.
-  unless: 'Non-production risk accepted by the security owner; or Consumption, workspace or self-hosted gateway APIs, which are unsupported: record the compensating control.'
+  topic: threat
+  level: must
+  statement: Turn on Defender for APIs for the instance REST APIs.
+  rationale: Runtime attacks on APIs go unseen without it.
+  verify: The Defender for APIs plan is on for the subscription and each REST API is onboarded. The plan is paid and set per subscription. Onboard APIs in stages (APIM-STD-037).
+  exception: Non-production risk accepted by the security owner. Consumption, workspace and self-hosted gateway APIs are unsupported, so record the compensating control.
+  basis: microsoft-recommends
   source: https://learn.microsoft.com/en-us/azure/api-management/protect-with-defender-for-apis
-  set_by: null
-  checked_by: null
+  waf:
+  - SE:10
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  gap: Consumption is excluded because the page applies-to line lists Developer, Basic, Basic v2, Standard, Standard v2, Premium and Premium v2, and the page says the feature is not available in workspaces. The pattern and runbook describe how to check this for the Developer test profile. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.
 - id: APIM-STD-009
-  proven_by:
-    - architecture/patterns/integration/apim-standard.md
-    - architecture/runbooks/api-management.md
-  waf: ["RE:09", "OE:05"]
-  must: Keep configuration in code and test restore or redeploy at a set interval (repository choice). On Developer, Basic, Standard and Premium (classic), also back up more often than every 30 days.
-  unless: 'No backup with workspace gateways. A private backup storage account needs the trusted-services bypass: record a BLOB-STD-001 exception.'
-  source: https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-disaster-recovery-backup-restore
-  set_by: null
-  checked_by: null
-- id: APIM-STD-010
-  proven_by:
-    - architecture/patterns/integration/apim-standard.md
-    - architecture/runbooks/api-management.md
-  waf: ["RE:07"]
-  must: Put a CanNotDelete lock on each production instance. Child resources inherit it, so the release process must lift and restore it, under approval, to delete APIs or other entities.
-  source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
-  set_by: null
-  checked_by: null
-- id: APIM-STD-011
-  proven_by:
-    - architecture/patterns/integration/apim-standard.md
-    - architecture/runbooks/api-management.md
-    - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
-  waf: ["CO:03", "SE:03"]
-  must: Tag the instance and its private endpoint with non-blank cost_centre, owner, environment and data_classification (repository tag keys).
-  source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
-  set_by: infra/terraform/modules/integration/api-management
-  checked_by: null
-- id: APIM-STD-012
-  proven_by:
-    - architecture/patterns/integration/apim-standard.md
-    - architecture/runbooks/api-management.md
-    - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
-  waf: ["SE:05", "SE:08"]
-  must: Keep the direct management API disabled. Disable the developer portal if unused; otherwise turn off anonymous access, open sign-up and username and password sign-in.
-  unless: 'Portal only: the security owner approves a public portal with anonymous access or open sign-up.'
+  topic: recovery
+  level: must
+  statement: Keep configuration in code.
+  rationale: Settings kept only in the portal cannot be rebuilt after a loss.
+  verify: APIs, policies, named values and settings come from IaC or API tooling in source control.
+  basis: our-choice
   source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
+  waf:
+  - RE:09
+  - OE:05
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  gap: The pattern and runbook describe how to check this for the Developer test profile. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.
+- id: APIM-STD-010
+  topic: change
+  level: must
+  statement: Put a CanNotDelete lock on each production instance.
+  rationale: One wrong delete would remove the gateway and its configuration.
+  verify: A `CanNotDelete` lock exists on each production instance. A cannot-delete lock also prevents the deletion of Azure RBAC assignments, so removing a role assignment needs the lock lifted (APIM-STD-045).
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  waf:
+  - RE:07
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  gap: The pattern and runbook exclude production from the test profile, so the lock is never exercised. No module setting or policy check covers it.
+- id: APIM-STD-011
+  topic: cost
+  level: must
+  statement: Tag the instance with non-blank cost_centre, owner, environment and data_classification.
+  rationale: Untagged instances cannot be charged back or traced to an owner.
+  verify: The four tag keys are present and not blank on the instance.
+  basis: our-choice
+  waf:
+  - CO:03
+  - SE:03
+  default:
+    value:
+    - cost_centre
+    - owner
+    - environment
+    - data_classification
+    input: required_tag_keys
+    source: our-choice
+    note: Repository tag keys. The adopter may change them.
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
   set_by: infra/terraform/modules/integration/api-management
-  checked_by: null
+  gap: The module sets this for the Developer test profile and its mock plan tests check it. No policy check covers it and nothing has run in Azure.
+- id: APIM-STD-012
+  topic: network
+  level: must
+  statement: Keep the direct management API disabled.
+  rationale: The direct management API is deprecated and is a second control path.
+  verify: The direct management API is off. It ended on 15 March 2025 for classic tiers and is unavailable on v2.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
+  waf:
+  - SE:05
+  - SE:08
+  default:
+    value: false
+    input: direct_management_api_enabled
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
+    note: Microsoft says to disable it.
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
+  set_by: infra/terraform/modules/integration/api-management
+  gap: 'The direct management API ended on 15 March 2025 on classic tiers, so this line cannot fail there. The module sets tenant_access.enabled to false for the Developer test profile and its mock plan test APIM_STD_012_restrict_management checks it. Whether the tenant_access setting is the same thing as the retired direct management API was not confirmed against a Microsoft Learn page. The module comment that sits on that block says to disable the portal separately, which is a different setting. No policy check covers it and nothing has run in Azure.'
+- id: APIM-STD-013
+  topic: resilience
+  level: must
+  statement: Run production on a tier other than Basic v2.
+  rationale: Basic v2 is designed for development and testing, so it is a weak base for production traffic.
+  verify: The `sku.name` of each production instance is not Basic v2. Microsoft says Basic v2 has an SLA, so this line is a repository choice.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/api-management/v2-service-tiers-overview
+  waf:
+  - RE:05
+  - PE:03
+  gap: 'Open decision for the owner. Microsoft names Standard v2, classic Premium and Premium v2 as the recommended production tiers for most enterprise workloads, and says Basic v2 has an SLA, so barring Basic v2 is a repository choice. Classic Basic and Standard, and Consumption, stay allowed in production but cannot support zone redundancy, and their private backend options were not reopened for this change. The owner decides whether to widen this line to the recommended tier set or to record per-tier carve-outs. A workload-owner exception for Basic v2 was removed on repair because version 1 had none. The module only builds Developer_1 and refuses production, so it does not set or prove this production-only rule, and no test run is named APIM_STD_013. No policy check covers it and nothing has run in Azure.'
+- id: APIM-STD-014
+  topic: resilience
+  level: must
+  statement: Turn on zone redundancy where the tier and region support it.
+  rationale: A single-zone gateway fails with its zone.
+  verify: Zone redundancy is on for each production instance on a zone-capable tier in a region with zones.
+  exception: The tier or region has no zones, or measured cross-zone latency is too high and the workload owner accepts the risk. Pin to one zone only after checking the latency.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management
+  waf:
+  - RE:05
+  gap: 'Open conflict: Microsoft pages disagree on Standard v2 zone support. The reliability page and the zone setup page say supported, the feature table says no, and the service guide lists Premium and Premium v2 only. Do not assume either. No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.'
+- id: APIM-STD-015
+  topic: resilience
+  level: must
+  statement: Set zone redundancy when creating a v2 instance.
+  rationale: The zone setting of a v2 instance cannot be changed after creation, so a missed setting needs a new instance.
+  when: The instance is on a v2 tier that supports zones.
+  verify: The instance was created with zones set. Terraform sets the zone argument in the first apply.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management
+  waf:
+  - RE:05
+  gap: The Standard v2 zone conflict recorded on APIM-STD-014 applies here too. This line is separate because the zone setting cannot be changed after creation. No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-016
+  topic: resilience
+  level: should
+  statement: Run at least two units in a zone-redundant instance.
+  rationale: With one unit there is no spare capacity after a zone is lost. Microsoft says a single unit is spread over two zones and expects no downtime, but advises at least two units for maximum zone redundancy.
+  when: Zone redundancy is on.
+  verify: The instance has two or more units. With classic manual zone redundancy the unit count is a multiple of the selected zones, for example 2 or 4 units for two zones and 3 or 6 for three.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management
+  waf:
+  - RE:05
+  - RE:06
+  default:
+    value: 2
+    unit: units
+    input: minimum_units_zone_redundant
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management
+    note: Microsoft says to deploy a minimum of two units.
+  gap: 'New in version 2, so it is a should: the reliability page recommends two units but documents a working single-unit configuration, and v2 tiers need no specific unit count. The Well-Architected tradeoffs section mentions at least three units to avoid zone outages while its table says at least two. This line uses two, and spare capacity for a zone loss is sized by capacity metrics and load testing (APIM-STD-058). No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.'
+- id: APIM-STD-017
+  topic: network
+  level: must
+  statement: Create an approved private endpoint on the gateway before turning off public network access.
+  rationale: Public access can only be turned off after the endpoint exists, so a one-step deployment fails or leaves the instance open.
+  when: Clients reach the gateway through a private endpoint.
+  verify: 'A private endpoint on the `Gateway` sub-resource exists and is approved before public network access is turned off. Build rule: IaC creates the instance and endpoint first and changes public access in a later step, because public access can only be turned off on an existing instance.'
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/api-management/private-endpoint
+  waf:
+  - SE:06
+  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-018
+  topic: network
+  level: must
+  statement: Turn off public network access once the private endpoint exists.
+  rationale: Public access stays open to the internet until it is turned off.
+  when: Clients reach the gateway through a private endpoint.
+  verify: '`publicNetworkAccess` is `Disabled`. This works only on instances with a private endpoint, not on injected ones.'
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/api-management/private-endpoint
+  waf:
+  - SE:06
+  default:
+    value: Disabled
+    input: public_network_access
+    source: https://learn.microsoft.com/en-us/azure/api-management/private-endpoint
+    note: The page lets you disable it only after a private endpoint exists.
+  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-019
+  topic: network
+  level: must
+  statement: Resolve the gateway hostname to the private endpoint address with private DNS.
+  rationale: Clients that resolve the public name still go to the internet or fail.
+  when: Clients reach the gateway through a private endpoint.
+  verify: A private DNS zone (default `privatelink.azure-api.net`) or custom DNS maps the hostname to the private endpoint address, and clients resolve it from the network. On Standard v2 a custom gateway domain name must be publicly resolvable, so a private-only DNS zone cannot hold it.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/api-management/private-endpoint
+  waf:
+  - SE:06
+  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-020
+  topic: network
+  level: should
+  statement: Route gateway calls to private backends over the virtual network.
+  rationale: A private endpoint covers inbound traffic only, so backend calls leave by the public path unless injection or integration is used.
+  when: A backend accepts only private traffic.
+  verify: The tier supports outbound virtual network injection or integration, and calls to private backends use it. Standard v2 integration leaves the gateway and portal endpoints public.
+  exception: The tier has no outbound injection or integration. The owner records an exception that names the compensating control.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/api-management/integrate-vnet-outbound
+  waf:
+  - SE:06
+  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-021
+  topic: network
+  level: should
+  statement: Restrict backend access to traffic from the gateway.
+  rationale: A backend that accepts other traffic can be called around the gateway controls.
+  when: The backend is owned by the same organisation.
+  verify: Each backend firewall or network rule allows only the gateway and blocks other traffic.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
+  waf:
+  - SE:06
+  - SE:04
+  gap: The backend owner controls this line, so this standard cannot set it. No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-022
+  topic: network
+  level: must
+  statement: Put a web application firewall in front of any internet-exposed API.
+  rationale: Internet clients can send malicious requests straight to the gateway.
+  when: An approved exception allows internet clients (APIM-STD-002).
+  verify: Traffic from the internet passes a web application firewall before the gateway. The gateway accepts traffic only from that single entry point (a network security group or equivalent), and no direct internet path exists.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
+  waf:
+  - SE:06
+  gap: DDoS protection is not designed. For classic Developer or Premium instances injected in external mode, Microsoft says to enable it on the virtual network; in internal mode it covers only the management endpoint on port 3443. The Well-Architected guide also says to protect public endpoints with Azure DDoS Protection, and its use at a web application firewall entry point is not designed. No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-023
+  topic: identity
+  level: must
+  statement: Keep the all-access subscription key out of client apps.
+  rationale: That key opens every API, so a copy in an app exposes all of them.
+  verify: The all-access subscription is held by named administrators and no client app, repository or build setting contains its key.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  waf:
+  - SE:05
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  gap: 'The runbook covers only part of this line: API access step 1 says to refuse broad client keys, and no step checks who holds the all-access subscription or where its key is stored. The pattern table does not cite it. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.'
+- id: APIM-STD-024
+  topic: identity
+  level: must
+  statement: Limit each subscription issued to an app or developer to a product or an individual API, not all APIs.
+  rationale: An all-APIs subscription key reaches every API on the instance.
+  verify: No subscription issued to callers has the all-APIs scope. Each one names a product or an API. The built-in all-access subscription is excluded here and governed by APIM-STD-023.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/api-management-security-baseline
+  waf:
+  - SE:05
+  gap: A policy that audits all-APIs scope may still flag the built-in subscription, so record it as the accepted administrator case. The built-in Azure Policy definitions are not assigned here (APIM-STD-056). No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-025
+  topic: identity
+  level: must
+  statement: Use a managed identity to read Key Vault, the system-assigned one when the vault has its firewall on.
+  rationale: A stored credential for Key Vault can leak, and a user-assigned identity cannot reach a firewalled vault, so the named value or certificate fails to load.
+  verify: Each Key Vault named value and certificate reference uses the instance managed identity, with no stored credential. For a firewalled vault the identity is the system-assigned one, and the trusted access that the control plane needs follows APIM-STD-053 and the KV-STD-003 exception.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-use-managed-service-identity
+  waf:
+  - SE:05
+  - SE:09
+  gap: This line returns the version 1 rule to use an identity for Key Vault, which the version 2 split had reduced to the firewalled case only. No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-026
+  topic: identity
+  level: should
+  statement: Require Conditional Access with multifactor authentication for administrators.
+  rationale: A stolen administrator password would give control of every API.
+  verify: A Conditional Access policy that requires multifactor authentication and compliant devices covers the identities that manage the service.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  waf:
+  - SE:05
+  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-027
+  topic: identity
+  level: must
+  statement: Grant each operator the narrowest role that does the job.
+  rationale: Anyone who can edit policy can use the authentication-managed-identity policy to act as the managed identity or to exfiltrate its token.
+  verify: Owner and API Management Service Contributor are held only by named administrators, and Service Reader or Operator covers other operators. Policy and named value write access is held only by named operators, and policy changes are reviewed like code.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-use-managed-service-identity
+  waf:
+  - SE:05
+  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-028
+  topic: identity
+  level: should
+  statement: 'Rotate subscription keys every [your: subscription key rotation interval].'
+  rationale: A key that is never replaced stays valid after it leaks.
+  verify: The last rotation of each key is inside the interval. Primary and secondary keys rotate separately.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  waf:
+  - SE:05
+  - SE:09
+  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-029
+  topic: encryption
+  level: must
+  statement: Keep custom domain certificates in Key Vault instead of managed certificates.
+  rationale: Key Vault supports routine rotation and audits access to certificates, which managed certificates do not offer under your control.
+  when: A custom domain is configured on the gateway.
+  verify: Each custom domain certificate is a Key Vault certificate set to autorenew. No managed certificate is used.
+  exception: A private certificate vault needs an approved KV-STD-003 exception for trusted access. The certificate still comes from Key Vault.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  waf:
+  - SE:07
+  - SE:09
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  gap: 'Not-managed is a repository choice. Microsoft recommends Key Vault certificates and does not ban managed certificates. The runbook covers only part of this line: API access step 5 checks custom certificate references against Key Vault approvals, and no step checks autorenew or that no managed certificate is used. The pattern table does not cite it. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.'
+- id: APIM-STD-030
+  topic: encryption
+  level: must
+  statement: Keep secrets out of policy text.
+  rationale: Policy text is readable by everyone who can edit or export policy.
+  verify: No policy contains a secret literal.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  waf:
+  - SE:09
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  gap: The pattern and runbook describe how to check this for the Developer test profile. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.
+- id: APIM-STD-031
+  topic: encryption
+  level: must
+  statement: Keep backend certificate validation on.
+  rationale: A gateway that skips validation trusts a spoofed backend.
+  verify: The backend certificate thumbprint and name validation is on for every backend.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/api-management/policy-reference
+  waf:
+  - SE:07
+  - SE:08
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  gap: The pattern and runbook describe how to check this for the Developer test profile. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.
+- id: APIM-STD-032
+  topic: encryption
+  level: must
+  statement: Serve APIs only over HTTPS or WSS.
+  rationale: Plain HTTP carries credentials and data in the clear.
+  verify: Every API lists only the `https` or `wss` protocols.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/api-management-security-baseline
+  waf:
+  - SE:07
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  gap: 'The baseline page says it is based on an earlier benchmark version and may be outdated. The runbook covers only part of this line: API access step 6 verifies HTTPS on both legs, and no step lists the protocols of every API or covers wss. The pattern table does not cite it. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.'
+- id: APIM-STD-033
+  topic: encryption
+  level: should
+  statement: Use TLS 1.3 where clients support it.
+  rationale: TLS 1.2 is the default, and TLS 1.3 gives a stronger handshake.
+  verify: TLS 1.3 is enabled. TLS 1.3 does not support certificate renegotiation, so check clients that rely on it first.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
+  waf:
+  - SE:07
+  default:
+    value: '1.3'
+    input: preferred_tls_version
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
+    note: Microsoft says to use TLS 1.3 when clients support it.
+  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-034
+  topic: monitoring
+  level: must
+  statement: Alert on gateway capacity.
+  rationale: A saturated gateway fails requests with no warning.
+  verify: An alert rule covers the capacity metric, or CPU and memory metrics on v2 and workspace gateways.
+  exception: The Consumption tier has no resource logs and its metrics differ. Alerts still apply to the metrics the tier offers.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  waf:
+  - RE:10
+  - PE:04
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  gap: Which capacity-style metric the Consumption tier exposes was not confirmed. The exception restores the version 1 carve-out. The pattern and runbook describe how to check this for the Developer test profile. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.
+- id: APIM-STD-035
+  topic: monitoring
+  level: must
+  statement: Alert on request errors.
+  rationale: Rising errors can show an outage or abuse.
+  verify: An alert rule covers failed requests using the Requests metric. No rule uses the retired gateway request metrics (Total, Successful, Unauthorized, Failed and Other Gateway Requests).
+  exception: Workspace gateways have no Requests metric, so use the CPU and memory metrics and resource log queries instead. On the Consumption tier alerts still apply to the metrics it offers.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  waf:
+  - RE:10
+  - OE:07
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  gap: 'The runbook covers only part of this line: Load and alerts step 2 configures alerts for capacity and request errors, and no step checks that a rule uses the Requests metric or that no rule uses the retired gateway request metrics. The pattern table does not cite it. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.'
+- id: APIM-STD-036
+  topic: monitoring
+  level: should
+  statement: Alert on Resource Health and Service Health events.
+  rationale: Microsoft does not notify you when a zone is down.
+  verify: Resource Health and Service Health alert rules exist for the instance.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/reliability/reliability-api-management
+  waf:
+  - RE:10
+  - OE:07
+  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-037
+  topic: threat
+  level: must
+  statement: Add APIs to Defender for APIs a few at a time while watching capacity.
+  rationale: Onboarding every API at once can overload a busy gateway and in extreme cases cause an outage.
+  when: APIs are being onboarded to Defender for APIs.
+  verify: The onboarding change record shows APIs added in stages, with instance capacity (the capacity metric, or CPU and memory on v2 tiers) checked between stages.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/api-management/protect-with-defender-for-apis
+  waf:
+  - SE:10
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  gap: The pattern and runbook describe how to check this for the Developer test profile. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.
+- id: APIM-STD-038
+  topic: threat
+  level: should
+  statement: Check request bodies, parameters and headers in policy before they reach backends.
+  rationale: Unchecked input reaches backends.
+  verify: Each API policy has validation for content and parameters.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  waf:
+  - SE:08
+  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-039
+  topic: threat
+  level: should
+  statement: Apply rate limits and quotas to protect backends.
+  rationale: A caller can flood a backend or run up cost.
+  verify: Each API or product policy limits calls. Values depend on the API.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  waf:
+  - RE:07
+  - SE:08
+  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-040
+  topic: threat
+  level: should
+  statement: Keep the base element in every policy section.
+  rationale: Leaving it out can bypass shared rules such as authentication, logging and rate limits.
+  verify: Each policy section includes `<base />`.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/api-management/policy-reference
+  waf:
+  - SE:08
+  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-041
+  topic: threat
+  level: should
+  statement: Turn off API request tracing in production.
+  rationale: Tracing can show secrets, including Key Vault values, to users who can trace.
+  verify: 'No production API has tracing enabled. Debug tokens need the Contributor role or equivalent write permission on the API, so only named operators hold it (APIM-STD-027). Do not check subscriptions: tracing is no longer set per subscription.'
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
+  waf:
+  - SE:08
+  - SE:09
+  gap: Tracing is now set per API with a time-limited debug token. The mechanism is on the API inspector page and the recommendation is in the Well-Architected guide. No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-042
+  topic: recovery
+  level: must
+  statement: 'Test restore or redeploy every [your: restore test interval].'
+  rationale: A restore that was never tried can fail when it is needed.
+  verify: A dated test record inside the interval, with its result.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-disaster-recovery-backup-restore
+  waf:
+  - RE:09
+  - RE:08
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  gap: The pattern and runbook describe how to check this for the Developer test profile. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.
+- id: APIM-STD-043
+  topic: recovery
+  level: must
+  statement: Back up the instance more often than its backups expire.
+  rationale: A backup expires after 30 days and the backup frequency sets the recovery point.
+  when: The tier is Developer, Basic, Standard or classic Premium.
+  verify: The newest backup is under 30 days old. A restore needs the same tier. A private backup storage account needs the trusted-services bypass.
+  exception: No backup with workspace gateways. A private backup storage account needs an approved BLOB-STD-001 exception.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/api-management/api-management-howto-disaster-recovery-backup-restore
+  waf:
+  - RE:09
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  gap: The pattern and runbook describe how to check this for the Developer test profile. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.
+- id: APIM-STD-044
+  topic: recovery
+  level: should
+  statement: Document how to recover a soft-deleted instance within 48 hours.
+  rationale: An instance not recovered in 48 hours is deleted for good, and its name cannot be reused meanwhile.
+  verify: A runbook names who recovers or purges, and teardown in IaC allows for the held name.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/api-management/soft-delete
+  waf:
+  - RE:09
+  gap: 'The runbook recover the service steps 1 and 2 describe recovering a soft-deleted instance by its original ID and checking its scheduled purge time, which partly covers this line. No step names who purges or covers teardown in IaC for the held name. No module setting or policy check covers it, and nothing has run in Azure.'
+- id: APIM-STD-045
+  topic: change
+  level: must
+  statement: Require approval before lifting the instance lock to delete API entities.
+  rationale: Resources inside a lock scope inherit the lock, so deleting API entities is expected to need the lock lifted.
+  verify: Each lift has an approval record and the lock is back afterwards.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  waf:
+  - RE:07
+  - OE:05
+  gap: The lock effect on API Management child resources was not tested, and the lock page does not mention API Management. Because configuration lives in code (APIM-STD-009), every IaC removal of an API, product or named value becomes a lock-lift change, and removing a role assignment (APIM-STD-027) needs one too. No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-046
+  topic: cost
+  level: must
+  statement: Tag the private endpoint with non-blank cost_centre, owner, environment and data_classification.
+  rationale: An untagged endpoint cannot be charged back.
+  when: A private endpoint exists.
+  verify: The four tag keys are present and not blank on the endpoint.
+  basis: our-choice
+  waf:
+  - CO:03
+  - SE:03
+  default:
+    value:
+    - cost_centre
+    - owner
+    - environment
+    - data_classification
+    input: required_endpoint_tag_keys
+    source: our-choice
+    note: Same repository keys as the instance.
+  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-047
+  topic: network
+  level: must
+  statement: Disable the developer portal if it is unused.
+  rationale: An unused portal is attack surface.
+  verify: The developer portal is disabled when no one uses it.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
+  waf:
+  - SE:08
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  gap: The pattern and runbook describe how to check this for the Developer test profile. Nothing in code sets it, no policy check covers it and the runbook is not run in Azure.
+- id: APIM-STD-048
+  topic: identity
+  level: must
+  statement: Turn off anonymous access to the developer portal.
+  rationale: The portal allows anonymous access by default.
+  when: The developer portal is in use.
+  verify: The setting that redirects anonymous users to sign-in is on.
+  exception: The security owner approves a public portal with anonymous access, and the network restriction in APIM-STD-051 is then applied and recorded.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
+  waf:
+  - SE:05
+  - SE:08
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
+  set_by: infra/terraform/modules/integration/api-management
+  gap: 'The module sets this for the Developer test profile. The mock plan test that checks it is named APIM_STD_012_restrict_management, not APIM_STD_048_..., so the proof sits in the APIM_STD_012 run and check_traceability.py will not accept it for this row until the owner adds or renames a test run in the module tests. The runbook gateway path step 5 describes the check. No policy check covers it and nothing has run in Azure.'
+- id: APIM-STD-049
+  topic: identity
+  level: must
+  statement: Turn off open sign-up to the developer portal.
+  rationale: Anyone could create an account.
+  when: The developer portal is in use.
+  verify: Sign-up is disabled.
+  exception: The security owner approves a public portal with open sign-up and records how new accounts are reviewed.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
+  waf:
+  - SE:05
+  - SE:08
+  proven_by:
+  - architecture/patterns/integration/apim-standard.md
+  - architecture/runbooks/api-management.md
+  - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
+  set_by: infra/terraform/modules/integration/api-management
+  gap: 'The module sets this for the Developer test profile. The mock plan test that checks it is named APIM_STD_012_restrict_management, not APIM_STD_049_..., so the proof sits in the APIM_STD_012 run and check_traceability.py will not accept it for this row until the owner adds or renames a test run in the module tests. The runbook gateway path step 5 describes the check. No policy check covers it and nothing has run in Azure.'
+- id: APIM-STD-050
+  topic: identity
+  level: must
+  statement: Turn off username and password sign-in to the developer portal.
+  rationale: Local passwords are weaker than Microsoft Entra ID sign-in.
+  when: The developer portal is in use.
+  verify: Username and password sign-in is turned off and sign-in uses Microsoft Entra ID or another configured identity provider.
+  exception: No other identity provider is available on the tier. The security owner approves local accounts and records the compensating control.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/api-management/policy-reference
+  waf:
+  - SE:05
+  gap: 'Restored to must on repair: version 1 STD-012 made it part of the must, and version 2 had lowered it to should without a reason. The portal page only says Microsoft recommends a stronger method, while the built-in Azure Policy definition says username and password authentication should be disabled. No module setting, policy check or runbook step covers this line: the runbook gateway path step 5 covers only anonymous redirect and says nothing about username and password sign-in or Microsoft Entra ID, so nothing sets, checks or proves it.'
+- id: APIM-STD-051
+  topic: network
+  level: should
+  statement: Restrict the developer portal to trusted network locations.
+  rationale: A public portal is exposed to the internet.
+  when: The developer portal is in use.
+  verify: Portal access is limited to named networks.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
+  waf:
+  - SE:06
+  gap: 'A private endpoint covers the Gateway endpoint only, so it does not by itself close the developer portal. Restrict the portal by network rules or disable it. The runbook gateway path step 6 describes disabling the unused portal, which partly covers this line, but no step limits portal access to named networks. No module setting or policy check covers it, and nothing has run in Azure.'
+- id: APIM-STD-052
+  topic: lifecycle
+  level: must
+  statement: Run classic instances on the stv2 platform.
+  rationale: The stv1 platform was retired, and migration can drop network settings.
+  when: The tier is Developer, Basic, Standard or classic Premium.
+  verify: The platform version of each classic instance is `stv2`.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/api-management/breaking-changes/stv1-platform-retirement-august-2024
+  waf:
+  - OE:02
+  - RE:05
+  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-053
+  topic: lifecycle
+  level: should
+  statement: Turn off gateway trusted service connectivity after confirming network line of sight.
+  rationale: The retirement date, 15 March 2026, has passed, so gateway calls that depended on trusted service connectivity now fail.
+  verify: The custom property `Microsoft.WindowsAzure.ApiManagement.Gateway.ManagedIdentity.DisableOverPrivilegedAccess` is `True`. Key Vault named values, hostname certificates and backup keep control plane trusted access.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/api-management/breaking-changes/trusted-service-connectivity-retirement-march-2026
+  waf:
+  - OE:02
+  - SE:06
+  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-054
+  topic: lifecycle
+  level: should
+  statement: Move analytics reporting to Azure Monitor before 15 March 2027.
+  rationale: The built-in analytics dashboard and reports retire on that date.
+  when: The tier is Developer, Basic, Standard or classic Premium.
+  verify: Reports come from a diagnostic setting and Azure Monitor, and no alert uses retired gateway request metrics.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/api-management/breaking-changes/analytics-dashboard-retirement-march-2027
+  waf:
+  - OE:07
+  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-055
+  topic: lifecycle
+  level: should
+  statement: Set the minimum control plane API version to 2019-12-01 or higher.
+  rationale: Older API versions can share service secrets with read-only users.
+  verify: The minimum control plane API version is 2019-12-01 or higher. A diagnostic setting can fail if it is above 2022-09-01-preview, so test it.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/api-management-security-baseline
+  waf:
+  - SE:08
+  - SE:09
+  default:
+    value: '2019-12-01'
+    input: minimum_control_plane_api_version
+    source: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/api-management-security-baseline
+    note: The built-in policy asks for this version or higher.
+  gap: The only source is the security baseline page, which says it is based on an earlier benchmark version and may be outdated, and an independent review did not find the matching built-in policy in the current policy index. The exact property name was not reopened. No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-056
+  topic: change
+  level: should
+  statement: Assign the built-in Azure Policy definitions for API Management.
+  rationale: Without policy, drift from these lines goes unnoticed.
+  verify: Definitions for virtual network use, encrypted protocols, backend authentication, certificate validation, Key Vault named values, public configuration endpoints and username and password sign-in are assigned.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
+  waf:
+  - SE:01
+  - OE:05
+  gap: The built-in zone redundancy definition recognises Premium only, so it can flag zone-redundant v2 instances as non-compliant. The virtual network definitions may also flag a private-endpoint-only design allowed by APIM-STD-002 (inference, not confirmed). No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-057
+  topic: cost
+  level: should
+  statement: Define chargeback and quotas for each team that shares a gateway.
+  rationale: One team can use shared capacity and the cost cannot be traced.
+  when: Workspaces or products share a gateway.
+  verify: Each team has a quota and a chargeback record.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
+  waf:
+  - CO:03
+  - CO:04
+  gap: No module setting, policy check or runbook step covers this line, so nothing sets, checks or proves it.
+- id: APIM-STD-058
+  topic: resilience
+  level: should
+  statement: Test the instance under load from inside the network before production use.
+  rationale: Published throughput figures may not match your traffic.
+  verify: A dated load test result from inside the network.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
+  waf:
+  - PE:06
+  - RE:08
+  gap: 'The runbook load and alerts step 3 describes comparing gateway and backend durations under synthetic load, which partly covers this line, but it does not produce a dated load test result from inside the network. No module setting or policy check covers it, and nothing has run in Azure.'
 microsoft:
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-api-management
-  sources_checked: '2026-12-08'
-  review_by: '2027-06-08'
   service_guide: true
   other_sources:
   - https://learn.microsoft.com/en-us/azure/api-management/secure-api-management
@@ -146,8 +871,7 @@ microsoft:
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
     - architecture/patterns/integration/apim-standard.md
-    note: The example uses one classic Developer unit for tests. Choose availability and redundancy
-      separately for production.
+    note: The example uses one classic Developer unit for tests. Choose availability and redundancy separately for production.
   - id: APIM-MS-002
     pillar: reliability
     section: checklist
@@ -156,8 +880,7 @@ microsoft:
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
     - architecture/runbooks/api-management.md
-    note: Operators compare capacity, duration and request errors against agreed thresholds. The module
-      exports gateway logs. Operators configure and test alerts.
+    note: Operators compare capacity, duration and request errors against agreed thresholds. The module exports gateway logs. Operators configure and test alerts.
   - id: APIM-MS-003
     pillar: reliability
     section: checklist
@@ -179,8 +902,7 @@ microsoft:
     section: checklist
     summary: Include the gateway SLA and backend reliability in workload service objectives.
     answer: not-covered
-    note: The test profile uses Developer without a service level agreement. Production gateway and
-      backend objectives need a separate design.
+    note: The test profile uses Developer without a service level agreement. Production gateway and backend objectives need a separate design.
   - id: APIM-MS-006
     pillar: reliability
     section: checklist
@@ -203,8 +925,7 @@ microsoft:
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
     - architecture/runbooks/api-management.md
-    note: The runbook covers backup, isolated restore, configuration recovery and subscription
-      reconciliation. No recovery exercise has run.
+    note: The runbook covers backup, isolated restore, configuration recovery and subscription reconciliation. No recovery exercise has run.
   - id: APIM-MS-009
     pillar: reliability
     section: configuration
@@ -212,7 +933,10 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/standards/api-management.yaml
-    note: APIM-STD-001 covers zones, not the two-unit minimum. Plan spare capacity for a zone loss.
+    note: APIM-STD-014 covers zones and APIM-STD-016 covers the two-unit minimum. Plan spare capacity for a zone loss.
+    requirements:
+    - APIM-STD-014
+    - APIM-STD-016
   - id: APIM-MS-010
     pillar: reliability
     section: configuration
@@ -249,8 +973,7 @@ microsoft:
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
     - architecture/runbooks/api-management.md
-    note: Check gateway and backend response codes, duration and capacity. Operators must set thresholds
-      and verify notifications.
+    note: Check gateway and backend response codes, duration and capacity. Operators must set thresholds and verify notifications.
   - id: APIM-MS-015
     pillar: reliability
     section: configuration
@@ -259,9 +982,7 @@ microsoft:
     evidence:
     - architecture/standards/api-management.yaml
     - architecture/runbooks/api-management.md
-    note: APIM-STD-009 requires backups where supported. The runbook covers backup and isolated restore
-      for Developer. Backups expire after 30 days and omit certificates, identity, network, diagnostic
-      and protocol settings.
+    note: APIM-STD-043 requires backups where supported, APIM-STD-042 tests restore and APIM-STD-009 keeps configuration in code. The runbook covers backup and isolated restore for Developer. Backups expire after 30 days and omit certificates, identity, network, diagnostic and protocol settings.
   - id: APIM-MS-016
     pillar: security
     section: checklist
@@ -300,8 +1021,7 @@ microsoft:
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
     - architecture/patterns/integration/apim-standard.md
-    note: The test profile uses internal injection. The network owner supplies subnet rules, DNS and
-      backend routes. Internet exposure needs separate review.
+    note: The test profile uses internal injection. The network owner supplies subnet rules, DNS and backend routes. Internet exposure needs separate review.
   - id: APIM-MS-021
     pillar: security
     section: checklist
@@ -310,8 +1030,7 @@ microsoft:
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
     - architecture/runbooks/api-management.md
-    note: API owners must validate OAuth tokens and enforce issuer, audience, expiry and claims. Check
-      both admitted and denied clients.
+    note: API owners must validate OAuth tokens and enforce issuer, audience, expiry and claims. Check both admitted and denied clients.
   - id: APIM-MS-022
     pillar: security
     section: checklist
@@ -320,8 +1039,7 @@ microsoft:
     evidence:
     - architecture/standards/api-management.yaml
     - infra/terraform/modules/integration/api-management/main.tf
-    note: The gateway disables legacy protocols and configurable weak ciphers. It does not require TLS
-      1.3. Check client and backend negotiation.
+    note: The gateway disables legacy protocols and configurable weak ciphers. APIM-STD-033 asks for TLS 1.3 where clients support it, but code does not require it. Check client and backend negotiation.
   - id: APIM-MS-023
     pillar: security
     section: checklist
@@ -353,8 +1071,7 @@ microsoft:
     - architecture/standards/api-management.yaml
     - infra/terraform/modules/integration/api-management/main.tf
     - infra/terraform/modules/integration/api-management/tests/baseline.tftest.hcl
-    note: The test gateway disables direct management through the tenant access setting. Verify the
-      effective service setting after deployment.
+    note: The test gateway disables direct management through the tenant access setting. Verify the effective service setting after deployment.
   - id: APIM-MS-027
     pillar: security
     section: configuration
@@ -363,8 +1080,7 @@ microsoft:
     evidence:
     - architecture/standards/api-management.yaml
     - architecture/patterns/integration/apim-standard.md
-    note: The test gateway uses internal injection. The network owner supplies the subnet rules and tests
-      allowed and denied paths.
+    note: The test gateway uses internal injection. The network owner supplies the subnet rules and tests allowed and denied paths.
   - id: APIM-MS-028
     pillar: security
     section: configuration
@@ -374,8 +1090,7 @@ microsoft:
     - architecture/standards/api-management.yaml
     - infra/terraform/modules/integration/api-management/main.tf
     - architecture/runbooks/api-management.md
-    note: The module disables sign-up and requires sign-in. The operator must disable the unused portal
-      separately and verify that it serves no content.
+    note: APIM-STD-047 to APIM-STD-051 cover disabling the portal, anonymous access, open sign-up, username and password sign-in and portal networks. The module disables sign-up and requires sign-in. The operator must disable the unused portal separately and verify that it serves no content.
   - id: APIM-MS-029
     pillar: security
     section: configuration
@@ -384,8 +1099,7 @@ microsoft:
     evidence:
     - architecture/standards/api-management.yaml
     - infra/terraform/modules/integration/api-management/main.tf
-    note: The classic Developer instance disables legacy protocols and configurable weak ciphers. Verify
-      negotiated transport on both legs. Cipher changes are not possible on Consumption or v2 tiers.
+    note: The classic Developer instance disables legacy protocols and configurable weak ciphers. Verify negotiated transport on both legs. Cipher changes are not possible on Consumption or v2 tiers.
   - id: APIM-MS-030
     pillar: security
     section: configuration
@@ -393,7 +1107,9 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/standards/api-management.yaml
-    note: APIM-STD-005, which also rules out managed certificates. Custom hostnames are not supported on workspace gateways.
+    note: APIM-STD-029 keeps custom certificates in Key Vault and rules out managed ones. Custom hostnames are not supported on workspace gateways.
+    requirements:
+    - APIM-STD-029
   - id: APIM-MS-031
     pillar: security
     section: configuration
@@ -401,7 +1117,9 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
-    note: Network line of sight is described; backend lockdown is the backend owner's and is not designed.
+    note: APIM-STD-021 now covers backend lockdown. The backend owner controls the setting.
+    requirements:
+    - APIM-STD-021
   - id: APIM-MS-032
     pillar: security
     section: configuration
@@ -432,9 +1150,7 @@ microsoft:
     evidence:
     - architecture/standards/api-management.yaml
     - architecture/runbooks/api-management.md
-    note: The test API requires OAuth 2.0. The API owner tests valid, expired and wrong-audience tokens.
-      A subscription key alone is insufficient. APIM-STD-003 also accepts client certificates, which
-      Microsoft ranks below OAuth.
+    note: The test API requires OAuth 2.0. The API owner tests valid, expired and wrong-audience tokens. A subscription key alone is insufficient. APIM-STD-003 also accepts client certificates. The Well-Architected guide counts client certificates among preshared keys, while the service security page lists them beside OAuth 2.0.
   - id: APIM-MS-036
     pillar: security
     section: configuration
@@ -445,8 +1161,12 @@ microsoft:
     pillar: security
     section: configuration
     summary: Do not use API tracing in production.
-    answer: not-covered
-    note: Not addressed.
+    answer: you-do-it
+    evidence:
+    - architecture/standards/api-management.yaml
+    note: APIM-STD-041 covers this. No policy or check exists.
+    requirements:
+    - APIM-STD-041
   - id: APIM-MS-038
     pillar: security
     section: configuration
@@ -455,6 +1175,9 @@ microsoft:
     evidence:
     - architecture/standards/api-management.yaml
     note: APIM-STD-008; paid plan, REST APIs only, not configured by code. Onboarding adds gateway load, so do it gradually.
+    requirements:
+    - APIM-STD-008
+    - APIM-STD-037
   - id: APIM-MS-039
     pillar: security
     section: configuration
@@ -478,8 +1201,7 @@ microsoft:
     - architecture/standards/api-management.yaml
     - infra/terraform/modules/integration/api-management/main.tf
     - architecture/runbooks/api-management.md
-    note: The gateway has a system-assigned identity. The API owner must grant backend access, attach the
-      authentication policy and verify each call.
+    note: The gateway has a system-assigned identity. The API owner must grant backend access, attach the authentication policy and verify each call.
   - id: APIM-MS-042
     pillar: security
     section: configuration
@@ -495,13 +1217,17 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
-    note: Edge security is outside this design; APIM-STD-002 expects a web application firewall on exceptions. DDoS protection is not designed.
+    note: Edge security is outside this design; APIM-STD-022 expects a web application firewall on exceptions. DDoS protection is not designed.
+    requirements:
+    - APIM-STD-022
   - id: APIM-MS-044
     pillar: security
     section: configuration
     summary: Enable the relevant Azure Policy compliance controls.
     answer: not-covered
-    note: No APIM definition, assignment, Checkov check or OPA policy exists.
+    note: APIM-STD-056 covers assignment. No APIM definition, assignment, Checkov check or OPA policy exists.
+    requirements:
+    - APIM-STD-056
   - id: APIM-MS-045
     pillar: cost-optimization
     section: checklist
@@ -510,8 +1236,7 @@ microsoft:
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
     - architecture/patterns/integration/apim-standard.md
-    note: Estimate one Developer unit, monitoring and protection charges. The example supplies no live
-      price or chargeback model.
+    note: Estimate one Developer unit, monitoring and protection charges. The example supplies no live price or chargeback model.
   - id: APIM-MS-046
     pillar: cost-optimization
     section: checklist
@@ -546,8 +1271,7 @@ microsoft:
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
     - architecture/patterns/integration/apim-standard.md
-    note: The example chooses Developer for testing. Cost owners must compare eligible tiers before
-      adopting a production design.
+    note: The example chooses Developer for testing. Cost owners must compare eligible tiers before adopting a production design.
   - id: APIM-MS-051
     pillar: cost-optimization
     section: configuration
@@ -556,8 +1280,7 @@ microsoft:
     evidence:
     - infra/terraform/modules/integration/api-management/main.tf
     - infra/terraform/modules/integration/api-management/variables.tf
-    note: The module fixes the tier to Developer and accepts only dev or test environment tags. Verify
-      the subscription and intended use separately.
+    note: The module fixes the tier to Developer and accepts only dev or test environment tags. Verify the subscription and intended use separately.
   - id: APIM-MS-052
     pillar: cost-optimization
     section: configuration
@@ -615,8 +1338,7 @@ microsoft:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
     - architecture/patterns/integration/apim-standard.md
     - architecture/runbooks/api-management.md
-    note: The pattern and runbook describe service setup, API attachment, caller and backend checks,
-      recovery and retirement.
+    note: The pattern and runbook describe service setup, API attachment, caller and backend checks, recovery and retirement.
   - id: APIM-MS-061
     pillar: operational-excellence
     section: checklist
@@ -625,8 +1347,7 @@ microsoft:
     evidence:
     - infra/terraform/modules/integration/api-management/main.tf
     - infra/terraform/examples/api-management/main.tf
-    note: Terraform defines the test service. API delivery pipelines and API linting remain outside this
-      module.
+    note: Terraform defines the test service. API delivery pipelines and API linting remain outside this module.
   - id: APIM-MS-062
     pillar: operational-excellence
     section: checklist
@@ -635,8 +1356,7 @@ microsoft:
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
     - architecture/runbooks/api-management.md
-    note: The test runbook lists capacity, requests and latency. Agree production queries, limits and
-      alert routes separately.
+    note: The test runbook lists capacity, requests and latency. Agree production queries, limits and alert routes separately.
   - id: APIM-MS-063
     pillar: operational-excellence
     section: checklist
@@ -663,8 +1383,7 @@ microsoft:
     evidence:
     - architecture/standards/api-management.yaml
     - infra/terraform/modules/integration/api-management/main.tf
-    note: The module routes GatewayLogs to the supplied Log Analytics workspace. Verify a fresh event
-      after deployment.
+    note: The module routes GatewayLogs to the supplied Log Analytics workspace. Verify a fresh event after deployment.
   - id: APIM-MS-067
     pillar: operational-excellence
     section: configuration
@@ -682,14 +1401,15 @@ microsoft:
     section: configuration
     summary: Assign built-in Azure Policy definitions, using deny where available.
     answer: not-covered
-    note: No assignment or definition for APIM.
+    note: APIM-STD-056 covers assignment. No assignment or definition for APIM exists.
+    requirements:
+    - APIM-STD-056
   - id: APIM-MS-070
     pillar: operational-excellence
     section: configuration
     summary: Learn the portal diagnostics and network status tools for troubleshooting.
     answer: not-covered
-    note: The runbook checks DNS, network paths and logs. It does not walk through portal diagnostics or
-      network status tools.
+    note: The runbook checks DNS, network paths and logs. It does not walk through portal diagnostics or network status tools.
   - id: APIM-MS-071
     pillar: operational-excellence
     section: configuration
@@ -716,8 +1436,7 @@ microsoft:
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
     - architecture/patterns/integration/apim-standard.md
-    note: The attachment contract requires an API identifier, revision and policy owner. API owners
-      manage version compatibility.
+    note: The attachment contract requires an API identifier, revision and policy owner. API owners manage version compatibility.
   - id: APIM-MS-075
     pillar: operational-excellence
     section: configuration
@@ -726,8 +1445,7 @@ microsoft:
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
     - architecture/patterns/integration/apim-standard.md
-    note: The service has its own Terraform root. The API owner manages revisions and policy changes in
-      separate state.
+    note: The service has its own Terraform root. The API owner manages revisions and policy changes in separate state.
   - id: APIM-MS-076
     pillar: performance-efficiency
     section: checklist
@@ -744,8 +1462,7 @@ microsoft:
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
     - architecture/runbooks/api-management.md
-    note: The runbook uses Azure Monitor and gateway logs. Choose the required detail and thresholds for
-      each workload.
+    note: The runbook uses Azure Monitor and gateway logs. Choose the required detail and thresholds for each workload.
   - id: APIM-MS-078
     pillar: performance-efficiency
     section: checklist
@@ -753,8 +1470,7 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/runbooks/api-management.md
-    note: Compare gateway and backend durations, check capacity and revert a costly policy when
-      indicated. Escalate slow dependencies to their owner.
+    note: Compare gateway and backend durations, check capacity and revert a costly policy when indicated. Escalate slow dependencies to their owner.
   - id: APIM-MS-079
     pillar: performance-efficiency
     section: checklist
@@ -795,8 +1511,7 @@ microsoft:
     evidence:
     - architecture/reference-architectures/integration/azure-api-management-platform.md
     - architecture/runbooks/api-management.md
-    note: Operators compare gateway and backend duration and track average capacity. Agree workload
-      targets before testing.
+    note: Operators compare gateway and backend duration and track average capacity. Agree workload targets before testing.
   - id: APIM-MS-085
     pillar: performance-efficiency
     section: configuration
@@ -814,13 +1529,17 @@ microsoft:
     section: configuration
     summary: Validate request and response content and parameters, and apply the OWASP API Security Top 10 mitigations.
     answer: not-covered
-    note: No policy fragments or guidance.
+    note: APIM-STD-038 covers request validation. OWASP mitigations are not designed.
+    requirements:
+    - APIM-STD-038
   - id: APIM-MS-088
     pillar: security
     section: configuration
     summary: Apply rate limits and quotas to protect backends.
     answer: not-covered
-    note: 'Not a must: values depend on each API. No limits or guidance.'
+    note: APIM-STD-039 is a should because values depend on each API. No limits exist.
+    requirements:
+    - APIM-STD-039
   - id: APIM-MS-089
     pillar: security
     section: configuration
@@ -832,7 +1551,9 @@ microsoft:
     section: configuration
     summary: Regenerate subscription keys on a schedule, rotating primary and secondary separately.
     answer: not-covered
-    note: No rotation procedure.
+    note: APIM-STD-028 covers rotation. No rotation procedure exists.
+    requirements:
+    - APIM-STD-028
   - id: APIM-MS-091
     pillar: security
     section: configuration
@@ -861,16 +1582,15 @@ microsoft:
     evidence:
     - architecture/standards/api-management.yaml
     - architecture/patterns/integration/apim-standard.md
-    note: The classic Developer example uses internal injection without a private endpoint. Check the
-      tier and the gateway type first. The inbound private endpoint covers the managed gateway only.
-      Verify private DNS and public access after creating the endpoint. Test outbound backend
-      connectivity separately. Review the management endpoint and developer portal independently.
+    note: APIM-STD-002 sets the private access rule. The classic Developer example uses internal injection without a private endpoint. Check the tier and the gateway type first. The inbound private endpoint covers the managed gateway only. Verify private DNS and public access after creating the endpoint. Test outbound backend connectivity separately. Review the management endpoint and developer portal independently.
   - id: APIM-MS-095
     pillar: security
     section: configuration
     summary: Keep the platform on stv2.
     answer: not-covered
-    note: No check of platform version.
+    note: APIM-STD-052 covers the platform version. No check of platform version exists.
+    requirements:
+    - APIM-STD-052
   - id: APIM-MS-096
     pillar: security
     section: configuration
@@ -878,13 +1598,17 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/standards/api-management.yaml
-    note: APIM-STD-012.
+    note: APIM-STD-050 covers this.
+    requirements:
+    - APIM-STD-050
   - id: APIM-MS-097
     pillar: security
     section: configuration
     summary: Set the minimum control plane API version to 2019-12-01 or higher.
     answer: not-covered
-    note: Not set or checked.
+    note: APIM-STD-055 covers the version. It is not set or checked.
+    requirements:
+    - APIM-STD-055
   - id: APIM-MS-098
     pillar: security
     section: configuration
@@ -892,8 +1616,7 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/patterns/integration/apim-standard.md
-    note: Put the parent policy reference first in each section and inspect the effective revision. The
-      service module creates no API policy.
+    note: APIM-STD-040 covers this. Put the parent policy reference first in each section and inspect the effective revision. The service module creates no API policy.
   - id: APIM-MS-099
     pillar: operational-excellence
     section: configuration
@@ -908,6 +1631,8 @@ microsoft:
     evidence:
     - architecture/standards/api-management.yaml
     note: APIM-STD-010; not created by code.
+    requirements:
+    - APIM-STD-010
   - id: APIM-MS-101
     pillar: operational-excellence
     section: configuration
@@ -917,14 +1642,15 @@ microsoft:
     - architecture/standards/api-management.yaml
     - infra/terraform/modules/integration/api-management/main.tf
     - infra/terraform/modules/integration/api-management/variables.tf
-    note: The module requires four non-blank tags on the service. The owner verifies approved values.
-      This profile has no private endpoint.
+    note: The module requires four non-blank tags on the service. The owner verifies approved values. This profile has no private endpoint. APIM-STD-046 tags the private endpoint.
   - id: APIM-MS-102
     pillar: reliability
     section: configuration
     summary: Set Resource Health and Service Health alerts, because zone outages are not notified.
     answer: not-covered
-    note: APIM-STD-007 covers metric alerts only.
+    note: APIM-STD-036 covers these alerts. No alert code exists.
+    requirements:
+    - APIM-STD-036
   - id: APIM-MS-103
     pillar: reliability
     section: configuration
@@ -938,5 +1664,4 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/runbooks/api-management.md
-    note: The runbook checks the deleted service ID and scheduled purge time before recovery. No restore
-      time has been measured.
+    note: APIM-STD-044 covers the runbook step. The runbook checks the deleted service ID and scheduled purge time before recovery. No restore time has been measured.

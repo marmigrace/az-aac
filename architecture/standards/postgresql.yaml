@@ -1,93 +1,527 @@
-version: 1
+# Azure Database for PostgreSQL flexible server standard, version 2.
+#
+# Split mapping from version 1 (old to new): PG-STD-001 to PG-STD-012, PG-STD-003 to PG-STD-013,
+# PG-STD-004 to PG-STD-014, PG-STD-010 to PG-STD-017; the rest are new rows.
+#
+# Converted from version 1 on 2026-12-12. The author reopened the cited Microsoft
+# Learn pages and copied each quote into sources/claims/postgresql.yaml. Some
+# pages were read in part through search excerpts, so sources_checked and
+# review_by keep their earlier values until an independent check is complete.
+# WAF codes were checked on 2026-12-12 against the five Well-Architected
+# checklist pages on Microsoft Learn (Security, Reliability, Cost Optimization,
+# Operational Excellence, Performance Efficiency). Performance Efficiency has
+# one line only, PG-STD-015 (PE:02). Query telemetry, connection pooling and
+# tier selection are not standard requirements yet: the Microsoft pages that
+# support them were not opened for this version, so they stay
+# not-covered in the recommendation rows below for an owner decision.
+#
+# Values the adopting organisation supplies are written [your: what it is].
+version: 2
 resource: PostgreSQL
-musts:
+sources_checked: '2026-12-08'
+review_by: '2027-06-08'
+
+requirements:
   - id: PG-STD-001
-    waf: ["SE:06", "SE:08"]
-    must: "Turn off public network access and keep no firewall rules (no rules is a repository choice)."
-    unless: "An approved GR-001 exception allows public access for named client addresses. A recorded exception also needs a skip of the repository policy check."
+    topic: network
+    level: must
+    statement: "Turn off public network access on the server."
+    rationale: A server reachable from the internet can be attacked by anyone who finds its address.
+    verify: "`properties.network.publicNetworkAccess` is `Disabled`."
+    exception: >-
+      An approved GR-001 exception allows public access for named client
+      addresses. The firewall rules for those addresses are then the only rules
+      allowed, and each is listed in the exception record. A recorded exception
+      also needs a skip of the repository policy check. PG-STD-002 to PG-STD-004,
+      PG-STD-013 and PG-STD-014 still apply.
+    basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
+    waf: ["SE:06", "SE:08"]
+    default:
+      value: Disabled
+      input: public_network_access
+      source: our-choice
+      note: The module hard-codes this value and has no input. Microsoft recommends blocking public connectivity but states no default.
     set_by: infra/terraform/modules/data/postgresql-flexible-server
     checked_by: GR-001
     proven_by:
       - infra/policy-as-code/opa/tests/test_postgresql_planned_server.py
+      - infra/tests/azure/postgresql-flexible-server/evidence-2026-12-11.md
+    gap: >-
+      The Azure proof is one run in Australia East on 2026-12-11. The setting was
+      read back, not an attempt to connect from the internet. GR-001 does not
+      match servers declared with azapi.
+
   - id: PG-STD-002
+    topic: network
+    level: must
+    statement: "Use a private endpoint for client connections to the server."
+    rationale: Without a private endpoint, client traffic has no private path to the server.
+    when: The server uses a public access network mode that supports private endpoints.
+    verify: "A private endpoint connection to the server is in the `Approved` state, its subnet has a private DNS zone group, and the server name resolves to a private address from a client."
+    exception: >-
+      The server uses virtual network integration and has not yet moved to a
+      configuration that supports private endpoints. Microsoft does not support
+      private endpoints on such a server, so move it before relying on this line.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
     waf: ["SE:06"]
-    must: "Connect clients to the server through a private endpoint."
-    unless: "The server uses virtual network integration and has not yet moved to a configuration that supports private endpoints."
-    source: https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private-link
     set_by: infra/terraform/modules/data/postgresql-flexible-server
-    checked_by: null
     proven_by:
       - infra/terraform/modules/data/postgresql-flexible-server/tests/baseline.tftest.hcl
+      - infra/tests/azure/postgresql-flexible-server/evidence-2026-12-11.md
+    gap: >-
+      No guardrail checks that the endpoint exists or that DNS resolves. The
+      Azure run read the approved connection only and did not resolve the name
+      from a client. The caller supplies the subnet, the private DNS zone and its
+      network links. Microsoft calls private endpoints a recommended alternative
+      to virtual network integration, and its security overview lists integration
+      as a valid option, so banning integrated servers is a repository choice.
+      A restore cannot move a server between public and private access.
+
   - id: PG-STD-003
-    waf: ["SE:07"]
-    must: "Require encrypted connections that use TLS 1.2 or later."
+    topic: encryption
+    level: must
+    statement: "Require TLS for every client connection."
+    rationale: Unencrypted connections expose credentials and data on the network path.
+    verify: "The server parameter `require_secure_transport` is `on`."
+    basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-tls
+    waf: ["SE:07"]
+    default:
+      value: "on"
+      input: require_secure_transport
+      source: our-choice
+      note: Microsoft lists turning TLS off as a configuration not to use. The module hard-codes the parameter on and has no input.
     set_by: infra/terraform/modules/data/postgresql-flexible-server
     checked_by: GR-002
     proven_by:
       - infra/policy-as-code/opa/tests/test_postgresql_planned_server.py
+      - infra/tests/azure/postgresql-flexible-server/evidence-2026-12-11.md
+    gap: >-
+      Client-side verification (`sslmode`) is not set or checked by any code
+      here. Microsoft pages disagree on the strongest value (`verify-full` on
+      the security overview, `verify-all` on the TLS page), so no client rule is
+      written until the owner confirms it. Only the OPA plan check fails a
+      server that does not declare the parameter. Checkov and Azure Policy check
+      declared values only, so an absent parameter passes them.
+
   - id: PG-STD-004
+    topic: identity
+    level: must
+    statement: "Turn on Entra ID authentication."
+    rationale: Without Entra ID sign-in, access depends on local database passwords that can leak.
+    verify: "`properties.authConfig.activeDirectoryAuth` is `Enabled`, and an Entra administrator is set."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
     waf: ["SE:05", "SE:08"]
-    must: "Use Microsoft Entra authentication only, with password authentication turned off."
-    unless: "A client cannot use Entra ID. Use SCRAM passwords under an approved exception."
-    source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
+    default:
+      value: Enabled
+      input: entra_authentication
+      source: our-choice
+      note: ADR-0003 recommends Entra ID only. Microsoft says to prefer Entra authentication. The module hard-codes this value and has no input.
     set_by: infra/terraform/modules/data/postgresql-flexible-server
-    checked_by: null
     proven_by:
       - infra/policy-as-code/opa/tests/test_postgresql_planned_server.py
+      - infra/tests/azure/postgresql-flexible-server/evidence-2026-12-11.md
+    gap: >-
+      No guardrail checks it. A restart when Entra authentication is turned on
+      for an existing server is not confirmed on any page opened here (unverified),
+      so plan the change as if it restarts the server. Database roles, Conditional
+      Access and Azure RBAC for administrators are not set here (see PG-STD-022).
+
   - id: PG-STD-005
-    waf: ["RE:05"]
-    must: "Run zone-redundant high availability on General Purpose or Memory Optimized compute."
-    unless: "The region or its capacity cannot provide zone-redundant high availability."
+    topic: resilience
+    level: must
+    statement: "Run zone-redundant high availability on General Purpose or Memory Optimized compute."
+    rationale: A server without a standby in another zone is unavailable when its zone fails.
+    when: The region and capacity allow zone-redundant high availability.
+    verify: "`highAvailability.mode` is `ZoneRedundant`, and the compute tier is General Purpose or Memory Optimized."
+    exception: >-
+      The region or its capacity cannot provide zone-redundant high availability.
+      Check the region table before choosing, because new deployments are
+      blocked in some regions. Same-zone high availability still protects against
+      node failure, but not zone loss.
+    basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql
+    waf: ["RE:05"]
+    default:
+      value: ZoneRedundant
+      input: high_availability_mode
+      source: our-choice
+      note: The module's variable default. Microsoft recommends zone-redundant deployments for production servers but states no default. The variable also accepts null, which turns high availability off, with no non-production guard.
     set_by: infra/terraform/modules/data/postgresql-flexible-server
-    checked_by: null
     proven_by:
       - infra/policy-as-code/opa/tests/test_postgresql_planned_server.py
+    gap: >-
+      No guardrail checks it and the Azure run used no high availability, to keep
+      cost down. Failover has not been tested. The region and capacity limit is
+      listed on the Microsoft overview page and changes over time. This row has
+      no production scope, so it also reads on development servers, where the
+      standby adds cost. The owner decides whether to add a non-production
+      exception. A server cannot be moved to another
+      availability zone by hand, so a missed choice means a rebuild or a
+      standby-zone failover.
+
   - id: PG-STD-006
+    topic: monitoring
+    level: must
+    statement: "Send PostgreSQL audit and server logs to Log Analytics, or another destination your organisation approves, with a diagnostic setting."
+    rationale: Without a diagnostic setting, the service does not keep logs for investigation.
+    verify: "A diagnostic setting on the server sends the `audit` or `allLogs` category group to the approved destination, and rows arrive."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
     waf: ["OE:07", "SE:10"]
-    must: "Send PostgreSQL audit and server logs to Log Analytics, or another destination your organisation approves, with a diagnostic setting."
-    source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
-    set_by: null
-    checked_by: null
-    gap: "The 12 December probe found no PGSQLServerLogs record after 923 seconds. Generate separate server and audit events and match both at the destination. A diagnostic setting or one event cannot prove both paths."
-    proven_by: ["infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md"]
+    gap: >-
+      The module offers the setting through `diagnostic_settings`, which is empty
+      by default. The Azure diagnostics proof FAILED on 2026-12-12
+      (infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md):
+      the setting applied but no `PGSQLServerLogs` row arrived in 923 seconds on
+      an idle server. The test kit does not wire the setting. The `pgaudit`
+      extension needs the extension allow-list, load and create steps, which the
+      module does not do. These `pgaudit` steps come from a page not opened for
+      this version (unverified). Microsoft's security overview names the `audit`
+      category group only; `allLogs` and `PGSQLServerLogs` come from the monitoring page.
+      Generate separate server and audit events and match both at the destination;
+      a diagnostic setting or one event cannot prove both paths.
+    proven_by:
+      - infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md
+
   - id: PG-STD-007
-    waf: ["RE:07"]
-    must: "Put a CanNotDelete lock on the production server to prevent accidental deletion."
+    topic: change
+    level: must
+    statement: "Put a CanNotDelete lock on the production server to prevent accidental deletion."
+    rationale: A deleted server can take its backups with it, so an accidental delete can lose the data.
+    when: The server is in production.
+    verify: "`az lock list` for the server shows a lock of level `CanNotDelete`."
+    basis: our-choice
     source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
-    set_by: null
-    checked_by: null
+    waf: ["SE:08"]
+    gap: >-
+      The lock level is a repository choice. Microsoft recommends locks on
+      production servers and dependent resources without naming the level.
+      The module offers a `lock` input that is empty by default and the test kit
+      makes no lock. A claim that a lock on the private DNS zone interferes with
+      DNS updates during a failover came from a source that was not found, so it
+      is unverified. A delete lock also blocks
+      Terraform replacing the server until it is removed. Microsoft backup pages
+      conflict on deleted servers: one answer says backups are deleted and cannot
+      be recovered, another documents restoring a deleted server. Do not depend
+      on restoring a deleted server. Backup immutability (preview) keeps backups
+      after the server is deleted, but is chosen at creation and cannot be turned
+      off (see PG-STD-010).
+
   - id: PG-STD-008
-    waf: ["CO:03", "SE:03"]
-    must: "Tag the server and its private endpoint with cost_centre, owner, environment and data_classification (repository tag keys)."
+    topic: cost
+    level: must
+    statement: "Tag the server and its private endpoint with cost_centre, owner, environment and data_classification."
+    rationale: Untagged resources cannot be charged back, owned or classified.
+    verify: "The server and its private endpoint carry all four tags with non-blank values."
+    basis: our-choice
     source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
+    waf: ["CO:03", "SE:03"]
     set_by: infra/terraform/modules/data/postgresql-flexible-server
     checked_by: GR-003
     proven_by:
       - infra/policy-as-code/opa/tests/test_postgresql_planned_server.py
       - infra/terraform/modules/data/postgresql-flexible-server/tests/baseline.tftest.hcl
+      - infra/tests/azure/postgresql-flexible-server/evidence-2026-12-11.md
+    gap: >-
+      Microsoft recommends tags such as workload, environment, data
+      classification, owner and compliance scope. The four keys here are a
+      repository choice. The Azure run read the server tags only.
+
   - id: PG-STD-009
-    waf: ["SE:08"]
-    must: "Run a major version still inside Azure standard support. The module only rejects versions below 15, so you check the support window."
+    topic: lifecycle
+    level: must
+    statement: "Run a major version still inside Azure standard support."
+    rationale: After a version is retired, the engine gets no further bug or security patches.
+    verify: "The server `version` has an Azure standard support end date after today in the Microsoft version policy table."
+    basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy
-    set_by: null
-    checked_by: null
+    waf: ["SE:08"]
+    gap: >-
+      The module only rejects versions below 15, which is not a support check.
+      On the version policy page PostgreSQL 14 standard support ends on
+      31-Jan-2027 and PostgreSQL 15 on 11-Nov-2027. Nothing checks the date and
+      the Azure run does not read it. PostgreSQL 14 standard support ends on 31-Jan-2027, after this standard was last checked on 2026-12-12. The version policy page links Azure
+      Extended Support for later dates; it was not read for this version and this
+      standard does not cover it (unverified).
+
   - id: PG-STD-010
-    waf: ["RE:04", "RE:09"]
-    must: "Set backup retention to meet your recovery target (the module accepts only 7 to 35 days), and decide on geo-redundant backup before creating the server."
+    topic: recovery
+    level: must
+    statement: "Set backup retention to meet your recovery target."
+    rationale: A retention window shorter than the recovery need makes a needed restore point unavailable.
+    verify: "`backup.backupRetentionDays` is at least [your: backup retention days], within the service range of 7 to 35 days."
+    basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore
-    set_by: null
-    checked_by: null
+    waf: ["RE:04", "RE:09", "CO:10"]
+    default:
+      value: 7
+      unit: days
+      input: backup_retention_days
+      source: https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore
+      note: Microsoft's default and the module's default. Raise it to meet your recovery target. The module accepts 7 to 35.
+    proven_by:
+      - infra/tests/azure/postgresql-flexible-server/evidence-2026-12-11.md
+    gap: >-
+      The recovery target is yours, so nothing checks that the value meets it.
+      The Azure run chose 7 days and read it back. Long-term retention beyond 35
+      days is not designed here. Backup immutability (preview) is chosen at
+      creation, cannot be turned off, and the retention period cannot then be
+      decreased; this standard does not require it.
+
   - id: PG-STD-011
+    topic: threat
+    level: must
+    statement: "Turn on Defender for open-source relational databases."
+    rationale: Without the plan, brute force and anomalous access to the server raise no alert.
+    when: The server is in production.
+    verify: "The Defender for Cloud open-source relational databases plan is on for the subscription that holds the server."
+    exception: "A non-production environment, where the security owner accepts the risk. PG-STD-006 still applies."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-databases-introduction
     waf: ["SE:10"]
-    must: "Turn on Microsoft Defender for open-source relational databases."
-    unless: "A non-production environment, where the security owner accepts the risk."
-    source: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-databases-introduction"
-    set_by: null
-    checked_by: null
-    gap: "Confirm the effective OpenSourceRelationalDatabases pricing tier in the intended subscription and check the server is covered. An enabled subscription plan alone cannot prove alert delivery."
+    gap: >-
+      The plan is set per subscription and is billed. No code here sets or checks
+      it and the Azure run does not change it. The plan name in the runbook
+      command is unverified.
+      Confirm the effective `OpenSourceRelationalDatabases` pricing tier in the
+      intended subscription and check the server is covered. An enabled
+      subscription plan alone cannot prove alert delivery.
+
+  - id: PG-STD-012
+    topic: network
+    level: must
+    statement: "Keep the server firewall rule list empty."
+    rationale: A firewall rule opens a public address range, which the private endpoint design does not need.
+    verify: "The firewall rules list read through the REST API is empty."
+    exception: >-
+      An approved GR-001 exception allows public access for named client
+      addresses. The firewall rules for those addresses are then the only rules
+      allowed, and each is listed in the exception record. A recorded exception
+      also needs a skip of the repository policy check. PG-STD-002 and PG-STD-003
+      still apply.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/postgresql/network/concepts-networking-private-link
+    waf: ["SE:06"]
+    set_by: infra/terraform/modules/data/postgresql-flexible-server
+    checked_by: GR-001
+    proven_by:
+      - infra/policy-as-code/opa/tests/test_postgresql_planned_server.py
+    gap: >-
+      An empty list is a repository choice. The Microsoft
+      page says that with no public traffic configured and private endpoints
+      created, the server is reachable only through them. The as-built check
+      reads the list under the PG-STD-001 ID, so its Azure proof is not yet
+      recorded under this ID. The CLI cannot list rules on a private server, so
+      use the REST API.
+
+  - id: PG-STD-013
+    topic: encryption
+    level: must
+    statement: "Set the minimum TLS version to 1.2 or later."
+    rationale: Older TLS versions have known weaknesses.
+    verify: "The server parameter `ssl_min_protocol_version` is `TLSv1.2` or `TLSv1.3`."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-tls
+    waf: ["SE:07"]
+    default:
+      value: TLSv1.2
+      input: ssl_min_protocol_version
+      source: our-choice
+      note: The module's floor for clients that cannot use TLS 1.3. Microsoft's best configuration sets TLSv1.3 and its good configuration leaves the minimum unset where TLS 1.2 is needed.
+    set_by: infra/terraform/modules/data/postgresql-flexible-server
+    checked_by: GR-002
+    proven_by:
+      - infra/policy-as-code/opa/tests/test_postgresql_planned_server.py
+    gap: >-
+      Microsoft recommends TLSv1.3 where every client
+      supports it; the module accepts it as an input but defaults to TLSv1.2.
+      The module text says TLSv1.2 is the Azure default, which no Microsoft page
+      opened here states. The as-built check reads this parameter under the
+      PG-STD-003 ID. Microsoft's good configuration leaves the parameter unset
+      where TLS 1.2 is needed, and TLS 1.0 and 1.1 are already denied by default.
+      This row instead requires the parameter to be set to `TLSv1.2` or `TLSv1.3`.
+      That is a repository choice and the owner decides whether to keep it. Only
+      the OPA plan check fails a server that does not declare the parameter.
+      Checkov and Azure Policy check declared values only.
+
+  - id: PG-STD-014
+    topic: identity
+    level: must
+    statement: "Turn off password authentication."
+    rationale: Local database passwords can be copied, guessed or leaked.
+    verify: "`properties.authConfig.passwordAuth` is `Disabled`."
+    exception: >-
+      A client cannot use Entra ID. Use SCRAM passwords under an approved
+      exception that names the client and the role, records an approver and a
+      review date, and follows the GR-002 fallback rules (least privilege,
+      managed secret store, rotation, monitoring). PG-STD-004, PG-STD-001,
+      PG-STD-002, PG-STD-003 and PG-STD-013 still apply.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
+    waf: ["SE:05", "SE:08"]
+    default:
+      value: Disabled
+      input: password_authentication
+      source: our-choice
+      note: ADR-0003 recommends Entra ID only. Microsoft says to prefer Entra authentication and to use SCRAM if local users are required. The module hard-codes this value and has no input.
+    set_by: infra/terraform/modules/data/postgresql-flexible-server
+    proven_by:
+      - infra/policy-as-code/opa/tests/test_postgresql_planned_server.py
+    gap: >-
+      No guardrail checks it and ADR-0003 is still only
+      recommended. The module has no input for passwords. The as-built check
+      reads this property under the PG-STD-004 ID.
+
+  - id: PG-STD-015
+    topic: monitoring
+    level: should
+    statement: "Alert when storage use passes a set threshold."
+    rationale: A server switches to read-only at 95 percent storage use or under 5 GiB free, so writes fail.
+    verify: "A metric alert rule on `storage_percent` for the server fires when the value exceeds [your: storage alert percent], 80 by default, and notifies a monitored action group."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-limits
+    waf: ["RE:10", "PE:02"]
+    default:
+      value: 80
+      unit: percent
+      input: storage_alert_percent
+      source: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-limits
+      note: Microsoft's example threshold. Set the threshold and the response time from your own growth rate. The module has no input for this alert.
+    gap: >-
+      No alert rule is created, checked or tested here, and no action
+      group is chosen. Storage autogrow is off by default in the module (see
+      PG-STD-021). Storage cannot be reduced after it is set.
+
+  - id: PG-STD-016
+    topic: monitoring
+    level: should
+    statement: "Alert when the database availability metric reports the server down."
+    rationale: Without an availability alert, an outage is found by users instead of operators.
+    verify: "A metric alert rule on `is_db_alive` for the server fires when the value is `0` and notifies a monitored action group."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/postgresql/monitor/concepts-monitoring
+    waf: ["RE:10"]
+    gap: >-
+      The metric exists and Microsoft says alerts can be set on it, but
+      it does not recommend this alert. No alert rule is created, checked or tested
+      here. High availability health status is a separate signal and is not covered.
+
+  - id: PG-STD-017
+    topic: recovery
+    level: must
+    statement: "Choose the backup storage redundancy before creating the server."
+    rationale: Geo-redundant backup can only be chosen at creation, so a missed choice cannot be fixed later.
+    verify: "A dated decision record says whether geo-redundant backup is chosen and records the local or zone redundancy the region assigns. `backup.geoRedundantBackup` matches it."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore
+    waf: ["RE:09", "CO:10"]
+    gap: >-
+      Geo-redundant backup is not made mandatory, because
+      Microsoft recommends it only when your recovery plan needs restore in the
+      paired region. A geo-restore uses the last copied backup, with up to an hour
+      of delay and no point-in-time choice. The module default is off, which is not
+      a recommendation to leave it off. Nothing checks that the record exists.
+      Geo-redundancy is the only creation-time choice. The backup page says the
+      service selects zone-redundant or locally redundant storage by region and
+      sets locally redundant for same-zone or no-HA servers. Geo-redundant
+      backup roughly doubles the stored backup size. Another Learn page may state
+      the zone-redundant case differently; it was not reread here (unverified).
+
+  - id: PG-STD-018
+    topic: lifecycle
+    level: should
+    statement: "Set a custom maintenance window on production servers."
+    rationale: A system-managed schedule picks the day, so it can fall in a release period or change freeze that a custom schedule avoids.
+    when: The server is in production.
+    verify: "The maintenance schedule is a custom day and start time that the workload can accept, not the system-managed schedule. The property name was not checked."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/postgresql
+    waf: ["OE:02"]
+    gap: >-
+      The module has a `maintenance_window` input that is null by default,
+      which keeps the system-managed schedule. The day and time are yours. Microsoft
+      says to use custom schedules for production only, and that updates reach
+      them at least seven days after system-managed servers. Nothing checks it.
+      Microsoft says updates cannot be deferred after notice, yet allows a
+      reschedule of up to 14 days on a custom window for General Purpose and
+      Memory Optimized servers. Burstable servers cannot reschedule. Development
+      servers on a system-managed schedule see updates first.
+
+  - id: PG-STD-019
+    topic: recovery
+    level: should
+    statement: "Rehearse a point-in-time restore every [your: restore rehearsal interval]."
+    rationale: A restore that was never tried can fail when it is needed.
+    verify: "A dated record shows a restore to a new server inside the interval, with its result and the post-restore checks."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/postgresql
+    waf: ["RE:08", "RE:09"]
+    gap: >-
+      The restore runbook (architecture/runbooks/postgresql.md) has not
+      been rehearsed and no frequency is set. A restore always creates a new
+      server. It does not apply the original parameters and does not copy firewall
+      rules, private endpoints or virtual network rules. Check logins, database
+      permissions and alerts on the new server.
+
+  - id: PG-STD-020
+    topic: encryption
+    level: should
+    statement: "Record the encryption key mode before creating the server."
+    rationale: The key mode cannot be changed for the life of the server, so a wrong choice means a rebuild.
+    verify: "A dated decision record names service-managed or customer-managed keys for the server and gives the reason."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-data-encryption
+    waf: ["SE:07"]
+    gap: >-
+      The module has no customer-managed key input, so only service-managed
+      keys are built. A customer-managed key needs a Key Vault in the same region,
+      and losing the key makes the server inaccessible. Nothing checks that the
+      record exists. The owner has not yet decided whether this row should be a
+      must like PG-STD-017. Key autorotation, soft delete and purge protection for
+      customer-managed keys are not required here.
+
+  - id: PG-STD-021
+    topic: resilience
+    level: should
+    statement: "Turn on storage autogrow, or approve a capacity review that grows storage before it fills."
+    rationale: A server that fills its storage switches to read-only, and storage cannot be reduced afterwards.
+    verify: "`storage.autoGrow` is `Enabled` on the server, or a dated capacity review record covers the server."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-limits
+    waf: ["RE:06", "CO:12"]
+    default:
+      value: Disabled
+      input: storage_autogrow_enabled
+      source: our-choice
+      note: The module's variable default. Microsoft says you can enable storage autogrow to avoid running out of storage.
+    gap: >-
+      The module has the `storage_autogrow_enabled` input,
+      off by default, and nothing sets, checks or tests it. Autogrow raises cost and
+      cannot be undone by shrinking storage. Storage growth needs a restart and
+      grows in 2x steps on the limits page. The property name `storage.autoGrow`
+      was not read on a page opened here (unverified). Autogrow for Premium SSD v2
+      was reported as preview and was not checked.
+
+  - id: PG-STD-022
+    topic: identity
+    level: should
+    statement: "Use managed identities for application connections to the server."
+    rationale: Stored database passwords in application code or settings can leak and are hard to rotate.
+    when: The application runs on Azure and can use a managed identity.
+    verify: "The application connects with a managed identity, and no database password is held in its code or configuration."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/postgresql/security/security-overview
+    waf: ["SE:05", "SE:09"]
+    gap: >-
+      The module does not create application identities or database
+      roles, and nothing checks the application. Conditional Access for
+      administrators, Azure RBAC and database role design are owner supplied and
+      not required here.
+
 microsoft:
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/postgresql
   other_sources:
@@ -95,8 +529,7 @@ microsoft:
   - https://learn.microsoft.com/en-us/azure/backup/backup-azure-database-postgresql-flex-support-matrix
   - https://learn.microsoft.com/en-us/azure/postgresql/security/security-defender-for-cloud
   - https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-maintenance
-  sources_checked: '2026-12-08'
-  review_by: '2027-06-08'
+  service_guide: true
   recommendations:
   - id: PSQL-MS-001
     pillar: reliability
@@ -142,6 +575,7 @@ microsoft:
     - architecture/patterns/data/private-postgresql-flexible-server.md
     - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
     note: diagnostic_settings is optional and empty by default. No enhanced metrics, thresholds or alerts.
+    requirements: [PG-STD-006, PG-STD-015, PG-STD-016]
   - id: PSQL-MS-006
     pillar: reliability
     section: configuration
@@ -159,7 +593,8 @@ microsoft:
     evidence:
     - architecture/patterns/data/private-postgresql-flexible-server.md
     - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
-    note: geo_redundant_backup_enabled is optional and off by default, and is set only at creation. No replicas or Azure Backup. Azure Backup vaulted backup is currently weekly only, so up to a week of data can be lost, and it does not support Premium SSD v2. It does not replace geo-redundant backup or a replica where you need a shorter recovery point.
+    note: geo_redundant_backup_enabled is optional and off by default, and is set only at creation. No replicas or Azure Backup. Azure Backup vaulted backup (v1) supports one weekly backup, so up to a week of data can be lost, and it does not support Premium SSD v2. A v2 preview adds daily schedules. It does not replace geo-redundant backup or a replica where you need a shorter recovery point.
+    requirements: [PG-STD-017]
   - id: PSQL-MS-008
     pillar: reliability
     section: configuration
@@ -170,6 +605,7 @@ microsoft:
     - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
     - architecture/runbooks/postgresql.md
     note: "Point-in-time restore creates a new server. Reconnect clients and check roles, network access, server parameters, availability settings and alerts. Measure data loss and recovery time against the agreed targets. The repository has no completed application recovery drill."
+    requirements: [PG-STD-019]
   - id: PSQL-MS-009
     pillar: security
     section: checklist
@@ -227,12 +663,16 @@ microsoft:
     - infra/terraform/modules/data/postgresql-flexible-server/main.tf
     - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
     note: Partial. Microsoft Entra authentication on and password authentication off. Managed identities, database roles and client compatibility are yours.
+    requirements: [PG-STD-004, PG-STD-014, PG-STD-022]
   - id: PSQL-MS-016
     pillar: security
     section: configuration
     summary: Turn on Microsoft Defender for Cloud to track misconfigurations and vulnerabilities.
-    answer: not-covered
-    note: Not discussed.
+    answer: you-do-it
+    evidence:
+    - architecture/runbooks/postgresql.md
+    note: PG-STD-011 requires the plan. No code sets or checks it, and the runbook only reads it. Only the `connection_throttle` assessment is marked preview on the Microsoft page.
+    requirements: [PG-STD-011]
   - id: PSQL-MS-017
     pillar: security
     section: configuration
@@ -248,6 +688,7 @@ microsoft:
     - architecture/patterns/data/private-postgresql-flexible-server.md
     - infra/terraform/modules/data/postgresql-flexible-server/main.tf
     note: The module has no customer-managed key input. The key mode is set only at creation; cross-tenant keys are not discussed.
+    requirements: [PG-STD-020]
   - id: PSQL-MS-019
     pillar: security
     section: configuration
@@ -346,7 +787,8 @@ microsoft:
     section: configuration
     summary: Scale compute and storage as demand changes, noting storage cannot shrink.
     answer: not-covered
-    note: No scaling procedure, and the storage limit is not mentioned.
+    note: No scaling procedure. PG-STD-021 asks for storage autogrow or a capacity review, and the module has the input, off by default.
+    requirements: [PG-STD-021]
   - id: PSQL-MS-033
     pillar: cost-optimization
     section: configuration
@@ -362,6 +804,7 @@ microsoft:
     - architecture/patterns/data/private-postgresql-flexible-server.md
     - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
     note: Retention defaults to 7 days; set it from your compliance need. Long-term retention is not designed.
+    requirements: [PG-STD-010]
   - id: PSQL-MS-035
     pillar: operational-excellence
     section: checklist
@@ -405,6 +848,7 @@ microsoft:
     - architecture/patterns/data/private-postgresql-flexible-server.md
     - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
     note: maintenance_window defaults to null, which keeps Azure's system-managed schedule. Microsoft says to use a custom schedule for production, so set one your workload can accept.
+    requirements: [PG-STD-018]
   - id: PSQL-MS-040
     pillar: operational-excellence
     section: configuration
@@ -415,6 +859,7 @@ microsoft:
     - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
     - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
     note: diagnostic_settings is optional and empty by default. Signals, alerts and enhanced metrics are not designed.
+    requirements: [PG-STD-006, PG-STD-015, PG-STD-016]
   - id: PSQL-MS-041
     pillar: performance-efficiency
     section: checklist
