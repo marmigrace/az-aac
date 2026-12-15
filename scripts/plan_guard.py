@@ -130,9 +130,12 @@ def kit_code(service):
     require(service in DRIFT)
     text = (ROOT / "infra/tests/azure" / service / "service.sh").read_text(encoding="utf-8")
 
+    code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+
     def setting(name, pattern):
         lines = re.findall(rf"^SVC_{name}=(.*)$", text, re.M)
-        require(len(lines) <= 1)
+        # Any other mention, such as an indented or exported setting, holds. Never fall back to a default.
+        require(len(lines) <= 1 and len(re.findall(rf"\bSVC_{name}\b", code)) == len(lines))
         if not lines:
             return ""
         match = re.fullmatch(pattern, lines[0].strip())
@@ -476,6 +479,7 @@ def decide(args, values, evidence):
     require(op in FILES.keys() | PRECHECKS | {"group-cleanup"} and service in DRIFT)
     evidence.update(operation=op, revision=revision())
     s = authority(work, service, group, sub, evidence["revision"])
+    # Claimed by the scope file. baseline() compares them with the real inventory later.
     evidence.update(inventory_sha256=s["inventory_sha256"],
                     accepted_gaps_sha256=sha256(canonical(s["accepted_gaps"])))
     require(op in PRECHECKS or op in s["operations"])

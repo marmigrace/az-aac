@@ -141,10 +141,18 @@ def test_the_harness_file_must_name_one_module_and_one_root(tmp_path, monkeypatc
     kit.mkdir(parents=True)
     monkeypatch.setattr(g, "ROOT", tmp_path)
     for text in ("", "SVC_MODULE=a/b\nSVC_MODULE=c/d\n", "SVC_MODULE=$other\n", "SVC_MODULE=../x\n",
-                 "SVC_MODULE=a/b\nSVC_TF_SOURCE=/etc\n", "SVC_MODULE=a/b\nSVC_EXTRA_MODULES=x/y|z\n"):
+                 "SVC_MODULE=a/b\nSVC_TF_SOURCE=/etc\n", "SVC_MODULE=a/b\nSVC_EXTRA_MODULES=x/y|z\n",
+                 # A setting in a form the strict pattern skips must hold, never fall back to a default.
+                 "SVC_MODULE=a/b\nexport SVC_TF_SOURCE=environments/x\n",
+                 "SVC_MODULE=a/b\n  SVC_TF_SOURCE=environments/x\n",
+                 "SVC_MODULE=a/b\nif true; then SVC_TF_SOURCE=environments/x; fi\n",
+                 "SVC_MODULE=a/b\nSVC_TF_SOURCE+=x\n", 'SVC_MODULE=a/b\nSVC_EXTRA_MODULES+=" c/d"\n',
+                 "SVC_MODULE=a/b\nSVC_TF_SOURCE=environments/x # why\n", "export SVC_MODULE=a/b\n"):
         (kit / "service.sh").write_text(text)
         with pytest.raises(ValueError):
             g.kit_code("key-vault")
+    (kit / "service.sh").write_text("# SVC_TF_SOURCE is optional here.\nSVC_MODULE=a/b\n")
+    assert g.kit_code("key-vault") == ("infra/terraform/examples/key-vault", ["infra/terraform/modules/a/b"])
     (kit / "service.sh").write_text('SVC_MODULE=a/b\nSVC_EXTRA_MODULES="c/d e/f"\nSVC_TF_SOURCE=environments/x\n')
     assert g.kit_code("key-vault") == (
         "infra/terraform/environments/x", ["infra/terraform/modules/" + m for m in ("a/b", "c/d", "e/f")])

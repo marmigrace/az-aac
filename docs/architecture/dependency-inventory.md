@@ -161,6 +161,7 @@ The [plan verifier](../../scripts/plan_guard.py) allows a kit only when all thes
 - The scope file expires within 24 hours of each decision.
 
 The verifier reads the kit's root and modules from the kit's own `service.sh`.
+It holds the run if a setting there is written in any form it does not recognise.
 A test fails if the root calls a local module that `service.sh` does not copy.
 
 What the verifier checks about providers:
@@ -197,6 +198,8 @@ To prepare a scope file:
 
 It worked when the harness passes preflight. After any change to the checkout or evidence, make a new template.
 Every decision in `decisions.jsonl` records the inventory digest and a digest of the accepted gaps.
+Both come from your scope file. A hold record written early holds claimed values, not verified ones.
+Only an allow record means the guard compared the digest with the real inventory.
 An unexpected error holds the run and writes a hold record. It never allows it.
 
 ## Pipeline changes
