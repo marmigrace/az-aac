@@ -172,6 +172,32 @@ run "lock_input_null_drops_the_lock" {
   }
 }
 
+# Version 2 requirement IDs that have a run of their own name.
+
+run "EH_STD_014_private_dns_zone_group_on_the_private_endpoint" {
+  command = apply
+  assert {
+    condition     = length(module.namespace.private_endpoints) == 1
+    error_message = "EH-STD-014: expected exactly one private endpoint."
+  }
+  assert {
+    condition     = alltrue([for pe in values(module.namespace.private_endpoints) : length(pe.private_dns_zone_group) == 1 && contains(pe.private_dns_zone_group[0].private_dns_zone_ids, var.private_dns_zone_id)])
+    error_message = "EH-STD-014: the private endpoint needs a DNS zone group that links the private DNS zone supplied."
+  }
+}
+
+run "EH_STD_017_private_endpoint_tagged" {
+  command = apply
+  assert {
+    condition     = length(module.namespace.private_endpoints) == 1
+    error_message = "EH-STD-017: expected exactly one private endpoint."
+  }
+  assert {
+    condition     = alltrue([for pe in values(module.namespace.private_endpoints) : alltrue([for key in ["cost_centre", "owner", "environment", "data_classification"] : try(length(trimspace(pe.tags[key])) > 0 && pe.tags[key] == var.tags[key], false)])])
+    error_message = "EH-STD-017: the private endpoint needs non-blank cost_centre, owner, environment and data_classification tags that match the tags supplied."
+  }
+}
+
 # Input rules.
 
 run "capacity_above_standard_limit" {
