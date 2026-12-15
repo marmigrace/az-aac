@@ -58,6 +58,10 @@ ACCESS_ONLY = {
 ACCESS_GROUP = {s: f"rg-aactest-{short}-test-eus-001" for s, (short, _) in ACCESS_ONLY.items()}
 ACCESS_MARKER = {s: f"aac-{s}-test" for s in ACCESS_ONLY}
 ACCESS_LOCKING = [s for s, (_, lock) in ACCESS_ONLY.items() if lock]
+# Register test group codes that no kit or access-only service covers. setup-groups.sh makes an empty group for each.
+EXTRA_CODES = [line.split()[0] for line in (KIT / "test-groups.txt").read_text().splitlines()
+               if line.strip() and not line.startswith("#") and len(line.split()) == 1]
+EXTRA_GROUP = {c: f"rg-aactest-{c}-test-eus-001" for c in EXTRA_CODES}
 
 COMMON = '''
 import json, os, sys, time
@@ -1569,20 +1573,22 @@ def test_setup_makes_the_groups_and_roles_once(setup):
     assert done.returncode == 0, done.stdout + done.stderr
     found = state(setup)
     assert {n: g["tag"] for n, g in found["groups"].items()} == {
-        **{GROUP[s]: MARKER[s] for s in SERVICES}, **{ACCESS_GROUP[s]: ACCESS_MARKER[s] for s in ACCESS_ONLY}}
+        **{GROUP[s]: MARKER[s] for s in SERVICES}, **{ACCESS_GROUP[s]: ACCESS_MARKER[s] for s in ACCESS_ONLY},
+        **{EXTRA_GROUP[c]: f"aac-{c}-test" for c in EXTRA_CODES}}
     cluster_identity = "id-aactest-aks-test-australiaeast-001"  # an exception that already exists, set in config.sh
     assert found["identities"] == [cluster_identity]
     tester, cluster = "principal-under-test", "cluster-principal"
     assert sorted(found["roles"]) == sorted(
         [["Contributor", GROUP[s], tester] for s in SERVICES]
-        + [["AAC test lock operator", GROUP[s], tester] for s in LOCKING]
         + [["Contributor", ACCESS_GROUP[s], tester] for s in ACCESS_ONLY]
-        + [["AAC test lock operator", ACCESS_GROUP[s], tester] for s in ACCESS_LOCKING]
+        + [["Contributor", EXTRA_GROUP[c], tester] for c in EXTRA_CODES]
+        + [["AAC test lock operator", "subscription", tester]]
         + [["Network Contributor", GROUP[AKS], cluster], ["Managed Identity Operator", cluster_identity, tester],
            ["AAC test group reader", "subscription", tester]]
     )
-    assert sorted(s.rsplit("/", 1)[1] for s in found["scopes"]) == sorted(
-        [GROUP[s] for s in LOCKING] + [ACCESS_GROUP[s] for s in ACCESS_LOCKING])
+    # The lock role is assigned once, on the subscription, and no group has its own lock assignment.
+    assert found["scopes"] == ["/subscriptions/00000000-0000-0000-0000-000000000001"]
+    assert not [r for r in found["roles"] if r[0] == "AAC test lock operator" and r[1] != "subscription"]
     assert not ANY_GUID.search(done.stdout) and "It worked" in done.stdout
     before = len(changes(setup))
     again = run_setup(setup)
@@ -1595,8 +1601,8 @@ def test_setup_counts_its_ok_lines_from_the_groups_it_checks(setup):
     assert done.returncode == 0, done.stdout + done.stderr
     ok_lines = [line for line in done.stdout.splitlines() if line.startswith("  OK  ")]
     assert "It worked: %d lines above start with OK." % len(ok_lines) in done.stdout
-    # One per group, one for the reader role, and two for the workspace and its Application Insights component.
-    assert len(ok_lines) == len(SERVICES) + len(ACCESS_ONLY) + 1 + 2
+    # One per group, one each for the reader and lock roles, and two for the workspace and its Application Insights component.
+    assert len(ok_lines) == len(SERVICES) + len(ACCESS_ONLY) + len(EXTRA_CODES) + 2 + 2
 
 
 def test_setup_covers_seventeen_distinct_valid_group_names():
@@ -1605,12 +1611,28 @@ def test_setup_covers_seventeen_distinct_valid_group_names():
     assert all(check_names.wrong(n) == [] and len(n) <= 90 for n in names)
 
 
+def test_setup_makes_a_valid_group_for_every_register_test_group_code_without_a_kit():
+    names = list(EXTRA_GROUP.values())
+    assert len(EXTRA_CODES) == 41 and len(set(names)) == 41
+    assert not set(names) & (set(GROUP.values()) | set(ACCESS_GROUP.values()))
+    assert all(check_names.wrong(n) == [] and len(n) <= 90 for n in names)
+
+
+def test_setup_refuses_a_region_that_config_does_not_list_before_any_az_call(setup):
+    done = subprocess.run(["bash", str(KIT / "setup-groups.sh"), "stub-subscription", "marsnorth"],
+                          env=setup.env, capture_output=True, text=True, timeout=60)
+    assert done.returncode == 1
+    assert "Location marsnorth is not in config.sh. Add its Microsoft Cloud Adoption Framework region code there. Nothing was changed." in done.stderr
+    assert calls(setup) == []
+
+
 def test_setup_gives_the_test_identity_read_of_resource_groups_and_nothing_more(setup):
     done = run_setup(setup)
     assert done.returncode == 0, done.stdout + done.stderr
     found = state(setup)
     at_subscription = [r for r in found["roles"] if r[1] == "subscription"]
-    assert at_subscription == [["AAC test group reader", "subscription", "principal-under-test"]]
+    assert at_subscription == [["AAC test group reader", "subscription", "principal-under-test"],
+                               ["AAC test lock operator", "subscription", "principal-under-test"]]
     (permissions,) = found["reader"]["permissions"]
     assert permissions["actions"] == ["Microsoft.Resources/subscriptions/resourceGroups/read"]
     assert found["reader"]["assignableScopes"] == ["/subscriptions/00000000-0000-0000-0000-000000000001"]

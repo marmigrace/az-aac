@@ -62,15 +62,17 @@ with the region. `scripts/check_names.py` lists the same exceptions.
    infra/tests/azure/setup-groups.sh "<subscription name>"
    ```
 
-   It creates and tags the seventeen test groups (nine with a kit, eight without, see
-   [Groups with no kit yet](#groups-with-no-kit-yet)), gives the identity
-   **Contributor** on each, and gives it the lock role on the groups where a
-   test makes a delete lock.
+   It creates and tags 58 test groups (nine with a kit, eight without, see
+   [Groups with no kit yet](#groups-with-no-kit-yet), and 41 empty groups for the
+   other register rows, see [Groups for the other register rows](#groups-for-the-other-register-rows)),
+   gives the identity **Contributor** on each, and gives it the lock role once, on
+   the whole subscription. It adds the subscription to the role's assignable
+   scopes first if it is not there. A second run changes nothing.
    For AKS it makes a second identity for the cluster, gives that identity
    **Network Contributor** on the AKS group, and gives the test identity
    **Managed Identity Operator** on it. It also makes the custom role
    `AAC test group reader` and gives it to the test identity on the
-   [whole subscription](#what-the-identity-can-see). It checks all seventeen
+   [whole subscription](#what-the-identity-can-see). It checks all 58
    groups first. If one has no tag but holds resources, or that role already
    exists and allows more, it changes nothing and says so. It also makes the
    [shared observability sink](#shared-observability-sink). It worked when
@@ -98,7 +100,7 @@ to confirm that the cluster's node group has gone.
 | Cannot do | Create, change or delete anything |
 
 Group names and tags can say things about other work in the subscription. Use a
-test subscription that holds nothing else. The identity's rights inside the seventeen
+test subscription that holds nothing else. The identity's rights inside the 58
 test groups come from the other roles above.
 
 | Service | Resource group | Kit notes |
@@ -116,21 +118,31 @@ test groups come from the other roles above.
 ### Groups with no kit yet
 
 `setup-groups.sh` also makes and tags the groups for eight resources that have no
-kit. The identity has **Contributor** on each, and the lock role where the
-resource gets a delete lock, so access is ready before the kit is written. The
+kit. The identity has **Contributor** on each, and the lock role covers them
+through the subscription, so access is ready before the kit is written. The
 list is `ACCESS_ONLY` in `lib.sh`. These names are not runnable. `run.sh`,
 `prerequisites.sh` and `teardown.sh` refuse them as unknown services.
 
-| Resource | Resource group | Lock role |
-| --- | --- | --- |
-| `log-analytics` | `rg-aactest-law-test-<code>-<suffix>` | No |
-| `blob-storage` | `rg-aactest-blob-test-<code>-<suffix>` | Yes |
-| `service-bus` | `rg-aactest-sb-test-<code>-<suffix>` | Yes |
-| `container-apps` | `rg-aactest-ca-test-<code>-<suffix>` | Yes |
-| `azure-sql` | `rg-aactest-sql-test-<code>-<suffix>` | Yes |
-| `app-service` | `rg-aactest-app-test-<code>-<suffix>` | Yes |
-| `functions` | `rg-aactest-fn-test-<code>-<suffix>` | Yes |
-| `api-management` | `rg-aactest-apim-test-<code>-<suffix>` | Yes |
+| Resource | Resource group |
+| --- | --- |
+| `log-analytics` | `rg-aactest-law-test-<code>-<suffix>` |
+| `blob-storage` | `rg-aactest-blob-test-<code>-<suffix>` |
+| `service-bus` | `rg-aactest-sb-test-<code>-<suffix>` |
+| `container-apps` | `rg-aactest-ca-test-<code>-<suffix>` |
+| `azure-sql` | `rg-aactest-sql-test-<code>-<suffix>` |
+| `app-service` | `rg-aactest-app-test-<code>-<suffix>` |
+| `functions` | `rg-aactest-fn-test-<code>-<suffix>` |
+| `api-management` | `rg-aactest-apim-test-<code>-<suffix>` |
+
+### Groups for the other register rows
+
+Every row in `architecture/resource-coverage.yaml` with `deployable: true` has a
+`test_group` code. [test-groups.txt](test-groups.txt) lists the codes in register
+order. `setup-groups.sh` makes one empty group, `rg-aactest-<group code>-test-<code>-<suffix>`,
+for each code that no kit or access-only service above already covers (41 today),
+and gives the identity **Contributor** on it. An empty group costs nothing.
+`scripts/tests/test_test_groups.py` fails when the list and the register differ, or
+when a deployable row has no code.
 
 When you add a kit, move its name from `ACCESS_ONLY` to `SERVICES` in `lib.sh`
 and to the list in `load_service`. Remove its case from `load_access_only`, and
