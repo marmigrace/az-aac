@@ -38,7 +38,8 @@ cannot return to the unset default.
 1. Record the source server, database, `server_fqdn`, approved workspace, network owner and test client. Verify resource identity against protected state before any change.
 2. Confirm the operator can read backup windows and restore a new database on this server. Confirm separate Entra access to query the database. Azure resource permissions alone do not establish data access.
 3. Confirm the data owner's maximum tolerable loss and downtime, retention, test interval and cutover authority. Check budget and quota for the restored copy. Stop if any are unknown.
-4. Review the Activity log and Service Health. Record the first failure time in UTC. Preserve evidence before changing permissions or routing.
+4. Check SQL-STD-029. Confirm the server and database came from the reviewed Terraform. Record why any resource was created another way, including a restored copy.
+5. Review the Activity log and Service Health. Record the first failure time in UTC. Preserve evidence before changing permissions or routing.
 
 ## Signals
 
@@ -62,17 +63,18 @@ alert thresholds, windows and recipients. Test delivery to a named person.
 
 ## Check capacity and protection
 
-1. Check SQL-STD-008. Test routing of failed connection and storage alerts to the named responder. The service manages the key. Simulate a loss of key access and verify the named responder receives the incident through the agreed route. Record any detection gap and block handover until the alert path works. No failover group exists to monitor for lag.
+1. Check SQL-STD-008 and SQL-STD-021. Test routing of failed connection alerts, and of storage alerts at your threshold, to the named responder. The service manages the key. Simulate a loss of key access and verify the named responder receives the incident through the agreed route. Record any detection gap and block handover until the alert path works. No failover group exists to monitor for lag. SQL-STD-022 applies only if you add a failover group or geo-replication: alert a named owner when lag exceeds the recovery point objective. SQL-STD-023 and SQL-STD-031 apply only with a customer-managed key: alert on lost key vault access, and confirm the vault has soft delete and purge protection on.
 2. Compare the affected interval with normal throughput, space, CPU, log writes and query plans. Ask the workload owner to suspend an identified runaway task or undo a query release. If pressure persists, escalate for capacity review. Avoid a blind restart.
 3. Verify SQL-STD-005 and SQL-STD-009. Check transparent data encryption, General Purpose tier, zone redundancy and zone-redundant backup storage on every user database. Escalate missing settings before any cutover.
 4. Prove SQL-STD-006. Run a benign query and a denied sign-in. Confirm the server audit policy captures completed batches and successful and failed database authentication. Check the `master` export using `AzureDiagnostics | where Category == "SQLSecurityAuditEvents"`. Filter to the test server and time window. Check user database metrics and the Errors, Deadlocks and Timeouts categories separately. A configured sink alone is insufficient.
-5. Check SQL-STD-007. Verify [Defender for SQL](https://learn.microsoft.com/en-us/azure/azure-sql/database/azure-defender-for-sql) covers this server. Confirm Express vulnerability assessment is enabled. Check the latest scan, resolve findings with security and validate the named alert recipient.
+5. Check SQL-STD-007. Verify [Defender for SQL](https://learn.microsoft.com/en-us/azure/azure-sql/database/azure-defender-for-sql) covers this server. Confirm Express vulnerability assessment is enabled. Check the latest scan, resolve findings with security. Check SQL-STD-019: assessment results and alerts must reach a named security recipient.
 6. Confirm SQL-STD-011 and SQL-STD-012. Inspect the server's `CanNotDelete` lock, inherited protection and all four approved tags on server, databases and endpoint. If missing, investigate changes and recover the settings through the reviewed configuration.
 
 ## Time a point-in-time restore
 
-Run SQL-STD-010 before go-live, at the data owner's interval and after
-suspected corruption. For a drill use only synthetic data in an isolated test.
+Run SQL-STD-027 before go-live, at the data owner's interval and after
+suspected corruption. Compare the result with the targets recorded under
+SQL-STD-010. For a drill use only synthetic data in an isolated test.
 The [restore](https://learn.microsoft.com/en-us/azure/azure-sql/database/recovery-using-backups)
 creates a second, billable database on the same server, outside this Terraform root.
 
@@ -96,6 +98,18 @@ creates a second, billable database on the same server, outside this Terraform r
 Managed Instance, regional loss, deleted-server recovery and customer-managed key
 recovery require separate designs. The database platform and data owners must
 agree those procedures before offering them.
+
+Check SQL-STD-030. The data owner records the design that meets the regional
+recovery targets, or why none is needed.
+
+A managed instance design must also cover these requirements, which this runbook
+does not check:
+
+- SQL-STD-016: the public endpoint is off.
+- SQL-STD-017: the instance subnet allows inbound traffic from named sources only.
+- SQL-STD-020: a Resource Health alert reaches a named owner.
+- SQL-STD-024: zone redundancy is on.
+- SQL-STD-028: the update policy is set explicitly and recorded.
 
 ## Evidence to keep
 

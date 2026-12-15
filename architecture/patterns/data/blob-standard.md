@@ -414,6 +414,8 @@ definitions. No assignment or live enforcement is assumed.
 The [Blob standard](../../standards/blob-storage.md) sets the requirements.
 The [module tests](../../../infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl)
 use mock providers. They check planned settings, not deployed behaviour.
+"Inherited" means the pattern carries the requirement, not that it is met. Rows
+name who must close what the module does not set.
 
 | Requirement | Disposition | Implementation and checks |
 | --- | --- | --- |
@@ -428,6 +430,17 @@ use mock providers. They check planned settings, not deployed behaviour.
 | BLOB-STD-009 | Inherited | Disable cross-tenant object replication. Review other copy paths separately. |
 | BLOB-STD-010 | Inherited | Keep versioning enabled and agree when the lifecycle rule can delete old block blob versions. |
 | BLOB-STD-011 | Inherited | Keep Defender enabled unless the security owner accepts the non-production risk. |
+| BLOB-STD-012 | Inherited | The module creates a `blob` private endpoint with a DNS zone group. The network owner supplies the subnet, zone and links. |
+| BLOB-STD-013 | Inherited | The module sets `allow_nested_items_to_be_public` to `false`. |
+| BLOB-STD-014 | Inherited | The module sets `min_tls_version` to `TLS1_2`. |
+| BLOB-STD-015 | Inherited | The module sets container soft delete from the same retention input as blob soft delete. The data service owner tests the restore. |
+| BLOB-STD-016 | Inherited | The module creates no alert rule. The monitoring role creates the alerts and routes them ([operations runbook](../../runbooks/blob-storage-operations.md#acceptance-checks)). |
+| BLOB-STD-017 | Inherited | The module's lifecycle rule deletes previous block blob versions, 90 days after creation by default. The data owner agrees the period. |
+| BLOB-STD-018 | Inherited | The module sets no SAS expiration policy. If the account issues SAS, the identity role sets one that blocks ([operations runbook](../../runbooks/blob-storage-operations.md#acceptance-checks)). |
+| BLOB-STD-019 | Inherited | The module creates no Backup vault or backup instance. The data protection owner configures vaulted backup for data that cannot be rebuilt ([operations runbook](../../runbooks/blob-storage-operations.md#acceptance-checks)). |
+| BLOB-STD-020 | Not followed | No immutability policy is designed or built. Data held under a legal or regulatory rule needs a separate design, which must also account for the version lifecycle rule. |
+| BLOB-STD-021 | Not followed | The module sets no customer-managed key, so Microsoft-managed keys apply. An organisation that requires its own key needs a separate design. |
+| BLOB-STD-022 | Not followed | The module enables neither change feed nor point-in-time restore and has no input for them. Soft delete and versioning are the recovery measures built. |
 
 ## Promotion gates and acceptance
 
