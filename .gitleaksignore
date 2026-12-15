@@ -1,0 +1,5 @@
+# False positive, approved by the owner on 15 December 2026 (issue below).
+# Line 357 of the API Management standard in commit 720cc72 is a list of requirement IDs
+# (APIM-STD-001, APIM-STD-002, ...). It holds no secret. gitleaks read it as a generic API key.
+# Exactly one finding is ignored; any other finding still fails the secret scan.
+720cc72864774bca2bb4c7e3a61546d2e7901d89:architecture/standards/api-management.md:generic-api-key:357
