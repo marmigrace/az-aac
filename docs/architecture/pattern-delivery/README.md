@@ -26,7 +26,7 @@ Use the [pattern catalogue](../../../architecture/pattern-catalogue.md) for curr
 
 ## Delivery order of the 18 topics without a settled order
 
-[Issue 140](https://github.com/marmigrace/az-aac/issues/140) ranks 18 programme topics for delivery. The register sets `priority` for all 18. Hub-spoke platform, Container Apps, Azure SQL and API Management keep the priorities the owner set earlier (1, 8, 11 and 13). The other 14 take 14 to 27 in the order below. Treat this as the proposed order until the owner confirms it. No batch is released, and parallel preparation grants no deployment authority.
+[Issue 140](https://github.com/marmigrace/az-aac/issues/140) ranks 18 programme topics for delivery. The register sets `priority` for all 18. Hub-spoke platform, Container Apps, Azure SQL and API Management keep the priorities the owner set earlier (1, 8, 11 and 13). The other 14 take 14 to 27 in the order below. The owner confirmed this order on 15 December 2026. No batch is released, and parallel preparation grants no deployment authority.
 
 Each batch starts only after the previous batch has an Azure proof recorded in the register. Proof runs in the personal test subscription, costs under $20 and the resource group is deleted afterwards.
 
