@@ -222,7 +222,9 @@ When to use this: a team asks to send a resource's logs to the central workspace
    page was checked. Then write the module call with `enabled = true`, a fixed `name`,
    `resource_id`, `workspace_id` and the categories. Add
    `log_analytics_destination_type = "Dedicated"` where the resource supports
-   resource-specific tables (AZMON-STD-007). Run `terraform plan -out=tfplan` and then
+   resource-specific tables (AZMON-STD-007). Do not set it for the Storage categories
+   (`StorageRead`, `StorageWrite`, `StorageDelete`) or the Container Apps categories.
+   Azure returns no value for it there, so every later plan shows drift. Run `terraform plan -out=tfplan` and then
    `terraform show tfplan`. Expected: the plan shows exactly one
    `azurerm_monitor_diagnostic_setting` to create, or no change after an import, and no
    change to the monitored resource (AZMON-STD-019). If not, reject the plan.
