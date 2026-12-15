@@ -357,8 +357,9 @@ class ResourceStandardTests(unittest.TestCase):
             return next(r for r in rows if r["id"] == identifier)
 
         blob = row("blob-storage", "BLOB-STD-010")
-        self.assertIn("versioning", blob["must"])
+        self.assertIn("versioning", blob["statement"])
         self.assertNotIn("unless", blob)
+        self.assertNotIn("exception", blob)
         lake = row("data-lake-storage", "ADLS-STD-009")
         self.assertIn("permissions", lake["adoption_stop"])
         self.assertIn("recovery", lake["verify"])
