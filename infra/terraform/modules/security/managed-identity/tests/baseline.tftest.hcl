@@ -53,7 +53,7 @@ run "MI_STD_014_lock_note_claims_only_the_identity" {
   command = plan
   assert {
     condition     = azurerm_management_lock.this[0].notes == "Cannot delete the identity."
-    error_message = "MI-STD-014: the lock note must not claim to protect child resources, which is unverified."
+    error_message = "MI-STD-014: the lock note must not claim to protect child resources. One Azure CLI run in East US refused deleting a federated credential under the lock and allowed creating one; the Terraform path was not tested."
   }
 }
 
