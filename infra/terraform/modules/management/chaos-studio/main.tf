@@ -7,10 +7,11 @@ resource "azurerm_resource_group_template_deployment" "workspace" {
   parameters_content = jsonencode({
     resourceTags = { value = var.tags }
   })
+  # Azure stores the template types as String and Object. Write them that way so the next plan shows no change.
   template_content = jsonencode({
     "$schema"      = "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#"
     contentVersion = "1.0.0.0"
-    parameters     = { resourceTags = { type = "object" } }
+    parameters     = { resourceTags = { type = "Object" } }
     resources = [{
       type       = "Microsoft.Chaos/workspaces"
       apiVersion = "2026-11-01"
@@ -23,7 +24,7 @@ resource "azurerm_resource_group_template_deployment" "workspace" {
     }]
     outputs = {
       workspaceId = {
-        type  = "string"
+        type  = "String"
         value = "[resourceId('Microsoft.Chaos/workspaces', '${var.name}')]"
       }
     }

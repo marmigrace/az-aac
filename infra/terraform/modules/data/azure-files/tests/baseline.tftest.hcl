@@ -1,6 +1,11 @@
 # Synthetic identifiers only. All runs plan against the mock provider.
 mock_provider "azurerm" {
   override_during = plan
+
+  # A mock fills an unset optional value with a placeholder, so a test can tell "unset" from "Dedicated".
+  mock_resource "azurerm_monitor_diagnostic_setting" {
+    defaults = { log_analytics_destination_type = "unset" }
+  }
   mock_resource "azurerm_storage_account" {
     defaults = {
       id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Storage/storageAccounts/stexamplefiles"
@@ -132,6 +137,10 @@ run "AFS_STD_014_access_log_source" {
       azurerm_monitor_diagnostic_setting.file.log_analytics_workspace_id == var.log_analytics_workspace_id &&
     toset([for log in azurerm_monitor_diagnostic_setting.file.enabled_log : log.category]) == toset(["StorageRead", "StorageWrite", "StorageDelete"]))
     error_message = "Emit file service logs. Access change alerts need separate coverage."
+  }
+  assert {
+    condition     = azurerm_monitor_diagnostic_setting.file.log_analytics_destination_type == "unset"
+    error_message = "Leave the destination type unset. Azure does not keep Dedicated for Storage categories, so setting it shows as drift on the next plan."
   }
 }
 

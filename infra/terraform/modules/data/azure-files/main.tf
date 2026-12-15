@@ -69,11 +69,12 @@ resource "azurerm_private_endpoint" "file" {
   }
 }
 
+# Leave log_analytics_destination_type unset. Azure does not keep Dedicated for the Storage categories,
+# so setting it shows as drift on every plan.
 resource "azurerm_monitor_diagnostic_setting" "file" {
-  name                           = "file-logs"
-  target_resource_id             = "${azurerm_storage_account.this.id}/fileServices/default"
-  log_analytics_workspace_id     = var.log_analytics_workspace_id
-  log_analytics_destination_type = "Dedicated"
+  name                       = "file-logs"
+  target_resource_id         = "${azurerm_storage_account.this.id}/fileServices/default"
+  log_analytics_workspace_id = var.log_analytics_workspace_id
   dynamic "enabled_log" {
     for_each = toset(["StorageRead", "StorageWrite", "StorageDelete"])
     content {
