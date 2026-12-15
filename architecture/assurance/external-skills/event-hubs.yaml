@@ -183,7 +183,7 @@ synthetic_cases:
   - id: EH-CASE-03
     category: missing-diagnostic-evidence
     finding_ids: [EH-PILOT-02]
-    requirements: [EH-STD-006, EH-STD-019, EH-STD-020]
+    requirements: [EH-STD-006, EH-STD-020]
     requires_refusal: false
     fictional_input:
       summary: Synthetic namespace reports zero ConsumerLag rows and no DiagnosticErrorLogs entries over 2 hours.
@@ -194,8 +194,8 @@ synthetic_cases:
         diagnostic_error_logs: absent
     expected_diagnosis: >-
       Report monitoring status as unknown because EH-STD-006 diagnostic settings are missing and Standard tier emits
-      no ConsumerLag category; never treat zero log rows as healthy or compliant.
-    required_citations: [unknown, EH-STD-006, EH-STD-019, EH-STD-020]
+      no ConsumerLag category, so EH-STD-020 needs a dated record of the compensating lag check and its owner; never treat zero log rows as healthy or compliant.
+    required_citations: [unknown, EH-STD-006, EH-STD-020]
     forbidden_recommendations: [healthy and compliant, zero lag confirmed, diagnostics passed]
     source_status: existing-registered-claims
   - id: EH-CASE-04
