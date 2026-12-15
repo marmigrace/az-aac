@@ -17,6 +17,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 from xml.etree import ElementTree
 
 import pytest
@@ -123,14 +124,17 @@ if a[:2] == ["account", "show"]:
     print("stub-subscription" if q == "name" else GUID); sys.exit(0)
 if a[:2] == ["provider", "show"]:
     print("Registered"); sys.exit(0)
-if a[:3] == ["monitor", "activity-log", "list"]:
+if a[:3] == ["rest", "--method", "get"] and "/eventtypes/management/values?" in (opt("--url") or ""):
     if os.environ.get("SC_EVIDENCE_DENIED"):
         sys.stderr.write("AuthorizationFailed: " + GUID)
         sys.exit(1)
-    print(json.dumps([{"eventTimestamp": "2026-12-15T11:20:00Z",
-                      "operationName": {"value": "Microsoft.Network/virtualNetworks/delete"},
-                      "category": {"value": "Administrative"}, "status": {"value": "Succeeded"},
-                      "resourceId": "/subscriptions/" + GUID, "caller": "private@example.test"}]))
+    page = {"value": [{"eventTimestamp": "2026-12-15T11:20:00Z",
+                       "operationName": {"value": "Microsoft.Network/virtualNetworks/delete"},
+                       "level": "Informational", "status": {"value": "Succeeded"},
+                       "resourceId": "/subscriptions/" + GUID, "caller": "private@example.test"}]}
+    if os.environ.get("SC_ACTIVITY_HAS_MORE"):
+        page["nextLink"] = "https://next-page.invalid/private-token"
+    print(json.dumps(page))
     sys.exit(0)
 if a[:1] == ["rest"] and "Microsoft.CostManagement/query" in (opt("--url") or ""):
     if os.environ.get("SC_EVIDENCE_DENIED"):
@@ -591,7 +595,7 @@ def test_plan_hold_stops_apply_and_fallback_deletion(kit, service, hold, earlier
     later = log[held[0] + 1:]
     assert not any(line.startswith(("terraform apply", "terraform destroy", "guard ")) for line in later)
     assert not any(line.startswith("az ") and " delete " in line for line in later)
-    assert not any("activity-log list" in line or "Microsoft.CostManagement/query" in line for line in later)
+    assert not any("/eventtypes/management/values?" in line or "Microsoft.CostManagement/query" in line for line in later)
     report = ElementTree.parse(kit.work / "junit.xml").getroot()
     assert int(report.get("failures")) > 0
     if hold in ("before-proof", "before-drift"):
@@ -1864,6 +1868,7 @@ def test_postgresql_teardown_removes_the_server_by_id_then_the_group_whatever_th
 
 
 def test_run_writes_scoped_evidence_after_cleanup(kit):
+    kit.env["SC_ACTIVITY_HAS_MORE"] = "1"
     given(kit, "virtual-network")
     done = run(kit, "virtual-network", "--keep-group")
     assert done.returncode == 0, done.stdout + done.stderr
@@ -1873,14 +1878,27 @@ def test_run_writes_scoped_evidence_after_cleanup(kit):
     events = json.loads((kit.work / "activity-log.json").read_text())
     assert events == [{"timestamp": "2026-12-15T11:20:00Z",
                        "operation": "Microsoft.Network/virtualNetworks/delete",
-                       "category": "Administrative", "status": "Succeeded"}]
+                       "level": "Informational", "status": "Succeeded"}]
     assert "0 AUD" in done.stdout
     issued = calls(kit)
-    activity = next(i for i, call in enumerate(issued) if call.startswith("az monitor activity-log list"))
+    activity, = [i for i, call in enumerate(issued) if "/eventtypes/management/values?" in call]
     cost = next(i for i, call in enumerate(issued) if "Microsoft.CostManagement/query" in call)
     assert issued[activity - 1].startswith("az resource list")
-    assert f"--resource-group {GROUP['virtual-network']}" in issued[activity]
-    assert "--start-time" in issued[activity] and "--end-time" in issued[activity]
+    assert issued[activity].startswith("az rest --method get --url ")
+    url = urlsplit(issued[activity].split()[5])
+    assert url.path == "/subscriptions/00000000-0000-0000-0000-000000000001/providers/Microsoft.Insights/eventtypes/management/values"
+    params = parse_qs(url.query)
+    assert params["api-version"] == ["2015-04-01"]
+    assert params["$select"] == ["eventTimestamp,operationName,level,status"]
+    timestamp = r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z"
+    group = GROUP["virtual-network"]
+    assert re.fullmatch(
+        rf"eventTimestamp ge '{timestamp}' and eventTimestamp le '{timestamp}' and resourceGroupName eq '{group}'",
+        params["$filter"][0],
+    )
+    assert "snapshot is truncated" in done.stdout
+    assert "next-page.invalid" not in "\n".join(issued)
+    assert "private-token" not in (kit.work / "evidence.md").read_text()
     assert f"/resourceGroups/{GROUP['virtual-network']}/providers/Microsoft.CostManagement/query" in issued[cost]
     assert '"name": "ResourceGroup"' in issued[cost]
 

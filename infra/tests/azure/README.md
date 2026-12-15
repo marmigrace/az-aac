@@ -218,8 +218,8 @@ Exit codes: 0 all passed, 1 a step failed or something remains, 2 refused to sta
 It worked when each run ends `RESULT: PASS` after `STEP 8d empty-group: PASS` (or
 `delete-group` without `--keep-group`). Each run that starts writes `evidence.md`
 and `junit.xml`. When Azure returns Activity Log entries, `activity-log.json`
-contains the event times, operations, categories and statuses for the test group.
-Later events can still arrive.
+contains the event times, operations, levels and statuses for the test group.
+The report says when the snapshot is truncated. Later events can still arrive.
 
 After teardown, the harness reports the cost Azure returned for the group in the
 query window or explains why the result is unavailable. Costs can arrive later.

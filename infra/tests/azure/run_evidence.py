@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import quote, urlencode
 from xml.etree import ElementTree as ET
 
 AZURE_ID = re.compile(
@@ -66,23 +67,31 @@ def safe_value(value):
 
 
 def collect_activity(work, subscription, group, start, end):
-    events, error = query_azure([
-        "monitor", "activity-log", "list", "--subscription", subscription, "--resource-group", group,
-        "--start-time", start, "--end-time", end, "--max-events", "1000",
-        "--select", "eventTimestamp", "operationName", "category", "status",
-    ])
+    group_literal = group.replace("'", "''")
+    params = urlencode({
+        "api-version": "2015-04-01",
+        "$filter": f"eventTimestamp ge '{start}' and eventTimestamp le '{end}' and resourceGroupName eq '{group_literal}'",
+        "$select": "eventTimestamp,operationName,level,status",
+    }, quote_via=quote)
+    scope = f"/subscriptions/{quote(subscription, safe='')}"
+    endpoint = f"{scope}/providers/Microsoft.Insights/eventtypes/management/values"
+    page, error = query_azure(["rest", "--method", "get", "--url", f"{endpoint}?{params}"])
+    events = page.get("value") if isinstance(page, dict) else None
     if not isinstance(events, list) or any(not isinstance(event, dict) for event in events):
         return f"Activity Log unavailable. {error or 'Azure returned no event list'}."
     filtered = []
-    for event in events:
-        entry = {"timestamp": safe_value(event.get("eventTimestamp"))}
-        for display, field in (("operation", "operationName"), ("category", "category"), ("status", "status")):
-            label = event.get(field)
-            entry[display] = safe_value(label.get("value")) if isinstance(label, dict) else None
-        filtered.append(entry)
+    for event in events[:1000]:
+        operation = event.get("operationName")
+        status = event.get("status")
+        filtered.append({
+            "timestamp": safe_value(event.get("eventTimestamp")),
+            "operation": safe_value(operation.get("value")) if isinstance(operation, dict) else None,
+            "level": safe_value(event.get("level")),
+            "status": safe_value(status.get("value")) if isinstance(status, dict) else None,
+        })
     (work / "activity-log.json").write_text(json.dumps(filtered, indent=2) + "\n", encoding="utf-8")
-    if len(filtered) >= 1000:
-        return f"Activity Log saved {len(filtered)} events and reached its limit. Later events can still arrive."
+    if page.get("nextLink") or len(events) > len(filtered):
+        return f"Activity Log saved {len(filtered)} events. The snapshot is truncated. Later events can still arrive."
     if not filtered:
         return "Activity Log returned no events yet. Azure may still be publishing them."
     return f"Activity Log saved {len(filtered)} events. Later events can still arrive."
