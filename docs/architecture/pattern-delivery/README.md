@@ -39,4 +39,4 @@ Each batch starts only after the previous batch has an Azure proof recorded in t
 
 Priorities 8, 11 and 13 sit below 14 and 15 because the owner set them first. Batch order, not priority number, decides when work starts. ExpressRoute needs a provider, so an Azure proof under $20 is unlikely. Whether it stays in the programme is an owner decision. Defender for Cloud, Azure Policy and Cost Management are not deployable and are not ranked.
 
-The register already lists a module, supporting components or a composition for every one of the 18, so the ranking now orders Azure proof and release, not module writing. The files for batches 2 to 4 above are proposed batch 2 to 4 of this order.
+The register already lists a module, supporting components or a composition for every one of the 18, so the ranking now orders Azure proof and release, not module writing. The three briefs in this folder cover batches 2, 3 and 4 and match this order.
