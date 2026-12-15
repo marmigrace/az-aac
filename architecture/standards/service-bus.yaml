@@ -1,131 +1,651 @@
-version: 1
+# Service Bus namespace standard, version 2.
+#
+# Version 1 changes that need owner approval before merge: SB-STD-008 was split, and its source is kept but the
+# category choice is now recorded as a repository choice (our-choice); SB-STD-012 default wording now treats
+# unset as the maximum, which is unverified; SB-STD-037 has no set_by because the module does not define
+# subscription filters. SB-STD-001 keeps the version 1 must for every namespace.
+# Converted from version 1 (SB-STD-001 to 012). Every version 1 ID and exception
+# is kept. Sources are kept except where SB-STD-002, 004, 006 and 008 now cite a different page (see their rows). A compound line is split into one outcome per row, with new IDs
+# from SB-STD-013. Nothing was deployed or tested in Azure. Proof is mock or
+# static only: Terraform mock tests and policy unit tests. There is no live
+# evidence and no runbook. Engineering gap for the owner: no runbook is registered
+# for Service Bus and the pattern has no Build it or Run it steps, so 20 requirements
+# that the module does not set have no delivery path that cites them. Most defaults
+# below are fixed in the module, which has no input for them. Values the adopting organisation supplies are written
+# [your: what it is].
+version: 2
 resource: Service Bus
-musts:
-- id: SB-STD-001
-  waf: ["SE:06"]
-  must: Use the Premium tier. Private endpoints need it.
-  unless: An approved GR-001 exception allows a public path.
-  source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
-  set_by: infra/terraform/modules/integration/service-bus
-  checked_by: null
-  proven_by:
-    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
-- id: SB-STD-002
-  waf: ["SE:06", "SE:08"]
-  must: Turn off public network access and the trusted Microsoft services bypass (bypass off is a repository choice).
-  unless: "Approved GR-001 exception: public path with default action Deny and an IP or virtual network (Premium) rule. Approved bypass: a listed trusted service needs it and uses a managed identity."
-  source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-ip-filtering
-  set_by: infra/terraform/modules/integration/service-bus
-  checked_by: GR-001
-  proven_by:
-    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
-    - infra/policy-as-code/checkov/service-bus/checks/GR_001_service_bus_network.py
-    - infra/policy-as-code/checkov/service-bus/tests/test_service_bus.py
-    - infra/policy-as-code/opa/service-bus/GR_001.rego
-    - infra/policy-as-code/opa/service-bus/GR_001_test.rego
-    - infra/policy-as-code/azure-policy/service-bus/GR-001-service-bus-network.json
-- id: SB-STD-003
-  waf: ["SE:06"]
-  must: Connect clients through a private endpoint with private DNS.
-  unless: An approved GR-001 exception allows a public path.
-  source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/private-link-service
-  set_by: infra/terraform/modules/integration/service-bus
-  checked_by: null
-  proven_by:
-    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
-- id: SB-STD-004
-  waf: ["SE:05", "SE:08"]
-  must: Turn off local (shared access signature) authentication so clients use Microsoft Entra ID.
-  unless: An approved exception covers a client that cannot use Entra ID, and each shared access policy it uses covers one queue or topic with only Send or Listen rights.
-  source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/disable-local-authentication
-  set_by: infra/terraform/modules/integration/service-bus
-  checked_by: GR-004
-  proven_by: ["infra/policy-as-code/checkov/service-bus/checks/GR_004_service_bus_local_auth.py", "infra/policy-as-code/opa/service-bus/GR_004.rego", "infra/policy-as-code/opa/service-bus/GR_004_test.rego", "infra/policy-as-code/azure-policy/service-bus/GR-004-service-bus-local-auth.json", "infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl", "infra/policy-as-code/checkov/service-bus/tests/test_service_bus.py"]
-  gap: "Use GR-004 for local authentication and GR-002 for transport. Check a successful Entra connection and a rejected shared access signature separately."
-- id: SB-STD-005
-  waf: ["SE:05"]
-  must: Give applications only the Data Sender or Data Receiver role, not Data Owner, at namespace scope or narrower (our limit), on the queue, topic or subscription where possible.
-  unless: An approved exception covers an application that must manage entities.
-  source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
-  set_by: infra/terraform/modules/integration/service-bus
-  checked_by: null
-  proven_by:
-    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
-- id: SB-STD-006
-  waf: ["SE:07"]
-  must: Set the namespace minimum TLS version to 1.2 or later.
-  source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/transport-layer-security-configure-minimum-version
-  set_by: infra/terraform/modules/integration/service-bus
-  checked_by: GR-002
-  proven_by:
-    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
-    - infra/policy-as-code/checkov/service-bus/checks/GR_002_service_bus_tls.py
-    - infra/policy-as-code/checkov/service-bus/tests/test_service_bus.py
-    - infra/policy-as-code/opa/service-bus/GR_002.rego
-    - infra/policy-as-code/opa/service-bus/GR_002_test.rego
-    - infra/policy-as-code/azure-policy/service-bus/GR-002-service-bus-tls.json
-- id: SB-STD-007
-  waf: ["RE:05"]
-  must: Deploy the namespace in a region with availability zones, where zone redundancy is automatic (Microsoft advises this; the exception rule is ours).
-  unless: An approved exception requires a region without availability zones.
-  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
-  set_by: infra/terraform/modules/integration/service-bus
-  checked_by: null
-  proven_by:
-    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
-- id: SB-STD-008
-  waf: ["OE:07"]
-  must: Send OperationalLogs, plus RuntimeAuditLogs on Premium (our category choice), to Log Analytics, storage or an event hub with a diagnostic setting.
-  source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/monitor-service-bus-reference
-  set_by: infra/terraform/modules/integration/service-bus
-  checked_by: null
-  proven_by:
-    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
-- id: SB-STD-009
-  waf: ["OE:07", "RE:10", "PE:04"]
-  must: Alert, with an action group (our choice), on active and dead-letter counts, entity size, server errors, throttling, Premium CPU and memory, and ReplicationLagDuration if Geo-Replication is on.
-  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
-  set_by: infra/terraform/modules/integration/service-bus
-  checked_by: null
-  proven_by:
-    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
-- id: SB-STD-010
-  waf: ["RE:07"]
-  must: Put a CanNotDelete lock on each production namespace (Microsoft also allows ReadOnly, which blocks updates; CanNotDelete is our choice).
-  source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
-  set_by: infra/terraform/modules/integration/service-bus
-  checked_by: null
-  proven_by:
-    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
-    - infra/policy-as-code/opa/service-bus/SB_STD_010.rego
-    - infra/policy-as-code/opa/service-bus/SB_STD_010_test.rego
-- id: SB-STD-011
-  waf: ["CO:03", "SE:03"]
-  must: Tag the namespace and its private endpoint with non-blank cost_centre, owner, environment and data_classification (repository rule, GR-003).
-  source: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
-  set_by: infra/terraform/modules/integration/service-bus
-  checked_by: GR-003
-  proven_by:
-    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
-    - infra/policy-as-code/checkov/service-bus/checks/GR_003_service_bus_tags.py
-    - infra/policy-as-code/checkov/service-bus/tests/test_service_bus.py
-    - infra/policy-as-code/opa/service-bus/GR_003.rego
-    - infra/policy-as-code/opa/service-bus/GR_003_test.rego
-    - infra/policy-as-code/azure-policy/service-bus/GR-003-service-bus-tags.json
-- id: SB-STD-012
-  waf: ["RE:07"]
-  must: Leave auto-delete on idle off on every queue, topic and subscription (repository choice).
-  unless: The entity is temporary by design and losing its messages is accepted.
-  source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-expiration
-  set_by: infra/terraform/modules/integration/service-bus
-  checked_by: null
-  proven_by:
-    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
-  gap: "Read back effective idle deletion settings on every queue, topic and subscription. The mock queue sentinel and null topic or subscription inputs cannot prove deployed behaviour. Message lifetime is a separate control."
+sources_checked: '2026-12-12'
+review_by: '2027-06-12'
+
+requirements:
+  # Network
+  - id: SB-STD-001
+    topic: network
+    level: must
+    statement: "Use the Premium tier on each namespace."
+    rationale: Private endpoints, virtual network rules and customer-managed keys need Premium, so a lower tier leaves only a public path.
+    verify: "`sku` is `Premium` on each namespace."
+    exception: "An approved GR-001 exception allows a public path. A check skip for GR-001 is also needed."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+    waf: ["SE:06"]
+    set_by: infra/terraform/modules/integration/service-bus
+    proven_by:
+      - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+    gap: "Mock test only. Nothing has run in Azure. The module always sets Premium and has no tier input, so any other tier needs a module change. Owner decision, proposed and not adopted: allow Standard on non-production namespaces. No Microsoft sentence has been verified for it, so it is a design choice and not a Microsoft recommendation. Until the owner approves it, the version 1 must applies to every namespace."
+
+  - id: SB-STD-002
+    topic: network
+    level: must
+    statement: Turn off public network access.
+    rationale: Any client on the internet that holds valid credentials could reach the namespace.
+    verify: "`publicNetworkAccess` is `Disabled` on the namespace and on the network rule set. A TCP or name lookup test cannot prove it, because the block is at the application layer."
+    exception: "An approved GR-001 exception allows a public path with default action Deny and at least one IP or virtual network (Premium) rule. A check skip for GR-001 is also needed."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+    waf: ["SE:06", "SE:08"]
+    default:
+      value: "Disabled"
+      input: "public_network_access_enabled"
+      source: "https://learn.microsoft.com/en-us/azure/service-bus-messaging/private-link-service"
+      note: "The page says to select Disabled for access only through private endpoints. The module hard-codes this and offers no input, so an exception needs a module change."
+    set_by: infra/terraform/modules/integration/service-bus
+    checked_by: GR-001
+    proven_by:
+      - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+      - infra/policy-as-code/checkov/service-bus/checks/GR_001_service_bus_network.py
+      - infra/policy-as-code/checkov/service-bus/tests/test_service_bus.py
+      - infra/policy-as-code/opa/service-bus/GR_001.rego
+      - infra/policy-as-code/opa/service-bus/GR_001_test.rego
+      - infra/policy-as-code/azure-policy/service-bus/GR-001-service-bus-network.json
+    gap: "Open item, not decided here. The Microsoft pages word it differently. The ip-filtering page says Disabled restricts operations to private links only, and says that with no IP or virtual network rules the namespace is reachable over the public internet. The documented behaviour of Disabled is private links only, so default action Allow with no rules is probably harmless, but nothing has shown what Azure does. The module sends default action Allow with no rules because the Azure Verified Module rejects Deny with none. The Azure Policy file has never been deployed."
+
+  - id: SB-STD-013
+    topic: network
+    level: must
+    statement: Turn off the trusted services bypass on the namespace network rules.
+    rationale: A bypass lets listed Azure services reach the namespace around the network rules.
+    verify: "`trustedServiceAccessEnabled` is `false`."
+    exception: >-
+      An approved bypass: a listed trusted service needs it and uses a managed
+      identity.
+    basis: our-choice
+    waf: ["SE:06", "SE:08"]
+    default:
+      value: false
+      input: trusted_service_access_enabled
+      source: our-choice
+      note: Microsoft describes the bypass and says to give trusted services a managed identity. Turning it off is a repository choice.
+    set_by: infra/terraform/modules/integration/service-bus
+    proven_by:
+      - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+    gap: "No policy check covers the bypass. Replaces the second half of the version 1 line SB-STD-002. The Terraform test run SB_STD_002_trusted_service_bypass_off covers it under the version 1 ID."
+
+  - id: SB-STD-003
+    topic: network
+    level: must
+    statement: Route clients through a private endpoint.
+    rationale: Without one, clients reach the namespace over the public internet.
+    verify: A private endpoint to the namespace exists and is approved, in the same region as its virtual network.
+    exception: "An approved GR-001 exception allows a public path. A check skip for GR-001 is also needed."
+    basis: "microsoft-recommends"
+    source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/private-link-service
+    waf: ["SE:06"]
+    set_by: infra/terraform/modules/integration/service-bus
+    proven_by:
+      - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+    gap: "Mock test only. No policy check covers the private endpoint. The approved-connection detail is a repository choice."
+
+  - id: SB-STD-014
+    topic: network
+    level: must
+    statement: Resolve the namespace through the privatelink.servicebus.windows.net private DNS zone.
+    rationale: A client that resolves a public address cannot use the private endpoint.
+    verify: A private DNS zone group on the private endpoint links the zone. A client in the network resolves the namespace to a private IP.
+    exception: "An approved GR-001 exception allows a public path. A check skip for GR-001 is also needed."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/private-link-service
+    waf: ["SE:06"]
+    set_by: infra/terraform/modules/integration/service-bus
+    proven_by:
+      - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+    gap: "With Geo-Replication, one zone per region is advised. The hub design for that is not written. The Terraform test run SB_STD_003_private_endpoint_with_private_dns covers it under the version 1 ID."
+
+  - id: SB-STD-023
+    topic: network
+    level: must
+    statement: Set the network default action to Deny.
+    rationale: With default action Allow, IP and virtual network rules are not enforced.
+    when: "An approved GR-001 exception opens a public path. A check skip for GR-001 is also needed."
+    verify: "The network rule set `defaultAction` is `Deny`."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-ip-filtering
+    waf: ["SE:06"]
+    default:
+      value: "Deny"
+      input: "network_default_action"
+      source: "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-ip-filtering"
+      note: "The page says to set the default action to Deny when rules are added. The module has no such input; the name shows the setting."
+    checked_by: GR-001
+    proven_by:
+      - infra/policy-as-code/opa/service-bus/GR_001.rego
+      - infra/policy-as-code/opa/service-bus/GR_001_test.rego
+    gap: "Only the OPA GR-001 rule reads the default action. The Checkov and Azure Policy GR-001 files do not, and no GR-001 file cites this ID (they cite SB-STD-002). The module sends Allow while public access is off and has no input for a public path. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+
+  - id: SB-STD-024
+    topic: network
+    level: must
+    statement: Add at least one IP firewall rule or virtual network rule.
+    rationale: "Microsoft says that with no rule the namespace is accessible over the public internet."
+    when: "An approved GR-001 exception opens a public path. A check skip for GR-001 is also needed."
+    verify: The network rule set holds at least one IP rule or virtual network rule.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-ip-filtering
+    waf: ["SE:06"]
+    gap: "The module has no rules to set and no check reads them. The ip-filtering page also says, in its portal warning, that with Selected networks and no rule the namespace cannot be reached over the public internet, so the page is inconsistent. Adding a rule is safe either way. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+
+  # Identity
+  - id: SB-STD-004
+    topic: identity
+    level: must
+    statement: Turn off shared access signature authentication so clients use Entra ID.
+    rationale: Shared keys are long-lived secrets that give no identity-level audit trail.
+    verify: "`disableLocalAuth` is `true`."
+    exception: "An approved exception covers a client that cannot use Entra ID. Its shared access policy still follows SB-STD-015. A check skip for GR-004 is also needed. GR-002 also denies local_auth_enabled other than false on the namespace and rejects any shared access rule, so a GR-002 skip is needed too, covering both the namespace and the shared access policy."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+    waf: ["SE:05", "SE:08"]
+    default:
+      value: false
+      input: "local_auth_enabled"
+      source: "https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus"
+      note: "The page says to set disableLocalAuth on the namespace. The Terraform argument is the inverse, local_auth_enabled, and the module hard-codes it false with no input, so an exception needs a module change."
+    set_by: infra/terraform/modules/integration/service-bus
+    checked_by: GR-004
+    proven_by:
+      - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+      - infra/policy-as-code/checkov/service-bus/checks/GR_004_service_bus_local_auth.py
+      - infra/policy-as-code/checkov/service-bus/tests/test_service_bus.py
+      - infra/policy-as-code/opa/service-bus/GR_004.rego
+      - infra/policy-as-code/opa/service-bus/GR_004_test.rego
+      - infra/policy-as-code/azure-policy/service-bus/GR-004-service-bus-local-auth.json
+    gap: "Mock and static policy tests only. GR-004 is the check named here for local authentication. GR-002 also checks local_auth_enabled on the namespace and rejects shared access rules, besides TLS, so it overlaps this requirement. Check a successful Entra connection and a rejected shared access signature separately. Existing shared access policies remain after local authentication is disabled but cannot make working tokens."
+
+  - id: SB-STD-015
+    topic: identity
+    level: must
+    statement: Limit each shared access policy to one queue or topic with only Send or Listen rights.
+    rationale: A namespace-wide or Manage key lets one leaked secret control every entity.
+    when: "An approved exception keeps local authentication on for a client. A check skip for GR-002 is also needed."
+    verify: Each shared access policy sits on one queue or topic and grants only the Send or Listen right the client needs.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+    waf: ["SE:05"]
+    gap: "GR-002 flags every shared access policy resource (Checkov and OPA fail it; Azure Policy flags queue, topic and non-root namespace policies), so an approved policy is blocked until a check skip exists. No check reads scope or rights. Key rotation is covered by SB-STD-040 and is not designed. Replaces the exception text of SB-STD-004. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+
+  - id: SB-STD-005
+    topic: identity
+    level: must
+    statement: Give applications only the Data Sender or Data Receiver role, not Data Owner.
+    rationale: Data Owner gives full control of the entities, which most applications never need.
+    verify: Role assignments for applications name only Azure Service Bus Data Sender or Data Receiver.
+    exception: An approved exception covers an application that must manage entities.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+    waf: ["SE:05"]
+    set_by: infra/terraform/modules/integration/service-bus
+    proven_by:
+      - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+    gap: The module rejects Data Owner in its own role inputs, tested by mock. Nothing checks role assignments made outside the module.
+
+  - id: SB-STD-016
+    topic: identity
+    level: must
+    statement: Assign data roles at namespace scope or narrower.
+    rationale: A role at resource group or subscription scope reaches every namespace beneath it.
+    verify: No Service Bus data role is assigned at resource group, subscription or management group scope.
+    exception: An approved exception covers an application that must manage entities.
+    basis: our-choice
+    waf: ["SE:05"]
+    set_by: infra/terraform/modules/integration/service-bus
+    proven_by:
+      - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+    gap: "The limit is a repository choice. The Microsoft pages read do not prohibit a wider scope. Replaces the scope part of the version 1 line SB-STD-005. The Terraform test runs named SB_STD_005 cover it under the version 1 ID."
+
+  - id: SB-STD-017
+    topic: identity
+    level: should
+    statement: Assign data roles on a queue, topic or subscription where possible.
+    rationale: A role at namespace scope lets an application read or send to entities it does not use.
+    verify: Each application role assignment sits on the queue, topic or subscription the application uses.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+    waf: ["SE:05"]
+    set_by: infra/terraform/modules/integration/service-bus
+    proven_by:
+      - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+    gap: "The module offers queue and topic scope only. It has no topic-subscription scope, though the version 1 text named subscriptions. The Terraform test runs named SB_STD_005 cover it under the version 1 ID."
+
+  # Encryption
+  - id: SB-STD-040
+    topic: identity
+    level: should
+    statement: "Rotate the primary and secondary keys of each shared access policy every [your: key rotation interval]."
+    rationale: A long-lived key that leaks stays useful to an attacker until it is rotated.
+    when: An approved exception keeps local authentication on for a client.
+    verify: "Each shared access policy has a rotation record inside the interval, covering both the primary and the secondary key."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+    waf: ["SE:09"]
+    gap: "No rotation process is designed and the module stores no key in Key Vault. No check reads key age. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+
+  - id: SB-STD-006
+    topic: encryption
+    level: must
+    statement: Set the namespace minimum TLS version to 1.2 or later.
+    rationale: Older protocol versions have known weaknesses.
+    verify: "`minimumTlsVersion` is `1.2` or `1.3`. A reading of `1.0` fails: it means the namespace was created with an API version earlier than 2022-01-01-preview. This is a minimum, not the negotiated version."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+    waf: ["SE:07"]
+    default:
+      value: 1.2
+      input: "minimum_tls_version"
+      source: "https://learn.microsoft.com/en-us/azure/service-bus-messaging/transport-layer-security-configure-minimum-version"
+      note: "The page says the property defaults to 1.2 in a template unless set otherwise. Allowed values are 1.2 and 1.3. The module hard-codes 1.2 with no input."
+    set_by: infra/terraform/modules/integration/service-bus
+    checked_by: GR-002
+    proven_by:
+      - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+      - infra/policy-as-code/checkov/service-bus/checks/GR_002_service_bus_tls.py
+      - infra/policy-as-code/checkov/service-bus/tests/test_service_bus.py
+      - infra/policy-as-code/opa/service-bus/GR_002.rego
+      - infra/policy-as-code/opa/service-bus/GR_002_test.rego
+      - infra/policy-as-code/azure-policy/service-bus/GR-002-service-bus-tls.json
+    gap: The API version the Azure Verified Module uses is unverified, so whether Azure applies the value is not shown.
+
+  - id: SB-STD-025
+    topic: encryption
+    level: should
+    statement: Encrypt the namespace with a customer-managed key.
+    rationale: Microsoft-managed keys give the organisation no control over key rotation, disabling or revocation.
+    when: A documented obligation requires customer control of the key.
+    verify: "`encryption.keySource` is `Microsoft.KeyVault`, the namespace is Premium and the key ID has no pinned version."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/configure-customer-managed-key
+    waf: ["SE:07"]
+    gap: "Optional and not designed. It can be turned on only for a new or empty namespace. An expired or revoked key makes the namespace unusable, and key expiry is not monitored. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+
+  - id: SB-STD-026
+    topic: encryption
+    level: must
+    statement: Enable soft delete and purge protection on the vault that holds the key.
+    rationale: A purged or deleted key leaves the namespace data unreadable for good.
+    when: The namespace uses a customer-managed key.
+    verify: The vault has `enableSoftDelete` and `enablePurgeProtection` set to `true`.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+    waf: ["SE:07", "RE:09"]
+    gap: "Nothing sets or checks it. The key vault standard is the place for the vault itself. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+
+  # Resilience
+  - id: SB-STD-007
+    topic: resilience
+    level: must
+    statement: Deploy the namespace in a region with availability zones.
+    rationale: A zone failure could take a single-zone namespace down.
+    verify: The namespace region is on the Microsoft list of regions with availability zones. Do not test `zoneRedundant`, which is deprecated and can read false when zones are on.
+    exception: An approved exception requires a region without availability zones.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+    waf: ["RE:05"]
+    set_by: "infra/terraform/modules/integration/service-bus"
+    proven_by:
+      - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+    gap: "Region is the adopter's input. The mock test SB_STD_007_namespace_in_the_supplied_region proves only that the namespace is planned in the region supplied. No test or check shows that the region supports availability zones. The built-in Azure Policy that tests zoneRedundant is not a valid check, because it reads the deprecated property."
+
+  # Recovery
+  - id: SB-STD-027
+    topic: recovery
+    level: should
+    statement: Use Geo-Replication when message data must survive a region failure.
+    rationale: Metadata-only recovery loses the messages held in the failed region.
+    when: The workload needs message data to survive a region outage.
+    verify: "A secondary region is configured on the Premium namespace, with synchronous or asynchronous mode chosen to fit the recovery point. [your: recovery point objective] For asynchronous mode, the maximum replication lag is set to [your: maximum replication lag] and the SB-STD-020 threshold is below it."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-service-bus
+    waf: ["RE:09"]
+    gap: "The module has no Geo-Replication input. Geo-Replication and Geo-Disaster Recovery cannot be combined, a network security perimeter cannot be used with Geo-Replication, only a single secondary region is supported, and large messages are not supported. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+
+  - id: SB-STD-028
+    topic: recovery
+    level: should
+    statement: Document a regional recovery runbook.
+    rationale: Without a written decision owner and criteria, promotion can be late or wrong.
+    when: The workload has a regional recovery requirement.
+    verify: "A runbook names who decides to promote, the evidence required and when a forced promotion is acceptable. It covers client reconnection, dependency recovery, and deleting and recreating the old primary after a forced promotion to restore a secondary."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+    waf: ["RE:09", "OE:08"]
+    gap: "No runbook exists. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+
+  - id: SB-STD-029
+    topic: recovery
+    level: should
+    statement: "Rehearse regional promotion every [your: recovery rehearsal interval]."
+    rationale: A promotion that was never tried can fail when it is needed.
+    when: The workload has a regional recovery requirement.
+    verify: A dated rehearsal record inside the interval, with the promotion time and the result.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-service-bus
+    waf: ["RE:09"]
+    gap: "No rehearsal has been run. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+
+  # Monitoring
+  - id: SB-STD-008
+    topic: monitoring
+    level: must
+    statement: Send OperationalLogs to Log Analytics, storage or an event hub with a diagnostic setting.
+    rationale: Resource logs are not collected until a diagnostic setting routes them.
+    verify: A diagnostic setting on the namespace enables the OperationalLogs category.
+    basis: "our-choice"
+    source: "https://learn.microsoft.com/en-us/azure/service-bus-messaging/monitor-service-bus-reference"
+    waf: ["OE:07"]
+    set_by: infra/terraform/modules/integration/service-bus
+    proven_by:
+      - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+    gap: "Owner approval needed: the source is kept from version 1 but the category choice is now recorded as a repository choice. Mock test only. The module sends logs to Log Analytics only. Microsoft says to send resource logs through a diagnostic setting; choosing the OperationalLogs category is a repository choice, kept from version 1. OperationalLogs cover management operations, not data operations."
+
+  - id: SB-STD-018
+    topic: monitoring
+    level: must
+    statement: Send RuntimeAuditLogs to Log Analytics, storage or an event hub with a diagnostic setting.
+    rationale: Without them, data-plane access has no audit trail.
+    verify: A diagnostic setting on the namespace enables the RuntimeAuditLogs category. The category exists on Premium only.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/monitor-service-bus-reference
+    waf: ["OE:07", "SE:10"]
+    set_by: infra/terraform/modules/integration/service-bus
+    proven_by:
+      - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+    gap: "The category choice is a repository choice. Exporting it has a cost. Mock test only. Replaces the second half of the version 1 line SB-STD-008. The Terraform test run SB_STD_008_logs_sent_to_log_analytics covers it under the version 1 ID and asserts exactly two categories, so it must change if SB-STD-031 is delivered."
+
+  - id: SB-STD-031
+    topic: monitoring
+    level: should
+    statement: Send DiagnosticErrorLogs with the other log categories.
+    rationale: "Microsoft says these logs capture client side, throttling and quota exceeded errors, which the other categories do not record."
+    verify: A diagnostic setting enables the DiagnosticErrorLogs category.
+    basis: our-choice
+    source: "https://learn.microsoft.com/en-us/azure/service-bus-messaging/monitor-service-bus-reference"
+    waf: ["OE:07"]
+    gap: "The module does not send it. Exporting it has a cost, which is why it is a should. The test for SB-STD-018 asserts it is absent. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+
+  - id: SB-STD-009
+    topic: monitoring
+    level: must
+    statement: Alert on active and dead-letter message counts, entity size, server errors and throttled requests.
+    rationale: Backlogs, quota exhaustion and failures go unnoticed until applications fail.
+    verify: "A metric alert exists for each of ActiveMessages, DeadletteredMessages, Size, ServerErrors and ThrottledRequests, with a threshold of [your: alert thresholds]."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+    waf: ["OE:07", "RE:10", "PE:04"]
+    set_by: infra/terraform/modules/integration/service-bus
+    proven_by:
+      - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+    gap: Mock test only. Thresholds are adopter inputs. No application latency or dependency signal is designed.
+
+  - id: SB-STD-019
+    topic: monitoring
+    level: must
+    statement: Alert on namespace CPU and memory usage.
+    rationale: A saturated Premium namespace throttles or fails requests.
+    verify: "Metric alerts exist for NamespaceCpuUsage and NamespaceMemoryUsage, with thresholds of [your: CPU and memory thresholds]."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+    waf: ["OE:07", "PE:04"]
+    set_by: infra/terraform/modules/integration/service-bus
+    proven_by:
+      - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+    gap: "Mock test only. Thresholds are adopter inputs. Replaces part of the version 1 line SB-STD-009. The Terraform test run SB_STD_009_alerts_with_action_group covers it under the version 1 ID."
+
+  - id: SB-STD-020
+    topic: monitoring
+    level: must
+    statement: Alert on ReplicationLagDuration with a static threshold, Greater than and Minimum aggregation.
+    rationale: Lag beyond the recovery point means data loss on promotion, and the primary throttles producers at the maximum.
+    when: Geo-Replication is on.
+    verify: "A metric alert on `ReplicationLagDuration` uses a static threshold of [your: lag threshold in seconds], the Greater than operator and Minimum aggregation over the lookback period, and is split by `EntityName`."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-geo-replication
+    waf: ["RE:10", "RE:09"]
+    default:
+      value: 15
+      unit: "minutes"
+      input: "replication_lag_lookback_minutes"
+      source: "our-choice"
+      note: "The page gives a lookback such as 10 to 15 minutes and says to tune it to the workload. This takes the top of that range. The module has no such input."
+    gap: "The module has no Geo-Replication input and no lag alert. Do not alert on ReplicationLagCount. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+
+  - id: SB-STD-021
+    topic: monitoring
+    level: must
+    statement: Route every alert to an action group.
+    rationale: An alert nobody receives does not prompt a response.
+    verify: "Each Service Bus alert rule names an action group."
+    basis: our-choice
+    waf: ["OE:07"]
+    set_by: infra/terraform/modules/integration/service-bus
+    proven_by:
+      - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+    gap: "The action group is an adopter input. That it has a recipient cannot be shown by a mock test. Alert ownership and actions are not designed. Replaces the action group text of the version 1 line SB-STD-009. The Terraform test run SB_STD_009_alerts_with_action_group covers it under the version 1 ID."
+
+  - id: SB-STD-030
+    topic: monitoring
+    level: should
+    statement: Alert on Azure Service Health events for Service Bus.
+    rationale: Microsoft does not notify you automatically when a zone or region is down.
+    verify: A Service Health alert rule covers the Service Bus service in the namespace region.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-service-bus
+    waf: ["RE:10", "OE:07"]
+    gap: "No Service Health alert is designed. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+
+  # Threat
+  - id: SB-STD-032
+    topic: threat
+    level: should
+    statement: Send namespace security events to a SIEM such as Sentinel.
+    rationale: Failed authentication and unusual access are hard to correlate without one place to search.
+    when: The organisation runs a SIEM.
+    verify: The workspace that receives the diagnostic logs feeds the SIEM, with a rule for authentication and authorisation failures.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+    waf: ["SE:10"]
+    gap: "No SIEM integration is designed. No Microsoft Defender plan exists for Service Bus, per the security baseline page, which is based on an older benchmark version and is not current. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+
+  # Lifecycle
+  - id: SB-STD-012
+    topic: lifecycle
+    level: must
+    statement: Keep auto-delete on idle off on every queue, topic and subscription.
+    rationale: An idle entity is deleted with its messages, and a resource lock does not stop it.
+    verify: "`autoDeleteOnIdle` holds the maximum duration, or is left unset by the module and reads the maximum in Azure, on every queue, topic and subscription."
+    exception: The entity is temporary by design and losing its messages is accepted.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-expiration
+    waf: ["RE:07"]
+    default:
+      value: "maximum duration"
+      input: "auto_delete_on_idle"
+      source: "https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-expiration"
+      note: "Microsoft says to set autoDeleteOnIdle to the maximum value to keep an entity. The module leaves it unset instead and has no such input."
+    set_by: infra/terraform/modules/integration/service-bus
+    proven_by:
+      - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+    gap: "Owner approval needed: the default wording changed from version 1 to the maximum duration. The module leaves the property unset (null) rather than setting the maximum. That Azure treats unset as the maximum is not stated on the page read, so it is unverified. The test reads a mock sentinel for queues and cannot show what Azure holds. SB-STD-010 does not cover this, because a lock does not stop auto-delete. Read back effective idle deletion settings on every queue, topic and subscription. The mock queue sentinel and null topic or subscription inputs cannot prove deployed behaviour. Message lifetime is a separate control."
+
+  - id: SB-STD-033
+    topic: lifecycle
+    level: should
+    statement: Alert on AutoDelete operations in OperationalLogs.
+    rationale: "A lock cannot stop auto-delete on idle, so an allowed deletion is otherwise silent."
+    when: "An approved SB-STD-012 exception allows auto-delete on idle."
+    verify: A log alert on OperationalLogs events whose names start with AutoDelete notifies an owner.
+    basis: our-choice
+    source: "https://learn.microsoft.com/en-us/azure/service-bus-messaging/monitor-service-bus-reference"
+    waf: ["RE:10", "OE:07"]
+    gap: "No alert exists. The module has no log alert. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+
+  - id: SB-STD-034
+    topic: lifecycle
+    level: should
+    statement: Name an owner who clears each dead-letter queue.
+    rationale: Service Bus never cleans a dead-letter queue, so failed messages pile up.
+    verify: "Each dead-letter queue has a named owner and a removal period of [your: dead-letter retention days]."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+    waf: ["CO:10", "OE:08"]
+    gap: "No owner, period or automation is designed. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+
+  - id: SB-STD-035
+    topic: lifecycle
+    level: should
+    statement: Turn on dead-lettering on message expiration where expired messages need inspection.
+    rationale: With the option off, expired messages are dropped with no record.
+    when: A lost expired message has a business cost.
+    verify: "`deadLetteringOnMessageExpiration` is `true` on each such queue and subscription."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-expiration
+    waf: ["RE:07"]
+    default:
+      value: true
+      input: "dead_lettering_on_message_expiration"
+      source: "our-choice"
+      note: "Microsoft says expired messages are dropped when the option stays off. Whether to turn it on is a workload choice. The default applies only where the when condition holds."
+    gap: "The module default for this input is false. Dead-lettered messages stay until removed, so turning it on needs the SB-STD-034 owner. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+
+  - id: SB-STD-036
+    topic: lifecycle
+    level: should
+    statement: Remove queues, topics and subscriptions that are no longer needed.
+    rationale: An unused entity is an unmonitored way to reach messages.
+    verify: Each entity has a named owner and a recorded use. Unused entities are deleted.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+    waf: ["SE:08", "CO:07"]
+    gap: "No review or automation is designed. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+
+  # Change
+  - id: SB-STD-010
+    topic: change
+    level: must
+    statement: Put a CanNotDelete lock on each production namespace.
+    rationale: An accidental delete of the namespace removes every entity and message in it.
+    verify: "A `CanNotDelete` management lock exists on the namespace. ReadOnly, which Microsoft also allows, blocks updates and is not used."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+    waf: ["RE:07", "SE:08"]
+    default:
+      value: "CanNotDelete"
+      input: "lock"
+      source: "our-choice"
+      note: "Microsoft allows CanNotDelete or ReadOnly. This standard picks CanNotDelete. The module input lock holds the kind."
+    set_by: infra/terraform/modules/integration/service-bus
+    proven_by:
+      - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+      - infra/policy-as-code/opa/service-bus/SB_STD_010.rego
+      - infra/policy-as-code/opa/service-bus/SB_STD_010_test.rego
+    gap: "The lock does not stop auto-delete on idle (SB-STD-012). It blocks deleting role assignments, and child resources inherit it, so teardown needs it lifted first. CanNotDelete still lets an authorised user modify network rules or encryption settings, so only the GR-001 and GR-002 checks and Azure Policy guard those. Locks apply to control plane operations only, so a CanNotDelete lock would not stop an entity deleted through the data plane (inferred from the lock page, not tested). The effect of a ReadOnly lock on scaling, promotion and entity changes is inferred, not tested."
+
+  - id: SB-STD-037
+    topic: change
+    level: should
+    statement: Keep namespace and entity definitions in version control.
+    rationale: Without it, changes cannot be audited or rolled back.
+    verify: The namespace, entities, filters and access are defined in code in a repository.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+    waf: ["OE:05"]
+    gap: "Owner approval needed: set_by is removed because the module does not define subscription filters. The module covers the namespace, queues, topics, subscriptions and roles. Subscription filters are not defined. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+
+  - id: SB-STD-038
+    topic: change
+    level: should
+    statement: Assign the built-in Azure Policy definitions for Service Bus.
+    rationale: Without assigned policy, drift from the standard is found late.
+    verify: Built-in definitions for customer-managed keys, Entra ID authentication, private endpoints and resource logs are assigned. The zone redundancy definition is left out, because it reads a deprecated property.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+    waf: ["SE:08", "CO:04"]
+    gap: "No built-in definition is assigned here. The repository's own GR-001 to GR-003 definitions are separate. The Microsoft policy reference also lists built-ins for public network access, TLS and authorization rules that this row does not name; that page was not re-read here. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+
+  # Cost
+  - id: SB-STD-011
+    topic: cost
+    level: must
+    statement: Tag the namespace with non-blank cost_centre, owner, environment and data_classification.
+    rationale: Untagged cost cannot be allocated to an owner.
+    verify: All four tags are present and non-blank on the namespace.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+    waf: ["CO:03", "SE:03"]
+    default:
+      value: ["cost_centre", "owner", "environment", "data_classification"]
+      input: "tags"
+      source: "our-choice"
+      note: "Repository rule GR-003. The Microsoft guidance gives cost center, project and environment as examples and does not require these four. The module input tags carries them."
+    set_by: infra/terraform/modules/integration/service-bus
+    checked_by: GR-003
+    proven_by:
+      - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+      - infra/policy-as-code/checkov/service-bus/checks/GR_003_service_bus_tags.py
+      - infra/policy-as-code/checkov/service-bus/tests/test_service_bus.py
+      - infra/policy-as-code/opa/service-bus/GR_003.rego
+      - infra/policy-as-code/opa/service-bus/GR_003_test.rego
+      - infra/policy-as-code/azure-policy/service-bus/GR-003-service-bus-tags.json
+    gap: Mock and static policy tests only.
+
+  - id: SB-STD-022
+    topic: cost
+    level: must
+    statement: Tag the private endpoint with non-blank cost_centre, owner, environment and data_classification.
+    rationale: Untagged cost cannot be allocated to an owner.
+    verify: All four tags are present and non-blank on the private endpoint.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+    waf: ["CO:03", "SE:03"]
+    set_by: infra/terraform/modules/integration/service-bus
+    checked_by: GR-003
+    proven_by:
+      - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+      - infra/policy-as-code/checkov/service-bus/checks/GR_003_service_bus_tags.py
+      - infra/policy-as-code/checkov/service-bus/tests/test_service_bus.py
+      - infra/policy-as-code/opa/service-bus/GR_003.rego
+      - infra/policy-as-code/opa/service-bus/GR_003_test.rego
+      - infra/policy-as-code/azure-policy/service-bus/GR-003-service-bus-tags.json
+    gap: "Mock and static policy tests only. Replaces the private endpoint half of the version 1 line SB-STD-011. The GR-003 files cite SB-STD-011 only, and the Terraform test run SB_STD_011_namespace_and_private_endpoint_tagged covers it under the version 1 ID."
+
+  - id: SB-STD-039
+    topic: cost
+    level: should
+    statement: Set budget alerts on the namespace cost.
+    rationale: Premium messaging units bill hourly, so a scaling mistake grows cost fast.
+    verify: "A budget with alerts at the listed percentages covers the namespace, with a budget of [your: monthly budget]."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
+    waf: ["CO:03", "CO:04"]
+    default:
+      value: [50, 75, 90]
+      unit: "percent"
+      input: "budget_alert_percentages"
+      source: "https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus"
+      note: "The page says to trigger alerts at 50, 75 and 90 per cent of budget. The module has no such input."
+    gap: "No budget or alert exists. No runbook or pattern Build it or Run it step cites this ID, so the traceability check fails for it (engineering gap)."
+
 microsoft:
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
-  sources_checked: '2026-12-08'
-  review_by: '2027-06-08'
   service_guide: true
   other_sources:
   - https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
@@ -139,6 +659,9 @@ microsoft:
   - https://learn.microsoft.com/en-us/azure/service-bus-messaging/automate-update-messaging-units
   - https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-expiration
   - https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  - https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-geo-replication
+  - https://learn.microsoft.com/en-us/azure/service-bus-messaging/configure-customer-managed-key
+  - https://learn.microsoft.com/en-us/azure/service-bus-messaging/transport-layer-security-configure-minimum-version
   recommendations:
   - id: SB-MS-001
     pillar: reliability
@@ -155,6 +678,7 @@ microsoft:
     summary: Choose zone and region resilience for the whole message flow, including producers, consumers
       and dependencies.
     answer: you-do-it
+    requirements: [SB-STD-007]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: Namespace variants are described. Resilience of producers, consumers and their dependencies
@@ -189,6 +713,7 @@ microsoft:
     summary: Plan time to live, delivery attempts, investigation, controlled replay and cleanup for messages
       that fail.
     answer: you-do-it
+    requirements: [SB-STD-034, SB-STD-035]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: Dead-letter ownership and replay are advised. Values are not chosen and no runbook exists.
@@ -213,6 +738,7 @@ microsoft:
     section: configuration
     summary: Deploy in a region with availability zones; zone redundancy is automatic on every tier.
     answer: you-do-it
+    requirements: [SB-STD-007]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: "Region is your input. For checks: the zoneRedundant property is deprecated and can read false when zone redundancy is on, so do not test it."
@@ -222,6 +748,7 @@ microsoft:
     summary: Choose Premium for dedicated capacity or native regional replication, and size messaging
       units by load test.
     answer: you-do-it
+    requirements: [SB-STD-001]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: Premium is the recommended baseline. No load test has been run.
@@ -231,6 +758,7 @@ microsoft:
     summary: Use Geo-Replication when message data must survive a region failure, choosing synchronous
       or asynchronous to fit the recovery point.
     answer: you-do-it
+    requirements: [SB-STD-027]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: Variant and trade-offs are described, not designed in code.
@@ -240,6 +768,7 @@ microsoft:
     summary: Check that a secondary region is configured, replication lag is acceptable and the secondary
       is ready before promotion.
     answer: you-do-it
+    requirements: [SB-STD-020]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: A lag alert is advised. No readiness check or configuration inventory.
@@ -257,6 +786,7 @@ microsoft:
     summary: Document and rehearse regional promotion, including who decides and when a forced promotion
       is acceptable.
     answer: you-do-it
+    requirements: [SB-STD-028, SB-STD-029]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: The pattern says to decide this. No runbook exists and nothing is rehearsed.
@@ -298,6 +828,7 @@ microsoft:
     summary: Set delivery count and time to live, dead-letter on expiry when needed, and manage the dead-letter
       queue.
     answer: you-do-it
+    requirements: [SB-STD-035]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: Dead-lettering on expiry and an owner are advised. No values or retention policy.
@@ -307,6 +838,7 @@ microsoft:
     summary: Alert on message counts, entity size, server errors, throttling, Premium CPU and memory,
       and application latency.
     answer: you-do-it
+    requirements: [SB-STD-009, SB-STD-019, SB-STD-020]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: Alerts are listed with no thresholds. Application latency signals are not designed.
@@ -331,14 +863,14 @@ microsoft:
     section: checklist
     summary: Apply the Service Bus security baseline.
     answer: not-covered
-    note: No control-by-control mapping. The baseline uses benchmark version 1.0 and points to the secure
-      deployment page.
+    note: No control-by-control mapping. The baseline page is based on benchmark version 1.0 and points to the secure deployment page, which this standard uses instead. The page also lists no Defender plan for Service Bus.
   - id: SB-MS-024
     pillar: security
     section: checklist
     summary: Use Microsoft Entra ID, managed identities and least-privilege data roles, and review assignments
       regularly.
     answer: you-do-it
+    requirements: [SB-STD-005, SB-STD-016, SB-STD-017]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: Roles are advised. Access reviews and group provisioning are not designed.
@@ -348,6 +880,7 @@ microsoft:
     summary: Layer network controls with private endpoints or service endpoints and firewall rules, and
       turn off public access.
     answer: you-do-it
+    requirements: [SB-STD-002, SB-STD-003, SB-STD-014]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: "Private endpoint and public access off are the baseline. Service endpoints and IP rules apply only on the exception path, with public access enabled. No Terraform or check exists."
@@ -357,6 +890,7 @@ microsoft:
     summary: Encrypt in transit with TLS 1.2 or higher and at rest, adding customer-managed keys where
       needed.
     answer: you-do-it
+    requirements: [SB-STD-006, SB-STD-025]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: Minimum TLS and optional customer-managed keys are described. Nothing is checked.
@@ -366,6 +900,7 @@ microsoft:
     summary: Remove unused entities, set retention and auto-delete deliberately, and disable features
       not needed such as forwarding.
     answer: you-do-it
+    requirements: [SB-STD-012, SB-STD-036]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: "Check auto-delete on idle separately on every queue, topic and subscription. A namespace lock cannot stop idle deletion. Record the accepted loss for each temporary entity under SB-STD-012. Cleanup of unused entities and forwarding remain open."
@@ -374,6 +909,7 @@ microsoft:
     section: checklist
     summary: Prefer identity connections; protect any connection strings in Key Vault and rotate keys.
     answer: you-do-it
+    requirements: [SB-STD-004, SB-STD-015]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: Local authentication off is advised. Handling and rotation for an approved key exception are
@@ -383,6 +919,7 @@ microsoft:
     section: checklist
     summary: Monitor authentication failures and unusual activity, and send security events to a SIEM.
     answer: you-do-it
+    requirements: [SB-STD-032]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: Failure and change alerts are advised. No SIEM integration or response procedure.
@@ -401,6 +938,7 @@ microsoft:
     section: configuration
     summary: Assign Data Sender, Data Receiver or Data Owner roles by least privilege.
     answer: you-do-it
+    requirements: [SB-STD-005, SB-STD-017]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: Role assignments are not in code.
@@ -409,6 +947,7 @@ microsoft:
     section: configuration
     summary: Use private endpoints on Premium and disable public network access.
     answer: you-do-it
+    requirements: [SB-STD-002, SB-STD-003]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: No Terraform or policy check exists.
@@ -417,12 +956,14 @@ microsoft:
     section: configuration
     summary: Restrict access with IP firewall and virtual network rules.
     answer: not-covered
+    requirements: [SB-STD-023, SB-STD-024]
     note: This repository's pattern uses private endpoints only. No rules are designed for an exception.
   - id: SB-MS-034
     pillar: security
     section: configuration
     summary: Use customer-managed keys on Premium with a key rotation policy.
     answer: you-do-it
+    requirements: [SB-STD-025]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: Optional, only for a documented obligation. Rotation is not designed.
@@ -431,6 +972,7 @@ microsoft:
     section: configuration
     summary: Require TLS 1.2 as a minimum and disable legacy authentication.
     answer: you-do-it
+    requirements: [SB-STD-006, SB-STD-004]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: "Nothing checks either setting. For checks: a namespace created with an API version earlier than 2022-01-01-preview gets minimum TLS 1.0."
@@ -439,6 +981,7 @@ microsoft:
     section: configuration
     summary: Keep connection strings and shared access keys in Key Vault and rotate them by pipeline.
     answer: not-covered
+    requirements: [SB-STD-015]
     note: Not designed. Needed only where local authentication stays on. The security baseline says Service
       Bus has no native Key Vault secret store integration.
   - id: SB-MS-037
@@ -447,6 +990,7 @@ microsoft:
     summary: Capture authentication, authorisation and administrative events with diagnostic settings,
       and connect them to Microsoft Sentinel.
     answer: you-do-it
+    requirements: [SB-STD-008, SB-STD-018, SB-STD-031]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: "Log collection is advised. Microsoft lists the category names; the pattern still calls them unverified. RuntimeAuditLogs is Premium only and has an export cost. Sentinel is not designed."
@@ -471,6 +1015,7 @@ microsoft:
     section: checklist
     summary: Review cost by namespace, set budget alerts and allocate shared costs.
     answer: you-do-it
+    requirements: [SB-STD-039]
     evidence:
     - architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
     - architecture/patterns/integration/servicebus-standard.md
@@ -509,6 +1054,7 @@ microsoft:
     section: configuration
     summary: Tag namespaces with cost centre, project and environment.
     answer: you-do-it
+    requirements: [SB-STD-011, SB-STD-022]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: The repository keys differ and do not include project.
@@ -517,6 +1063,7 @@ microsoft:
     section: configuration
     summary: Analyse volume to choose the tier and set budget alerts at 50, 75 and 90 per cent.
     answer: not-covered
+    requirements: [SB-STD-039]
     note: No cost analysis or budget alerts. Thresholds are yours.
   - id: SB-MS-047
     pillar: cost-optimization
@@ -543,6 +1090,7 @@ microsoft:
     section: configuration
     summary: Automate dead-letter cleanup, keeping enough history to troubleshoot.
     answer: you-do-it
+    requirements: [SB-STD-034]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: A named owner and removal period are advised. No automation.
@@ -563,6 +1111,7 @@ microsoft:
     section: checklist
     summary: Deploy namespaces, entities, filters and access as code under version control.
     answer: you-do-it
+    requirements: [SB-STD-037]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: Advised only; there is no Terraform module.
@@ -753,12 +1302,14 @@ microsoft:
     summary: Assign the built-in Azure Policy definitions for keys, Entra ID, private endpoints and logs
       (secure deployment page).
     answer: not-covered
+    requirements: [SB-STD-038]
     note: No definition is assigned here.
   - id: SB-MS-080
     pillar: reliability
     section: configuration
     summary: Lock production namespaces against accidental change (secure deployment page).
     answer: you-do-it
+    requirements: [SB-STD-010]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: "Advised only. A CanNotDelete lock does not stop auto-delete on idle removing an entity. It does block deleting role assignments, and child resources inherit it, so lift it to remove either. By inference, not tested, a ReadOnly lock would block scaling, promotion and entity changes."
@@ -777,6 +1328,7 @@ microsoft:
     section: configuration
     summary: "Scope role assignments to a queue, topic or subscription rather than the namespace when possible (secure deployment page)."
     answer: you-do-it
+    requirements: [SB-STD-017]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: "The pattern advises the narrowest scope. Role assignments are not in code."
@@ -785,12 +1337,14 @@ microsoft:
     section: configuration
     summary: "Where shared access signatures are unavoidable, scope each policy to one queue or topic with only Send or Listen, and rotate keys (secure deployment page)."
     answer: not-covered
+    requirements: [SB-STD-015]
     note: "Only the SB-STD-004 exception states the scope. No rotation is designed."
   - id: SB-MS-084
     pillar: security
     section: configuration
     summary: "Enable soft delete and purge protection on the vault holding a customer-managed key (secure deployment page)."
     answer: you-do-it
+    requirements: [SB-STD-026]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: "Listed as a dependency. Nothing checks it."
@@ -807,6 +1361,7 @@ microsoft:
     section: configuration
     summary: "Decide on trusted Microsoft services access, and always give those services a managed identity when it is on (private endpoint page)."
     answer: you-do-it
+    requirements: [SB-STD-013]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: "The pattern asks for a recorded decision. Managed identity for trusted services is not stated there."
@@ -815,12 +1370,14 @@ microsoft:
     section: configuration
     summary: "On a public path, set at least one IP or virtual network rule with default action Deny (IP filtering page)."
     answer: not-covered
+    requirements: [SB-STD-023, SB-STD-024]
     note: "Only the SB-STD-002 exception states it. No rules or check exist."
   - id: SB-MS-088
     pillar: reliability
     section: configuration
     summary: "Set Azure Service Health alerts; Microsoft does not automatically notify you of a zone or region outage (reliability page)."
     answer: not-covered
+    requirements: [SB-STD-030]
     note: "No Service Health alert is designed."
   - id: SB-MS-089
     pillar: reliability
@@ -841,6 +1398,7 @@ microsoft:
     section: configuration
     summary: "With private endpoints, configure networking in both the primary and secondary regions (reliability page)."
     answer: you-do-it
+    requirements: [SB-STD-014]
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
     note: "The pattern describes it. No code or test."

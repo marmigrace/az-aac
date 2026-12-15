@@ -11,11 +11,13 @@ claims:
 - id: C3
   claim: A regional resource needs a same-region Storage or Event Hubs diagnostic destination.
   url: https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings
-  quote: the destination must be in the same region as the monitored resource (applies to Storage accounts and Event Hubs)
+  quote: the destination must be in the same region as the monitored resource (applies to Storage accounts
+    and Event Hubs)
 - id: C4
   claim: Set the namespace local authentication flag to block key-based authentication.
   url: https://learn.microsoft.com/en-us/azure/event-hubs/authenticate-shared-access-signature
-  quote: disable local authentication for a given Event Hubs namespace by setting disableLocalAuth property to true
+  quote: disable local authentication for a given Event Hubs namespace by setting disableLocalAuth property
+    to true
 - id: C5
   claim: Use TLS 1.2 or a later supported version for Event Hubs clients.
   url: https://learn.microsoft.com/en-us/azure/event-hubs/transport-layer-security-configure-minimum-version
@@ -23,7 +25,8 @@ claims:
 - id: C6
   claim: Microsoft recommends collecting authentication and data-plane diagnostic events.
   url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-hubs
-  quote: Configure diagnostic logging to capture authentication events, data plane access patterns, and configuration changes
+  quote: Configure diagnostic logging to capture authentication events, data plane access patterns, and
+    configuration changes
 - id: C7
   claim: Tags store resource metadata. The repository chooses the keys.
   url: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
@@ -64,7 +67,303 @@ claims:
   claim: Geo-replication copies both event data and namespace metadata.
   url: https://learn.microsoft.com/en-us/azure/event-hubs/geo-replication
   quote: metadata (entities, configuration, and properties) and event data in multiple Azure regions
+- id: C17
+  claim: Setting public network access to Disabled limits operations to private links.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-ip-filtering
+  quote: If you set this property to `Disabled`, operations are restricted to private links only.
+- id: C18
+  claim: With no IP or virtual network rules, Deny has no effect.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-ip-filtering
+  quote: If you don't add any IP or virtual network rules, all traffic flows into the namespace even if
+    you set the `defaultAction` to `deny`.
+- id: C19
+  claim: Set the default action to Deny when adding network rules.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-ip-filtering
+  quote: When adding virtual network or firewalls rules, make sure you set the `defaultAction` to `Deny`.
+- id: C20
+  claim: Public network access is enabled by default.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-ip-filtering
+  quote: By default, **Public network access** is enabled for the namespace for **all networks**.
+- id: C21
+  claim: The Basic tier does not support private endpoints.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/private-link-service
+  quote: This feature isn't supported in the **basic** tier.
+- id: C22
+  claim: Private endpoints need a private DNS zone linked to the virtual network.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/private-link-service
+  quote: 'Create a private DNS zone for Event Hubs domain and create an association link with the virtual
+    network:'
+- id: C23
+  claim: Private endpoints can block other Azure services.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/private-link-service
+  quote: Enabling private endpoints can prevent other Azure services from interacting with Event Hubs.
+- id: C24
+  claim: The trusted services bypass setting grants listed services access.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/private-link-service
+  quote: When you enable the **Allow trusted Microsoft services to bypass this firewall** setting, the
+    following services within the same tenant are granted access to your Event Hubs resources.
+- id: C25
+  claim: A diagnostic setting that targets Event Hubs needs the trusted services bypass.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings
+  quote: When virtual networks are enabled, you must allow **trusted Microsoft services** to bypass the
+    firewall for Storage accounts and Event Hubs.
+- id: C26
+  claim: Diagnostic settings can add cost by destination and volume.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings
+  quote: Azure Monitor diagnostic settings can generate costs based on the destination and volume of collected
+    data.
+- id: C27
+  claim: Microsoft Entra credentials are preferred over shared access signatures.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/authenticate-shared-access-signature
+  quote: As a security best practice, use Microsoft Entra credentials when possible rather than using
+    the shared access signatures, which can be more easily compromised.
+- id: C28
+  claim: Local authentication is disabled by setting disableLocalAuth to true.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/authenticate-shared-access-signature
+  quote: You can disable local authentication for a given Event Hubs namespace by setting `disableLocalAuth`
+    property to `true`
+- id: C29
+  claim: Entra ID authentication is the recommended way to connect.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/authenticate-shared-access-signature
+  quote: you want to disable local/SAS key authentication completely and rely on the Microsoft Entra ID
+    based authentication, which is the recommended way to connect with Azure Event Hubs.
+- id: C30
+  claim: Grant data roles at the narrowest possible scope.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/authorize-access-azure-active-directory
+  quote: Grant only the narrowest possible scope.
+- id: C31
+  claim: The portal cannot assign a role at consumer group scope.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/authorize-access-azure-active-directory
+  quote: Currently, the Azure portal doesn't support assigning an Azure role to a security principal at
+    this level.
+- id: C32
+  claim: The minimum TLS version is 1.2 by default for a template-created namespace on a recent api-version.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/transport-layer-security-configure-minimum-version
+  quote: the `MinimumTlsVersion` property is set to 1.2 by default, unless you explicitly set it to another
+    version.
+- id: C33
+  claim: Namespaces permit TLS 1.2 and later versions.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/transport-layer-security-configure-minimum-version
+  quote: Azure Event Hubs namespaces permit clients to send and receive data with TLS 1.2 and later versions.
+- id: C34
+  claim: Customer-managed keys are supported on Premium and Dedicated.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/configure-customer-managed-key
+  quote: The BYOK capability is supported by **premium** and **dedicated** tiers of Event Hubs.
+- id: C35
+  claim: Customer-managed key encryption needs a new or empty namespace.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/configure-customer-managed-key
+  quote: You can enable the encryption only for new or empty namespaces.
+- id: C36
+  claim: The key vault needs soft delete and purge protection.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/configure-customer-managed-key
+  quote: Using customer-managed keys with Azure Event Hubs requires that the key vault have both **soft
+    delete** and **purge protection** enabled.
+- id: C37
+  claim: If all keys are inaccessible, all event hubs become unavailable.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/configure-customer-managed-key
+  quote: If all listed keys are inaccessible when it polls, all event hubs become unavailable.
+- id: C38
+  claim: Resource logs are not collected until a diagnostic setting exists.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs
+  quote: Resource Logs aren't collected and stored until you create a diagnostic setting and route them
+    to one or more locations.
+- id: C39
+  claim: Runtime audit logs exist only on Premium and Dedicated.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs-reference
+  quote: Runtime audit logs are available only in **premium** and **dedicated** tiers.
+- id: C40
+  claim: Application metrics logs exist only on Premium and Dedicated.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs-reference
+  quote: Application metrics logs are available only in **premium** and **dedicated** tiers.
+- id: C41
+  claim: Kafka consumer lag is commit lag.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs-reference
+  quote: 'For Kafka, consumer lag is commit lag: the difference between the last sequence number in the
+    partition and the last offset the consumer group committed for that partition.'
+- id: C42
+  claim: Kafka emits no lag when no group committed in the last hour.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs-reference
+  quote: If no group committed within the last hour, no lag is emitted for that partition at all, for
+    any group.
+- id: C43
+  claim: AMQP consumer lag is delivery lag.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs-reference
+  quote: 'For AMQP, consumer lag is delivery lag: the difference between the last sequence number in the
+    partition and the sequence number of the last event delivered to the receiver.'
+- id: C44
+  claim: Missing AMQP lag records do not mean zero lag.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs-reference
+  quote: A receiver that is fully caught up and receiving nothing produces no records — an absence of
+    records does not mean lag is zero.
+- id: C45
+  claim: ThrottledRequests is a platform metric.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs-reference
+  quote: Throttled Requests for Microsoft.EventHub.
+- id: C46
+  claim: Dimensions are not exported to a Log Analytics workspace.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs-reference
+  quote: Dimensions aren't exported to a Log Analytics workspace.
+- id: C47
+  claim: Events cannot be explicitly deleted.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features
+  quote: Events can't be explicitly deleted
+- id: C48
+  claim: Retention changes apply to existing events.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features
+  quote: Retention changes apply to existing events
+- id: C49
+  claim: Sending directly to partitions is not recommended.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features
+  quote: While you can send events directly to partitions, we don't recommend it, especially when high
+    availability is important to you.
+- id: C50
+  claim: Use a separate checkpoint container for each consumer group.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features
+  quote: Use a separate container for each consumer group.
+- id: C51
+  claim: Do not use the checkpoint storage account for anything else.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features
+  quote: Don't use the storage account for anything else.
+- id: C52
+  claim: Geo-replication is available on Premium and Dedicated only.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/geo-replication
+  quote: The Event Hubs geo-replication feature is available on the Premium and Dedicated tiers only.
+- id: C53
+  claim: Replication lag is visible in Application Metrics logs.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/geo-replication
+  quote: You can monitor the progress of the replication job by checking the replication lag metric in
+    Application Metrics logs.
+- id: C54
+  claim: Use one private DNS zone per region with geo-replication.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/geo-replication
+  quote: Use one `privatelink.servicebus.windows.net` private DNS zone per region, linked to that region's
+    virtual network only.
+- id: C55
+  claim: Role assignments do not replicate to the secondary namespace.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-geo-dr
+  quote: Microsoft Entra role-based access control (RBAC) assignments to entities in the primary namespace
+    aren't replicated to the secondary namespace. Create role assignments manually in the secondary namespace
+    to secure access to them.
+- id: C56
+  claim: Zone redundancy is supported in all tiers.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-event-hubs
+  quote: Event Hubs supports zone-redundant deployments in all service tiers.
+- id: C57
+  claim: Zone redundancy adds no cost.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-event-hubs
+  quote: Zone redundancy in Event Hubs doesn't add extra cost.
+- id: C58
+  claim: Zone redundancy cannot be enabled on an existing namespace.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-event-hubs
+  quote: You can't enable zone redundancy on an existing non-zone-redundant namespace.
+- id: C59
+  claim: Microsoft does not fail over automatically.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-event-hubs
+  quote: Microsoft doesn't automatically perform failover or promotion, even if your primary region is
+    down.
+- id: C60
+  claim: Event Hubs is not designed as long-term storage.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-event-hubs
+  quote: Event Hubs isn't designed as a long-term storage location for your data.
+- id: C61
+  claim: The SLA is higher on Premium and Dedicated.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-event-hubs
+  quote: Your namespace's availability SLA is higher when it uses the Premium or Dedicated tiers.
+- id: C62
+  claim: A partition count update can cause out-of-order events.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/dynamically-add-partitions
+  quote: The partition count update can cause out-of-order issues because of hashing change.
+- id: C63
+  claim: WindowsAzure.ServiceBus was retired for Event Hubs.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/dynamically-add-partitions
+  quote: '`WindowsAzure.ServiceBus` was retired for Event Hubs on September 30, 2026, and no longer receives
+    official support or updates.'
+- id: C64
+  claim: Auto-inflate is supported only on the Standard tier.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-auto-inflate
+  quote: The Auto inflate feature is currently supported only in the standard tier.
+- id: C65
+  claim: Auto-inflate does not scale down.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-auto-inflate
+  quote: Auto inflate doesn't **automatically scale down** the number of TUs when ingress or egress rates
+    drop below the limits.
+- id: C66
+  claim: Maximum retention differs by tier.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-quotas
+  quote: Maximum retention period of event data | 1 day | 7 days | 90 days | 90 days
+- id: C67
+  claim: Set auto-inflate maximum limits on Standard tier.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-hubs
+  quote: Set auto-inflate maximum limits in Standard tier deployments to prevent unexpected cost increases.
+- id: C68
+  claim: Event Hubs has no built-in dead-letter queue.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-hubs
+  quote: Event Hubs doesn't include a built-in dead-letter queue.
+- id: C69
+  claim: Apply classification tags for governance and security.
+  url: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  quote: Apply classification tags for governance and security.
+- id: C70
+  claim: CanNotDelete blocks deletes but allows reads and changes.
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  quote: CanNotDelete means authorized users can read and modify a resource, but they can't delete it.
+- id: C71
+  claim: Locks apply to the control plane only.
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  quote: Locks only apply to control plane Azure operations and not to data plane operations.
+- id: C72
+  claim: Namespaces created on an api-version before 2022-01-01-preview have 1.0 as the minimum TLS version.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/transport-layer-security-configure-minimum-version
+  quote: Namespaces created using an api-version prior to 2022-01-01-preview will have 1.0 as the value
+    for `MinimumTlsVersion`.
+- id: C73
+  claim: Event Hubs is not a database and long-term storage uses Capture.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features
+  quote: Event Hubs is a real-time streaming engine, not a database.
+- id: C74
+  claim: A revoked key makes the encrypted namespace inoperable.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/configure-customer-managed-key
+  quote: Once the encryption key is revoked, the Event Hubs service on the encrypted namespace becomes
+    inoperable.
+- id: C75
+  claim: Encryption cannot be enabled on an already paired primary namespace.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/configure-customer-managed-key
+  quote: It isn't possible to enable Encryption on an already paired primary, even if the secondary has
+    a User-Assigned identity associated with the namespace.
+- id: C76
+  claim: Up to three keys can be listed for redundancy.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/configure-customer-managed-key
+  quote: For redundancy, you can add up to three keys.
+- id: C77
+  claim: The service detects new key versions and uses them.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/configure-customer-managed-key
+  quote: The Event Hubs service detects new key versions and starts using them automatically.
+- id: C78
+  claim: Do not use the checkpoint container for anything else.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features
+  quote: Don't use the container for anything else.
+- id: C79
+  claim: Checkpoint storage should have hierarchical namespace, soft delete and versioning disabled.
+  url: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features
+  quote: ensure that the following settings are disabled.
+- id: C80
+  claim: The WAF guide recommends alerts for consumer lag and throttling.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-hubs
+  quote: for consumer lag, throughput utilization, and throttling events. Set thresholds that align with
+    SLOs.
+- id: C81
+  claim: The WAF guide recommends Capture for replay and recovery.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-hubs
+  quote: Enable the capture feature to provide durable storage for event replay and recovery scenarios.
+- id: C82
+  claim: The WAF guide recommends threat detection.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-hubs
+  quote: Enable threat detection to alert you about suspicious activity including unusual access volumes
+    or unknown sources.
 unverified:
-- EH-STD-010 needs separate lag and missing-signal tests by protocol and tier. The Standard kit did not demonstrate runtime audit delivery.
-- Verify tier-specific availability and replication recommendations. An alert design does not establish deployed alert coverage.
-- The quotations cover cited pages. Independent review of requirement scope, exceptions, defaults and implementation remains open.
+- EH-STD-010 needs separate lag and missing-signal tests by protocol and tier. The Standard kit did not
+  demonstrate runtime audit delivery.
+- Verify tier-specific availability and replication recommendations. An alert design does not establish
+  deployed alert coverage.
+- The quotations cover cited pages. Independent review of requirement scope, exceptions, defaults and
+  implementation remains open.

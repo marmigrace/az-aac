@@ -17,7 +17,12 @@ SVC_MARKER=aac-hub-spoke-platform-test
 SVC_PROVIDERS="Microsoft.Network"
 SVC_TF_SOURCE=environments/reference-landing-zone
 SVC_MODULE=networking/virtual-network
-SVC_PLAN_TYPES="azapi_resource:Microsoft.Network/virtualNetworks azapi_resource:Microsoft.Network/virtualNetworks/subnets azurerm_virtual_network_peering"
+# Terraform loads these local module sources even with the optional paths off.
+SVC_EXTRA_MODULES="networking/firewall-policy networking/azure-firewall networking/route-table networking/network-security-group networking/private-dns-zone networking/private-endpoint"
+HUB_SPOKE_VNET_TYPE="azapi_resource:Microsoft.Network/virtualNetworks"
+HUB_SPOKE_SUBNET_TYPE="azapi_resource:Microsoft.Network/virtualNetworks/subnets"
+HUB_SPOKE_PEERING_TYPE="azurerm_virtual_network_peering"
+SVC_PLAN_TYPES="$HUB_SPOKE_VNET_TYPE $HUB_SPOKE_SUBNET_TYPE $HUB_SPOKE_PEERING_TYPE"
 SVC_OUTPUTS="hub_id hub_subnet_ids spoke_ids spoke_subnet_ids hub_to_spoke_peering_ids spoke_to_hub_peering_ids"
 # Teardown: the resource under test, then what else the kit may find in the group.
 SVC_PRIMARY_TYPE=Microsoft.Network/virtualNetworks
@@ -36,6 +41,72 @@ SVC_DRIFT_REQUIREMENT=HUB-STD-007
 HUB_NAME="vnet-aactest-hub-test-${code}-${suffix}"
 SPOKE_NAMES=("vnet-aactest-spoke1-test-${code}-${suffix}" "vnet-aactest-spoke2-test-${code}-${suffix}")
 NSG_NAME="nsg-aactest-hubspoke-test-${code}-${suffix}"
+
+# The generated JSON defines names in spoke key order. Keep the exact file for
+# Terraform and the saved-plan guard. Only an offline check can span groups.
+svc_overlay() {
+  local file=$1 group=$2 names
+  local -a fields
+  [[ -f $file && $file == /*.tfvars.json ]] || return 1
+  names=$(jq -ers --arg group "$group" --arg nsg "$NSG_NAME" --arg region "$location" '
+    select(length == 1) | .[0]
+    | select((keys - ["location","tags","hub","spokes","peering_allow_forwarded_traffic",
+        "peering_allow_gateway_transit","peering_use_remote_gateways"]) == [])
+    | select(.location == $region and (.tags | type == "object")
+        and (.spokes | type == "object" and length > 0))
+    | select(all(.peering_allow_forwarded_traffic, .peering_allow_gateway_transit,
+        .peering_use_remote_gateways; . == false or . == null))
+    | . as $input
+    | [.hub, (.spokes | to_entries | sort_by(.key)[] | .value)]
+    | select(all(.[]; (.name | test("^[a-zA-Z0-9][a-zA-Z0-9._-]*\\z"))
+        and (.address_space | type == "array" and length > 0)
+        and (.resource_group_name | type == "string" and length > 0)
+        and ((.subnets // {}) | type == "object")))
+    | select((map(.name | ascii_downcase) | unique | length) == length)
+    | select($group == "" or (all(.[]; .resource_group_name == $group)
+        and any(.[]; (.subnets | length) > 0)
+        and all(.[] | .subnets[]?; .route_table_id == null and
+          (.network_security_group_id | endswith("/resourceGroups/\($group)/providers/Microsoft.Network/networkSecurityGroups/\($nsg)")))
+        and ($input.spokes | keys[0]) == "spoke1"))
+    | [([.[] | .subnets[]?] | length), .[].name] | @tsv
+  ' "$file") || return 1
+  IFS=$'\t' read -r -a fields <<<"$names"
+  HUB_NAME=${fields[1]}
+  SPOKE_NAMES=("${fields[@]:2}")
+  SVC_PLAN_TYPES="$HUB_SPOKE_VNET_TYPE $HUB_SPOKE_PEERING_TYPE"
+  if ((fields[0] > 0)); then
+    SVC_PLAN_TYPES+=" $HUB_SPOKE_SUBNET_TYPE"
+  fi
+  HUB_SPOKE_FILE=$file
+}
+
+HUB_SPOKE_FILE=""
+if [[ ${HUB_SPOKE_TFVARS+x} ]]; then
+  svc_overlay "$HUB_SPOKE_TFVARS" "$SVC_RG" || {
+    echo "Invalid overlay or outside this kit's group, region, subnet or drift scope." >&2
+    return 1
+  }
+fi
+
+# Compare the add-only inventory to the overlay before running policy checks.
+svc_check_overlay_plan() {
+  jq -es --slurpfile inputs "$HUB_SPOKE_FILE" \
+    --arg vnet "$HUB_SPOKE_VNET_TYPE" --arg subnet "$HUB_SPOKE_SUBNET_TYPE" \
+    --arg peering "$HUB_SPOKE_PEERING_TYPE" '
+    select(length == 1 and ($inputs | length) == 1) | .[0]
+    | $inputs[0] as $v
+    | ([$v.hub, $v.spokes[]]) as $nets
+    | ([$nets[] | [$vnet, .name]] +
+       [$nets[] | .subnets[]? | [$subnet, .name]] +
+       [$v.spokes[] | [$peering, "peer-\($v.hub.name)-to-\(.name)"],
+                       [$peering, "peer-\(.name)-to-\($v.hub.name)"]]) as $expected
+    | (.resource_changes | type == "array")
+      and all(.resource_changes[]; (.type == "azapi_resource" or .type == $peering)
+          and .mode == "managed" and .change.actions == ["create"])
+      and ([.resource_changes[] | [if .type == "azapi_resource" then "azapi_resource:" + (.change.after.type | split("@")[0])
+                                   else .type end, .change.after.name]] | sort) == ($expected | sort)
+  ' "$1" >/dev/null
+}
 
 svc_prerequisites() {
   local nsg_id
@@ -56,6 +127,13 @@ svc_check_prerequisites() {
     record 1 prerequisites FAIL "the network security group ID does not end as expected."
     return 1
   fi
+  if [[ -n $HUB_SPOKE_FILE ]] && ! jq -es --arg id "$NSG_ID" '
+    length == 1 and all(.[0] | (.hub, .spokes[]) | .subnets[]?;
+      .network_security_group_id == $id and .route_table_id == null)
+  ' "$HUB_SPOKE_FILE" >/dev/null; then
+    record 1 prerequisites FAIL "Subnet attachments must use only the kit network security group."
+    return 1
+  fi
   record 1 prerequisites PASS "the resource group and the network security group are ready."
 }
 
@@ -63,6 +141,11 @@ svc_check_prerequisites() {
 # and one /27 subnet in each.
 svc_vars() {
   local hub spokes
+  if (($#)); then svc_overlay "$1" "" || return 1; fi
+  if [[ -n $HUB_SPOKE_FILE ]]; then
+    VARS=("-var-file=$HUB_SPOKE_FILE")
+    return 0
+  fi
   hub=$(printf '{name="%s",resource_group_name="%s",address_space=["192.0.2.0/26"],subnets={app={name="%s",address_prefixes=["192.0.2.0/27"],network_security_group_id="%s"}}}' \
     "$HUB_NAME" "$RG_NAME" "snet-aactest-hub-test-$code-$suffix" "$NSG_ID")
   spokes=$(printf '{spoke1={name="%s",resource_group_name="%s",address_space=["192.0.2.64/26"],subnets={app={name="%s",address_prefixes=["192.0.2.64/27"],network_security_group_id="%s"}}},spoke2={name="%s",resource_group_name="%s",address_space=["192.0.2.128/26"],subnets={app={name="%s",address_prefixes=["192.0.2.128/27"],network_security_group_id="%s"}}}}' \

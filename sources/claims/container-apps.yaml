@@ -63,7 +63,7 @@ claims:
 - id: C16
   claim: 'STD-012: posture for serverless containers supports Container Apps.'
   url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/posture-for-serverless-containers
-  quote: 'Posture for serverless containers supports: Azure Container Apps (ACA)'
+  quote: 'Posture for serverless containers supports: Azure Container Apps (ACA) Azure Container Instances (ACI)'
 - id: C17
   claim: 'STD-012: the coverage is posture only.'
   url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/posture-for-serverless-containers
@@ -77,9 +77,9 @@ claims:
   url: https://learn.microsoft.com/en-us/azure/container-apps/environment
   quote: Workload profiles environments (the default) and Consumption only environments (legacy).
 - id: C20
-  claim: 'STD-001, MS-046: express lacks zone redundancy and related features.'
+  claim: 'STD-001, STD-016, STD-020, MS-046: express lists workload profiles, peer-to-peer encryption, jobs and zone redundancy as not supported.'
   url: https://learn.microsoft.com/en-us/azure/container-apps/express-overview
-  quote: Peer-to-peer traffic encryption Container Apps jobs Zone redundancy
+  quote: Premium ingress Workload profiles Peer-to-peer traffic encryption Container Apps jobs Zone redundancy
 - id: C21
   claim: 'MS-046: express has no Key Vault references.'
   url: https://learn.microsoft.com/en-us/azure/container-apps/express-overview
@@ -97,7 +97,7 @@ claims:
   url: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
   quote: Separate production and nonproduction environments to prevent unauthorized access and configuration drift.
 - id: C25
-  claim: 'STD-005: identity pulls need ARM audience tokens.'
+  claim: 'STD-005, STD-023: identity pulls need ARM audience tokens (stated in the portal user-assigned pivot prerequisites).'
   url: https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull
   quote: Your Azure Container Registry must allow ARM audience tokens for authentication in order to use managed identity to pull images.
 - id: C26
@@ -131,7 +131,7 @@ claims:
 - id: C33
   claim: 'STD-009: Service Health alerts.'
   url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
-  quote: "you can set up Service Health alerts to notify you of problems."
+  quote: you can set up Service Health alerts to notify you of problems.
 - id: C34
   claim: 'STD-010: apps without ingress can stop for good.'
   url: https://learn.microsoft.com/en-us/azure/container-apps/scale-app
@@ -147,7 +147,7 @@ claims:
 - id: C37
   claim: 'STD-012: needs Defender CSPM.'
   url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/posture-for-serverless-containers
-  quote: "Enable Defender CSPM."
+  quote: Enable Defender CSPM.
 - id: C38
   claim: 'STD-012: full features need Registry access.'
   url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/posture-for-serverless-containers
@@ -163,7 +163,7 @@ claims:
 - id: C41
   claim: 'STD-013: built-in authentication covers only the main HTTP port.'
   url: https://learn.microsoft.com/en-us/azure/container-apps/authentication
-  quote: "only applies to the main HTTP ingress port and doesn't protect traffic on additional TCP ports."
+  quote: only applies to the main HTTP ingress port and doesn't protect traffic on additional TCP ports.
 - id: C42
   claim: 'STD-014: tag resources.'
   url: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
@@ -175,15 +175,15 @@ claims:
 - id: C44
   claim: 'MS-014: the baseline points to the secure deployment guide.'
   url: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/azure-container-apps-security-baseline
-  quote: "For current security guidance for Azure Container Apps, see Secure your Azure Container Apps deployment"
+  quote: For current security guidance for Azure Container Apps, see Secure your Azure Container Apps deployment
 - id: C45
   claim: 'MS-019: platform encryption at rest.'
   url: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/azure-container-apps-security-baseline
   quote: Azure Container Apps leverages Microsoft's default encryption for data at rest.
 - id: C46
-  claim: 'MS-019: customer-managed keys are not supported.'
+  claim: 'MS-019: the superseded v1.0 baseline marks customer-managed keys as not supported (DP-5).'
   url: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/azure-container-apps-security-baseline
-  quote: "Data at-rest encryption using customer-managed keys is supported for customer content stored by the service. Learn more. Supported Enabled By Default Configuration Responsibility False"
+  quote: This feature is not supported to secure this service.
 - id: C47
   claim: 'MS-073: application retries.'
   url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
@@ -201,10 +201,296 @@ claims:
   url: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
   quote: Regularly test backup and recovery procedures
 - id: C51
-  claim: "Tags describe resources. The repository defines the required keys."
+  claim: Tags describe resources. The repository defines the required keys.
   url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
-  quote: "Azure resource tags add metadata to your Azure resources through key-value pairs"
+  quote: Azure resource tags add metadata to your Azure resources through key-value pairs
+- id: C52
+  claim: 'STD-023: registries accept both token scopes by default.'
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-disable-authentication-as-arm
+  quote: 'When enabled (default): The registry accepts both ARM-scoped and ACR-scoped Microsoft Entra authentication.'
+- id: C53
+  claim: 'STD-024: the registry page recommends accepting only ACR-scoped tokens.'
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-disable-authentication-as-arm
+  quote: 'When disabled (recommended): The registry accepts only ACR-scoped Microsoft Entra authentication and rejects ARM-scoped authentication.'
+- id: C54
+  claim: 'STD-024: the registry page names Web Apps, not Container Apps, as the consumer that breaks.'
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-disable-authentication-as-arm
+  quote: When using Web Apps with Azure Container Registry (ACR), image pulls rely on ARM-scoped credentials. Disabling ARM authentication on the registry will cause image pull failures.
+- id: C55
+  claim: 'STD-023: the setting is the azureADAuthenticationAsArmPolicy property.'
+  url: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-disable-authentication-as-arm
+  quote: Your registry configuration, controlled by the azureADAuthenticationAsArmPolicy property
+- id: C56
+  claim: 'STD-022: prefer a user-assigned identity for pulls.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull
+  quote: When possible, you should use a user-assigned managed identity to pull images.
+- id: C57
+  claim: 'STD-023: Container Apps sets the image pull policy to always.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull
+  quote: In Docker or Kubernetes terminology, Container Apps sets each container's image pull policy to always.
+- id: C58
+  claim: 'STD-038: minimum subnet size for a workload profile environment.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/custom-virtual-networks
+  quote: The minimum subnet size required for virtual network integration is /27.
+- id: C59
+  claim: 'STD-038: the subnet must be delegated.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/custom-virtual-networks
+  quote: You must delegate your subnet to Microsoft.App/environments.
+- id: C60
+  claim: 'STD-038: subnet size cannot change.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/custom-virtual-networks
+  quote: Select your subnet size carefully. You can't modify subnet sizes after you create a Container Apps environment.
+- id: C61
+  claim: 'STD-038: twelve addresses are reserved.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/custom-virtual-networks
+  quote: Container Apps automatically reserves 12 IP addresses for integration with the subnet.
+- id: C62
+  claim: 'STD-038: the subnet is dedicated.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/custom-virtual-networks
+  quote: you need to provide a subnet dedicated exclusively to your container app. This subnet isn't available to other services.
+- id: C63
+  claim: 'STD-020: peer-to-peer encryption can add latency and cut throughput.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/ingress-environment-configuration
+  quote: Enabling peer-to-peer encryption for your applications may increase response latency and reduce maximum throughput in high-load scenarios.
+- id: C64
+  claim: 'STD-002, STD-019: disable public network access when using private endpoints.'
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+  quote: Disable public network access at the environment level when you use private endpoints.
+- id: C65
+  claim: 'STD-005: avoid administrative registry credentials.'
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+  quote: Authenticate with Microsoft Entra ID to Container Registry to avoid the use of administrative credentials.
+- id: C66
+  claim: 'STD-011: recommended liveness probe settings.'
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+  quote: 'Recommended settings: failureThreshold: 3, periodSeconds: 10, timeoutSeconds: 5, successThreshold: 1, and initialDelaySeconds: 10'
+- id: C67
+  claim: 'STD-033: recommended readiness probe settings.'
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+  quote: 'Recommended settings: failureThreshold: 60, periodSeconds: 1, timeoutSeconds: 1, successThreshold: 1, and initialDelaySeconds: 5'
+- id: C68
+  claim: 'STD-034: recommended startup probe settings.'
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+  quote: 'Recommended settings: failureThreshold: 60, periodSeconds: 1, timeoutSeconds: 1, successThreshold: 1, and initialDelaySeconds: 0'
+- id: C69
+  claim: 'STD-039: use user-defined routes to secure outbound traffic.'
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+  quote: integrate your container apps environment into a custom virtual network that has user-defined routes to help secure outbound traffic.
+- id: C70
+  claim: 'STD-040: use network security group rules.'
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+  quote: Use NSG rules to help secure traffic that accesses your internal container apps endpoint.
+- id: C71
+  claim: 'STD-028: scrub sensitive data from logs.'
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+  quote: Scrub sensitive data from logs.
+- id: C72
+  claim: 'STD-043: store data outside the container.'
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+  quote: to store data outside the container in stateful applications.
+- id: C73
+  claim: 'STD-042: keep configuration as code and redeploy to another region.'
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+  quote: Store your Container Apps environment configurations as IaC, and set up deployment pipelines to redeploy the environment to another region if a regional outage occurs.
+- id: C74
+  claim: 'STD-046: use template-based deployments.'
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+  quote: Implement template-based deployments by using tools like Bicep or Terraform.
+- id: C75
+  claim: 'STD-045: use Cost Management budgets and alerts.'
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+  quote: Use Microsoft Cost Management tools to track and analyze spending, set budgets, create cost alerts, and implement consistent tagging across resources.
+- id: C76
+  claim: 'STD-047: configure autoscaling policies.'
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+  quote: to automatically adjust the number of container instances in response to resource demands
+- id: C77
+  claim: 'STD-043: ephemeral storage is deleted on shutdown.'
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
+  quote: Any data that your app stores in ephemeral storage, including in container-scoped storage and replica-scoped storage, is deleted when the container or replica is shut down.
+- id: C78
+  claim: 'STD-001: zone redundancy is available to Consumption and Dedicated profiles.'
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
+  quote: Zone redundancy is available to all Container Apps plans, including both Consumption and Dedicated workload profiles.
+- id: C79
+  claim: 'STD-001: zone redundancy cannot be enabled on an existing environment.'
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
+  quote: You can't enable zone redundancy on an existing Container Apps environment.
+- id: C80
+  claim: 'STD-001: zone redundancy adds no charge.'
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
+  quote: You don't incur extra charges beyond standard Container Apps pricing when you enable zone redundancy.
+- id: C81
+  claim: 'STD-048: test failing health endpoints.'
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
+  quote: Test your health probe configurations by deliberately failing health endpoints to confirm that the platform removes unhealthy instances from rotation during your expected timeframes.
+- id: C82
+  claim: 'STD-013: built-in authentication is described for external ingress apps.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/authentication
+  quote: to secure your external ingress-enabled container app with minimal or no code
+- id: C83
+  claim: 'STD-013: Require authentication rejects unauthenticated traffic on the main port.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/authentication
+  quote: 'Require authentication: This option rejects unauthenticated traffic through the main HTTP ingress port.'
+- id: C84
+  claim: 'STD-013, STD-016: express does not support Easy Auth or Key Vault references.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/express-overview
+  quote: Key Vault secret references Easy Auth
+- id: C85
+  claim: 'STD-016, STD-027: express lists Azure Monitor logging as not supported.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/express-overview
+  quote: Client certificates Azure Monitor logging
+- id: C86
+  claim: 'STD-012: initial coverage can take up to 24 hours.'
+  url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/posture-for-serverless-containers
+  quote: Initial coverage can take up to 24 hours.
+- id: C87
+  claim: 'STD-002: an internal environment accepts only Disabled public network access.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/networking
+  quote: You can't change the setting for public network access to accept traffic from the internet.
+- id: C88
+  claim: 'STD-019: private endpoints need public network access Disabled.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/networking
+  quote: To create private endpoints in your Container Apps environment, you must set public network access to Disabled.
+- id: C89
+  claim: 'STD-016: workload profiles support private endpoints, user-defined routes and NAT Gateway.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/networking
+  quote: Supports user-defined routes (UDRs), egress through Azure NAT Gateway, and creating private endpoints in the container app environment.
+- id: C90
+  claim: 'STD-008, STD-016: express supports sending logs directly to Log Analytics.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/express-overview
+  quote: Send logs to Log Analytics by enabling it for the Express environment.
+- id: C91
+  claim: 'STD-038: the table lists 18 available addresses in a /27 as the subnet size minus 14 infrastructure addresses.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/custom-virtual-networks
+  quote: The number of available IP addresses is the size of the subnet minus the 14 IP addresses required for Azure Container Apps infrastructure (which includes 5 IP addresses that the subnet reserves).
+- id: C92
+  claim: 'STD-038: a Consumption-only environment needs a /23 subnet.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/custom-virtual-networks
+  quote: The minimum subnet size required for virtual network integration is `/23`.
+- id: C93
+  claim: 'STD-040: locking down inbound traffic with a network security group is not supported on an external workload profiles environment.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/firewall-integration
+  quote: This limitation means that locking down inbound traffic via NSG or firewall on an external workload profile environment isn't supported.
+- id: C94
+  claim: 'STD-040: do not explicitly deny 168.63.129.16.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/firewall-integration
+  quote: Don't explicitly deny the Azure DNS address `168.63.129.16` in the outgoing NSG rules. If you do, your Container Apps environment doesn't function.
+- id: C95
+  claim: 'STD-040: the managed identity outbound rule needs the AzureActiveDirectory tag.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/firewall-integration
+  quote: If you're using a managed identity, it's required.
+- id: C96
+  claim: 'STD-040: Azure Load Balancer must be allowed to probe backend pools.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/firewall-integration
+  quote: Allow Azure Load Balancer to probe backend pools.
+- id: C97
+  claim: 'STD-040: dedicated workload profiles can block the AzurePlatformDNS tag.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/private-endpoints-with-dns
+  quote: 'Dedicated workload profiles: You can block the `AzurePlatformDNS` service tag if desired, because dedicated workload profiles don''t require access to Azure DNS for basic functionality.'
+- id: C98
+  claim: 'STD-049: a private endpoint needs a private DNS zone.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/private-endpoints-with-dns
+  quote: To connect to your container apps through a private endpoint, you must configure a private DNS zone.
+- id: C99
+  claim: 'STD-049: the private DNS zone name for a private endpoint.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/private-endpoints-with-dns
+  quote: '`privatelink.{regionName}.azurecontainerapps.io`'
+- id: C100
+  claim: 'STD-049: an internal environment needs a private DNS zone for its default domain.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/private-endpoints-with-dns
+  quote: create a private DNS zone that resolves the Container Apps environment's default domain to the static IP address of the Container Apps environment.
+- id: C101
+  claim: 'STD-049: failing to resolve required entries disrupts the environment.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/private-endpoints-with-dns
+  quote: Failure to ensure the resolvability of required entries disrupts your Container Apps environment operation and networking.
+- id: C102
+  claim: 'STD-049: custom DNS servers forward unresolved queries to 168.63.129.16.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/private-endpoints-with-dns
+  quote: configure your DNS server to forward unresolved DNS queries to `168.63.129.16`.
+- id: C103
+  claim: 'STD-019: private endpoints incur additional charges.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/private-endpoints-with-dns
+  quote: Private endpoints incur additional charges.
+- id: C104
+  claim: 'STD-019, STD-016: express lists private endpoints as supported.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/express-overview
+  quote: Express environments can use a private endpoint when public network access is disabled.
+- id: C105
+  claim: 'STD-019: private endpoints are supported only by workload profiles environments (standard).'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/how-to-use-private-endpoint
+  quote: private endpoints are only supported by workload profiles environments
+- id: C106
+  claim: 'STD-003, STD-016: express does not support insecure HTTP ingress.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/express-overview
+  quote: It doesn't support HTTP/2, TCP, insecure HTTP, additional ingress ports, or target port auto-detection
+- id: C107
+  claim: 'STD-022: express supports user-assigned identities only for image pulls.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/express-overview
+  quote: Apps can use a user-assigned identity to pull images from supported Azure Container Registry servers. System-assigned managed identities aren't supported.
+- id: C108
+  claim: 'STD-043: express supports only EmptyDir volumes.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/express-overview
+  quote: Each container can mount up to 10 `EmptyDir` volumes. Other volume types and `subPath` aren't supported.
+- id: C109
+  claim: 'STD-009: only the Requests metric splits on status code and status code category.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/metrics
+  quote: The *Requests* metric can also be split on the status code and status code category.
+- id: C110
+  claim: 'STD-009: the environment exposes only the NodeCount metric.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/metrics
+  quote: Container Apps environments provides this basic metric.
+- id: C111
+  claim: 'STD-029, STD-030: app metrics are in the Microsoft.App/containerapps namespace.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/metrics
+  quote: The metrics namespace is `Microsoft.App/containerapps`.
+- id: C112
+  claim: 'STD-026: roles that grant access to container app or job secret values.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets
+  quote: 'The following roles grant access to container app or job secret values:'
+- id: C113
+  claim: 'STD-026: roles that grant access to Dapr component secret values.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets
+  quote: 'The following roles grant access to secret values configured for Dapr components:'
+- id: C114
+  claim: 'STD-026: role assignment scope decides the effective access.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets
+  quote: The effective access depends on the role assignment scope.
+- id: C115
+  claim: 'STD-006: grant the Key Vault Secrets User role to the identity.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets
+  quote: To grant access to Key Vault secrets, grant the Azure RBAC role
+- id: C116
+  claim: 'STD-006: do not store secrets in container images or environment variables.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
+  quote: avoid storing secrets directly in container images or environment variables.
+- id: C117
+  claim: 'STD-020: peer-to-peer encryption gives no authorization between apps.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/ingress-environment-configuration
+  quote: the Container Apps runtime doesn't support authorization for access control between applications using the built-in peer-to-peer encryption.
+- id: C118
+  claim: 'STD-002: the baseline offers an internal-only environment as the way to disable public network access.'
+  url: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/azure-container-apps-security-baseline
+  quote: Disable public network access by deploying an internal-only container apps environment configuration.
+- id: C119
+  claim: 'STD-040: the secure deployment guide asks for deny-by-default network security groups.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
+  quote: implementing deny-by-default policies with specific allow rules for required communication patterns.
+- id: C120
+  claim: 'MS-057: Container Apps does not support the Application Insights auto-instrumentation agent.'
+  url: https://learn.microsoft.com/en-us/azure/container-apps/observability
+  quote: Although Container Apps doesn't support the Application Insights auto-instrumentation agent, you can instrument your application code using Application Insights SDKs.
 unverified:
 - 'Delete protection (a resource lock) for environments: no Container Apps page read recommends one, so it is not a must.'
 - 'That excluding jobs from the probe line is right: the service guide says all services and does not mention jobs.'
-- That Request metrics can be split to alert on 401 and 403 separately.
+- The mtls page was not opened. The secure deployment guide recommends mutual TLS, and this standard treats peer-to-peer encryption as a repository choice.
+- 'Whether Easy Auth works on an app with internal ingress: the authentication page scopes it to external ingress and is silent on internal.'
+- 'Whether a private endpoint can attach to an environment with an internal address: the networking page says internal environments accept only Disabled public network access and private endpoints need Disabled, and does not say the two combine.'
+- The alerts page was not opened, so alert rule mechanics and thresholds are not claimed.
+- 'Whether ContainerAppHTTPLogs is a diagnostic category: the service guide names it and the log options page was not checked for it.'
+- 'Premium ingress status, Dapr and service discovery resiliency pages, planned maintenance, plans and billing, retirement dates for Consumption-only environments, Service Connector and add-ons: pages not opened. No date or price is stated.'
+- The user-defined routes and Azure Firewall destination pages were not opened, so firewall rule lists are not claimed.
+- 'Whether customer-managed keys are supported today: only the superseded v1.0 security baseline says they are not, and the current secure deployment guide is silent.'
+- 'Whether the Defender CSPM plan costs extra and needs a specific tier: pricing pages not opened.'
+- 'Whether the azurerm provider exposes zone redundancy, peer-to-peer encryption, public network access and identity lifecycle, or azapi is needed: provider documentation not opened.'
+- 'Whether jobs need probes or fall under minimum replica rules: no page read says so.'

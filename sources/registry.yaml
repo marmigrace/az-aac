@@ -10724,3 +10724,33 @@ candidates:
       - .claude/skills/plain-writing/SKILL.md
       - .github/skills/readme-and-diagrams/SKILL.md
       - docs/standards/authoring-standards.md
+  - url: "https://learn.microsoft.com/azure/postgresql/configure-maintain/concepts-limits"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/standards/postgresql.md
+      - architecture/standards/postgresql.yaml
+  - url: "https://learn.microsoft.com/azure/postgresql/monitor/concepts-monitoring"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/standards/postgresql.md
+      - architecture/standards/postgresql.yaml
+  - url: "https://learn.microsoft.com/azure/azure-sql/managed-instance/public-endpoint-configure"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/standards/azure-sql.md
+      - architecture/standards/azure-sql.yaml
+  - url: "https://learn.microsoft.com/azure/storage/blobs/soft-delete-container-overview"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/standards/blob-storage.md
+      - architecture/standards/blob-storage.yaml
+  - url: "https://learn.microsoft.com/azure/storage/common/sas-expiration-policy"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/standards/blob-storage.md
+      - architecture/standards/blob-storage.yaml
+  - url: "https://learn.microsoft.com/azure/storage/common/storage-network-security-trusted-azure-services"
+    checked_on: 2026-12-12
+    cited_in:
+      - architecture/standards/blob-storage.md
+      - architecture/standards/blob-storage.yaml
