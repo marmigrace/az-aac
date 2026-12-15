@@ -1,148 +1,762 @@
-version: 1
+# Container Apps standard, version 2.
+#
+# Converted from version 1 on 2026-12-12. Every CONTAINERAPPS-STD ID from version 1 is kept
+# (001, 002, 003, 005, 006, 008, 009, 010, 011, 012, 013, 014). IDs 004 and 007 never existed
+# and stay unused. Compound lines were split into one outcome per row with the next unused IDs
+# (015 onward). Pages not reopened in this change (mtls, alerts and metrics, premium ingress,
+# plans and billing, Dapr, planned maintenance, retirements, private DNS, firewall destinations)
+# stay unclaimed and are listed as unverified in sources/claims/container-apps.yaml.
+#
+# Merged with main (d7a556f) on 2026-12-15: module, pattern and runbook references and
+# notes from main are applied to the matching rows.
+#
+# Changes from version 1 that need owner approval before merge: STD-026 has a new incident-access
+# exception; STD-036 is widened to any identity provider; STD-049 (private DNS) is new; STD-040 applies
+# to internal environments only; STD-002 is now labelled our-choice. STD-015 and STD-016 keep the
+# version 1 conditions. No exception was added to STD-006 or STD-008.
+#
+# Values the adopting organisation supplies are written [your: what it is].
+version: 2
 resource: Container Apps
-musts:
-- id: CONTAINERAPPS-STD-001
-  proven_by:
-    - architecture/patterns/containers/containerapps-standard.md
-    - architecture/runbooks/container-apps.md
-    - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
-  waf: ["RE:05", "SE:06"]
-  must: Use a zone-redundant workload profiles environment (not express) in your own virtual network. Zones,
-    network type and internal or external are fixed. Keep non-production out of production.
-  unless: 'The region has no availability zones: skip zone redundancy only.'
-  source: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
-  set_by: infra/terraform/modules/containers/container-apps
-  checked_by: null
-- id: CONTAINERAPPS-STD-002
-  proven_by:
-    - architecture/patterns/containers/containerapps-standard.md
-    - architecture/runbooks/container-apps.md
-    - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
-  waf: ["SE:06"]
-  must: Disable public network access on the environment, and reach it through a private endpoint (repository
-    default, GR-001).
-  unless: An approved GR-001 exception allows an internal environment without a private endpoint, or public
-    ingress for apps that serve the internet by design.
-  source: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
-  set_by: infra/terraform/modules/containers/container-apps
-  checked_by: null
-- id: CONTAINERAPPS-STD-003
-  proven_by:
-    - architecture/patterns/containers/containerapps-standard.md
-    - architecture/runbooks/container-apps.md
-    - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
-  waf: ["SE:07"]
-  must: Set allowInsecure to false on HTTP ingress, turn on peer-to-peer encryption, and use TCP ingress or
-    extra ports only with application TLS (repository choice for GR-002).
-  unless: An approved GR-002 exception covers a TCP path or peer-to-peer encryption, for example for its performance
-    cost. Plain HTTP has no exception.
-  source: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
-  set_by: infra/terraform/modules/containers/container-apps
-  checked_by: null
-- id: CONTAINERAPPS-STD-005
-  proven_by:
-    - architecture/patterns/containers/containerapps-standard.md
-    - architecture/runbooks/container-apps.md
-    - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
-  waf: ["SE:05"]
-  must: Pull production images from a private registry with managed identity; it must accept ARM audience tokens.
-    Use managed identity for other Entra-protected resources.
-  unless: The registry or target does not support managed identity, and an approved GR-002 fallback is recorded.
-  source: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
-  set_by: infra/terraform/modules/containers/container-apps
-  checked_by: null
-- id: CONTAINERAPPS-STD-006
-  proven_by:
-    - architecture/patterns/containers/containerapps-standard.md
-    - architecture/runbooks/container-apps.md
-  waf: ["SE:09", "SE:05"]
-  must: Use Key Vault references for production secrets. Give roles with listSecrets (including Operator roles)
-    or jobs/start/action only to principals on the secret owner's list.
-  source: https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets
-  set_by: null
-  checked_by: null
-- id: CONTAINERAPPS-STD-008
-  proven_by:
-    - architecture/patterns/containers/containerapps-standard.md
-    - architecture/runbooks/container-apps.md
-    - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
-  waf: ["OE:07"]
-  must: Store console and system logs in Log Analytics, or use Azure Monitor with a diagnostic setting for
-    both. Use Azure Monitor if the workspace is reached by Private Link.
-  source: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
-  set_by: infra/terraform/modules/containers/container-apps
-  checked_by: null
-- id: CONTAINERAPPS-STD-009
-  proven_by:
-    - architecture/patterns/containers/containerapps-standard.md
-    - architecture/runbooks/container-apps.md
-  waf: ["OE:07", "RE:10", "PE:04"]
-  must: Alert an action group on failed requests (401, 403, 5xx), unusual traffic, replica drops or restarts,
-    CPU, memory and Azure Service Health (repository set; you set thresholds).
-  source: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
-  set_by: null
-  checked_by: null
-- id: CONTAINERAPPS-STD-010
-  proven_by:
-    - architecture/patterns/containers/containerapps-standard.md
-    - architecture/runbooks/container-apps.md
-    - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
-  waf: ["RE:05"]
-  must: Set at least two minimum replicas on every production app.
-  unless: The workload owner records that lower availability or scale to zero is acceptable. An app without
-    ingress still needs one minimum replica or a custom scale rule.
-  source: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
-  set_by: infra/terraform/modules/containers/container-apps
-  checked_by: null
-- id: CONTAINERAPPS-STD-011
-  proven_by:
-    - architecture/patterns/containers/containerapps-standard.md
-    - architecture/runbooks/container-apps.md
-    - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
-  waf: ["RE:07", "RE:10"]
-  must: Define startup, readiness and liveness probes in the app template of every long-running app that listens
-    on HTTP or TCP (jobs excluded, repository reading).
-  unless: 'The app opens no HTTP or TCP port: record how failure is detected.'
-  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
-  set_by: infra/terraform/modules/containers/container-apps
-  checked_by: null
-- id: CONTAINERAPPS-STD-012
-  proven_by:
-    - architecture/patterns/containers/containerapps-standard.md
-    - architecture/runbooks/container-apps.md
-  waf: ["SE:01"]
-  must: Turn on Defender CSPM with the Serverless Containers component and Registry access (repository choice).
-    It checks posture only, not runtime threats.
-  unless: The cloud is sovereign or national, where the capability is not available.
-  source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/posture-for-serverless-containers
-  set_by: null
-  checked_by: null
-- id: CONTAINERAPPS-STD-013
-  proven_by:
-    - architecture/patterns/containers/containerapps-standard.md
-    - architecture/runbooks/container-apps.md
-  waf: ["SE:05"]
-  must: Require authentication on every app with ingress and allow only named principals (repository choice).
-    Authenticate TCP and extra ports in the app.
-  unless: The endpoint is anonymous by design and the security owner records it.
-  source: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
-  set_by: null
-  checked_by: null
-- id: CONTAINERAPPS-STD-014
-  proven_by: ["architecture/patterns/containers/containerapps-standard.md", "architecture/runbooks/container-apps.md", "infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl", "architecture/standards/all-resources/GR-003-mandatory-finops-tags.md"]
-  waf: ["CO:03", "SE:03"]
-  must: Tag the environment, apps and jobs with non-blank cost_centre, owner, environment and data_classification
-    values (repository tag keys, GR-003).
-  source: "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging"
-  set_by: infra/terraform/modules/containers/container-apps
-  checked_by: null
-  gap: "GR-003 defines these four keys. Microsoft tagging guidance does not set their names. Verify the environment, apps and jobs individually. The mock plan cannot establish effective Azure tags."
+sources_checked: '2026-12-12'
+review_by: '2027-06-12'
+
+requirements:
+  - id: CONTAINERAPPS-STD-001
+    topic: resilience
+    level: must
+    statement: Enable zone redundancy when the environment is created.
+    rationale: Without zone redundancy, a zone outage can take down replicas in that zone. The setting cannot be added to an existing environment or changed later.
+    verify: The environment is zone redundant, which the portal, Azure CLI or Azure PowerShell can confirm. A plan that replaces the environment is reviewed before it is applied. The reliability page says zone redundancy is available to all Container Apps plans, Consumption and Dedicated profiles, and adds no charge beyond standard pricing. An express environment has no zone redundancy.
+    exception: >-
+      The region has no availability zones. Skip zone redundancy only. Every
+      other line still applies.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
+    waf: ["RE:05"]
+    set_by: infra/terraform/modules/containers/container-apps
+    proven_by:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+      - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
+    gap: The module enables zone redundancy at creation, proven only by a mock plan test. Nothing checks a live environment, and no policy checks the setting.
+
+  - id: CONTAINERAPPS-STD-015
+    topic: network
+    level: must
+    statement: Deploy the environment into your own virtual network.
+    rationale: The default Azure network is public and cannot be switched to your own network later.
+    verify: The environment uses your virtual network and not the default Azure network. The network type is fixed at creation, so it is checked before creation. The virtual network is in the environment's region.
+    exception: Own virtual network has no exception. A region without availability zones skips zone redundancy only, under CONTAINERAPPS-STD-001.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/container-apps/networking
+    waf: ["SE:06"]
+    set_by: infra/terraform/modules/containers/container-apps
+    proven_by:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+      - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
+    gap: The module requires a supplied infrastructure subnet and rejects the endpoint subnet as that subnet, proven only by a mock plan test. The module does not create the virtual network or check its region. No policy checks the network type. No test run is named CONTAINERAPPS_STD_nnn_ for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
+
+  - id: CONTAINERAPPS-STD-016
+    topic: lifecycle
+    level: must
+    statement: Use a workload profiles environment, not a Consumption-only or express environment.
+    rationale: Private endpoints in standard environments, user-defined routes and NAT Gateway egress need workload profiles, and the Consumption-only type is legacy.
+    verify: The environment is a workload profiles environment. Express lacks zone redundancy, peer-to-peer encryption, Key Vault references, Easy Auth, the Azure Monitor logging destination and jobs, so it cannot meet this standard. Express does support sending logs directly to Log Analytics and private endpoints.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/container-apps/environment
+    waf: ["SE:06", "RE:05"]
+    set_by: infra/terraform/modules/containers/container-apps
+    proven_by:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+      - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
+    gap: The module creates a workload profiles environment with one explicit Consumption profile, proven only by a mock plan test. No policy checks the environment type. The reason for workload profiles is this repository's choice. Zone redundancy alone does not need them. No test run is named CONTAINERAPPS_STD_nnn_ for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
+
+  - id: CONTAINERAPPS-STD-017
+    topic: change
+    level: must
+    statement: Keep production and non-production in separate environments.
+    rationale: A shared environment lets a non-production change or access reach production workloads.
+    verify: No production app shares an environment with a non-production app.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
+    waf: ["SE:04", "OE:11"]
+    gap: No module, policy or test exists. The pattern lists separate production and test environments only as an input. Citing this line in a document is owner work.
+
+  - id: CONTAINERAPPS-STD-018
+    topic: change
+    level: should
+    statement: Review every plan for replacement before it changes a fixed environment setting.
+    rationale: Zone redundancy, network type and ingress accessibility cannot change after creation, so a change means a new environment and a move.
+    verify: A reviewed plan or change record shows no replacement of the environment, or a recorded migration plan covers it.
+    basis: our-choice
+    waf: ["OE:11", "RE:05"]
+    gap: No pipeline or review step exists.
+
+  - id: CONTAINERAPPS-STD-002
+    topic: network
+    level: must
+    statement: Disable public network access on the environment.
+    rationale: A public endpoint lets anyone on the internet try to reach the apps.
+    verify: The environment's public network access setting is Disabled. The property name is not checked. An internal environment accepts only Disabled.
+    exception: >-
+      An approved GR-001 exception allows public ingress for apps that serve the
+      internet by design. Filtering and logging still apply.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
+    waf: ["SE:06"]
+    set_by: infra/terraform/modules/containers/container-apps
+    proven_by:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+      - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
+    default:
+      value: Disabled
+      input: public_network_access
+      source: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
+      note: Microsoft advises disabling public network access when using private endpoints, and the baseline offers an internal-only environment instead. Always disabled is this repository's default (GR-001).
+    gap: The module sets public network access to Disabled on an external-address environment, proven only by a mock plan test. No policy checks the setting.
+
+  - id: CONTAINERAPPS-STD-019
+    topic: network
+    level: must
+    statement: Use a private endpoint to reach the environment.
+    rationale: Without a private endpoint, inbound traffic crosses a public path or depends on internal ingress alone.
+    verify: A private endpoint exists for the environment, and public network access is Disabled. Private endpoints need a workload profiles environment (the express page also lists them as supported) and add a charge. Whether a private endpoint can attach to an internal-address environment is not stated on the pages read.
+    exception: >-
+      An approved GR-001 exception allows an internal environment without a
+      private endpoint. Network security group rules and logging still apply.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+    waf: ["SE:06"]
+    set_by: infra/terraform/modules/containers/container-apps
+    proven_by:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+      - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
+    gap: The module creates a private endpoint for the environment with automatic approval and a private DNS zone group, proven only by a mock plan test. The network owner supplies the zone and the endpoint subnet. Client name resolution is not tested (see CONTAINERAPPS-STD-049). No test run is named CONTAINERAPPS_STD_nnn_ for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
+
+  - id: CONTAINERAPPS-STD-038
+    topic: network
+    level: must
+    statement: Use a dedicated subnet of /27 or larger, delegated to the Container Apps environment resource provider.
+    rationale: A shared, undelegated or undersized subnet blocks the environment, and the subnet size cannot be changed later.
+    verify: The subnet is delegated to `Microsoft.App/environments`, holds no other service, and is /27 or larger. Size it from peak replicas, nodes and a revision change that doubles the address use for a short time. Container Apps reserves 12 addresses for integration. The page's table lists 18 available addresses in a /27, which is the subnet size minus 14 infrastructure addresses.
+    exception: >-
+      Approved exception only. A Consumption-only environment needs a /23 or
+      larger subnet that is not delegated.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/container-apps/custom-virtual-networks
+    waf: ["SE:06", "PE:02"]
+    default:
+      value: 27
+      input: subnet_prefix_length
+      source: https://learn.microsoft.com/en-us/azure/container-apps/custom-virtual-networks
+      note: A /27 is the smallest size the page allows for a workload profile environment. The adopter sizes it from peak load.
+    gap: The module takes the infrastructure subnet as an input and does not create, size or delegate it. The virtual network module can set delegation, route table, NAT gateway and network security group as optional subnet inputs, proven only by a mock plan test. Nothing checks the /27 size, a dedicated subnet or a live deployment, and subnet sizing inputs are not collected.
+
+  - id: CONTAINERAPPS-STD-039
+    topic: network
+    level: should
+    statement: Route outbound traffic through user-defined routes to a controlled egress point.
+    rationale: Uncontrolled egress lets a compromised app send data to any destination.
+    when: The workload needs outbound filtering or inspection.
+    verify: The subnet route table sends outbound traffic to a firewall, NAT Gateway or appliance the network owner controls. The service tags and destinations the platform needs are on the firewall-integration page; the user-defined routes page was not opened.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+    waf: ["SE:06"]
+    gap: The virtual network module can set a route table and NAT gateway as optional subnet inputs, proven only by a mock plan test. Nothing checks the route or the firewall rules. The user-defined routes page was not opened.
+
+  - id: CONTAINERAPPS-STD-040
+    topic: network
+    level: should
+    statement: Apply network security group rules to the environment subnet.
+    rationale: Without rules, any network that reaches the subnet can reach the internal endpoint.
+    when: The environment is internal. Microsoft says locking down inbound traffic with a network security group or firewall is not supported on an external workload profiles environment.
+    verify: A network security group on the subnet limits inbound traffic to named client networks and allows the ports the page lists, including the load balancer probe range. Outbound rules allow the service tags the page lists for the environment type, such as MicrosoftContainerRegistry, AzureFrontDoor.FirstParty, AzureActiveDirectory when a managed identity is used, AzureMonitor when used, and the registry. No rule explicitly denies 168.63.129.16, and any rule that blocks DNS targets the AzurePlatformDNS tag only where Microsoft allows it. The firewall-integration page says an explicit deny of 168.63.129.16 stops the environment working. The private-endpoints DNS page says dedicated workload profiles can block AzurePlatformDNS, so this standard follows the stricter firewall page.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/container-apps/firewall-integration
+    waf: ["SE:06"]
+    gap: The virtual network module can attach a network security group as an optional subnet input, proven only by a mock plan test. No module, policy or test sets or checks the platform rules.
+
+  - id: CONTAINERAPPS-STD-049
+    topic: network
+    level: must
+    statement: Resolve the environment through a private DNS zone linked to every virtual network that needs to reach it.
+    rationale: A private endpoint or internal environment cannot be reached by name without the right private DNS zone and records.
+    when: The environment uses a private endpoint or is internal.
+    verify: For a private endpoint, a private DNS zone named `privatelink.{regionName}.azurecontainerapps.io` holds an A record for the environment's default domain and is linked to the virtual networks that connect. For an internal environment, a private DNS zone named as the environment's default domain holds an A record to the environment's static IP address. Custom DNS servers forward unresolved queries to 168.63.129.16 and do not block or override the platform's required entries, such as those shared with Azure Kubernetes Service.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/container-apps/private-endpoints-with-dns
+    waf: ["SE:06", "RE:07"]
+    proven_by:
+      - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
+    gap: The module attaches a supplied private DNS zone to the endpoint through a zone group, proven only by a mock plan test. The network owner creates the zone, links it to every virtual network that needs it and tests client resolution. None of that is tested here.
+
+  - id: CONTAINERAPPS-STD-003
+    topic: encryption
+    level: must
+    statement: Set allowInsecure to false on HTTP ingress.
+    rationale: Plain HTTP exposes requests and tokens to anyone on the network path.
+    verify: "`allowInsecure` is `false` on every app's ingress configuration. Express does not support insecure HTTP ingress."
+    exception: Plain HTTP has no exception.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
+    waf: ["SE:07"]
+    set_by: infra/terraform/modules/containers/container-apps
+    proven_by:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+      - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
+    default:
+      value: false
+      input: allow_insecure
+      source: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
+      note: The secure deployment page tells you to set it to false.
+    gap: The module sets allow_insecure_connections to false on HTTP ingress, proven only by a mock plan test. GR-002 does not check this property.
+
+  - id: CONTAINERAPPS-STD-020
+    topic: encryption
+    level: must
+    statement: Turn on peer-to-peer encryption for the environment.
+    rationale: Traffic between apps inside the environment is unencrypted unless this is on.
+    verify: "`peerTrafficConfiguration.encryption.enabled` is `true` on the environment. It is off by default and can add latency and cut peak throughput under heavy load. It authenticates apps inside the environment but the runtime does not support authorization for access control between apps. Express does not support it."
+    exception: >-
+      An approved GR-002 exception covers peer-to-peer encryption, for example
+      for its performance cost. Application TLS still applies.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/container-apps/ingress-environment-configuration
+    waf: ["SE:07"]
+    set_by: infra/terraform/modules/containers/container-apps
+    proven_by:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+      - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
+    default:
+      value: true
+      input: peer_to_peer_encryption_enabled
+      source: our-choice
+      note: Microsoft's default is off. This repository requires it on for GR-002. Microsoft's mutual TLS advice covers client certificates, which is a different feature.
+    gap: The module sets mutual_tls_enabled, which its comment says sets both peer authentication and peer encryption in AzureRM 4.81.0 while the provider reads back only the first. Read both properties in Azure. The setting is proven only by a mock plan test, and no policy checks it. No test run is named CONTAINERAPPS_STD_nnn_ for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work. Only the 003 run asserts mutual_tls_enabled.
+
+  - id: CONTAINERAPPS-STD-021
+    topic: encryption
+    level: must
+    statement: Use TCP ingress or additional ports only with TLS handled in the application.
+    rationale: The platform's built-in authentication and HTTPS redirect do not cover these ports.
+    when: An app uses TCP ingress or additional ingress ports.
+    verify: Each such app terminates TLS in its own code, and the review record names the port.
+    exception: >-
+      An approved GR-002 exception covers a TCP path. Authentication in the
+      application still applies.
+    basis: our-choice
+    waf: ["SE:07"]
+    gap: The module configures HTTP ingress only, so this line is not exercised by code. A TCP design needs its own application TLS review. No policy or test exists.
+
+  - id: CONTAINERAPPS-STD-005
+    topic: identity
+    level: must
+    statement: Use a managed identity to pull production images from a private registry.
+    rationale: Public images and registry admin credentials leave image access uncontrolled and credentials in configuration.
+    verify: Each app's registry setting names a managed identity and not a username and password. The registry is private. The identity holds the AcrPull role on that registry only.
+    exception: >-
+      The registry does not support managed identity and an approved GR-002
+      fallback is recorded.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull
+    waf: ["SE:05"]
+    set_by: infra/terraform/modules/containers/container-apps
+    proven_by:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+      - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
+    gap: The module attaches a supplied user-assigned identity for registry pulls and requires an image digest, proven only by a mock plan test. The registry owner grants the pull role and checks token audience and permission mode, and no policy checks either. The registry module disables the admin account, public network access, anonymous pull and bypass. The registry OPA and Checkov checks cover the admin account (GR_002), public network access (GR_001) and anonymous pull (ACR_STD_004, ACR_STD_005). Nothing checks bypass or the ARM audience setting. Nothing designs the private path and DNS from the environment subnet to the registry. No pull test result is recorded.
+
+  - id: CONTAINERAPPS-STD-022
+    topic: identity
+    level: should
+    statement: Use a user-assigned managed identity for image pulls.
+    rationale: A system-assigned identity is deleted with the app, so the registry role must be rebuilt each time.
+    when: The app pulls an image from Azure Container Registry.
+    verify: The registry setting names a user-assigned identity. Express supports user-assigned identities for image pulls only.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull
+    waf: ["SE:05"]
+    set_by: infra/terraform/modules/containers/container-apps
+    proven_by:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+      - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
+    gap: The module takes a user-assigned identity for the pull, proven only by a mock plan test. No policy checks it. No test run is named CONTAINERAPPS_STD_nnn_ for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
+
+  - id: CONTAINERAPPS-STD-023
+    topic: identity
+    level: must
+    statement: Keep ARM audience token authentication enabled on each registry that serves Container Apps.
+    rationale: Container Apps documents ARM audience tokens as a prerequisite for managed identity pulls. A registry that refuses them rejects the pull, and the app then cannot start new containers.
+    when: An app pulls from the registry with a managed identity.
+    verify: "`az acr config authentication-as-arm show -r <registry>` reports `enabled` (the `azureADAuthenticationAsArmPolicy` property). Container Apps sets the image pull policy to always, so each container start needs a working pull."
+    exception: >-
+      The app pulls with another method that an approved GR-002 fallback allows
+      under CONTAINERAPPS-STD-005. The registry admin account is never that
+      method, because GR-002 forbids it.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull
+    waf: ["SE:05", "RE:07"]
+    gap: The registry module and standard do not set or check this property today. The registry page advises disabling it and names Web Apps, not Container Apps. Only the Container Apps pull page ties Container Apps to this setting, and it states the prerequisite on the portal user-assigned pivot, so recheck when the registry page names Container Apps. Prefer a registry used only by Container Apps pulls. No policy exemption mechanism is designed. The runbook step 2 mentions token audience only under CONTAINERAPPS-STD-005, so no document is credited for this line.
+
+  - id: CONTAINERAPPS-STD-024
+    topic: identity
+    level: must
+    statement: Record a scoped exception to the registry recommendation for each registry that serves Container Apps.
+    rationale: Without a record, a fleet-wide registry change that disables ARM tokens breaks pulls, or a global exception weakens every registry.
+    when: CONTAINERAPPS-STD-023 applies to a registry.
+    verify: A dated exception names the registry, the Container Apps consumer and the owner. The registry serves only named Container Apps consumers, and every other consumer is named in the record. Any policy exemption is scoped to that registry resource only, dated and expiring, not to a resource group or subscription. No global registry baseline change was made for it. Other registries keep the recommended setting. The registry admin account stays disabled, only AcrPull is granted to the pull identities, and no person holds push without a record.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/container-registry/container-registry-disable-authentication-as-arm
+    waf: ["SE:05", "SE:08"]
+    gap: No exception record exists. The registry owner has not signed off the scope.
+
+  - id: CONTAINERAPPS-STD-025
+    topic: identity
+    level: must
+    statement: Use managed identities to reach other Entra-protected resources.
+    rationale: Stored keys and passwords can leak and need rotation.
+    verify: No app configuration holds a key or password for a resource that supports Entra ID. Each app has a managed identity with the narrowest role it needs.
+    exception: >-
+      The target does not support managed identity and an approved GR-002
+      fallback is recorded.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
+    waf: ["SE:05"]
+    gap: The module attaches only the image pull identity. Role assignments for other resources are not designed. No policy or test exists.
+
+  - id: CONTAINERAPPS-STD-006
+    topic: identity
+    level: must
+    statement: Use Key Vault references for production secrets.
+    rationale: A secret value written into the app configuration can be read by anyone who can read that configuration.
+    verify: Each production secret in the app configuration is a Key Vault reference, not a literal value. No secret value sits in an environment variable, image layer or plain configuration. The identity's Key Vault role is Key Vault Secrets User at vault or secret scope. Express has no Key Vault references, and they are not supported in PowerShell.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets
+    waf: ["SE:09"]
+    proven_by:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+    gap: The module accepts no secrets and sets no environment variables, so it holds no literal secret values. A design that adds secrets needs a Key Vault reference design and a check for literal values. No policy or test exists.
+
+  - id: CONTAINERAPPS-STD-026
+    topic: identity
+    level: must
+    statement: Give roles that can list secrets only to principals on the secret owner's list.
+    rationale: Operator roles and permission to start a job also grant access to secret values and managed identities.
+    verify: "Role assignments with the `listSecrets` action or a wildcard action name only principals on the owner's list. That covers the Container Apps Contributor and Operator roles, the Jobs Contributor and Operator roles, the ManagedEnvironments and ConnectedEnvironments Contributor roles for Dapr component secrets, general Owner and Contributor roles, and any role with `jobs/start/action`. The Microsoft list is not exhaustive, custom roles avoid wildcard patterns, and a resource group assignment covers every app in that group."
+    exception: >-
+      Approved exception only. A named person needs access during an incident,
+      with an end date.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets
+    waf: ["SE:05", "SE:09"]
+    gap: No code assigns roles and no owner list exists.
+
+  - id: CONTAINERAPPS-STD-013
+    topic: identity
+    level: must
+    statement: Require authentication on every app with ingress.
+    rationale: An app with ingress and no authentication answers anyone who reaches it.
+    when: The app has ingress enabled.
+    verify: For an app with external ingress, built-in authentication (Easy Auth) is on and unauthenticated requests are rejected. Microsoft documents Easy Auth for external-ingress apps and is silent on internal ingress. An internal-ingress app authenticates its callers in application code or at a gateway, and the review checks that control, not only a record of it. Express has no Easy Auth.
+    exception: >-
+      The endpoint is anonymous by design and the security owner records it.
+      Filtering and logging still apply.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/container-apps/authentication
+    waf: ["SE:05"]
+    proven_by:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+    gap: The module configures no built-in authentication. The image authenticates callers, and the runbook describes 401 and 403 tests with a named allowed principal. No policy or test checks it. Whether Easy Auth works on an internal-ingress app is unverified.
+
+  - id: CONTAINERAPPS-STD-036
+    topic: identity
+    level: must
+    statement: Allow only named principals to reach the app.
+    rationale: By default any user in the tenant can request a token for an Entra-protected app, and other providers need their own allow list.
+    when: The app has ingress enabled.
+    verify: The app's callers are limited to a named list. For Entra ID, the application restricts access to an assigned set of users, groups or applications. For another identity provider, the provider's allowed users, groups or tenants hold the list. An app that authenticates in code or at a gateway enforces the same list there. The property name is not checked here. The Entra restriction guide linked from the authentication page was not opened.
+    exception: >-
+      The endpoint is anonymous by design and the security owner records it.
+      Filtering and logging still apply.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/container-apps/authentication
+    waf: ["SE:05"]
+    gap: No module, policy or test exists.
+
+  - id: CONTAINERAPPS-STD-037
+    topic: identity
+    level: must
+    statement: Authenticate TCP and additional-port traffic in the application.
+    rationale: Built-in authentication covers only the main HTTP ingress port.
+    when: An app uses TCP ingress or additional ingress ports.
+    verify: Each such port's handler checks the caller's identity, and the review record shows how.
+    exception: >-
+      The endpoint is anonymous by design and the security owner records it.
+      Filtering and logging still apply.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/container-apps/authentication
+    waf: ["SE:05"]
+    gap: No module, policy or test exists.
+
+  - id: CONTAINERAPPS-STD-010
+    topic: resilience
+    level: must
+    statement: Set at least two minimum replicas on every production app.
+    rationale: One replica leaves the app in a single zone, and a zone outage stops it.
+    verify: "`minReplicas` is two or more on each production app. Microsoft's general advice is three for an app with ingress."
+    exception: >-
+      The workload owner records that lower availability or scale to zero is
+      acceptable. An app without ingress still needs one minimum replica or a
+      custom scale rule.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
+    waf: ["RE:05", "CO:12"]
+    set_by: infra/terraform/modules/containers/container-apps
+    proven_by:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+      - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
+    default:
+      value: 2
+      unit: replicas
+      input: min_replicas
+      source: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
+      note: Two is the zone-distribution floor. Raise it for peak load or multiple zone outages.
+    gap: The module requires at least two minimum replicas, proven only by a mock plan test. Standing cost applies to every production app. No policy checks apps created outside the module.
+
+  - id: CONTAINERAPPS-STD-032
+    topic: resilience
+    level: must
+    statement: Give an app without ingress a minimum replica or a custom scale rule.
+    rationale: Without either, the app scales to zero and cannot start again.
+    when: The app has ingress disabled.
+    verify: "`minReplicas` is one or more, or the app has a custom scale rule that can start it."
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/container-apps/scale-app
+    waf: ["RE:05", "RE:07"]
+    gap: No module, policy or test exists.
+
+  - id: CONTAINERAPPS-STD-011
+    topic: resilience
+    level: must
+    statement: Define a liveness probe in the app template of every long-running app that listens on HTTP or TCP.
+    rationale: Without a liveness probe, a hung container keeps receiving traffic and is never restarted.
+    when: The app is long-running and opens an HTTP or TCP port. Jobs are excluded by this repository's reading.
+    verify: "The app template has a liveness probe. Microsoft's starting settings are `failureThreshold: 3`, `periodSeconds: 10`, `timeoutSeconds: 5`, `successThreshold: 1` and `initialDelaySeconds: 10`. Probes are TCP or HTTP only, with no exec or gRPC. Whether jobs need probes is unverified."
+    exception: >-
+      The app opens no HTTP or TCP port. Record how failure is detected.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+    waf: ["RE:07", "RE:10"]
+    set_by: infra/terraform/modules/containers/container-apps
+    proven_by:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+      - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
+    default:
+      value: 3
+      input: liveness_failure_threshold
+      source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+      note: Microsoft recommends this failure threshold for liveness probes. The other settings are in the verify text.
+    gap: The module defines a liveness probe on port 8081, proven only by a mock plan test. It sets no thresholds, so the provider defaults apply and are not compared with Microsoft's starting settings. The portal adds default probes only when ingress is enabled, so an infrastructure as code template must define them itself.
+
+  - id: CONTAINERAPPS-STD-033
+    topic: resilience
+    level: must
+    statement: Define a readiness probe in the app template of every long-running app that listens on HTTP or TCP.
+    rationale: Without a readiness probe, traffic reaches a container that cannot serve it yet.
+    when: The app is long-running and opens an HTTP or TCP port. Jobs are excluded by this repository's reading.
+    verify: "The app template has a readiness probe. Microsoft's starting settings are `failureThreshold: 60`, `periodSeconds: 1`, `timeoutSeconds: 1`, `successThreshold: 1` and `initialDelaySeconds: 5`."
+    exception: >-
+      The app opens no HTTP or TCP port. Record how failure is detected.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+    waf: ["RE:07", "RE:10"]
+    set_by: infra/terraform/modules/containers/container-apps
+    proven_by:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+      - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
+    default:
+      value: 60
+      input: readiness_failure_threshold
+      source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+      note: Microsoft recommends this failure threshold for readiness probes. The other settings are in the verify text.
+    gap: The module defines a readiness probe on port 8081, proven only by a mock plan test. It sets no thresholds, so the provider defaults apply and are not compared with Microsoft's starting settings. No test run is named CONTAINERAPPS_STD_nnn_ for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
+
+  - id: CONTAINERAPPS-STD-034
+    topic: resilience
+    level: must
+    statement: Define a startup probe in the app template of every long-running app that listens on HTTP or TCP.
+    rationale: Without a startup probe, a slow-starting app is restarted before it finishes starting.
+    when: The app is long-running and opens an HTTP or TCP port. Jobs are excluded by this repository's reading.
+    verify: "The app template has a startup probe. Microsoft's starting settings are `failureThreshold: 60`, `periodSeconds: 1`, `timeoutSeconds: 1`, `successThreshold: 1` and `initialDelaySeconds: 0`."
+    exception: >-
+      The app opens no HTTP or TCP port. Record how failure is detected.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+    waf: ["RE:07", "RE:10"]
+    set_by: infra/terraform/modules/containers/container-apps
+    proven_by:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+      - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
+    default:
+      value: 60
+      input: startup_failure_threshold
+      source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+      note: Microsoft recommends this failure threshold for startup probes. The other settings are in the verify text.
+    gap: The module defines a startup probe on port 8081 with a 5-second interval and 24 failures, proven only by a mock plan test. Those values are not compared with Microsoft's starting settings. No test run is named CONTAINERAPPS_STD_nnn_ for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
+
+  - id: CONTAINERAPPS-STD-047
+    topic: resilience
+    level: should
+    statement: Define scale rules for each production app and tune them with a load test.
+    rationale: Without rules, replicas stay at the minimum and the app misses its objective under load.
+    verify: "Each production app has HTTP, TCP or custom scale rules, and a dated load test result shows the app meets [your: performance objective]."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+    waf: ["RE:06", "PE:05", "PE:06"]
+    set_by: infra/terraform/modules/containers/container-apps
+    proven_by:
+      - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
+      - architecture/runbooks/container-apps.md
+    gap: The module sets an HTTP concurrency scale rule with explicit replica bounds, proven only by a mock plan test. The runbook describes a bounded load test, but no measured result exists. TCP and custom rules are outside the module. No test run is named CONTAINERAPPS_STD_nnn_ for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
+
+  - id: CONTAINERAPPS-STD-048
+    topic: resilience
+    level: should
+    statement: Test replica loss and failing health endpoints before release.
+    rationale: Untested failover can take longer than the app can tolerate.
+    verify: A dated test record shows replicas removed by scaling down, a deliberately failing health endpoint, and the time the platform took to remove the unhealthy instance.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
+    waf: ["RE:08"]
+    gap: The runbook checks healthy probes and scale-out and return to the floor. It describes no replica-loss or failing-health-endpoint test and no removal time, and no test result is recorded. Adding that test is owner work.
+
+  - id: CONTAINERAPPS-STD-042
+    topic: recovery
+    level: should
+    statement: Keep the environment and app configuration in code with a pipeline that can rebuild them in another region.
+    rationale: The service is single-region and keeps no built-in backup of configuration.
+    verify: The environment and apps deploy from code in source control, and a pipeline run rebuilt them in a second region on a recorded date.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+    waf: ["RE:09", "OE:05", "OE:10"]
+    gap: The module and example define the environment in Terraform, and the runbook rebuilds in the same region with a new subnet and fresh names only, not in a second region. No deployment pipeline or regional rebuild exists.
+
+  - id: CONTAINERAPPS-STD-043
+    topic: recovery
+    level: must
+    statement: Store durable state outside the container, in zone-redundant storage or a service with its own replication.
+    rationale: Data in container or replica storage is deleted when the container or replica shuts down.
+    when: The app holds data that cannot be recreated on start.
+    verify: The app writes durable data only to an external store or to a mounted file share on zone-redundant storage. Express supports only EmptyDir volumes, and not other volume types.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
+    waf: ["RE:09"]
+    gap: No module, policy or test exists. Volume mounts are not designed.
+
+  - id: CONTAINERAPPS-STD-044
+    topic: recovery
+    level: should
+    statement: "Rehearse a rebuild of the environment every [your: recovery rehearsal interval]."
+    rationale: A rebuild that was never tried can fail when it is needed.
+    verify: A dated rehearsal record inside the interval, with its result.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
+    waf: ["RE:09"]
+    gap: No document cites this line. The runbook describes a same-region rebuild and client checks. No rehearsal has been run. Citing it in the runbook is owner work.
+
+  - id: CONTAINERAPPS-STD-008
+    topic: monitoring
+    level: must
+    statement: Store console and system logs in Log Analytics, directly or through an Azure Monitor diagnostic setting.
+    rationale: Without stored logs, an incident cannot be investigated after the replica is gone.
+    verify: The environment sends both the console and system log categories to a Log Analytics workspace, either directly or through a diagnostic setting. The destination is not set to do not save logs. Express supports sending logs directly to Log Analytics, which this standard accepts, but not the Azure Monitor destination or diagnostic settings.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
+    waf: ["OE:07"]
+    set_by: infra/terraform/modules/containers/container-apps
+    proven_by:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+      - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
+    gap: The module sets the Azure Monitor destination and a diagnostic setting that sends ContainerAppConsoleLogs and ContainerAppSystemLogs to a supplied workspace, proven only by a mock plan test. The runbook describes checking that both arrive. No policy checks the destination.
+
+  - id: CONTAINERAPPS-STD-027
+    topic: monitoring
+    level: must
+    statement: Use an Azure Monitor diagnostic setting to send logs to a workspace reached by Private Link.
+    rationale: Sending logs directly to a workspace through Private Link is not supported, and system log data can be lost.
+    when: The Log Analytics workspace is reached by Private Link.
+    verify: The environment uses the Azure Monitor destination with a diagnostic setting that sends both categories to the same workspace. Express has no Azure Monitor destination, so it cannot meet this line where Private Link applies.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/container-apps/log-options
+    waf: ["OE:07"]
+    set_by: infra/terraform/modules/containers/container-apps
+    proven_by:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+      - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
+    gap: The module uses the Azure Monitor destination with a diagnostic setting for both categories, proven only by a mock plan test. The workspace owner decides whether Private Link applies. No policy checks it. No test run is named CONTAINERAPPS_STD_nnn_ for this line; its assertions sit under other baseline run names. Renaming or splitting the runs is owner work.
+
+  - id: CONTAINERAPPS-STD-028
+    topic: monitoring
+    level: should
+    statement: Remove sensitive data from console logs.
+    rationale: Console logs come from the app's output streams and can carry secrets or personal data into the workspace.
+    verify: Sampled console log entries hold no secret, token or personal data, and the app's logging code masks them.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+    waf: ["OE:07"]
+    gap: The module exports console logs and does not scrub them. The application owner must remove sensitive values before logging. Nothing checks it.
+
+  - id: CONTAINERAPPS-STD-009
+    topic: monitoring
+    level: must
+    statement: Alert an action group on failed requests and unusual traffic.
+    rationale: Failed authentications and traffic spikes can show an attack, and nobody sees them without an alert.
+    verify: An alert rule on each app uses the `Requests` metric split by Status Code or Status Code Category to cover 401, 403 and 5xx responses and request volume, and notifies an action group. The environment exposes only the `NodeCount` metric, so environment-level alerts cannot cover requests. You set the thresholds.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
+    waf: ["SE:10", "OE:07"]
+    proven_by:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+    gap: The runbook lists the signals and says operations sets thresholds, configures the action group and tests delivery. No alert rule or threshold exists in code.
+
+  - id: CONTAINERAPPS-STD-029
+    topic: monitoring
+    level: must
+    statement: Alert an action group on replica count drops and restarts.
+    rationale: Microsoft does not notify you when a zone is down, and replica loss is the first sign.
+    verify: An alert rule on each app uses the `Replicas` or `RestartCount` metric and notifies an action group. You set the thresholds.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
+    waf: ["RE:10", "OE:07"]
+    gap: The runbook lists the signals and says operations sets thresholds and tests delivery, but does not cite this line. No alert rule or threshold exists in code. Citing it in the runbook is owner work.
+
+  - id: CONTAINERAPPS-STD-030
+    topic: monitoring
+    level: must
+    statement: Alert an action group on unusual CPU and memory use.
+    rationale: A resource consumption anomaly can show an attack or a failing app.
+    verify: Alert rules on each app use the `UsageNanoCores` and `WorkingSetBytes` metrics (the percentage metrics are preview) and notify an action group. You set the thresholds.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
+    waf: ["OE:07", "PE:04"]
+    gap: The runbook lists the signals and says operations sets thresholds and tests delivery, but does not cite this line. No alert rule or threshold exists in code. Citing it in the runbook is owner work.
+
+  - id: CONTAINERAPPS-STD-031
+    topic: monitoring
+    level: must
+    statement: Alert an action group on Azure Service Health events for Container Apps.
+    rationale: Service Health alerts notify you of platform problems, and Microsoft does not notify you when a zone is down.
+    verify: A Service Health alert covers the service and region and notifies an action group.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
+    waf: ["RE:10", "OE:07"]
+    gap: The runbook lists Azure Service Health and says operations tests delivery, but does not cite this line. No alert rule exists in code. Citing it in the runbook is owner work.
+
+  - id: CONTAINERAPPS-STD-012
+    topic: threat
+    level: must
+    statement: Turn on Defender CSPM with the Serverless Containers component.
+    rationale: Without it, misconfigured Container Apps resources are not assessed for posture.
+    verify: The Defender CSPM plan is on with the Serverless Containers component. Coverage can take up to 24 hours to start. It covers posture only, not runtime threats.
+    exception: >-
+      The cloud is sovereign or national, where the capability is not available.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/posture-for-serverless-containers
+    waf: ["SE:01"]
+    proven_by:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+    gap: No policy or test exists. The plan's cost is unverified.
+
+  - id: CONTAINERAPPS-STD-035
+    topic: threat
+    level: must
+    statement: Turn on Registry access in the Defender CSPM plan settings.
+    rationale: Microsoft says full access to all Serverless Containers features needs Registry access in the Defender CSPM plan settings.
+    verify: Registry access is on in the Defender CSPM plan settings.
+    exception: >-
+      The cloud is sovereign or national, where the capability is not available.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/defender-for-cloud/posture-for-serverless-containers
+    waf: ["SE:01"]
+    gap: No policy or test exists.
+
+  - id: CONTAINERAPPS-STD-041
+    topic: lifecycle
+    level: should
+    statement: "Review environment health every [your: environment health review interval]."
+    rationale: An environment idle, failed or blocking updates for over 90 days is deleted automatically.
+    verify: A dated review record shows the environment is not idle, failed or blocked by network or policy configuration.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/container-apps/environment
+    waf: ["OE:07", "RE:10"]
+    gap: The runbook describes an environment health check but does not cite this line. No review schedule or alert exists. Citing it in the runbook is owner work.
+
+  - id: CONTAINERAPPS-STD-046
+    topic: change
+    level: should
+    statement: Deploy the environment and apps from infrastructure as code held in source control.
+    rationale: Manual changes cannot be repeated, reviewed or rebuilt after an incident.
+    verify: The environment and apps are defined in a template in source control, and the pipeline applies it.
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+    waf: ["OE:05", "OE:10"]
+    set_by: infra/terraform/modules/containers/container-apps
+    gap: A Container Apps module and one example define a private HTTP app, proven only by a mock plan test. No deployment pipeline runs here. Terraform provider coverage of each setting beyond the module's attributes is unverified. Source control of the code cannot be tested by a plan, so the baseline test is not credited.
+
+  - id: CONTAINERAPPS-STD-014
+    topic: cost
+    level: must
+    statement: Tag the environment, apps and jobs with non-blank cost_centre, owner, environment and data_classification values.
+    rationale: Without tags nobody can allocate the cost or find the owner.
+    verify: The environment, each app and each job carry all four tag keys with non-blank values. Environment tags are copied to the platform-managed resource group.
+    basis: our-choice
+    source: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+    waf: ["CO:03", "SE:03"]
+    set_by: infra/terraform/modules/containers/container-apps
+    proven_by:
+      - architecture/patterns/containers/containerapps-standard.md
+      - architecture/runbooks/container-apps.md
+      - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
+      - architecture/standards/all-resources/GR-003-mandatory-finops-tags.md
+    gap: GR-003 defines these four keys. Microsoft tagging guidance does not set their names. The module validates four required keys and tags the environment, app and endpoint, proven only by a mock plan test. Verify the environment, apps and jobs individually. The mock plan cannot establish effective Azure tags, and the module defines no job.
+
+  - id: CONTAINERAPPS-STD-045
+    topic: cost
+    level: should
+    statement: Set a Cost Management budget with alerts for the workload.
+    rationale: Standing replicas, private endpoints and platform resources add cost that nobody sees without a budget.
+    verify: "A budget of [your: monthly budget] with alert thresholds covers the environment's resource group and its managed resource group."
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
+    waf: ["CO:03", "CO:04"]
+    gap: The module sets no budget or cost alert. Set budgets and cost alerts separately. No budget exists.
+
 microsoft:
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
-  sources_checked: '2026-12-08'
-  review_by: '2027-06-08'
   service_guide: true
   other_sources:
+  - https://learn.microsoft.com/en-us/azure/container-apps/ingress-environment-configuration
+  - https://learn.microsoft.com/en-us/azure/container-apps/custom-virtual-networks
+  - https://learn.microsoft.com/en-us/azure/container-registry/container-registry-disable-authentication-as-arm
   - https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
   - https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
   - https://learn.microsoft.com/en-us/azure/container-apps/networking
@@ -167,15 +781,16 @@ microsoft:
   - id: CONTAINERAPPS-MS-002
     pillar: reliability
     section: checklist
-    summary: Run at least three replicas for apps with ingress, use availability zones, and use several regions
-      for critical workloads.
+    summary: Run at least three replicas for apps with ingress, use availability zones, and use several regions for
+      critical workloads.
     answer: you-do-it
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
     - architecture/runbooks/container-apps.md
-    note: The module enables zones and requires at least two replicas in one region. Assess three for
-      ingress. Plan regional recovery separately.
+    note: The module enables zones and requires at least two replicas in one region (CONTAINERAPPS-STD-010). Assess
+      three for ingress. Plan regional recovery separately.
+    requirements: [CONTAINERAPPS-STD-010]
   - id: CONTAINERAPPS-MS-003
     pillar: reliability
     section: checklist
@@ -185,8 +800,8 @@ microsoft:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
     - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
-    note: The module scales on concurrent HTTP requests. Test the threshold and replica ceiling under
-      load. TCP and custom rules are outside this profile.
+    note: The module scales on concurrent HTTP requests. Test the threshold and replica ceiling under load. TCP
+      and custom rules are outside this profile.
   - id: CONTAINERAPPS-MS-004
     pillar: reliability
     section: checklist
@@ -195,8 +810,9 @@ microsoft:
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
     - architecture/runbooks/container-apps.md
-    note: The runbook lists signals and alert tests. Operations sets thresholds, configures action groups
-      and verifies delivery.
+    note: The runbook lists signals and alert tests. Operations sets thresholds, configures action groups and verifies
+      delivery.
+    requirements: [CONTAINERAPPS-STD-009, CONTAINERAPPS-STD-029, CONTAINERAPPS-STD-030, CONTAINERAPPS-STD-031]
   - id: CONTAINERAPPS-MS-005
     pillar: reliability
     section: checklist
@@ -205,8 +821,9 @@ microsoft:
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
-    note: The app has a liveness probe. Test failure detection against the image. The module has no
-      service discovery resiliency policy. Service discovery resiliency policies are in preview.
+    note: The app has a liveness probe. Test failure detection against the image. The module has no service discovery
+      resiliency policy. Service discovery resiliency policies are in preview.
+    requirements: [CONTAINERAPPS-STD-011, CONTAINERAPPS-STD-033, CONTAINERAPPS-STD-034]
   - id: CONTAINERAPPS-MS-006
     pillar: reliability
     section: configuration
@@ -215,8 +832,8 @@ microsoft:
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
-    note: The module enables zone redundancy on the environment. Confirm regional support before
-      deployment.
+    note: The module enables zone redundancy on the environment. Confirm regional support before deployment.
+    requirements: [CONTAINERAPPS-STD-001]
   - id: CONTAINERAPPS-MS-007
     pillar: reliability
     section: configuration
@@ -226,8 +843,8 @@ microsoft:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
     - architecture/runbooks/container-apps.md
-    note: The module fixes CPU and memory per replica. Review quotas, subnet capacity and observed demand
-      before changing limits.
+    note: The module fixes CPU and memory per replica. Review quotas, subnet capacity and observed demand before
+      changing limits.
   - id: CONTAINERAPPS-MS-008
     pillar: reliability
     section: configuration
@@ -236,6 +853,7 @@ microsoft:
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
     note: The pattern sends state to an external store. Volume mounts are not designed.
+    requirements: [CONTAINERAPPS-STD-043]
   - id: CONTAINERAPPS-MS-009
     pillar: reliability
     section: configuration
@@ -245,8 +863,9 @@ microsoft:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
     - infra/terraform/modules/containers/container-apps/tests/baseline.tftest.hcl
-    note: The module configures three probes on port 8081. Check each image endpoint and tune thresholds
-      against measured startup and response times.
+    note: The module configures three probes on port 8081. Check each image endpoint and tune thresholds against
+      measured startup and response times.
+    requirements: [CONTAINERAPPS-STD-011, CONTAINERAPPS-STD-033, CONTAINERAPPS-STD-034]
   - id: CONTAINERAPPS-MS-010
     pillar: reliability
     section: configuration
@@ -255,6 +874,7 @@ microsoft:
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
     note: No alerts or dashboards exist.
+    requirements: [CONTAINERAPPS-STD-008, CONTAINERAPPS-STD-027]
   - id: CONTAINERAPPS-MS-011
     pillar: reliability
     section: configuration
@@ -269,8 +889,8 @@ microsoft:
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
-    note: The app uses an HTTP concurrency rule and explicit replica bounds. This profile has no TCP or
-      custom trigger.
+    note: The app uses an HTTP concurrency rule and explicit replica bounds. This profile has no TCP or custom trigger.
+    requirements: [CONTAINERAPPS-STD-047]
   - id: CONTAINERAPPS-MS-013
     pillar: reliability
     section: configuration
@@ -286,8 +906,8 @@ microsoft:
     answer: you-do-it
     evidence:
     - sources/claims/container-apps.yaml
-    note: Compared on 2026-12-08. It uses benchmark v1.0 and points to the secure deployment guide. It lists
-      no Defender offering and does not mention the posture coverage in CONTAINERAPPS-STD-012.
+    note: Compared on 2026-12-12. It uses benchmark v1.0 and points to the secure deployment guide. It lists no
+      Defender offering and does not mention the posture coverage in CONTAINERAPPS-STD-012.
   - id: CONTAINERAPPS-MS-015
     pillar: security
     section: checklist
@@ -297,21 +917,22 @@ microsoft:
     - architecture/patterns/containers/containerapps-standard.md
     - architecture/reference-architectures/containers/azure-container-apps-platform.md
     - infra/terraform/modules/containers/container-apps/main.tf
-    note: The module attaches the image pull identity. Check its repository permissions, role scope and
-      access from app code. Operators manage other grants.
+    note: The module attaches the image pull identity. Check its repository permissions, role scope and access from
+      app code. Operators manage other grants.
+    requirements: [CONTAINERAPPS-STD-005, CONTAINERAPPS-STD-025]
   - id: CONTAINERAPPS-MS-016
     pillar: security
     section: checklist
-    summary: Keep environments private, control outbound traffic and use private endpoints with public access
-      off.
+    summary: Keep environments private, control outbound traffic and use private endpoints with public access off.
     answer: in-code
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
     - infra/terraform/modules/containers/container-apps/network.tf
     - architecture/runbooks/container-apps.md
-    note: Public network access is disabled. Clients use the environment private endpoint. The network
-      owner controls outbound routes and verifies allowed and denied destinations.
+    note: Public network access is disabled. Clients use the environment private endpoint. The network owner controls
+      outbound routes and verifies allowed and denied destinations.
+    requirements: [CONTAINERAPPS-STD-002, CONTAINERAPPS-STD-015, CONTAINERAPPS-STD-019, CONTAINERAPPS-STD-038]
   - id: CONTAINERAPPS-MS-017
     pillar: security
     section: checklist
@@ -319,8 +940,8 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/standards/container-registry.yaml
-    note: 'The registry standard requires a Defender for Cloud CLI scan of each image in the build pipeline
-      before release. No pipeline exists to prove it. Image hardening is not covered.'
+    note: The registry standard requires a Defender for Cloud CLI scan of each image in the build pipeline before
+      release. No pipeline exists to prove it. Image hardening is not covered.
   - id: CONTAINERAPPS-MS-018
     pillar: security
     section: checklist
@@ -330,16 +951,18 @@ microsoft:
   - id: CONTAINERAPPS-MS-019
     pillar: security
     section: checklist
-    summary: Encrypt data in transit and at rest, keep secrets in Key Vault, enforce HTTPS and use mutual TLS
-      between services.
+    summary: Encrypt data in transit and at rest, keep secrets in Key Vault, enforce HTTPS and use mutual TLS between
+      services.
     answer: in-code
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
     - architecture/runbooks/container-apps.md
-    note: The module requires HTTPS and sets mutual TLS. Check both peer settings in Azure. The profile
-      accepts no secrets and configures no storage keys. The security baseline says data at rest is
-      encrypted with Microsoft-managed keys by default and customer-managed keys are not supported.
+    note: The module requires HTTPS and sets mutual TLS. Check both peer settings in Azure. The profile accepts
+      no secrets and configures no storage keys. The security baseline (benchmark v1.0, superseded by the
+      secure deployment guide) says data at rest is encrypted with Microsoft-managed keys and customer-managed
+      keys are not supported. The current guide is silent, so customer-managed key support is unverified.
+    requirements: [CONTAINERAPPS-STD-003, CONTAINERAPPS-STD-020, CONTAINERAPPS-STD-021]
   - id: CONTAINERAPPS-MS-020
     pillar: security
     section: checklist
@@ -348,8 +971,9 @@ microsoft:
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
-    note: Environment diagnostics send console and system logs to the supplied workspace. The application
-      owner must remove sensitive values before logging.
+    note: Environment diagnostics send console and system logs to the supplied workspace. The application owner
+      must remove sensitive values before logging.
+    requirements: [CONTAINERAPPS-STD-028]
   - id: CONTAINERAPPS-MS-021
     pillar: security
     section: checklist
@@ -364,8 +988,9 @@ microsoft:
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
-    note: The app uses a supplied managed identity for registry pulls. Other dependencies need their own
-      access design.
+    note: The app uses a supplied managed identity for registry pulls. Other dependencies need their own access
+      design.
+    requirements: [CONTAINERAPPS-STD-005, CONTAINERAPPS-STD-025]
   - id: CONTAINERAPPS-MS-023
     pillar: security
     section: configuration
@@ -375,8 +1000,9 @@ microsoft:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
     - infra/terraform/modules/containers/container-apps/network.tf
-    note: The environment joins a supplied subnet. The network owner provides delegation, routes, DNS
-      links and client resolution tests.
+    note: The environment joins a supplied subnet. The network owner provides delegation, routes, DNS links and
+      client resolution tests.
+    requirements: [CONTAINERAPPS-STD-015]
   - id: CONTAINERAPPS-MS-024
     pillar: security
     section: configuration
@@ -386,8 +1012,9 @@ microsoft:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
     - infra/terraform/modules/containers/container-apps/network.tf
-    note: The baseline disables public access and creates a private endpoint with a DNS zone group.
-      Verify approval and name resolution.
+    note: The baseline disables public access and creates a private endpoint with a DNS zone group. Verify approval
+      and name resolution.
+    requirements: [CONTAINERAPPS-STD-002, CONTAINERAPPS-STD-019]
   - id: CONTAINERAPPS-MS-025
     pillar: security
     section: configuration
@@ -395,7 +1022,8 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
-    note: Certificates are not designed.
+    note: Certificates are not designed. CONTAINERAPPS-STD-006 covers app secrets only.
+    requirements: [CONTAINERAPPS-STD-006]
   - id: CONTAINERAPPS-MS-026
     pillar: security
     section: configuration
@@ -413,10 +1041,13 @@ microsoft:
     - infra/policy-as-code/opa/acr/GR_002.rego
     - infra/terraform/modules/containers/container-apps/main.tf
     - architecture/runbooks/container-apps.md
-    note: The app uses a managed identity and a digest. The registry admin setting alone cannot prove
-      that the app can pull an image. Check the pull identity, repository role and registry permission
-      mode. Verify ARM audience token compatibility before rollout. Test initial start and restart with
-      the approved digest and a forbidden repository separately. No such test result is recorded here.
+    note: The app uses a managed identity and a digest. The registry admin setting alone cannot prove that the app
+      can pull an image. Check the pull identity, repository role and registry permission mode. Pulls need
+      ARM audience tokens (CONTAINERAPPS-STD-023), which the registry page advises disabling. That page names
+      Web Apps, not Container Apps, so a scoped recorded exception applies (CONTAINERAPPS-STD-024). The registry
+      module does not set this today. Test initial start and restart with the approved digest and a forbidden
+      repository separately. No such test result is recorded here.
+    requirements: [CONTAINERAPPS-STD-005, CONTAINERAPPS-STD-022, CONTAINERAPPS-STD-023, CONTAINERAPPS-STD-024]
   - id: CONTAINERAPPS-MS-028
     pillar: security
     section: configuration
@@ -425,8 +1056,8 @@ microsoft:
     evidence:
     - architecture/reference-architectures/containers/azure-container-apps-platform.md
     - architecture/patterns/containers/containerapps-standard.md
-    note: Start from Microsoft's network security group list, cited in the reference architecture. Firewall
-      destinations are unverified.
+    note: Start from Microsoft's network security group list, cited in the reference architecture. Firewall destinations
+      are unverified.
   - id: CONTAINERAPPS-MS-029
     pillar: security
     section: configuration
@@ -443,8 +1074,9 @@ microsoft:
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
-    note: Azure Monitor routes ContainerAppConsoleLogs and ContainerAppSystemLogs to the supplied Log
-      Analytics workspace. Verify both arrive.
+    note: Azure Monitor routes ContainerAppConsoleLogs and ContainerAppSystemLogs to the supplied Log Analytics
+      workspace. Verify both arrive.
+    requirements: [CONTAINERAPPS-STD-008, CONTAINERAPPS-STD-027]
   - id: CONTAINERAPPS-MS-031
     pillar: security
     section: configuration
@@ -459,16 +1091,18 @@ microsoft:
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
     note: Guidance only.
+    requirements: [CONTAINERAPPS-STD-017]
   - id: CONTAINERAPPS-MS-033
     pillar: security
     section: checklist
-    summary: Turn on authentication for app endpoints and restrict clients with client certificates or IP rules
-      (security guide).
+    summary: Turn on authentication for app endpoints and restrict clients with client certificates or IP rules (security
+      guide).
     answer: you-do-it
     evidence:
     - architecture/reference-architectures/containers/azure-container-apps-platform.md
-    note: Authentication is required by CONTAINERAPPS-STD-013. Identity setup, client certificates and IP rules
-      are not designed.
+    note: Authentication is required by CONTAINERAPPS-STD-013 and named principals by CONTAINERAPPS-STD-036. Identity
+      setup, client certificates and IP rules are not designed.
+    requirements: [CONTAINERAPPS-STD-013, CONTAINERAPPS-STD-036, CONTAINERAPPS-STD-037]
   - id: CONTAINERAPPS-MS-034
     pillar: security
     section: checklist
@@ -505,8 +1139,8 @@ microsoft:
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
-    note: The module configures HTTP scaling with a floor of at least two replicas. Check the actual
-      scale-in behaviour.
+    note: The module configures HTTP scaling with a floor of at least two replicas (CONTAINERAPPS-STD-010). Check
+      the actual scale-in behaviour. Standing replicas add cost.
   - id: CONTAINERAPPS-MS-039
     pillar: cost-optimization
     section: checklist
@@ -522,8 +1156,9 @@ microsoft:
     - architecture/standards/all-resources/GR-003-mandatory-finops-tags.md
     - infra/terraform/modules/containers/container-apps/main.tf
     - infra/terraform/modules/containers/container-apps/variables.tf
-    note: The module requires four non-blank tags on the environment, app and endpoint. Set budgets and
-      cost alerts separately.
+    note: The module requires four non-blank tags on the environment, app and endpoint. Set budgets and cost alerts
+      separately.
+    requirements: [CONTAINERAPPS-STD-045]
   - id: CONTAINERAPPS-MS-041
     pillar: cost-optimization
     section: configuration
@@ -538,9 +1173,9 @@ microsoft:
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
     - architecture/reference-architectures/containers/azure-container-apps-platform.md
-    note: This module requires at least two replicas. Any scale-to-zero design needs a separate
-      assessment under CONTAINERAPPS-STD-010. An app without ingress needs a minimum replica or a custom
-      scale rule, or it cannot restart.
+    note: This module requires at least two replicas. Any scale-to-zero design needs a separate assessment under
+      CONTAINERAPPS-STD-010. An app without ingress needs a minimum replica or a custom scale rule, or it
+      cannot restart.
   - id: CONTAINERAPPS-MS-043
     pillar: cost-optimization
     section: configuration
@@ -566,8 +1201,11 @@ microsoft:
     section: checklist
     summary: Evaluate Container Apps express against standard for new platforms.
     answer: not-covered
-    note: 'Express does not meet this standard without approved exceptions: it has no zone redundancy or workload
-      profiles (STD-001), peer-to-peer encryption (STD-003) or Key Vault references (STD-006).'
+    note: Express does not meet this standard. It has no zone redundancy (STD-001), no workload profiles (STD-016),
+      no peer-to-peer encryption (STD-020), no Key Vault references (STD-006), no Easy Auth (STD-013), no
+      Azure Monitor diagnostic-settings destination (STD-027) and no jobs. Express does support sending logs
+      directly to Log Analytics, so it meets STD-008. The service guide advises evaluating express first for
+      new platforms. This standard declines it.
   - id: CONTAINERAPPS-MS-047
     pillar: operational-excellence
     section: checklist
@@ -578,6 +1216,7 @@ microsoft:
     - infra/terraform/modules/containers/container-apps/main.tf
     - infra/terraform/examples/container-apps/main.tf
     note: The example calls the local module for one private HTTP app. No deployment pipeline runs here.
+    requirements: [CONTAINERAPPS-STD-042, CONTAINERAPPS-STD-046]
   - id: CONTAINERAPPS-MS-048
     pillar: operational-excellence
     section: checklist
@@ -592,8 +1231,9 @@ microsoft:
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
-    note: The module exports console and system logs. It configures neither application instrumentation
-      nor the OpenTelemetry agent.
+    note: The module exports console and system logs. It configures neither application instrumentation nor the
+      OpenTelemetry agent.
+    requirements: [CONTAINERAPPS-STD-008, CONTAINERAPPS-STD-027]
   - id: CONTAINERAPPS-MS-050
     pillar: operational-excellence
     section: checklist
@@ -611,8 +1251,9 @@ microsoft:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
     - infra/terraform/modules/containers/container-apps/variables.tf
-    note: The module validates four required keys and tags the environment, app and endpoint. Check
-      approved values separately.
+    note: The module validates four required keys and tags the environment, app and endpoint. Check approved values
+      separately.
+    requirements: [CONTAINERAPPS-STD-014]
   - id: CONTAINERAPPS-MS-052
     pillar: operational-excellence
     section: checklist
@@ -640,8 +1281,9 @@ microsoft:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
     - architecture/runbooks/container-apps.md
-    note: Terraform defines the environment. Operators must rehearse a rebuild. No pipeline or regional
-      redeployment is supplied.
+    note: Terraform defines the environment. Operators must rehearse a rebuild. No pipeline or regional redeployment
+      is supplied.
+    requirements: [CONTAINERAPPS-STD-042, CONTAINERAPPS-STD-046]
   - id: CONTAINERAPPS-MS-056
     pillar: operational-excellence
     section: configuration
@@ -651,8 +1293,8 @@ microsoft:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
     - architecture/runbooks/container-apps.md
-    note: The app uses a digest and Single revision mode. Roll back with a new suffix. The module
-      supplies no blue-green or canary split.
+    note: The app uses a digest and Single revision mode. Roll back with a new suffix. The module supplies no blue-green
+      or canary split.
   - id: CONTAINERAPPS-MS-057
     pillar: operational-excellence
     section: configuration
@@ -661,8 +1303,8 @@ microsoft:
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
-    note: Azure Monitor receives environment logs. Application Insights instrumentation remains with the
-      app owner. The auto-instrumentation agent is not supported, so use SDKs.
+    note: Azure Monitor receives environment logs. Application Insights instrumentation remains with the app owner.
+      The auto-instrumentation agent is not supported, so use SDKs.
   - id: CONTAINERAPPS-MS-058
     pillar: operational-excellence
     section: configuration
@@ -692,6 +1334,7 @@ microsoft:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
     note: The app scales on HTTP concurrency between the configured minimum and maximum.
+    requirements: [CONTAINERAPPS-STD-047]
   - id: CONTAINERAPPS-MS-062
     pillar: performance-efficiency
     section: checklist
@@ -714,6 +1357,7 @@ microsoft:
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
     note: Guidance only.
+    requirements: [CONTAINERAPPS-STD-017]
   - id: CONTAINERAPPS-MS-065
     pillar: performance-efficiency
     section: checklist
@@ -735,8 +1379,8 @@ microsoft:
     - architecture/patterns/containers/containerapps-standard.md
     - infra/terraform/modules/containers/container-apps/main.tf
     - architecture/runbooks/container-apps.md
-    note: The module configures HTTP scaling. The runbook describes a bounded load test. No measured
-      result is available.
+    note: The module configures HTTP scaling. The runbook describes a bounded load test. No measured result is available.
+    requirements: [CONTAINERAPPS-STD-047]
   - id: CONTAINERAPPS-MS-068
     pillar: performance-efficiency
     section: configuration
@@ -791,8 +1435,8 @@ microsoft:
   - id: CONTAINERAPPS-MS-076
     pillar: reliability
     section: checklist
-    summary: Set scale rules and resource requests for zone loss, and over-provision where fewer replicas cannot
-      be tolerated (reliability guide).
+    summary: Set scale rules and resource requests for zone loss, and over-provision where fewer replicas cannot be
+      tolerated (reliability guide).
     answer: not-covered
     note: Zone loss capacity is not designed.
   - id: CONTAINERAPPS-MS-077
@@ -803,14 +1447,16 @@ microsoft:
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
     - architecture/runbooks/container-apps.md
-    note: Operations must set thresholds and test the action group for Service Health, replica changes
-      and failed requests.
+    note: Required by CONTAINERAPPS-STD-009, CONTAINERAPPS-STD-029 and CONTAINERAPPS-STD-031. Operations must set
+      thresholds and test the action group for Service Health, replica changes and failed requests.
+    requirements: [CONTAINERAPPS-STD-029, CONTAINERAPPS-STD-031]
   - id: CONTAINERAPPS-MS-078
     pillar: reliability
     section: checklist
     summary: Test behaviour on losing replicas and failing health endpoints (reliability guide).
     answer: not-covered
     note: No zone failure test is defined.
+    requirements: [CONTAINERAPPS-STD-048]
   - id: CONTAINERAPPS-MS-079
     pillar: reliability
     section: checklist
@@ -828,12 +1474,13 @@ microsoft:
   - id: CONTAINERAPPS-MS-081
     pillar: reliability
     section: checklist
-    summary: 'Avoid automatic deletion: an environment idle, failed or blocking updates for over 90 days is
-      deleted (environment page).'
+    summary: 'Avoid automatic deletion: an environment idle, failed or blocking updates for over 90 days is deleted
+      (environment page).'
     answer: you-do-it
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
     note: Watch environment health and keep it rebuildable from code.
+    requirements: [CONTAINERAPPS-STD-041]
   - id: CONTAINERAPPS-MS-082
     pillar: security
     section: checklist
@@ -850,8 +1497,9 @@ microsoft:
     - infra/terraform/modules/containers/container-apps/main.tf
     - infra/terraform/modules/containers/container-apps/variables.tf
     - architecture/runbooks/container-apps.md
-    note: The module accepts an Azure Container Registry host and digest. Verify private registry access,
-      token audience and repository permissions separately.
+    note: The module accepts an Azure Container Registry host and digest. Verify private registry access, token
+      audience and repository permissions separately.
+    requirements: [CONTAINERAPPS-STD-005]
   - id: CONTAINERAPPS-MS-084
     pillar: security
     section: checklist
@@ -859,8 +1507,8 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/runbooks/container-apps.md
-    note: The runbook uses the Activity log. Environment diagnostics cover console and system logs only.
-      Configure audit export and retention separately.
+    note: The runbook uses the Activity log. Environment diagnostics cover console and system logs only. Configure
+      audit export and retention separately.
   - id: CONTAINERAPPS-MS-085
     pillar: operational-excellence
     section: checklist
@@ -869,5 +1517,6 @@ microsoft:
     evidence:
     - architecture/patterns/containers/containerapps-standard.md
     - architecture/runbooks/container-apps.md
-    note: The runbook describes a rebuild and client checks. The owner must set the exercise schedule and
-      record the results.
+    note: The runbook describes a rebuild and client checks. The owner must set the exercise schedule and record
+      the results.
+    requirements: [CONTAINERAPPS-STD-044]

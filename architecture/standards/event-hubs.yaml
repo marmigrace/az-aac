@@ -1,120 +1,686 @@
-version: 1
+# Event Hubs standard, version 2, converted from version 1 on 2026-12-12.
+#
+# Old to new mapping. Every EH-STD ID and its intent are kept. A version 1 line
+# that held two outcomes keeps its ID on the first outcome and the next unused ID
+# on the second:
+#   EH-STD-001 -> 001 (public access off) and 012 (default action Deny) and 013 (at least one rule)
+#   EH-STD-002 -> 002 (private endpoint) and 014 (private DNS)
+#   EH-STD-007 -> 007 (namespace tags) and 017 (private endpoint tags)
+#   EH-STD-010 -> 010 (consumer lag alert), 018 (throttling alert) and 019 (alert when lag data stops)
+#   EH-STD-011 -> 011 (namespace) and 021 (event hub)
+# EH-STD-003, 004, 005, 006, 008 and 009 keep one outcome each.
+# New rows with no version 1 source: 015, 016, 020, 022 to 034.
+#
+# Changes of intent for owner approval:
+#  - EH-STD-010 now applies to Premium and Dedicated only. Version 1 required lag
+#    alerting on every tier as a must. On Standard the namespace has no lag log,
+#    so EH-STD-020 (now a must) requires a dated record of the compensating
+#    check. Standard consumer lag is not alerted by any platform signal.
+#  - EH-STD-019 adds an exception for consumer groups idle by design. It needs
+#    owner approval like any other exception.
+#  - EH-STD-003 had a named exception for Azure Monitor diagnostic settings. That
+#    wording is restored. EH-STD-003 and EH-STD-006 also changed their cited
+#    source page.
+#  - The sentence that authentication failure alerts are not required moved to
+#    EH-STD-018 gap and EH-MS-032.
+# New rows with no version 1 source also include 032 to 034.
+#
+# Open traceability debt for the owner (not fixed in this standard):
+#  - infra/tests/azure/event-hubs/as-built.yaml names none of EH-STD-012 to 034.
+#  - The runbook and the pattern still cite EH-STD-010 for throttling (now EH-STD-018), and the runbook
+#    says no EH-STD covers recovery, which is no longer true (EH-STD-022, 027 to 029, 033).
+#  - The reviewed-requirements baseline (scripts/requirements_reviewed.json) is stale for Event Hubs.
+#  - Azure Policy for these controls is not assigned and defaults to Audit.
+#  - The Azure evidence of 2026-12-11 predates version 2 and was not rerun against it.
+#
+# Values the adopting organisation supplies are written [your: what it is].
+version: 2
 resource: Event Hubs
-musts:
-  - id: EH-STD-001
-    waf: ["SE:06", "SE:08"]
-    must: "Turn off public network access. If an approved GR-001 exception opens a public path, set the network rules default action to Deny."
-    unless: "An approved GR-001 exception allows a public path. It then needs default action Deny and at least one IP or network rule. A recorded exception also needs a skip of the repository policy check."
-    source: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-ip-filtering
-    set_by: infra/terraform/modules/integration/event-hubs
-    checked_by: GR-001
-    proven_by:
-      - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
-      - infra/policy-as-code/checkov/event-hubs/checks/GR_001_event_hubs_network.py
-      - infra/policy-as-code/checkov/event-hubs/tests/test_event_hubs.py
-      - infra/policy-as-code/opa/event-hubs/GR_001.rego
-      - infra/policy-as-code/opa/event-hubs/GR_001_test.rego
-      - infra/policy-as-code/azure-policy/event-hubs/GR-001-event-hubs-network.json
-  - id: EH-STD-002
-    waf: ["SE:06"]
-    must: "Connect clients through a private endpoint with private DNS."
-    unless: "An approved GR-001 exception allows a public path."
-    source: https://learn.microsoft.com/en-us/azure/event-hubs/private-link-service
-    set_by: infra/terraform/modules/integration/event-hubs
-    checked_by: null
-    proven_by:
-      - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
-  - id: EH-STD-003
-    waf: ["SE:06", "SE:08"]
-    must: "Turn off the trusted Microsoft services bypass (repository choice)."
-    unless: "The namespace receives Azure Monitor diagnostic settings or another listed trusted service, approved as an exception."
-    source: https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings
-    set_by: infra/terraform/modules/integration/event-hubs
-    checked_by: null
-    proven_by:
-      - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
-  - id: EH-STD-004
-    waf: ["SE:05", "SE:08"]
-    must: "Disable shared access signature (SAS) authentication so clients use Microsoft Entra ID."
-    unless: "An approved exception covers a client that cannot use Entra ID."
+sources_checked: '2026-12-12'
+review_by: '2027-03-12'
+not_applicable:
+  threat: The security baseline reports no Microsoft Defender offering for Event Hubs, so no service-specific
+    threat protection plan is required here. Detection relies on logs (EH-STD-006 and EH-STD-016). The
+    baseline says it may be outdated, so check Defender for Cloud again at each review.
+requirements:
+- id: EH-STD-001
+  topic: network
+  level: must
+  statement: Turn off public network access.
+  rationale: Anyone on the internet could try to reach the namespace.
+  verify: '`publicNetworkAccess` is `Disabled` on the namespace and its network rule set.'
+  exception: An approved GR-001 exception allows a public path. The record names the reason, the compensating
+    controls, the accountable approver and a review or expiry date. EH-STD-012 and EH-STD-013 then apply.
+    A recorded exception also needs a skip of the repository policy check (Checkov and Azure Policy as well
+    as the OPA rule), and nothing automated then bounds how wide the IP or virtual network rules are.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-ip-filtering
+  waf:
+  - SE:06
+  - SE:08
+  set_by: infra/terraform/modules/integration/event-hubs
+  checked_by: GR-001
+  proven_by:
+  - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
+  - infra/policy-as-code/checkov/event-hubs/checks/GR_001_event_hubs_network.py
+  - infra/policy-as-code/checkov/event-hubs/tests/test_event_hubs.py
+  - infra/policy-as-code/opa/event-hubs/GR_001.rego
+  - infra/policy-as-code/opa/event-hubs/GR_001_test.rego
+  - infra/policy-as-code/azure-policy/event-hubs/GR-001-event-hubs-network.json
+  default:
+    value: Disabled
+    input: public_network_access
+    source: our-choice
+    note: The page says public access is enabled by default, so this standard sets the stricter value.
+  gap: The default action is not read back after apply because it has no effect while public access is
+    off. The 2026-12-11 Azure run read public access only, on a Standard namespace with 1 throughput unit.
+    That run predates version 2. The checks run on the plan. The GR-001 Azure Policy definition defaults
+    to Audit and no assignment is recorded in the repository, so a later change to public access is not
+    blocked. The `public_network_access` input is not a module variable; main.tf fixes it.
+- id: EH-STD-002
+  topic: network
+  level: must
+  statement: Route client traffic through a private endpoint.
+  rationale: Without a private endpoint, clients reach the namespace over a public path.
+  verify: A private endpoint connection on the namespace has `privateLinkServiceConnectionState.status`
+    of `Approved`.
+  exception: An approved GR-001 exception allows a public path.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/private-link-service
+  waf:
+  - SE:06
+  set_by: infra/terraform/modules/integration/event-hubs
+  proven_by:
+  - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
+  gap: No policy check covers this line. The 2026-12-11 Azure run read an approved connection only. That
+    run predates version 2.
+- id: EH-STD-003
+  topic: network
+  level: must
+  statement: Turn off the trusted services bypass.
+  rationale: The bypass lets listed Azure services reach the namespace around its network rules.
+  verify: '`trustedServiceAccessEnabled` is `false` in the network rule set.'
+  exception: The namespace is the destination of an Azure Monitor diagnostic setting or receives events from
+    another listed trusted service, approved as an exception. Whether the bypass has any effect while public
+    access is disabled is untested.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/private-link-service
+  waf:
+  - SE:06
+  - SE:08
+  set_by: infra/terraform/modules/integration/event-hubs
+  proven_by:
+  - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
+  default:
+    value: false
+    input: trusted_service_access_enabled
+    source: our-choice
+    note: The page describes the setting and does not recommend a value.
+  gap: No policy check covers this line.
+- id: EH-STD-004
+  topic: identity
+  level: must
+  statement: Disable shared access signature (SAS) authentication so clients use Entra ID.
+  rationale: Shared access keys can be copied and used from anywhere that reaches the namespace.
+  verify: '`disableLocalAuth` is `true` on the namespace.'
+  exception: An approved exception covers a client that cannot use Entra ID. The record names the reason,
+    the compensating controls, the accountable approver and a review or expiry date. A recorded exception
+    also needs a skip of each repository policy check that applies. GR-004 fails `disableLocalAuth` set to
+    `false`. GR-002 separately fails any namespace or event hub authorization rule.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/authenticate-shared-access-signature
+  waf:
+  - SE:05
+  - SE:08
+  set_by: infra/terraform/modules/integration/event-hubs
+  checked_by: GR-004
+  proven_by:
+  - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
+  - infra/policy-as-code/checkov/event-hubs/checks/GR_004_event_hubs_local_auth.py
+  - infra/policy-as-code/opa/event-hubs/GR_004.rego
+  - infra/policy-as-code/opa/event-hubs/GR_004_test.rego
+  - infra/policy-as-code/azure-policy/event-hubs/GR-004-event-hubs-local-auth.json
+  default:
+    value: true
+    input: disable_local_auth
     source: https://learn.microsoft.com/en-us/azure/event-hubs/authenticate-shared-access-signature
-    set_by: infra/terraform/modules/integration/event-hubs
-    checked_by: GR-004
-    proven_by: ["infra/policy-as-code/checkov/event-hubs/checks/GR_004_event_hubs_local_auth.py", "infra/policy-as-code/opa/event-hubs/GR_004.rego", "infra/policy-as-code/opa/event-hubs/GR_004_test.rego", "infra/policy-as-code/azure-policy/event-hubs/GR-004-event-hubs-local-auth.json", "infra/policy-as-code/checkov/event-hubs/tests/test_event_hubs.py", "infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl"]
-    gap: "GR-004 covers local authentication. Verify a token-based connection and a rejected shared access signature. TLS controls belong to GR-002 and cannot establish identity enforcement."
-  - id: EH-STD-005
-    waf: ["SE:07"]
-    must: "Require TLS 1.2 or later on the namespace."
+    note: The page says to set disableLocalAuth to true to rely on Entra ID.
+  gap: A network security perimeter needs Entra ID authentication for full function. The 2026-12-11 Azure
+    run read this setting back and showed drift detection. The module fixes `local_authentication_enabled`
+    to `false` and has no input to enable SAS, so an exception needs a module change. The GR-004 Azure
+    Policy definition defaults to Audit and no assignment is recorded in the repository, so drift after
+    deployment is not blocked. GR-004 covers local authentication only. Authorization rules are rejected by GR-002, which this row cannot name because `checked_by` holds one check. The Checkov GR-004 check has no unit test; the OPA and Azure Policy files are the tested or defined proof. Verify a token-based connection and a rejected shared
+    access signature. TLS controls belong to GR-002 and cannot establish identity enforcement.
+- id: EH-STD-005
+  topic: encryption
+  level: must
+  statement: Require TLS 1.2 or later on the namespace.
+  rationale: Older TLS versions have known weaknesses that expose data in transit.
+  verify: '`minimumTlsVersion` is `1.2` or `1.3`.'
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/transport-layer-security-configure-minimum-version
+  waf:
+  - SE:07
+  set_by: infra/terraform/modules/integration/event-hubs
+  checked_by: GR-002
+  proven_by:
+  - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
+  - infra/policy-as-code/checkov/event-hubs/checks/GR_002_event_hubs_tls.py
+  - infra/policy-as-code/checkov/event-hubs/tests/test_event_hubs.py
+  - infra/policy-as-code/opa/event-hubs/GR_002.rego
+  - infra/policy-as-code/opa/event-hubs/GR_002_test.rego
+  - infra/policy-as-code/azure-policy/event-hubs/GR-002-event-hubs-tls.json
+  default:
+    value: '1.2'
+    input: minimum_tls_version
     source: https://learn.microsoft.com/en-us/azure/event-hubs/transport-layer-security-configure-minimum-version
-    set_by: infra/terraform/modules/integration/event-hubs
-    checked_by: GR-002
-    proven_by:
-      - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
-      - infra/policy-as-code/checkov/event-hubs/checks/GR_002_event_hubs_tls.py
-      - infra/policy-as-code/opa/event-hubs/GR_002.rego
-      - infra/policy-as-code/opa/event-hubs/GR_002_test.rego
-      - infra/policy-as-code/azure-policy/event-hubs/GR-002-event-hubs-tls.json
-  - id: EH-STD-006
-    waf: ["OE:07"]
-    must: "Send diagnostic logs to a monitored destination."
-    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-hubs
-    set_by: null
-    checked_by: null
-  - id: EH-STD-007
-    waf: ["CO:03", "SE:03"]
-    must: "Tag the namespace and its private endpoint with non-blank cost_centre, owner, environment and data_classification (repository tag keys)."
-    source: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
-    set_by: infra/terraform/modules/integration/event-hubs
-    checked_by: GR-003
-    proven_by:
-      - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
-      - infra/policy-as-code/checkov/event-hubs/checks/GR_003_event_hubs_tags.py
-      - infra/policy-as-code/opa/event-hubs/GR_003.rego
-      - infra/policy-as-code/opa/event-hubs/GR_003_test.rego
-      - infra/policy-as-code/azure-policy/event-hubs/GR-003-event-hubs-tags.json
-  - id: EH-STD-008
-    waf: ["SE:06"]
-    must: "Use the Standard tier or higher. Basic does not support private endpoints."
-    source: https://learn.microsoft.com/en-us/azure/event-hubs/private-link-service
-    set_by: infra/terraform/modules/integration/event-hubs
-    checked_by: null
-    proven_by:
-      - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
-  - id: EH-STD-009
-    waf: ["RE:07"]
-    must: "Put a CanNotDelete lock on the namespace. The module creates it by default (repository choice)."
-    unless: "An approved exception allows no lock."
-    source: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
-    set_by: infra/terraform/modules/integration/event-hubs
-    checked_by: null
-    proven_by:
-      - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
-      - infra/policy-as-code/opa/event-hubs/EH_STD_009.rego
-      - infra/policy-as-code/opa/event-hubs/EH_STD_009_test.rego
-      - infra/policy-as-code/opa/tests/test_event_hubs_lock_plan.py
-  - id: EH-STD-010
-    waf: ["OE:07", "RE:10", "PE:04"]
-    must: "Alert on throttling (ThrottledRequests metric) and on consumer lag, including when lag data stops. Authentication failure alerts are not required (see EH-MS-032)."
-    source: https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs-reference
-    set_by: null
-    checked_by: null
-    gap: "Record expected traffic and consumer commit intervals. Test an idle partition, a stalled consumer and lost telemetry separately. Check responder receipt. Missing lag alone does not distinguish those conditions."
-  - id: EH-STD-011
-    waf: ["RE:07"]
-    must: "Reject a plan that deletes or replaces the namespace or an event hub unless the data owner approves (repository position: deleted events are not recoverable, and Capture is the archive)."
-    unless: "The data owner approves the removal in writing and an approved exception is recorded."
-    source: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features
-    set_by: null
-    checked_by: null
-    proven_by:
-      - infra/policy-as-code/opa/event-hubs/EH_STD_011.rego
-      - infra/policy-as-code/opa/event-hubs/EH_STD_011_test.rego
-    gap: "The rule covers AzureRM namespace and event hub changes. Match the exact address to a current data owner approval independently. Non-empty fields cannot prove authority. Confirm archive availability before removal."
+    note: The page says a new namespace created from a template on api-version 2022-01-01-preview or
+      later gets 1.2, and older namespaces can have 1.0. This standard sets 1.2 either way.
+  gap: The module fixes 1.2 and cannot select 1.3. The GR-002 Azure Policy definition defaults to Audit
+    and no assignment is recorded in the repository, so a later change is not blocked. The `minimum_tls_version`
+    input is not a module variable; the module fixes it. A TLS scan cannot prove this setting because a request
+    on an older version fails after the connection succeeds, so read the property.
+- id: EH-STD-006
+  topic: monitoring
+  level: must
+  statement: Send diagnostic logs to a monitored destination.
+  rationale: Without a diagnostic setting, resource logs are not collected, so nobody can investigate
+    an incident.
+  verify: A diagnostic setting on the namespace routes log categories to a destination that someone watches.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs
+  waf:
+  - OE:07
+  - SE:10
+  gap: The module creates no diagnostic setting. The diagnostics test is BLOCKED (infra/tests/azure/event-hubs/evidence-2026-12-12-diagnostics.md),
+    so nothing is proved.
+- id: EH-STD-007
+  topic: cost
+  level: must
+  statement: Tag the namespace with non-blank cost_centre, owner, environment and data_classification.
+  rationale: Untagged resources cannot be traced to an owner or cost.
+  verify: The namespace tags hold a non-blank value for each of the four keys.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  waf:
+  - CO:03
+  - SE:03
+  set_by: infra/terraform/modules/integration/event-hubs
+  checked_by: GR-003
+  proven_by: &id001
+  - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
+  - infra/policy-as-code/checkov/event-hubs/checks/GR_003_event_hubs_tags.py
+  - infra/policy-as-code/opa/event-hubs/GR_003.rego
+  - infra/policy-as-code/opa/event-hubs/GR_003_test.rego
+  - infra/policy-as-code/azure-policy/event-hubs/GR-003-event-hubs-tags.json
+  default:
+    value:
+    - cost_centre
+    - owner
+    - environment
+    - data_classification
+    input: required_tag_keys
+    source: our-choice
+    note: The tagging page names other example keys. These four are this standard's keys.
+  gap: Tag values are the adopter's. The 2026-12-11 Azure run read namespace tags only. The GR-003 Azure
+    Policy definition defaults to Audit and no assignment is recorded in the repository.
+- id: EH-STD-008
+  topic: network
+  level: must
+  statement: Use the Standard tier or higher.
+  rationale: The Basic tier supports no private endpoints, which EH-STD-002 requires.
+  verify: '`sku.name` is Standard or Premium, or the namespace sits in a Dedicated cluster (`clusterArmId`
+    is set; the cluster `sku.name` is Dedicated).'
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/private-link-service
+  waf:
+  - SE:06
+  - PE:03
+  set_by: infra/terraform/modules/integration/event-hubs
+  proven_by:
+  - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
+  default:
+    value: Standard
+    input: minimum_sku
+    source: our-choice
+    note: The lowest tier with private endpoints. Capacity and tier by need are adopter inputs.
+  gap: No policy check covers this line. The module accepts Standard and Premium only, so Dedicated is
+    not designed.
+- id: EH-STD-009
+  topic: change
+  level: must
+  statement: Put a CanNotDelete lock on the namespace.
+  rationale: The lock stops a control plane delete, though it does not stop deleting events through the
+    data plane.
+  verify: A lock with level `CanNotDelete` exists on the namespace.
+  exception: An approved exception allows no lock.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+  waf:
+  - RE:07
+  set_by: infra/terraform/modules/integration/event-hubs
+  proven_by:
+  - infra/policy-as-code/opa/event-hubs/EH_STD_009.rego
+  - infra/policy-as-code/opa/event-hubs/EH_STD_009_test.rego
+  - infra/policy-as-code/opa/tests/test_event_hubs_lock_plan.py
+  default:
+    value: CanNotDelete
+    input: lock_kind
+    source: our-choice
+    note: The module creates this lock by default. The lock page describes the lock type and does not
+      recommend it for Event Hubs.
+  gap: The lock is checked at plan time by the OPA control EH_STD_009, proved only on a hand-built plan
+    (not a named guardrail) and the baseline test never proves it. The control has no exception route,
+    although this row allows an approved exception. The 2026-12-11 Azure run read the live lock. A lock on
+    a namespace also blocks deleting its diagnostic setting.
+- id: EH-STD-010
+  topic: monitoring
+  level: must
+  statement: 'Alert when consumer lag passes [your: consumer lag threshold].'
+  rationale: Unnoticed lag means consumers fall behind and may lose events when retention expires.
+  when: The namespace uses the Premium or Dedicated tier.
+  verify: The diagnostic setting includes the `ApplicationMetricsLogs` category, and a log alert on records
+    named `ConsumerLag` in that category uses the threshold and notifies an action group. The reference does
+    not show which column holds the lag value.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-hubs
+  waf:
+  - OE:07
+  - RE:10
+  - PE:04
+  gap: No alert, action group or log destination exists, and no test covers it. Lag is a log record, not
+    a platform metric. The reference page lists the categories; the WAF guide is the Microsoft source for
+    alerting on lag. The tier scope and the log alert form are repository choices. Record expected traffic
+    and consumer commit intervals. Test an idle partition, a stalled consumer and lost telemetry separately.
+    Check responder receipt. Missing lag alone does not distinguish those conditions.
+- id: EH-STD-011
+  topic: change
+  level: must
+  statement: Reject a plan that deletes or replaces the namespace unless the data owner approves.
+  rationale: Removing the namespace removes its events, and no page read here says they can be recovered.
+  verify: The plan check denies each delete or replace of the namespace without an approval entry.
+  exception: The data owner approves the removal in writing and an approved exception is recorded.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features
+  waf:
+  - RE:07
+  - OE:11
+  proven_by:
+  - infra/policy-as-code/opa/event-hubs/EH_STD_011.rego
+  - infra/policy-as-code/opa/event-hubs/EH_STD_011_test.rego
+  gap: The check is not wired as a named guardrail. The 2026-12-11 Azure run proved it on a real plan.
+    EH-STD-021 shares this control. The rule covers AzureRM namespace and event hub changes. Match the exact
+    address to a current data owner approval independently. Non-empty fields cannot prove authority. Confirm
+    archive availability before removal.
+- id: EH-STD-012
+  topic: network
+  level: must
+  statement: Set the network rules default action to Deny.
+  rationale: With the default action at Allow, a public path admits every client.
+  when: An approved GR-001 exception opens a public path.
+  verify: '`defaultAction` is `Deny` in the network rule set.'
+  exception: None. A recorded GR-001 exception also needs a skip of the repository policy check, and the
+    exception record carries the compensating controls, approver and review or expiry date required by GR-001.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-ip-filtering
+  waf:
+  - SE:06
+  - SE:08
+  checked_by: GR-001
+  proven_by:
+  - infra/policy-as-code/opa/event-hubs/GR_001.rego
+  - infra/policy-as-code/opa/event-hubs/GR_001_test.rego
+  default:
+    value: Deny
+    input: network_rules_default_action
+    source: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-ip-filtering
+    note: The page says to set Deny when adding virtual network or firewall rules.
+  gap: The module cannot open a public path, so no code sets this. Only the OPA rule checks it. No Azure
+    run has opened a public path. The GR-001 Azure Policy definition does not read `defaultAction`, defaults
+    to Audit and no assignment is recorded. The `network_rules_default_action` input is not a module variable.
+- id: EH-STD-013
+  topic: network
+  level: must
+  statement: Add at least one IP or virtual network rule.
+  rationale: With no rule, all traffic flows into the namespace even when the default action is Deny.
+  when: An approved GR-001 exception opens a public path.
+  verify: The network rule set lists at least one IP rule or virtual network rule.
+  exception: None. A recorded GR-001 exception also needs a skip of the repository policy check, and the
+    exception record carries the compensating controls, approver and review or expiry date required by GR-001.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-ip-filtering
+  waf:
+  - SE:06
+  - SE:08
+  gap: No check counts the rules and the module offers no input for them. Nothing bounds the width of an
+    IP rule, so the exception route has no automated check of rule width. An OPA rule that counts rules
+    is an engineering gap for the owner.
+- id: EH-STD-014
+  topic: network
+  level: must
+  statement: Resolve the namespace name to the private endpoint through private DNS.
+  rationale: Without private DNS, clients resolve the public address and the private endpoint goes unused.
+  verify: A private DNS zone for Event Hubs, such as `privatelink.servicebus.windows.net`, is linked to
+    the client virtual network and the endpoint has a DNS zone group.
+  exception: An approved GR-001 exception allows a public path.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/private-link-service
+  waf:
+  - SE:06
+  set_by: infra/terraform/modules/integration/event-hubs
+  proven_by:
+  - infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl
+  gap: No policy check covers this line. DNS resolution was not read back in the 2026-12-11 Azure run.
+    The module sets a DNS zone group from an input zone ID and does not create or test the virtual network
+    link. The zone group is proved inside the run named EH_STD_002, not a run named for this line.
+    With geo-replication, Microsoft advises one zone per region (see EH-MS-030).
+- id: EH-STD-015
+  topic: identity
+  level: should
+  statement: Assign Event Hubs data roles to clients at the narrowest scope that works.
+  rationale: A role at namespace or wider scope lets one client send or receive on every event hub.
+  verify: Each client role assignment is Data Sender or Data Receiver at event hub scope, or consumer
+    group scope where it is needed. Data Owner is not held by applications (a repository choice, not Microsoft
+    guidance).
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/authorize-access-azure-active-directory
+  waf:
+  - SE:05
+  gap: The module creates no role assignments. The portal cannot assign a role at consumer group scope.
+    Control-plane roles that can change `disableLocalAuth` or assign roles are not addressed here.
+- id: EH-STD-016
+  topic: monitoring
+  level: should
+  statement: Send runtime audit logs to the monitored destination.
+  rationale: Runtime audit logs are the category that records data plane access, which threat detection and
+    incident investigation need.
+  when: The namespace uses the Premium or Dedicated tier.
+  verify: The diagnostic setting includes `RuntimeAuditLogs`. EH-STD-010 requires `ApplicationMetricsLogs`.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs-reference
+  waf:
+  - OE:07
+  - SE:10
+  gap: Nothing sets or tests this. The test kit builds Standard, which does not offer this category. A
+    Standard namespace has no data plane audit log, so access investigation there rests on management logs
+    only. Microsoft Sentinel and Defender for Cloud review are not designed (EH-MS-023, EH-MS-030, EH-MS-032).
+    Diagnostic settings can cost money by destination and volume.
+- id: EH-STD-017
+  topic: cost
+  level: must
+  statement: Tag the private endpoint with the same four tag keys.
+  rationale: An untagged private endpoint cannot be traced to an owner or cost.
+  verify: The private endpoint tags hold a non-blank value for each of the four keys.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  waf:
+  - CO:03
+  - SE:03
+  set_by: infra/terraform/modules/integration/event-hubs
+  checked_by: GR-003
+  proven_by: *id001
+  gap: Proved at plan time only. The Azure run did not read private endpoint tags. The assertion sits in
+    the run named EH_STD_007, not a run named for this line.
+- id: EH-STD-018
+  topic: monitoring
+  level: must
+  statement: Alert on throttled requests.
+  rationale: Throttling rejects producer and consumer requests when throughput is exceeded.
+  verify: 'A metric alert on `ThrottledRequests` uses a threshold of [your: throttling threshold] and
+    notifies an action group.'
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-hubs
+  waf:
+  - OE:07
+  - RE:10
+  - PE:04
+  gap: No alert or action group exists. Authentication failure alerts are not required because no verified
+    authentication failure signal exists (see EH-MS-032).
+- id: EH-STD-019
+  topic: monitoring
+  level: must
+  statement: Alert when consumer lag records stop arriving.
+  rationale: A stopped AMQP consumer can emit no lag, so silence looks the same as zero lag. A stopped Kafka
+    group keeps being reported while another group commits on the partition, so EH-STD-010 detects that case.
+  when: The namespace uses the Premium or Dedicated tier.
+  verify: 'A log alert fires when `ApplicationMetricsLogs` has no record named `ConsumerLag` for [your: no-data
+    window], and it notifies an action group. EH-STD-010 requires the category in the diagnostic setting.'
+  exception: An approved exception covers a consumer group that is idle by design. Record the group and
+    the reason. A caught-up AMQP receiver also records nothing.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs-reference
+  waf:
+  - OE:07
+  - RE:10
+  gap: No alert exists. A no-data alert can be noisy for idle receivers, so the window is yours to tune.
+- id: EH-STD-020
+  topic: monitoring
+  level: must
+  statement: Record how consumer lag is watched on a Standard namespace.
+  rationale: The Standard tier has no lag log, so the lag alert cannot work there.
+  when: The namespace uses the Standard tier.
+  verify: A dated record names the compensating check, such as an application-side lag measure, and its
+    owner.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/monitor-event-hubs-reference
+  waf:
+  - OE:07
+  - RE:10
+  gap: No record exists. The log categories available on Standard are unverified. Standard consumer lag
+    is not monitored by any platform signal, and the owner must approve that change from the version 1
+    must (see the header).
+- id: EH-STD-021
+  topic: change
+  level: must
+  statement: Reject a plan that deletes or replaces an event hub unless the data owner approves.
+  rationale: Removing an event hub removes the events it holds, and events cannot be explicitly deleted
+    from the namespace once retention ends (see EH-STD-032).
+  verify: The plan check denies each delete or replace of an event hub without an approval entry.
+  exception: The data owner approves the removal in writing and an approved exception is recorded.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features
+  waf:
+  - RE:07
+  - OE:11
+  proven_by:
+  - infra/policy-as-code/opa/event-hubs/EH_STD_011.rego
+  - infra/policy-as-code/opa/event-hubs/EH_STD_011_test.rego
+  gap: The check is not wired as a named guardrail. It reuses the EH-STD-011 control and its denial message
+    names EH-STD-011. Capture is not enabled by the module.
+- id: EH-STD-022
+  topic: resilience
+  level: should
+  statement: Place the namespace in a region that supports availability zones.
+  rationale: A namespace outside a zone-redundant region fails with its datacenter.
+  verify: '`zoneRedundant` is `true` in the namespace properties. A Dedicated cluster asked for zone
+    redundancy at creation and has at least three capacity units.'
+  exception: The region has no availability zones, or the namespace predates zone redundancy and cannot
+    be enabled. Record the reason.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/reliability/reliability-event-hubs
+  waf:
+  - RE:05
+  gap: The module has no zone input and the as-built check does not read `zoneRedundant`. The WAF guide
+    limits zone redundancy to Premium and Dedicated, which the reliability page contradicts.
+- id: EH-STD-023
+  topic: encryption
+  level: should
+  statement: Encrypt event data with a customer-managed key.
+  rationale: Platform-managed keys give the data owner no control over key rotation or revocation.
+  when: 'The data classification calls for a customer-managed key ([your: data classification rule]).
+    EH-STD-034 requires the tier.'
+  verify: '`encryption.keySource` is `Microsoft.KeyVault` and `encryption.keyVaultProperties` names a key
+    vault key. The key was set while the namespace was new or empty. The namespace identity holds only key
+    access (get, wrapKey, unwrapKey and list, or the Key Vault Crypto Service Encryption User role).'
+  exception: Record why platform-managed keys meet the data classification.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/configure-customer-managed-key
+  waf:
+  - SE:07
+  gap: The module has no customer-managed key input. Key rotation has no owner here. The service detects new
+    key versions, and revoking the key makes the namespace inoperable. Up to three keys can be listed for
+    redundancy. Encryption cannot be enabled on a namespace that is already paired for geo-disaster
+    recovery (break the pairing first for system-assigned identities), so settle encryption before pairing
+    (see EH-STD-028).
+- id: EH-STD-024
+  topic: encryption
+  level: must
+  statement: Turn on soft delete and purge protection on the key vault that holds the key.
+  rationale: A deleted or purged key makes every event hub in the namespace unavailable.
+  when: EH-STD-023 applies.
+  verify: The key vault has soft delete and purge protection turned on.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/configure-customer-managed-key
+  waf:
+  - SE:07
+  - RE:07
+  default:
+    value:
+    - soft delete
+    - purge protection
+    input: key_vault_protections
+    source: https://learn.microsoft.com/en-us/azure/event-hubs/configure-customer-managed-key
+    note: The page requires both for customer-managed keys.
+  gap: No code creates the key vault for this namespace.
+- id: EH-STD-025
+  topic: resilience
+  level: should
+  statement: Send events without addressing a partition directly.
+  rationale: Sending to one partition loses availability when that partition is unavailable.
+  verify: Producer code sets no partition ID. It sets a partition key only where ordering matters.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features
+  waf:
+  - RE:05
+  - PE:05
+  gap: No code or check covers application producers.
+- id: EH-STD-026
+  topic: cost
+  level: should
+  statement: Set an auto-inflate maximum on Standard namespaces that use auto-inflate.
+  rationale: Without a ceiling, traffic spikes raise throughput units and cost without a limit.
+  when: The namespace uses the Standard tier and turns on auto-inflate.
+  verify: 'The auto-inflate maximum is set to [your: maximum throughput units].'
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-hubs
+  waf:
+  - CO:04
+  - PE:05
+  gap: The module input `maximum_throughput_units` defaults to null, so auto-inflate is off unless set.
+    The module caps it at 20, below the 40 unit quota.
+- id: EH-STD-027
+  topic: recovery
+  level: should
+  statement: 'Rehearse regional failover every [your: failover rehearsal interval].'
+  rationale: Microsoft does not fail over for you, so an untried failover can fail when the region is
+    down.
+  when: The workload has a regional recovery target and uses geo-replication or geo-disaster recovery.
+  verify: A dated rehearsal record inside the interval, with its result and the downtime measured.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/reliability/reliability-event-hubs
+  waf:
+  - RE:09
+  gap: No rehearsal has been run. The runbook is untested and neither feature is designed here.
+- id: EH-STD-028
+  topic: recovery
+  level: should
+  statement: Create role assignments on the secondary namespace before any failover.
+  rationale: Role assignments do not replicate, so clients are denied after failover.
+  when: The namespace uses geo-disaster recovery.
+  verify: Each role assignment on the primary namespace entities also exists on the secondary namespace.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-geo-dr
+  waf:
+  - SE:05
+  - RE:09
+  gap: Geo-disaster recovery is not designed here. With a customer-managed key, enable encryption before
+    pairing a user-assigned identity namespace (see EH-STD-023).
+- id: EH-STD-029
+  topic: monitoring
+  level: should
+  statement: Alert on geo-replication lag.
+  rationale: Replication that falls behind raises the events lost in a forced promotion.
+  when: Geo-replication is turned on.
+  verify: 'An alert on `ReplicationLagDuration` uses a threshold of [your: replication lag threshold].'
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/geo-replication
+  waf:
+  - RE:10
+  - OE:07
+  gap: Geo-replication is not designed here and no alert exists.
+- id: EH-STD-030
+  topic: lifecycle
+  level: must
+  statement: Use a supported Event Hubs client library, not WindowsAzure.ServiceBus.
+  rationale: The WindowsAzure.ServiceBus library was retired for Event Hubs and gets no support or updates.
+  verify: No client project references the `WindowsAzure.ServiceBus` package.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/dynamically-add-partitions
+  waf: []
+  gap: No scan covers application dependencies.
+- id: EH-STD-031
+  topic: resilience
+  level: should
+  statement: Use a separate checkpoint container for each consumer group.
+  rationale: Microsoft recommends one checkpoint container per consumer group and a storage account and
+    container used for nothing else.
+  when: Consumers use a Blob Storage checkpoint store.
+  verify: Each consumer group has its own container, and neither the container nor its storage account is
+    used for anything else. The storage account has hierarchical namespace, blob soft delete and versioning
+    turned off.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features
+  waf:
+  - RE:07
+  gap: The module creates no checkpoint storage. The three storage settings are not checked.
+- id: EH-STD-032
+  topic: recovery
+  level: should
+  statement: Keep a replayable copy of events that must outlive retention, or record that loss is accepted.
+  rationale: Event Hubs is a real-time streaming engine, not a database, so events are gone when retention
+    ends.
+  when: 'Events must be replayable beyond the retention period ([your: retention need]).'
+  verify: Capture to storage is on for the event hub, or a dated record states that loss beyond retention
+    is accepted and who accepted it.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features
+  waf:
+  - RE:09
+  gap: The module does not enable Capture and no record exists. Capture is not offered on Basic and is priced
+    separately on Standard, included on Premium and Dedicated. Retention defaults to 1 hour.
+- id: EH-STD-033
+  topic: recovery
+  level: should
+  statement: Use geo-replication or geo-disaster recovery when a regional recovery target exists.
+  rationale: Neither feature is on by default, and they differ in tier and in whether event data is copied.
+  when: The workload has a regional recovery target.
+  verify: The namespace uses geo-replication (Premium and Dedicated, copies event data) or metadata
+    geo-disaster recovery (Standard and above, no event data), and a dated record names which and the accepted data loss.
+  basis: our-choice
+  source: https://learn.microsoft.com/en-us/azure/reliability/reliability-event-hubs
+  waf:
+  - RE:09
+  gap: Neither feature is designed here and no record exists. EH-STD-027 to EH-STD-029 apply after this choice.
+- id: EH-STD-034
+  topic: encryption
+  level: must
+  statement: Use the Premium or Dedicated tier for a namespace that needs a customer-managed key.
+  rationale: The Standard tier cannot use a customer-managed key, so the requirement would otherwise fail open.
+  when: 'The data classification calls for a customer-managed key ([your: data classification rule]).'
+  verify: '`sku.name` is Premium, or the namespace sits in a Dedicated cluster (`clusterArmId` is set).'
+  exception: Record why platform-managed keys meet the data classification, as in EH-STD-023.
+  basis: microsoft-recommends
+  source: https://learn.microsoft.com/en-us/azure/event-hubs/configure-customer-managed-key
+  waf:
+  - SE:07
+  gap: No check reads the tier against the classification. The module accepts Standard and Premium. This
+    is a must on the same condition that makes EH-STD-023 only a should, so the tier is mandatory
+    when a customer-managed key is required, but the key itself stays the data owner's decision.
+
 microsoft:
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-event-hubs
-  sources_checked: '2026-12-08'
-  review_by: '2027-06-08'
   other_sources:
+  - https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings
   - https://learn.microsoft.com/en-us/azure/reliability/reliability-event-hubs
   - https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-quotas
   - https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-auto-inflate
@@ -175,7 +741,7 @@ microsoft:
     evidence:
     - architecture/runbooks/event-hubs.md
     - infra/tests/azure/event-hubs/evidence-2026-12-12-diagnostics.md
-    note: "Check the tier and protocol before choosing a lag signal. Kafka uses committed offsets. AMQP uses deliveries. Compare a missing signal with producer activity and consumer health before deciding whether consumers have caught up. The module sets no alerts or thresholds."
+    note: Signals are listed. No thresholds or alerts exist, no tier has a lag metric, Premium and Dedicated have a lag log category and Standard has nothing, and the module creates no diagnostic settings. EH-STD-018 requires a throttling alert. EH-STD-010 and EH-STD-019 require consumer lag alerts on Premium and Dedicated, and EH-STD-020 covers Standard. You create the alerts. Check the tier and protocol before choosing a lag signal. Kafka uses committed offsets. AMQP uses deliveries. Compare a missing signal with producer activity and consumer health before deciding whether consumers have caught up.
   - id: EH-MS-007
     pillar: reliability
     section: checklist
@@ -247,7 +813,7 @@ microsoft:
     evidence:
     - architecture/runbooks/event-hubs.md
     - infra/terraform/modules/integration/event-hubs/variables.tf
-    note: sku has no default. maximum_throughput_units turns on auto-inflate, defaults to null and is capped at 20, below the 40 throughput unit quota.
+    note: The WAF guide also says auto-inflate applies to Standard and Premium; the auto-inflate page says Standard only, and this standard follows the product page. sku has no default. maximum_throughput_units turns on auto-inflate, defaults to null and is capped at 20, below the 40 throughput unit quota.
   - id: EH-MS-015
     pillar: reliability
     section: configuration
@@ -255,7 +821,7 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/runbooks/event-hubs.md
-    note: No alerts or action groups exist and thresholds are yours. EH-STD-010 requires throttling and consumer lag alerts only. Alerts on connection and authentication failures are not required, because no authentication failure metric was found (see EH-MS-032).
+    note: No alerts or action groups exist and thresholds are yours. EH-STD-018, EH-STD-010 and EH-STD-019 require throttling and consumer lag alerts only. Alerts on connection and authentication failures are not required, because no authentication failure metric was found (see EH-MS-032).
   - id: EH-MS-016
     pillar: security
     section: checklist
@@ -383,7 +949,7 @@ microsoft:
     section: configuration
     summary: Send logs to Log Analytics and Sentinel and alert on repeated authentication failures.
     answer: not-covered
-    note: No Sentinel connection or authentication failure alert exists, and EH-STD-010 does not require one because we found no verified signal. The guide's metric RequestsAuthenticationError is not in the monitoring reference; do not use it. UserErrors split by OperationResult is an unverified substitute. Add the requirement when a signal is verified.
+    note: No Sentinel connection or authentication failure alert exists, and EH-STD-018 does not require one because we found no verified signal. The guide's metric RequestsAuthenticationError is not in the monitoring reference; do not use it. UserErrors split by OperationResult is an unverified substitute. Add the requirement when a signal is verified.
   - id: EH-MS-033
     pillar: security
     section: configuration
@@ -557,7 +1123,7 @@ microsoft:
     section: configuration
     summary: Build Azure Monitor dashboards, diagnostic logs and Application Insights tracing.
     answer: not-covered
-    note: "The Standard kit has no data-plane client. Runtime audit logging needs Premium or Dedicated. The 12 December review recorded a blocked test. Verify actual delivery before claiming coverage for EH-STD-006. No dashboard or distributed tracing is provided."
+    note: No dashboard or distributed tracing is provided. Runtime audit and application metrics logs need Premium or Dedicated. The Standard kit has no data-plane client. The 12 December review recorded a blocked test. Verify actual delivery before claiming coverage for EH-STD-006.
   - id: EH-MS-057
     pillar: operational-excellence
     section: configuration
