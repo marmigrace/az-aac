@@ -1,0 +1,32 @@
+{
+  "_owner_todo": "TO BE SET BY OWNER: read README.md, export AAC_WORKSPACE_NAME=log-aactest-lawkit-test-eus-001 (or your own fixed name), fill every <...> value, set approved_by yourself, then delete this key. The guard refuses any file that still has it.",
+  "service": "log-analytics-workspace",
+  "group": "rg-aactest-lawkit-test-eus-001",
+  "revision": "<40-hex HEAD of the clean checkout you reviewed>",
+  "subscription_sha256": "<sha256 of the test subscription id, from: printf %s \"$ID\" | shasum -a 256>",
+  "inventory_sha256": "<from scripts/plan_scope_template.py log-analytics-workspace>",
+  "accepted_gaps": [],
+  "approved_by": "",
+  "change": "Test subscription only. East US only. Group rg-aactest-lawkit-test-eus-001. Tags cost_centre, owner, environment, data_classification. Budget: this run stays within US$20 (issue 41 wording); the owner may set a stricter total. Build, prove, destroy and verify the group is gone.",
+  "expires": 0,
+  "operations": ["create", "repair", "drift-test", "group-cleanup", "destroy", "unlock", "delete-probe", "delete-group"],
+  "targets": {
+    "<terraform address of the workspace, from the saved plan>": {
+      "type": "azapi_resource",
+      "arm_type": "Microsoft.OperationalInsights/workspaces@<api version from the plan>",
+      "name": "log-aactest-lawkit-test-eus-001",
+      "id": "/subscriptions/<TEST_SUBSCRIPTION_ID>/resourceGroups/rg-aactest-lawkit-test-eus-001/providers/Microsoft.OperationalInsights/workspaces/log-aactest-lawkit-test-eus-001"
+    },
+    "<terraform address of the delete lock, from the saved plan>": {
+      "type": "azapi_resource",
+      "arm_type": "Microsoft.Authorization/locks@<api version from the plan>",
+      "name": "<lock name from the plan>",
+      "id": "/subscriptions/<TEST_SUBSCRIPTION_ID>/resourceGroups/rg-aactest-lawkit-test-eus-001/providers/Microsoft.OperationalInsights/workspaces/log-aactest-lawkit-test-eus-001/providers/Microsoft.Authorization/locks/<lock name from the plan>"
+    }
+  },
+  "temporary_ids": [
+    "<same two ids as in targets, nothing else>"
+  ],
+  "drift_address": "<terraform address of the workspace>",
+  "prerequisites": []
+}
