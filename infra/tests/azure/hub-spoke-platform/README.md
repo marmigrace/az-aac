@@ -1,6 +1,6 @@
 # Hub-spoke platform test
 
-This test builds the
+By default this test builds the
 [reference landing zone](../../../terraform/environments/reference-landing-zone/README.md):
 one hub network, two spoke networks, and a peering in each direction for each
 spoke. It reads the peerings back, changes one by hand, fixes it, and removes
@@ -8,7 +8,7 @@ everything.
 
 ## What this deletes
 
-- The three virtual networks, their three subnets and the four peerings.
+- All test networks, subnets and peerings. The default creates three networks, three subnets and four peerings.
 - The network security group that `prerequisites.sh` makes for the subnets.
 - Without `--keep-group`, the whole group
   `rg-aactest-hubspoke-test-<code>-<suffix>`. Deleting the group also removes the
@@ -40,6 +40,26 @@ with `az group exists --name rg-aactest-hubspoke-test-<code>-<suffix>`, which
 must print `false`. Step 6 prints `SKIP`, because the root creates no lock. Step 7
 allows forwarded traffic on one hub peering by hand. If Azure refuses or keeps
 the old value, step 7 fails and says the change did not take.
+
+## Check generated inputs offline
+
+Run this from the repository root with Bash, jq and pytest installed.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider infra/tests/azure/hub-spoke-platform/test_inputs.py
+```
+
+The tests use the generated synthetic overlay and simulated plan JSON. They
+do not run Terraform or contact Azure. After sourcing `service.sh`, call
+`svc_vars "$file"` with an absolute `*.tfvars.json` path for the selected region.
+Then `svc_check_overlay_plan "$plan"` checks the names and types in Terraform
+plan JSON. It expects only creates, including subnets only when supplied.
+The first spoke in key order supplies the drift target.
+
+For an authorised run, `HUB_SPOKE_TFVARS` selects the file before setup.
+The shared guards require the kit group, at least one subnet, only the kit network security group on each subnet, no route table and
+`spoke1` as the first spoke key. The synthetic example spans groups and
+has no subnets. Keep it offline.
 
 ## What it builds and costs
 
