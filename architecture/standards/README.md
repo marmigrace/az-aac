@@ -51,11 +51,11 @@ For AI workloads also apply the [nine AI guardrails](all-resources/ai-profile.md
 | Container Apps | [12 musts](container-apps.md) |
 | Container Instances | [16 musts, 1 should](container-instances.md) |
 | GitHub Container Registry | [16 musts, 1 should](github-container-registry.md) |
-| PostgreSQL | [11 musts](postgresql.md) |
-| Azure SQL (incl. Managed Instance) | [12 musts](azure-sql.md) |
+| PostgreSQL | [15 musts, 7 shoulds](postgresql.md) |
+| Azure SQL (incl. Managed Instance) | [26 musts, 4 shoulds](azure-sql.md) |
 | SQL Server and Oracle on VMs | [19 musts, 1 should](database-engines-on-vms.md) |
 | Oracle Database@Azure | [12 musts](oracle-database-at-azure.md) |
-| Blob Storage | [11 musts](blob-storage.md) |
+| Blob Storage | [16 musts, 6 shoulds](blob-storage.md) |
 | Azure Files | [18 musts, 1 should](azure-files.md) |
 | MySQL | [16 musts, 1 should](mysql.md) |
 | Managed Redis | [16 musts, 1 should](managed-redis.md) |
