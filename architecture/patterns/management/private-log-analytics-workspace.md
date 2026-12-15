@@ -318,6 +318,9 @@ line is yours to do through the steps named. All are recommended, not accepted.
 | LAW-STD-026 | Inherited | You do it ([Run it](#run-it)). Commitment tiers are outside the module. |
 | LAW-STD-027 | Inherited | Set by module, you verify (steps 3 and 6). |
 | LAW-STD-028 | Inherited | Steps 5 and 9 check scope mode, LAW-STD-006 and outbound denial separately. Scope mode does not control Log Analytics ingestion. |
+| LAW-STD-029 | Not followed | No volume or missing-data alert is built, and no signal is verified. The monitoring owner creates and tests them. |
+| LAW-STD-030 | Inherited | Workload owners check each sender's method and TLS version ([runbook](../../runbooks/log-analytics.md#checks-for-other-standard-lines)). This pattern supplies no sender. |
+| LAW-STD-031 | Inherited | The network owner supplies the egress deny rule and tests it (steps 5 and 9). No firewall code is supplied. It applies only when its condition holds. |
 
 The [coverage register](../../standards/all-resources/coverage.yaml), entry
 `management/log-analytics-workspace`, records partial GR-001, GR-003 and GR-007

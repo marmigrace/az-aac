@@ -45,7 +45,7 @@ You need these terms to read the design.
 | Quota | The limit on how much capacity you can use |
 | Agent | A model with instructions and tools that can take action |
 | Responses API | The current API for model responses and agents. It replaces the Assistants API |
-| Hub | The earlier resource model. The Foundry resource replaces it |
+| Hub | Earlier resource model. Existing hub-based projects remain accessible in the Foundry (classic) portal. Microsoft focuses new investments on Foundry projects ([overview](https://learn.microsoft.com/azure/foundry/what-is-foundry)) |
 
 For serverless model deployments, processing may occur globally, within a
 Microsoft-defined data zone or within an Azure geography. A geography can
@@ -120,7 +120,7 @@ and capability. Targets and acceptance evidence are missing unless stated.
 | --- | --- | --- |
 | FND-SRC-001 | Public-safe scope request for this design, 2026-12-08 | Scope supplied. Approval record and requirements version unverified |
 | FND-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository source of truth. Applicability assessed below |
-| FND-SRC-003 | [Microsoft Foundry overview](https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry) | Checked during authoring 2026-12-08: models, agents and project management. Not an independent review |
+| FND-SRC-003 | [Microsoft Foundry overview](https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry) | Checked 2026-12-15: unified management and transition guidance. Existing hub-based projects remain accessible in the Foundry (classic) portal, while new investment focuses on Foundry projects |
 | FND-SRC-004 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), dated 2026-12-07. [AI pattern index](../../patterns/ai/README.md) | The architecture decision record (ADR) is Recommended, not accepted. See the [Foundry pattern](../../patterns/ai/foundry-standard.md) for the offline scope |
 | FND-SRC-005 | [Model deployment types](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types) | Checked 2026-12-08: processing location by deployment type, and restriction with Azure Policy |
 | FND-SRC-006 | [Model retirements](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements) | Checked 2026-12-08: retired model errors and upgrades at retirement |
@@ -186,6 +186,8 @@ Solid arrows are required in this view. Dashed paths are conditional.
 
 ```mermaid
 flowchart LR
+  accTitle: Microsoft Foundry interaction flows
+  accDescr: Consumers and operators use the Foundry project. Model invocation, optional agent tools and state, and monitoring are separate flows.
   client["External: authorised consumer"]
   operator["External: project operator"]
   entra["External: Microsoft Entra ID"]
@@ -199,15 +201,23 @@ flowchart LR
   tools["Optional: separately authorised tools"]
   logs["External: approved monitoring"]
   client -->|"Get token"| entra
-  client -.->|"Approved direct route if permitted"| project
+  client -.->|"Direct model or agent request if approved"| project
   client -.->|"Gateway route if selected"| gateway
-  gateway -.->|"Scoped model access"| project
+  gateway -.->|"Scoped model request"| project
+  project -.->|"Model response to gateway"| gateway
+  gateway -.->|"Model response to consumer"| client
   operator -->|"Manage authorised project"| project
   project -->|"Invoke approved deployment"| model
+  model -->|"Model response"| project
+  project -->|"Direct model response"| client
   project -.->|"Invoke agent if selected"| agent
-  agent -.->|"Invoke approved model"| model
-  agent -.->|"Read or write state"| state
-  agent -.->|"Call approved tools"| tools
+  agent -.->|"Agent model request"| model
+  model -.->|"Model response to agent"| agent
+  agent -.->|"Agent response"| client
+  agent -.->|"Write state"| state
+  state -.->|"Read state"| agent
+  agent -.->|"Approved tool request"| tools
+  tools -.->|"Tool result"| agent
   project -->|"Approved metadata"| logs
 ```
 
@@ -231,7 +241,7 @@ only.
 
 This view shows a supported private ingress candidate, then separates inference, agent tool access and persisted state. Select the eligible network configuration for the chosen model and agent features.
 
-![Microsoft Foundry network and trust paths. This view shows a supported private ingress candidate, then separates inference, agent tool access and persisted state. Select the eligible network configuration for the chosen model and agent features.](../../diagrams/microsoft-foundry-platform-deployment.drawio.svg)
+![Foundry private inference path, optional agent-tool access and optional persisted agent state.](../../diagrams/microsoft-foundry-platform-deployment.drawio.svg)
 
 A model deployment and its project are in the Foundry resource, not in the caller subnet. The tool's downstream requests need their own controls. State storage and retention depend on the feature. Do not enable both direct access and gateway-only access by default.
 
@@ -361,8 +371,10 @@ Known dates in Azure public cloud, subject to change:
 #### Agents
 
 Base new work on Foundry projects and Responses API agents. Microsoft focuses
-new investment on Foundry projects in the new portal. It maps the Assistants API
-to the Responses API and hubs to the Foundry resource (FND-SRC-003).
+new investment on Foundry projects in the new portal. Its transition table maps
+the previous hub-based resource model to the current Foundry resource. Existing
+hub-based projects remain accessible in the Foundry (classic) portal
+(FND-SRC-003).
 
 Agent Service keeps state. Choose where
 ([storage options](https://learn.microsoft.com/azure/foundry/agents/concepts/limits-quotas-regions)):

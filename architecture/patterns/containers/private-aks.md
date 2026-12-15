@@ -434,6 +434,32 @@ Inherited with no further note: AKS-STD-005, AKS-STD-009.
 | AKS-STD-008 | Inherited | The module rejects blank required tags and sets them on the cluster and both pools. |
 | AKS-STD-010 | Inherited | The module requires a managed identity and turns on workload identity. You admit each workload (step 13). |
 | AKS-STD-011 | Inherited | You do it (steps 4 and 9). The module leaves Defender off by default. |
+| AKS-STD-012 | Not applicable | The module fixes a private cluster, so there is no public API server to limit. |
+| AKS-STD-013 | Inherited | The module sets `disable_local_accounts` to `true`. You test that administrator credentials are refused (step 14). |
+| AKS-STD-014 | Inherited | The module defaults to `Standard` and also accepts `Premium` for any workload. The platform operator records why `Premium` is used ([Checks for other standard lines](../../runbooks/aks.md#checks-for-other-standard-lines)). |
+| AKS-STD-015 | Inherited | The module requires a system pool minimum of at least three nodes and defaults to three. |
+| AKS-STD-016 | Inherited | The module requires a user pool minimum of at least two nodes and defaults to two. |
+| AKS-STD-017 | Inherited | The module sets `CriticalAddonsOnly=true:NoSchedule` on the system pool. |
+| AKS-STD-018 | Inherited | Both pools default to zones 1, 2 and 3. The module also accepts one zone or none, so the platform operator keeps at least two where the region has them. |
+| AKS-STD-019 | Inherited | The module sets the node operating system upgrade channel to `NodeImage`. |
+| AKS-STD-020 | Inherited | The module sets the `stable` channel and takes no version input. The platform operator checks the running version ([Checks for other standard lines](../../runbooks/aks.md#checks-for-other-standard-lines)). |
+| AKS-STD-021 | Not applicable | The module configures no ingress, and this pattern says not to use the add-on's NGINX ingress. |
+| AKS-STD-022 | Inherited | The module sets Azure CNI Overlay, so a cluster it builds does not use kubenet. |
+| AKS-STD-023 | Inherited | You do it (steps 4 and 8). The module creates no diagnostic setting by default. |
+| AKS-STD-024 | Inherited | You do it (steps 4 and 8). The module creates no diagnostic setting by default. |
+| AKS-STD-025 | Inherited | The module turns on the OIDC issuer and workload identity. Application and identity owners set up each workload (step 13). |
+| AKS-STD-026 | Inherited | The module takes a user-assigned identity and no service principal. Application owners keep secrets for Azure access out of workloads (step 13). |
+| AKS-STD-027 | Inherited | You do it (step 10). The module assigns no registry role. |
+| AKS-STD-028 | Inherited | The identity owner grants catalog listing only where needed. Step 10 grants none, though `AcrPull` includes listing in registry RBAC mode ([Checks for other standard lines](../../runbooks/aks.md#checks-for-other-standard-lines)). |
+| AKS-STD-029 | Inherited | You do it (steps 4 and 9). The profile is off while `defender_workspace_id` is null. |
+| AKS-STD-030 | Not followed | This pattern designs no backup or restore. Where state cannot be rebuilt from code, the application owner and platform operator design and test it ([Checks for other standard lines](../../runbooks/aks.md#checks-for-other-standard-lines)). |
+| AKS-STD-031 | Inherited | The security owner records the decision. The module sets no key or host encryption setting, and no record exists ([Checks for other standard lines](../../runbooks/aks.md#checks-for-other-standard-lines)). |
+| AKS-STD-032 | Inherited | The cluster is Terraform code. No pipeline is supplied and the build steps apply by hand, so the platform owner adds source control and a pipeline. |
+| AKS-STD-033 | Not followed | This pattern configures no managed Prometheus metrics or alert. The monitoring owner designs them. |
+| AKS-STD-034 | Not followed | The module sets no node resource group lockdown level. The platform operator has no input for it in this pattern. |
+| AKS-STD-035 | Inherited | You do it (step 4, `lock = {}`). The default is no lock. The standard notes that a lock might block a platform-initiated upgrade. |
+| AKS-STD-036 | Inherited | The module sets the Cilium network policy engine. No NetworkPolicy resource is supplied, so workload teams write them (step 13). |
+| AKS-STD-037 | Inherited | The network owner supplies the firewall, route and rules (steps 2 and 14). The module accepts load balancer egress, which does not meet this line. |
 
 The [coverage register](../../standards/all-resources/coverage.yaml), entry
 `containers/kubernetes-service`, records partial GR-001 and GR-003 controls and
