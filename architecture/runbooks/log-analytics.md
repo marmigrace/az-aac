@@ -255,6 +255,17 @@ Do not assume a grace period or apply the retention change rules to deletion.
    A query returning no rows is not proof of deletion. Stop on any unexplained state or missing evidence.
 5. Update the code so the next apply does not recreate the table.
 
+## Checks for other standard lines
+
+Run these before production use, then on your review cadence. None has been run.
+Record each result and give each gap an owner.
+
+| ID | Who | Check | Expected |
+| --- | --- | --- | --- |
+| LAW-STD-029 | Monitoring owner | Where alerts rely on the data, test a volume alert before the daily cap. Then stop a test sender for each critical table | Both alerts reach the named responder, separately from the cap alert. Record the freshness delay |
+| LAW-STD-030 | Workload owners | List each sender's method and each API client's TLS version | No Log Analytics agent or HTTP Data Collector API sender. Logs API clients use TLS 1.2 or higher. Record any exception the standard allows |
+| LAW-STD-031 | Network owner | From a connected network, send a test record to a workspace outside the scope, then to the scoped workspace | The first is denied and the second is allowed. Record both |
+
 ## Rollback
 
 - Retention lengthened: set the old value. Data removed under an earlier,

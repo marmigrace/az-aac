@@ -130,6 +130,31 @@ operator runs it.
    acceptance from the security owner. If not, follow
    [build step 9](../patterns/containers/private-aks.md#build-it).
 
+## Checks for other standard lines
+
+Run these before the first workload, then on your review cadence. None has been
+run. Record each result. If one differs, tell the role in the Who column.
+
+| ID | Who | Check | Expected |
+| --- | --- | --- | --- |
+| AKS-STD-012 | Security owner | Confirm the API server is still private | Private. A public API server needs an approved exception, authorised IP ranges and another design |
+| AKS-STD-014 | Platform operator | Read the cluster tier | `Premium` only where the workload is recorded as mission-critical |
+| AKS-STD-020 | Platform operator | Compare the cluster version with the AKS support window | The version is supported |
+| AKS-STD-021 | Platform operator | Look for an ingress class from the application routing add-on | No NGINX ingress class from the add-on |
+| AKS-STD-023 | Monitoring owner | Read the diagnostic setting and query for rows ([build step 8](../patterns/containers/private-aks.md#build-it)) | `kube-audit-admin` goes to the workspace and has rows |
+| AKS-STD-024 | Monitoring owner | The same step, for `guard` | `guard` goes to the workspace. No rows can mean no Entra sign-in activity |
+| AKS-STD-026 | Application owner | Check the cluster identity and workload manifests ([workload access](#give-workloads-access-without-stored-secrets)) | No service principal credential, client secret or `imagePullSecrets` for Azure access |
+| AKS-STD-027 | Identity owner | Review the kubelet identity's roles on the registry | The pull role that matches the registry permission mode, and no push or delete role |
+| AKS-STD-028 | Identity owner | Look for `Container Registry Repository Catalog Lister` on the kubelet identity | Absent unless a need to list repositories is recorded |
+| AKS-STD-029 | Security owner | Read the cluster's Defender profile ([cluster settings check](#cluster-settings-check), step 4) | Enabled, unless the security owner accepted the risk for a non-production cluster |
+| AKS-STD-030 | Application owner and platform operator | Where state cannot be rebuilt from code, check the Azure Backup protection and the last restore test | Protection covers the cluster and data, and a restore was tested within your interval |
+| AKS-STD-031 | Security owner | Read the encryption at rest decision record | It covers KMS for secrets, host-based encryption and customer-managed disk keys |
+| AKS-STD-032 | Platform owner | Compare the deployed cluster with its source repository and pipeline run | The cluster and pools come from that code, deployed by a pipeline |
+| AKS-STD-033 | Monitoring owner | Check control plane metrics and alert rules | Metrics arrive and rules cover API server, scheduler and controller degradation |
+| AKS-STD-034 | Platform operator | Read the node resource group lockdown restriction level | `ReadOnly`, or the gap is recorded |
+| AKS-STD-035 | Platform operator | List locks on the cluster and resource group | A `CanNotDelete` lock exists |
+| AKS-STD-037 | Network owner | From a test pod, call a destination the firewall does not allow | Denied. Required AKS and Defender destinations are allowed |
+
 ## Enforce pod security
 
 When to use this: before the first workload, after an exclusion request and on

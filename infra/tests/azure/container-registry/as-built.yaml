@@ -24,7 +24,7 @@ not_checked:
   ACR-STD-002: neither the module nor the example creates a private endpoint
   ACR-STD-006: the module creates no diagnostic setting and the test deploys no workspace
   ACR-STD-007: the module creates no lock, so the test cannot prove one
-  ACR-STD-009: Defender for Containers is a subscription plan, which the test does not change
+  ACR-STD-009: the test releases no image and runs no scan
   ACR-REQ-001: a consumer contract is a document, not an Azure setting
   ACR-REQ-003: the test reads no encryption setting, and the module sets none
   ACR-REQ-005: the test releases no image
@@ -42,3 +42,18 @@ not_checked:
   ACR-REQ-019: no budget is agreed
   ACR-REQ-021: documented authority is a document, not an Azure setting
   ACR-REQ-022: no cost report to reconcile against
+  ACR-STD-010: the test releases no image and runs no release pipeline
+  ACR-STD-011: the test scans no image
+  ACR-STD-012: a release approval is a record, not an Azure setting, and the test releases no image
+  ACR-STD-013: the test runs no release pipeline
+  ACR-STD-014: no release gate exists to test
+  ACR-STD-015: the as-built check does not read the trusted services setting
+  ACR-STD-016: the as-built check does not read the role assignment mode
+  ACR-STD-017: the test assigns no role, so there is no catalog access to read back
+  ACR-STD-018: the test assigns no role and runs no import
+  ACR-STD-019: the test creates no runtime identity and pulls no image
+  ACR-STD-020: the as-built check does not read the authentication-as-ARM policy
+  ACR-STD-021: the as-built check does not compare the region with the availability zone list
+  ACR-STD-022: Defender for Containers is a subscription plan, which the test does not change
+  ACR-STD-023: the test creates no alert rule or action group
+  ACR-STD-024: a decision record, no setting is read

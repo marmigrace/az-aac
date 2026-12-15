@@ -241,6 +241,21 @@ Inherited requirements still need evidence. No exception is recorded.
 | ACR-STD-007 | Inherited | The registry owner verifies an Azure CanNotDelete lock. Terraform prevent_destroy alone leaves this obligation open. |
 | ACR-STD-008 | Inherited | The module requires four nonblank resource tags. Inspect the plan and the actual tag set. |
 | ACR-STD-009 | Inherited | The security owner sets the severity threshold. The build owner demonstrates the Defender for Cloud CLI image scan and a blocked release above the threshold. |
+| ACR-STD-010 | Inherited | The security owner sets the blocking severity. The build owner makes the pipeline block the release. No pipeline is supplied. |
+| ACR-STD-011 | Inherited | The build owner records the scan result against the scanned digest. No pipeline or release record is supplied. |
+| ACR-STD-012 | Inherited | The release owner records the approval against the digest. No release process is supplied. |
+| ACR-STD-013 | Inherited | The build owner makes a failed scan or missing report block the release. No pipeline is supplied. |
+| ACR-STD-014 | Inherited | The build owner tests both failure cases and an allowed release. No release gate exists here. |
+| ACR-STD-015 | Inherited | The module sets `network_rule_bypass_option` to `None` and assumes no trusted service is in use. If you need registry-side Defender scanning or Azure-managed import, this pattern does not provide it. That change needs engineering and architecture review. |
+| ACR-STD-016 | Inherited | The module sets no permissions mode. The registry operator reads and records it ([Checks for other standard lines](../../runbooks/acr.md#checks-for-other-standard-lines)). |
+| ACR-STD-017 | Inherited | The identity owner limits catalog listing. The module creates no role assignments ([Checks for other standard lines](../../runbooks/acr.md#checks-for-other-standard-lines)). |
+| ACR-STD-018 | Inherited | The identity owner limits import rights. The module creates no role assignments ([Checks for other standard lines](../../runbooks/acr.md#checks-for-other-standard-lines)). |
+| ACR-STD-019 | Inherited | The identity owner runs the pull, denied pull and denied push tests. None has been run here ([Checks for other standard lines](../../runbooks/acr.md#checks-for-other-standard-lines)). |
+| ACR-STD-020 | Not followed | The module does not set the authentication-as-ARM policy, and no client is supplied to test. The registry owner tests every client before deciding to turn it off. |
+| ACR-STD-021 | Inherited | The operator chooses `location`. The module does not check that the region has availability zones ([Checks for other standard lines](../../runbooks/acr.md#checks-for-other-standard-lines)). |
+| ACR-STD-022 | Inherited | The security owner turns on the plan for the subscription. The module does not. With the bypass at `None`, registry-side scanning might not reach this registry (ACR-STD-015). The security owner records that risk ([Checks for other standard lines](../../runbooks/acr.md#checks-for-other-standard-lines)). |
+| ACR-STD-023 | Inherited | The monitoring owner creates both alerts. No alert rule or action group is supplied ([Checks for other standard lines](../../runbooks/acr.md#checks-for-other-standard-lines)). |
+| ACR-STD-024 | Not applicable | This pattern does not provide geo-replication. A workload that must keep pulling or pushing through a regional outage needs another design. |
 | ACR-REQ-001 | Inherited | The platform owner publishes inputs, outputs, identity, network dependencies and support contacts for consumers. |
 | ACR-REQ-003 | Inherited | The security owner checks service encryption at rest against the agreed baseline and records any required key ownership. |
 | ACR-REQ-005 | Inherited | The release owner links the immutable digest to the source revision, builder and provenance evidence. |

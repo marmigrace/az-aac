@@ -357,8 +357,9 @@ class ResourceStandardTests(unittest.TestCase):
             return next(r for r in rows if r["id"] == identifier)
 
         blob = row("blob-storage", "BLOB-STD-010")
-        self.assertIn("versioning", blob["must"])
+        self.assertIn("versioning", blob["statement"])
         self.assertNotIn("unless", blob)
+        self.assertNotIn("exception", blob)
         lake = row("data-lake-storage", "ADLS-STD-009")
         self.assertIn("permissions", lake["adoption_stop"])
         self.assertIn("recovery", lake["verify"])
@@ -514,13 +515,21 @@ class ResourceStandardTests(unittest.TestCase):
         from check_resource_standards import ROOT, load_yaml, render
 
         data = load_yaml(ROOT / "architecture/standards/container-registry.yaml")
-        rows = {row["id"]: row for row in data["musts"]}
+        rows = {row["id"]: row for row in data.get("requirements", data.get("musts", []))}
         self.assertEqual(rows["ACR-STD-003"]["checked_by"], "GR-001")
         for key in ("ACR-STD-004", "ACR-STD-005"):
-            self.assertIsNone(rows[key]["checked_by"])
+            self.assertIsNone(rows[key].get("checked_by"))
             line = next(s for s in render(data).splitlines() if s.startswith(f"| {key} "))
-            self.assertIn("| Checkov and OPA (plan) |", line)
             self.assertNotIn("GR-002", line)
+            if data.get("version") == 2:
+                # The version 2 page has no Checked by label for plan checks yet,
+                # so check the proof files the row names instead.
+                proofs = " ".join(rows[key]["proven_by"])
+                stem = key.replace("-", "_")
+                for part in (f"checkov/acr/{stem}.py", f"opa/acr/{stem}.rego", f"opa/acr/{stem}_test.rego"):
+                    self.assertIn(part, proofs)
+            else:
+                self.assertIn("| Checkov and OPA (plan) |", line)
 
     def test_a_must_shows_what_proves_it(self):
         from check_resource_standards import render

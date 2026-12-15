@@ -59,7 +59,33 @@ notes:
   AKS-STD-008: the kit also reads the tags of every node pool
   AKS-STD-009: the kit also reads every node pool, not just one
 not_checked:
-  AKS-STD-006: not read back by the as-built check. The example root adds the kube-audit-admin setting when given the shared workspace. Step 5b of the run proves it, by querying that workspace for AKSAuditAdmin rows
+  AKS-STD-006: not read back by the as-built check. The run does not query kube-apiserver rows
   AKS-STD-007: the test assigns no Azure Policy initiative and runs no pod
-  AKS-STD-010: the test runs no workload, so no pod identity or stored secret is looked at
+  AKS-STD-010: the as-built check does not read the cluster identity
   AKS-STD-011: the test turns on no Defender plan
+  AKS-STD-012: the module builds a private cluster, so there is no public API server range to read
+  AKS-STD-013: no check is listed under this ID. The disableLocalAccounts read is counted under AKS-STD-002
+  AKS-STD-014: whether a workload is mission-critical is a record, not an Azure setting
+  AKS-STD-015: no check is listed under this ID. The system pool minimum is read under AKS-STD-004
+  AKS-STD-016: no check is listed under this ID. The user pool minimum is read under AKS-STD-004
+  AKS-STD-017: the as-built check does not read node taints
+  AKS-STD-018: no check is listed under this ID. Pool zones are read under AKS-STD-004
+  AKS-STD-019: the node OS channel read under AKS-STD-005 accepts Unmanaged, which this line rejects, so it is not counted here
+  AKS-STD-020: the as-built check does not compare the cluster version with the support window
+  AKS-STD-021: the test configures no ingress and reads no cluster object
+  AKS-STD-022: the as-built check does not read the network plugin
+  AKS-STD-023: not read back by the as-built check. The run queries the shared workspace for AKSAuditAdmin rows in step 5b
+  AKS-STD-024: not read back by the as-built check, and the run does not query guard rows
+  AKS-STD-025: the as-built check does not read the OIDC issuer or workload identity, and the test runs no workload
+  AKS-STD-026: the test runs no workload, so no manifest or stored secret is looked at
+  AKS-STD-027: the test assigns no registry role and pulls no image from a registry
+  AKS-STD-028: the test assigns no registry role
+  AKS-STD-029: the test turns on no Defender profile
+  AKS-STD-030: the test creates no backup and runs no restore
+  AKS-STD-031: a decision record, no setting is read
+  AKS-STD-032: the as-built check cannot show source control or a pipeline
+  AKS-STD-033: the test creates no managed Prometheus collection or alert rule
+  AKS-STD-034: the module sets no lockdown level and the as-built check does not read it
+  AKS-STD-035: the as-built check does not read locks
+  AKS-STD-036: the as-built check does not read the network policy setting or any NetworkPolicy resource
+  AKS-STD-037: the test deploys no firewall or proxy

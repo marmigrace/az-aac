@@ -1,7 +1,10 @@
 # Log Analytics workspace standard, version 2.
 #
-# See sources/claims/log-analytics.yaml for selected product facts and open
-# questions. The 11 December 2026 test read back eight settings on a test
+# See sources/claims/log-analytics.yaml for the quoted product facts and open
+# questions. The first version was written without opening any source page.
+# Evidence checks on 2026-12-08 and 2026-12-12 read the Microsoft Learn pages
+# cited here. sources_checked is not advanced: the owner approves the source
+# review. The 11 December 2026 test read back eight settings on a test
 # workspace. It sent no data and created no private endpoint or alert.
 #
 # Values the adopting organisation supplies are written [your: what it is].
@@ -11,8 +14,8 @@ sources_checked: '2026-12-08'
 review_by: '2027-03-09'
 
 not_applicable:
-  encryption: "The service stores workspace data encrypted by default, and no setting here carries transport encryption. Customer-managed keys need a dedicated cluster and are a workload decision. Unverified in this change."
-  threat: "No Microsoft Defender plan covers a Log Analytics workspace. Security analytics over the data, such as Microsoft Sentinel, is a separate design. Unverified in this change."
+  encryption: "Azure Monitor encrypts workspace data and saved queries at rest with Microsoft-managed keys by default, and no setting here carries transport encryption. The service blocks TLS 1.0 and 1.1 on the Logs Query and Logs Ingestion APIs, so clients must use TLS 1.2 or higher (LAW-STD-030). Customer-managed keys need a dedicated cluster with a commitment tier of at least 100 GB a day, and Microsoft recommends them when you require control over encryption keys. They are a workload decision."
+  threat: "No Microsoft Defender plan covers a Log Analytics workspace. The Azure Monitor security baseline lists Defender for the service as not supported, and that page is based on an older benchmark version. Security analytics over the data, such as Microsoft Sentinel, is a separate design, and Sentinel charges apply to all data in a workspace where it is enabled."
 
 requirements:
   - id: LAW-STD-001
@@ -20,7 +23,7 @@ requirements:
     level: must
     statement: "Grant log read access to groups through Azure roles at the narrowest scope that does the job."
     rationale: Workspace-wide read exposes the logs of every team that sends data to the workspace.
-    verify: Role assignments on the workspace name groups, not individuals. Each role matches a task. Workspace-wide read is held only by central operators with a recorded reason.
+    verify: Role assignments on the workspace name groups, not individuals. Each role matches a task. Workspace-wide read is held only by central operators with a recorded reason. Log Analytics Reader gives unrestricted read of the workspace. Log Analytics Data Reader gives the bare minimum permissions needed to run queries.
     exception: >-
       One named person needs access during an incident. Record the person, the
       reason and an end date. Role-based access still applies.
@@ -35,9 +38,9 @@ requirements:
     topic: identity
     level: should
     statement: "Set the access control mode to require workspace permissions."
-    rationale: Read access to a sending resource also grants read access to that resource's logs unless the mode requires workspace permissions.
+    rationale: Read access to a sending resource also grants read access to that resource's logs unless the mode requires workspace permissions. This is a repository choice. Microsoft's Well-Architected service guide and Azure Monitor security best practices recommend the opposite mode, Use resource or workspace permissions, so resource owners can read their own logs without workspace access.
     when: The workspace holds logs that the owners of the sending resources must not read.
-    verify: "The access control mode is Require workspace permissions, which is `features.enableLogAccessUsingOnlyResourcePermissions` set to `false`."
+    verify: "The access control mode is Require workspace permissions, which is `features.enableLogAccessUsingOnlyResourcePermissions` set to `false`. Set it explicitly, because the manage-access page gives two defaults: workspace-context when the flag is not set, and Use resource or workspace permissions for workspaces created after March 2019. Basic and Auxiliary tables support only workspace-context queries."
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/logs/manage-access
     waf: ["SE:05", "SE:03"]
@@ -46,7 +49,7 @@ requirements:
       - infra/terraform/modules/management/log-analytics-workspace/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
       - infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md
-    gap: The test read back the workspace permission setting. It assigned no roles and did not test user access. No policy checks the setting.
+    gap: The module sets this and tests read it back. The 2026-12-11 Azure test read back the workspace permission setting as built and it passed. It assigned no roles and did not test user access. No policy checks the setting. The choice deviates from Microsoft's recommendation and needs the owner's approval.
 
   - id: LAW-STD-003
     topic: identity
@@ -54,23 +57,23 @@ requirements:
     statement: "Disable authentication other than Entra ID for ingestion and query."
     rationale: Shared keys can be copied and used from anywhere that reaches the workspace.
     when: Every sender and client of the workspace supports Entra ID authentication.
-    verify: "`features.disableLocalAuth` is `true`. Which senders stop working when it is set is unverified."
+    verify: "`features.disableLocalAuth` is `true`. The Learn pages read do not list which senders stop working when it is set (unverified), so inventory every sender and client first. Microsoft recommends Entra ID rather than API keys for workspace API access."
     basis: our-choice
-    source: https://learn.microsoft.com/azure/azure-monitor/logs/manage-access
+    source: https://learn.microsoft.com/azure/templates/microsoft.operationalinsights/workspaces
     waf: ["SE:05", "SE:08"]
     set_by: infra/terraform/modules/management/log-analytics-workspace
     proven_by:
       - infra/terraform/modules/management/log-analytics-workspace/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
       - infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md
-    gap: The test detected and corrected a change to `disableLocalAuth`. It did not test sender compatibility. Identify senders that rely on keys before disabling them. No policy checks this setting.
+    gap: The 2026-12-11 Azure test detected and corrected a change to `disableLocalAuth`. It did not test sender compatibility. Senders that need a key lose their logs once it is set, and no sender inventory exists. Identify senders that rely on keys before disabling them. No policy checks this setting.
 
   - id: LAW-STD-004
     topic: identity
     level: must
     statement: "Restrict the purge permission to a named approver group."
     rationale: A purge deletes log data and cannot be reversed.
-    verify: The Data Purger role and the Log Analytics Contributor role, which also holds the purge action, have no standing assignment outside the approver group. Each purge request has a recorded approval. Purge is limited to 50 requests an hour and has a 30-day service level.
+    verify: The Data Purger role and the Log Analytics Contributor role, which also holds the purge action, have no standing assignment outside the approver group. Each purge request has a recorded approval. Purge is limited to 50 requests an hour and has a 30-day service level. The Delete Data API is a second destructive path and follows the same approval. A CanNotDelete lock does not stop purge, so the role assignments are the control. Tables on the Basic and Auxiliary plans cannot be purged.
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/logs/personal-data-mgmt
     waf: ["SE:05", "RE:09"]
@@ -81,7 +84,7 @@ requirements:
     level: must
     statement: "Turn off public network access for queries."
     rationale: Public access lets a caller with the required permissions query logs from outside the private network.
-    verify: "`publicNetworkAccessForQuery` is `Disabled`. Queries through Azure Resource Manager, such as from Logic Apps, VM insights and Container insights, cannot use private link and need public query access, so they conflict with this line."
+    verify: "`publicNetworkAccessForQuery` is `Disabled`. Queries through Azure Resource Manager, such as from Logic Apps, VM insights and Container insights, cannot use private link and need public query access, so they conflict with this line. The Update Management and Change Tracking solutions and the Application Insights Metrics pane are also affected. Clients outside the connected network, including SDKs, cannot query once public query access is off. This line controls query only. Ingestion is LAW-STD-006."
     exception: >-
       An approved GR-001 exception allows named public query access, including
       for a consumer that queries through Azure Resource Manager. Role-based
@@ -101,14 +104,18 @@ requirements:
       - infra/terraform/modules/management/log-analytics-workspace/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
       - infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md
-    gap: The test read back `Disabled` for public queries. The network owner still needs to test private DNS, approved queries and public denial. Confirm each named Azure Resource Manager consumer separately.
+      - infra/policy-as-code/opa/log-analytics/GR_001.rego
+      - infra/policy-as-code/opa/log-analytics/GR_001_test.rego
+      - infra/policy-as-code/checkov/log-analytics/checks/GR_001_log_analytics_network.py
+      - infra/policy-as-code/azure-policy/log-analytics/GR-001-log-analytics-public-access.json
+    gap: The module sets public query access off and policy checks it. The 2026-12-11 test read back `Disabled` for public queries. The private link scope, endpoint and DNS are still the network owner's. The network owner still needs to test private DNS, approved queries and public denial. Confirm each named Azure Resource Manager consumer separately.
 
   - id: LAW-STD-006
     topic: network
     level: must
     statement: "Turn off public network access for ingestion."
     rationale: Public ingestion lets a sender with valid credentials and write access submit data from outside the private network.
-    verify: "`publicNetworkAccessForIngestion` is `Disabled`. Logs from diagnostic settings still arrive because they use a secure private Microsoft channel that this setting does not control."
+    verify: "`publicNetworkAccessForIngestion` is `Disabled`. Logs from diagnostic settings still arrive because they use a secure private Microsoft channel that this setting does not control. Log Analytics ingestion uses resource-specific endpoints and does not follow the private link scope access modes, so this flag, and an egress firewall for LAW-STD-031, are the ingestion controls (see LAW-STD-028)."
     exception: >-
       A sender cannot reach the private link scope and an approved GR-001
       exception names it. Authentication and logging still apply.
@@ -127,17 +134,22 @@ requirements:
       - infra/terraform/modules/management/log-analytics-workspace/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
       - infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md
-    gap: The test read back `Disabled` for public ingestion. It sent no logs. Test each sender and diagnostic route separately before closing public access. A sender without a working private path can lose logs.
+      - infra/policy-as-code/opa/log-analytics/GR_001.rego
+      - infra/policy-as-code/opa/log-analytics/GR_001_test.rego
+      - infra/policy-as-code/checkov/log-analytics/checks/GR_001_log_analytics_network.py
+      - infra/policy-as-code/azure-policy/log-analytics/GR-001-log-analytics-public-access.json
+    gap: The 2026-12-11 test read back `Disabled` for public ingestion. It sent no logs. Test each sender and diagnostic route separately before closing public access. A sender without a working private path can lose logs.
 
   - id: LAW-STD-007
     topic: network
     level: must
     statement: "Add the workspace to an Azure Monitor Private Link Scope."
     rationale: Without a scope and a private endpoint, no private path to the workspace exists once public access is off.
-    verify: The private link scope lists the workspace as a scoped resource. The scope has an approved private endpoint connection and its private DNS zones resolve to private addresses.
+    verify: The private link scope lists the workspace as a scoped resource. The scope has an approved private endpoint connection and its private DNS zones resolve to private addresses, checked from a client on the protected network with nslookup. Check query and ingestion separately. Queries use a shared endpoint, so adding one workspace to a scope changes DNS for all workspace queries from that network, and ingestion uses the workspace's own endpoint. Remove the workspace from the scope before deleting it.
     exception: >-
-      An approved GR-001 exception keeps public access on for named senders.
-      Authentication and logging still apply.
+      An approved GR-001 exception names a workspace left out of the scope and
+      keeps public access on for its senders. Authentication and logging still
+      apply.
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security
     waf: ["SE:06"]
@@ -150,7 +162,7 @@ requirements:
     level: should
     statement: "Create one private link scope for all networks that share DNS."
     rationale: A second scope can override the DNS entries of the first and break monitoring.
-    verify: One scope serves each set of networks that share DNS, because a second scope overrides the first scope's DNS entries. A virtual network connects to only one scope.
+    verify: One scope serves each set of networks that share DNS, because a second scope overrides the first scope's DNS entries. A virtual network connects to only one scope. In a hub-and-spoke design, Microsoft recommends one private link connection set on the hub network. A separate private endpoint and scope per spoke is allowed only when the spokes do not share DNS zones.
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-design
     waf: ["SE:06", "RE:03"]
@@ -163,7 +175,7 @@ requirements:
     statement: "Set the private link scope query access mode to Private Only."
     rationale: In Open mode, a query from a connected network can also reach resources outside the scope.
     when: Every Azure Monitor resource that the connected networks use is already in the scope.
-    verify: "`accessModeSettings.queryAccessMode` on the scope is `PrivateOnly`. Private Only blocks traffic to resources outside the scope for every network that shares the DNS."
+    verify: "`accessModeSettings.queryAccessMode` on the scope is `PrivateOnly`. Private Only blocks query traffic to resources outside the scope for every network that shares the DNS. This line covers query only. Microsoft says access modes can be overridden for specific networks, so read the per-network settings too."
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-design
     waf: ["SE:06"]
@@ -179,7 +191,7 @@ requirements:
     level: must
     statement: "Send the workspace Audit logs to a destination your organisation approves, with a diagnostic setting."
     rationale: Query audit records help identify who ran a query. Workspace configuration changes require separate evidence.
-    verify: "Check the Audit category on the workspace diagnostic setting. Trace a user-context query to a recent record in the intended destination, using LAQueryLogs for a workspace. Scheduled alert queries are not a substitute."
+    verify: "A diagnostic setting on the workspace sends the Audit category. Trace a user-context query to a recent record in the destination, in the `LAQueryLogs` table if it is a workspace. Only user-context queries are logged, not scheduled alert queries or service-to-service queries. The diagnostic category is `Audit` and it has no export cost. A Storage account or Event Hubs destination must be in the same region as the workspace, and with virtual networks enabled it must allow trusted Microsoft services. Our reading, not a Microsoft statement, is that a workspace destination has neither rule. Enabling query audit costs nothing, but the data ingested is charged."
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/logs/query-audit
     waf: ["OE:07", "SE:10"]
@@ -188,32 +200,32 @@ requirements:
       - architecture/patterns/management/private-log-analytics-workspace.md
       - infra/terraform/modules/management/log-analytics-workspace/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
-    gap: "The module creates the setting only when you pass it, and no policy control requires one. Whether the destination may be the same workspace is the adopter's decision. The mock lists requested keys only. Run a user query with a unique marker and find the matching LAQueryLogs event at the intended destination. The earlier Azure test did not record this evidence."
+    gap: "The module creates the setting only when you pass it, and no policy control requires one. Microsoft allows the current workspace as the destination. Whether the organisation allows it is the adopter's decision. The mock lists requested keys only. Run a user query with a unique marker and find the matching LAQueryLogs event at the intended destination. The 2026-12-11 Azure test passed no diagnostic setting, so no audit row is proved."
 
   - id: LAW-STD-011
     topic: monitoring
     level: must
     statement: "Alert a named responder when the daily cap is reached."
-    rationale: Reaching the cap can interrupt alerts and security monitoring that depend on affected tables. Auxiliary tables are outside the cap.
+    rationale: A reached cap stops collection of billable data in Analytics and Basic plan tables, and blinds alerts and security monitoring that read them. Auxiliary plan tables are not subject to the cap.
     when: A daily cap is set.
-    verify: 'A log search alert on the workspace looks for OverQuota ingestion events in the `_LogOperation` table, with a count above 0 over 5 minutes. The event also reaches the `Operation` table. Its action group names a responder who acknowledged a test notification.'
+    verify: 'A log search alert on the workspace looks for OverQuota ingestion events in the `_LogOperation` table, with a count above 0 over 5 minutes. The event also reaches the `Operation` table. The rule is a scheduled query rule, because Microsoft is retiring the Log Analytics Alert API. Its action group names a responder who acknowledged a test notification.'
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/logs/daily-cap
     waf: ["OE:07", "RE:10"]
     proven_by:
       - architecture/runbooks/log-analytics.md
-    gap: No alert exists. Microsoft also suggests alerting before the cap is reached.
+    gap: No alert exists. This alert fires only after collection has stopped. Microsoft also suggests alerting before the cap is reached, which LAW-STD-029 covers.
 
   - id: LAW-STD-012
     topic: resilience
     level: should
     statement: "Record whether the workspace region keeps ingestion and queries running in a zone failure."
     rationale: Zone behaviour differs by region, and some regions need a dedicated cluster for it.
-    verify: "A dated record names the region, what the availability zone page says for it, and how it compares with [your: recovery targets]."
+    verify: "A dated record names the region, what the availability zone page says for it, and how it compares with [your: recovery targets]. The page separates data resilience on a shared cluster, on a dedicated cluster and service resilience, and the support differs by region. Zone redundancy on a shared cluster is automatic where supported and does not affect pricing, and a dedicated cluster protects new data only. Microsoft recommends a region that supports data resilience."
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/logs/availability-zones
     waf: ["RE:05", "RE:09"]
-    gap: Region support is unverified and no recovery targets are set.
+    gap: No recovery targets are set, and the region record is the adopter's. The availability zone page lists support per region and changes over time.
 
   - id: LAW-STD-013
     topic: resilience
@@ -221,11 +233,11 @@ requirements:
     statement: "Define how logs stay available in a region failure."
     rationale: A regional outage can interrupt access to logs and the alerts that depend on them.
     when: Logs or alerts must work during a region failure.
-    verify: A decision record names workspace replication, dual ingestion, data export or none. It states which recovery targets that choice meets.
+    verify: A decision record names workspace replication, dual ingestion, data export or none. It states which recovery targets that choice meets. For replication it also records that replication is a paid feature, switchover is manual, data from before it was configured is not copied, Auxiliary tables are not replicated, VM insights, Container insights and Application Insights over workspaces are not supported, and the secondary location must be in the same region group.
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/logs/workspace-replication
     waf: ["RE:05", "RE:09"]
-    gap: The repository supplies no regional recovery design. Replication excludes earlier data and Auxiliary tables. Check alert rules and notification routes separately.
+    gap: The repository supplies no regional recovery design. Azure Monitor Logs has no point-in-time backup or restore, and data export is not a substitute for the choice above. Check alert rules and notification routes separately.
 
   - id: LAW-STD-014
     topic: recovery
@@ -245,7 +257,7 @@ requirements:
     level: should
     statement: "Rehearse restoring a deleted workspace every [your: recovery rehearsal interval]."
     rationale: A restore that was never tried can fail when it is needed.
-    verify: A dated rehearsal record inside the interval, with the time taken, the rights used and what had to be set again. Recovery needs the workspace write permission at resource group or subscription scope, and a role on the workspace alone is not enough.
+    verify: A dated rehearsal record inside the interval, with the time taken, the rights used and what had to be set again. Installed solutions and linked services such as an Automation account link are removed by deletion and need setting up again, and a deleted resource group must be created again first. Recovery needs the workspace write permission at resource group or subscription scope, and a role on the workspace alone is not enough.
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/logs/delete-workspace
     waf: ["RE:08", "RE:09"]
@@ -258,7 +270,7 @@ requirements:
     level: must
     statement: "Put a CanNotDelete lock on the workspace."
     rationale: A lock stops an ordinary delete request from removing the workspace by accident.
-    verify: "A lock with level `CanNotDelete` exists on the workspace."
+    verify: "A lock with level `CanNotDelete` exists on the workspace. The lock does not stop data purge, so LAW-STD-004 holds that control. It does stop a delete of the resource group. Microsoft's security best practices page says the lock blocks purge, which the lock page contradicts, and this standard follows the lock page."
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources
     waf: ["RE:07"]
@@ -270,14 +282,16 @@ requirements:
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
       - infra/policy-as-code/opa/log-analytics/LAW_STD_016_test.rego
       - infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md
-    gap: Azure refused the test deletion with `ScopeLocked`. The workspace remained readable. OPA and an Azure Policy audit check the lock. There is no Checkov check for this lock.
+      - infra/policy-as-code/opa/log-analytics/LAW_STD_016.rego
+      - infra/policy-as-code/azure-policy-requirements/log-analytics/LAW-STD-016-log-analytics-lock.json
+    gap: The module creates the lock, and OPA and an Azure Policy definition check for it. The Azure Policy audit definition is not assigned automatically, and the OPA rule matches only a lock created in the same module, so a lock created outside the module is not matched. The 2026-12-11 Azure test had Azure refuse a workspace delete with `ScopeLocked`, and the workspace remained readable. No test covers purge or a resource group delete. There is no Checkov check for this lock.
 
   - id: LAW-STD-017
     topic: lifecycle
     level: must
     statement: "Set the workspace default retention to [your: default retention days]."
     rationale: An unplanned value can delete logs sooner than the organisation allows or keep them longer than they are worth.
-    verify: "Compare retentionInDays with the approved workspace value and pricing plan. Check table overrides separately. Reducing total table retention has a 30-day grace period. On a 30-day workspace, immediatePurgeDataOn30Days makes removal at day 30 irreversible. It is not an on-demand purge."
+    verify: "`retentionInDays` equals the approved workspace value, checked against the pricing plan. Check table overrides separately. Microsoft says the default analytics retention of Analytics tables can go up to two years (730 days) and that allowed values depend on the pricing plan. A workspace below 30 days was rejected when the shared test workspace was created in the test subscription on 2026-12-09, not by this module. The retention page opened states no workspace-level minimum, so 30 is the tested floor and not a Microsoft statement. Check it against the current API when you adopt the standard. The 4-day minimum applies to each table only. By default tables keep data 30 days, and some log tables keep it 90. Reducing total table retention has a 30-day grace period, because Azure Monitor Logs waits 30 days before removing the data. On a workspace set to 30 days, `immediatePurgeDataOn30Days` makes removal at day 30 irreversible. It is not an on-demand purge."
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure
     waf: ["CO:10", "SE:03"]
@@ -300,7 +314,7 @@ requirements:
     statement: "Set retention on each table that needs a different period from the workspace default."
     rationale: Raising workspace retention for every table costs more than raising it only where it is needed.
     when: Tables differ in value or in how long they must be kept.
-    verify: Each table's retention and total retention match a recorded decision.
+    verify: Each table's retention and total retention match a recorded decision. Total retention goes up to 12 years. For Basic and Auxiliary tables only total retention is set.
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure
     waf: ["CO:10"]
@@ -318,11 +332,11 @@ requirements:
     statement: "Create a data export rule for each table that must be kept outside the workspace."
     rationale: Logs that only live in the workspace are lost when retention ends or the workspace is permanently deleted.
     when: A table must outlive workspace retention, or its data must reach another system.
-    verify: A data export rule exists for each named table. Its destination, the destination's region and the network path to it are recorded.
+    verify: A data export rule exists for each named table. Its destination, the destination's region and the network path to it are recorded. Microsoft allows 10 active rules per workspace, Analytics and Basic tables only, a destination in the workspace's region and no Premium storage. A network-restricted Storage account needs the trusted Microsoft services exception, and a retried export can duplicate some records.
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/logs/logs-data-export
     waf: ["RE:09", "CO:10"]
-    gap: Check table eligibility before creating a rule. Compare records at the destination with the source over the required interval. Export rules cover new arrivals only. Record a tested alternative for unsupported tables or earlier records. No delivery test is recorded.
+    gap: The list of tables that export does not support was not read. Check table eligibility before creating a rule. Compare records at the destination with the source over the required interval. Export rules cover new arrivals only. Record a tested alternative for unsupported tables or earlier records. Export is not a point-in-time restore. No delivery test is recorded.
 
   - id: LAW-STD-020
     topic: lifecycle
@@ -345,7 +359,7 @@ requirements:
     verify: A saved plan shows no unreviewed difference between the code and the workspace.
     basis: our-choice
     waf: ["OE:05", "OE:11"]
-    gap: The workspace test detected a manual authentication change and applied a correction. It supplies no evidence of a person reviewing the saved plan.
+    gap: A module and an example root exist. The 2026-12-11 Azure test ran a plan, detected a manual authentication change as drift and applied a correction. Nothing shows that a person reviewed a saved plan.
 
   - id: LAW-STD-022
     topic: cost
@@ -364,7 +378,7 @@ requirements:
     statement: "Set a daily cap sized from [your: expected daily volume] as a safeguard against runaway ingestion."
     rationale: A faulty sender can multiply ingestion in a day.
     when: The organisation accepts that collection of billable data stops at the cap, security data included.
-    verify: "`workspaceCapping.dailyQuotaGb` holds the agreed positive value. Data collected above the cap is still billed. The cap does not apply to Auxiliary plan tables, and the daily reset hour cannot be configured."
+    verify: "`workspaceCapping.dailyQuotaGb` holds the agreed positive value. Data collected above the cap is still billed. The cap stops collection of billable data in Analytics and Basic plan tables and does not apply to Auxiliary plan tables, so it is not a spend guarantee. The daily reset hour cannot be configured. For a workspace-based Application Insights resource the lower of the two caps applies."
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/logs/daily-cap
     waf: ["CO:04", "RE:07"]
@@ -380,7 +394,7 @@ requirements:
     level: should
     statement: "Set the table plan of each table by how often you query it."
     rationale: Paying the Analytics rate for high-volume tables that nobody queries wastes money.
-    verify: Each table's plan (Analytics, Basic or Auxiliary) matches a recorded decision. Basic and Auxiliary tables do not support resource-context queries, so tables read that way stay on Analytics.
+    verify: Each table's plan (Analytics, Basic or Auxiliary) matches a recorded decision. Basic and Auxiliary tables do not support resource-context queries, so tables read that way stay on Analytics. Basic supports only simple log alerts, and Auxiliary supports no alerts, no export, no restore, no replication and no purge. Basic and Auxiliary plans are not available in legacy pricing tiers.
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/logs/data-platform-logs
     waf: ["CO:07", "CO:10"]
@@ -388,14 +402,14 @@ requirements:
     proven_by:
       - infra/terraform/modules/management/log-analytics-workspace/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
-    gap: "Apply LAW-D04 before comparing cost. Check detection rules, query context, query frequency and retention. The module accepts Analytics or Basic only. An Auxiliary plan needs a separate implementation and evidence."
+    gap: "Apply LAW-D04 before comparing cost. Check detection rules, query context, query frequency and retention. The module accepts Analytics or Basic only, not Auxiliary. The table plan feature list was read on 2026-12-12 and is in the verify column. An Auxiliary plan needs a separate implementation and evidence."
 
   - id: LAW-STD-025
     topic: cost
     level: should
     statement: "Limit collected log categories to those a named consumer uses."
     rationale: Each extra category adds ingestion cost, and unused logs hide the useful ones.
-    verify: Each diagnostic setting and data collection rule lists its categories with a named consumer.
+    verify: Each diagnostic setting and data collection rule lists its categories with a named consumer. A category group such as allLogs selects every category in it, so a group needs the same named consumer. A diagnostic setting cannot filter inside a category. Settings are deleted when their resource is deleted or renamed.
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings
     waf: ["CO:10", "CO:06"]
@@ -405,18 +419,18 @@ requirements:
     level: should
     statement: "Review the pricing tier against measured volume every [your: pricing review interval]."
     rationale: A tier chosen once can cost more than another tier at the volume that arrives.
-    verify: A dated review record compares measured daily volume with the current tier. A commitment tier starts a 31-day commitment from selection or change. It can be lowered for 6 hours after configuring. Until the period ends it cannot move to pay-as-you-go or a lower tier, but a higher tier is allowed and restarts the 31 days. The minimum is 100 GB a day and it covers Analytics logs only.
+    verify: A dated review record compares measured daily volume with the current tier. A commitment tier starts a 31-day commitment from selection or change. It can be lowered for 6 hours after configuring. Until the period ends it cannot move to pay-as-you-go or a lower tier, but a higher tier is allowed and restarts the 31 days. The minimum is 100 GB a day and it covers Analytics logs only. Legacy pricing tiers stay available only to eligible existing subscriptions, new Standard and Premium workspaces cannot be created, and Microsoft advises a modern tier (pay-as-you-go or a commitment tier) unless you own OMS licenses.
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/logs/cost-logs
     waf: ["CO:05", "CO:06"]
-    gap: Prices are not stated.
+    gap: Prices are not stated. The module has no pricing tier input, and the 2026-12-11 Azure test did not read the tier back.
 
   - id: LAW-STD-027
     topic: cost
     level: must
     statement: "Tag the workspace with the four required keys: cost_centre, owner, environment and data_classification."
     rationale: Without tags nobody can allocate the cost or find the owner.
-    verify: The workspace carries all four tag keys with non-blank values.
+    verify: The workspace carries all four tag keys with non-blank values. Tags are stored as plain text, so no value holds a secret. Tag values are case-sensitive.
     basis: our-choice
     source: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
     waf: ["CO:03", "SE:03"]
@@ -426,15 +440,19 @@ requirements:
       - infra/terraform/modules/management/log-analytics-workspace/tests/baseline.tftest.hcl
       - infra/policy-as-code/opa/tests/test_log_analytics_planned_workspace.py
       - infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md
-    gap: The test read back four non-blank workspace tags. GR-003 does not check values against an approved list or cover the optional Application Insights component here.
+      - infra/policy-as-code/opa/log-analytics/GR_003.rego
+      - infra/policy-as-code/opa/log-analytics/GR_003_test.rego
+      - infra/policy-as-code/checkov/log-analytics/checks/GR_003_log_analytics_tags.py
+      - infra/policy-as-code/azure-policy/log-analytics/GR-003-log-analytics-tags.json
+    gap: The 2026-12-11 test read back four non-blank workspace tags. GR-003 checks the four keys on the workspace only. It does not check values against an approved list or cover the optional Application Insights component here.
 
   - id: LAW-STD-028
     topic: network
     level: should
     statement: "Set the private link scope ingestion access mode to Private Only."
-    rationale: Private Only restricts ingestion for endpoints that honour the scope. Log Analytics ingestion uses resource-specific endpoints outside this control.
+    rationale: In Open mode, a connected network can also send logs to other Azure Monitor resources outside the scope. Log Analytics workspace ingestion is not one of them, because Microsoft states it ignores the access modes.
     when: Every Azure Monitor resource that the connected networks use is already in the scope.
-    verify: "Check that accessModeSettings.ingestionAccessMode is PrivateOnly. Log Analytics ingestion does not follow that mode. Verify LAW-STD-006 independently and test outbound denial to unintended public endpoints."
+    verify: "`accessModeSettings.ingestionAccessMode` on the scope is `PrivateOnly`. The mode applies to every network that shares the DNS. Microsoft states that Log Analytics ingestion uses resource-specific endpoints and does not adhere to access modes, so this line does not protect workspace ingestion. LAW-STD-006 and LAW-STD-031 do, and still apply. Test outbound denial to unintended public endpoints."
     basis: our-choice
     source: https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-design
     waf: ["SE:06"]
@@ -443,4 +461,46 @@ requirements:
       input: scope_ingestion_access_mode
       source: our-choice
       note: Start in Open mode only while resources are being added to the scope, then change it.
-    gap: "The test kit created no private link scope. Verify the workspace public ingestion setting, test sender egress to unintended public destinations and retain both the successful private test and denial evidence."
+    gap: "The scope is outside the workspace and no code sets this. The test kit created no private link scope. Verify the workspace public ingestion setting, test sender egress to unintended public destinations and retain both the successful private test and denial evidence."
+
+  - id: LAW-STD-029
+    topic: monitoring
+    level: should
+    statement: "Alert a named responder when expected log data stops arriving, by a path that does not depend on the daily cap alert."
+    rationale: The daily cap alert fires only after collection has stopped, and it says nothing about a sender, a network path or a table that went quiet for another reason.
+    when: Alerts or security monitoring rely on the data in the workspace.
+    verify: A volume alert fires when ingestion reaches a set share of the daily cap, before the cap is hit. Microsoft gives 90 percent as an example, and the share is the adopter's choice. A separate alert fires on the absence of expected data from each named critical sender or table. Microsoft recommends a metric alert for a missing agent heartbeat, and says log search alerts are less effective at detecting a lack of data and need allowance for ingestion latency. Basic tables support only simple log alerts, and Auxiliary tables support none, so those tables need another signal. A test that stops a sender shows the alert delivered, with the freshness delay recorded.
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/azure-monitor/logs/daily-cap
+    waf: ["OE:07", "RE:10"]
+    gap: No alert exists. Microsoft pages state the pre-cap alert and the limits of log search alerts. They do not state this independent missing-data path, which is a repository design choice. The level is should. Whether it should be must is an owner decision, and no Microsoft page requires it.
+
+  - id: LAW-STD-030
+    topic: lifecycle
+    level: should
+    statement: "Send logs only through supported methods, and connect to the Logs APIs with TLS 1.2 or higher."
+    rationale: Microsoft retired the Log Analytics agent and ended support for the HTTP Data Collector API. TLS 1.0 and 1.1 are blocked on the Logs Query and Logs Ingestion APIs.
+    verify: No machine sends through the Log Analytics agent (MMA or OMS), and no sender uses the HTTP Data Collector API. Senders use Azure Monitor Agent with data collection rules, diagnostic settings or the Logs Ingestion API. Every client of the Logs Query API and Logs Ingestion API negotiates TLS 1.2 or higher. Microsoft says data upload from the Log Analytics agent can stop at any time after 2 March 2026, and that Data Collector API ingestion continues only for TLS-compliant clients after support ended on 14 September 2026.
+    exception: >-
+      A Log Analytics agent connected only to an on-premises System Center
+      Operations Manager installation is outside the retirement. Record it with
+      an end date and the approver ([your: security owner]).
+    basis: microsoft-recommends
+    source: https://learn.microsoft.com/azure/azure-monitor/logs/custom-logs-migrate
+    waf: ["SE:07", "SE:08"]
+    gap: No inventory of senders or client TLS versions exists, and nothing here checks it.
+
+  - id: LAW-STD-031
+    topic: network
+    level: should
+    statement: "Block outbound traffic from protected networks to public Log Analytics endpoints with a network firewall."
+    rationale: Log Analytics ingestion ignores the private link scope access modes, so the firewall is the control Microsoft names for stopping a connected network sending logs to a workspace outside the scope.
+    when: Networks connected to the private link scope must not send logs to workspaces outside it.
+    verify: The egress firewall or network rules deny traffic to public Log Analytics ingestion endpoints. A test send to a workspace outside the scope from a connected network is denied, and a send to the scoped workspace through the private endpoint is allowed. Both results are recorded.
+    exception: >-
+      An approved GR-001 exception names a destination and an end date. Logging
+      still applies.
+    basis: our-choice
+    source: https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-design
+    waf: ["SE:06"]
+    gap: The firewall is the network owner's and no code here sets it. No allowed or denied test exists.
