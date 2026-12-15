@@ -89,13 +89,10 @@ def test_acceptance_never_covers_other_failures(monkeypatch, fault):
         check(monkeypatch, data, list(GAPS), **options)
 
 
-@pytest.mark.parametrize("fault", [
-    *terraform_inventory.PLATFORMS, "mismatch", "no providers", "no root", "two roots",
-    "module content", "module mismatch", "root module",
-])
-def test_unverified_kit_code_holds_even_when_every_gap_is_listed(monkeypatch, fault):
+@pytest.mark.parametrize("fault", [*terraform_inventory.PLATFORMS, "mismatch", "no providers", "no root", "two roots"])
+def test_unverified_providers_hold_even_when_every_gap_is_listed(monkeypatch, fault):
     data = report()
-    roots, module = data["terraform"]["roots"], data["terraform"]["modules"][0]
+    roots = data["terraform"]["roots"]
     platforms = roots[0]["providers"][0]["platforms"]
     if fault in terraform_inventory.PLATFORMS:
         platforms[fault] = "unverified"
@@ -105,44 +102,65 @@ def test_unverified_kit_code_holds_even_when_every_gap_is_listed(monkeypatch, fa
         roots[0]["providers"] = []
     elif fault == "no root":
         roots.clear()
-    elif fault == "two roots":
-        roots.append(roots[0])
-    elif fault == "module content":
-        module["content"] = "unverified"
-    elif fault == "module mismatch":
-        module["content"] = "mismatch"
     else:
-        module.update(path="infra/terraform/examples/key-vault/main.tf", content="unverified")
+        roots.append(roots[0])
     with pytest.raises(ValueError):
         check(monkeypatch, data, list(GAPS))
 
 
-def test_another_kits_unverified_code_can_be_accepted(monkeypatch):
+def test_another_kits_unverified_providers_can_be_accepted(monkeypatch):
     data = report()
     data["terraform"]["roots"].append({"path": "infra/terraform/examples/event-hubs", "providers": []})
-    data["terraform"]["modules"].append({"path": "infra/terraform/modules/integration/event-hubs/main.tf",
-                                         "name": "namespace", "content": "unverified"})
     assert check(monkeypatch, data, list(GAPS))
 
 
-def test_kit_table_matches_the_harness_and_the_sources():
-    services = re.search(r'^SERVICES="(.+)"$', (ROOT / "infra/tests/azure/lib.sh").read_text(), re.M)[1].split()
-    assert set(g.KITS) == set(services) == set(g.DRIFT)
-    for service, (root, *modules) in g.KITS.items():
-        text = (ROOT / f"infra/tests/azure/{service}/service.sh").read_text()
-        declared = {k: v.strip('"') for k, v in re.findall(r"^SVC_(TF_SOURCE|MODULE|EXTRA_MODULES)=(.+)$", text, re.M)}
-        assert root == declared.get("TF_SOURCE", "examples/" + service)
-        assert modules == [declared["MODULE"], *declared.get("EXTRA_MODULES", "").split()]
-        for folder in [root, *("modules/" + m for m in modules)]:
-            for file in (TERRAFORM / folder).glob("*.tf"):
-                for source in re.findall(r'^\s*source\s*=\s*"(\.[^"]+)"', file.read_text(), re.M):
-                    called = (file.parent / source).resolve().relative_to(TERRAFORM / "modules").as_posix()
-                    assert called in modules, (service, file, called)
+def local_modules(folder, seen):
+    """Every local module reachable from a Terraform folder, read the way the inventory reads it."""
+    for file in sorted(folder.glob("*.tf")):
+        for header, body in terraform_inventory._blocks(file.read_text()):
+            if header[0] == "module":
+                source = terraform_inventory._literal(body, "source")
+                if source.startswith(("./", "../")):
+                    child = (folder / source).resolve()
+                    if child not in seen:
+                        seen.add(child)
+                        local_modules(child, seen)
+    return seen
+
+
+@pytest.mark.parametrize("service", sorted(g.DRIFT))
+def test_kit_code_comes_from_the_kits_own_harness_and_covers_every_local_module(service):
+    root, modules = g.kit_code(service)
+    assert (ROOT / root).is_dir() and all((ROOT / m).is_dir() for m in modules)
+    reached = {p.relative_to(ROOT).as_posix() for p in local_modules(ROOT / root, set())}
+    assert reached == set(modules), (service, reached ^ set(modules))
+
+
+def test_the_harness_file_must_name_one_module_and_one_root(tmp_path, monkeypatch):
+    kit = tmp_path / "infra/tests/azure/key-vault"
+    kit.mkdir(parents=True)
+    monkeypatch.setattr(g, "ROOT", tmp_path)
+    for text in ("", "SVC_MODULE=a/b\nSVC_MODULE=c/d\n", "SVC_MODULE=$other\n", "SVC_MODULE=../x\n",
+                 "SVC_MODULE=a/b\nSVC_TF_SOURCE=/etc\n", "SVC_MODULE=a/b\nSVC_EXTRA_MODULES=x/y|z\n",
+                 # A setting in a form the strict pattern skips must hold, never fall back to a default.
+                 "SVC_MODULE=a/b\nexport SVC_TF_SOURCE=environments/x\n",
+                 "SVC_MODULE=a/b\n  SVC_TF_SOURCE=environments/x\n",
+                 "SVC_MODULE=a/b\nif true; then SVC_TF_SOURCE=environments/x; fi\n",
+                 "SVC_MODULE=a/b\nSVC_TF_SOURCE+=x\n", 'SVC_MODULE=a/b\nSVC_EXTRA_MODULES+=" c/d"\n',
+                 "SVC_MODULE=a/b\nSVC_TF_SOURCE=environments/x # why\n", "export SVC_MODULE=a/b\n"):
+        (kit / "service.sh").write_text(text)
+        with pytest.raises(ValueError):
+            g.kit_code("key-vault")
+    (kit / "service.sh").write_text("# SVC_TF_SOURCE is optional here.\nSVC_MODULE=a/b\n")
+    assert g.kit_code("key-vault") == ("infra/terraform/examples/key-vault", ["infra/terraform/modules/a/b"])
+    (kit / "service.sh").write_text('SVC_MODULE=a/b\nSVC_EXTRA_MODULES="c/d e/f"\nSVC_TF_SOURCE=environments/x\n')
+    assert g.kit_code("key-vault") == (
+        "infra/terraform/environments/x", ["infra/terraform/modules/" + m for m in ("a/b", "c/d", "e/f")])
 
 
 def synthetic_review(directory, service):
     """Invented review material for this checkout. It proves the mechanics, not any package."""
-    hashes, root = {}, TERRAFORM / g.KITS[service][0]
+    hashes, root = {}, ROOT / g.kit_code(service)[0]
     for lock in TERRAFORM.rglob(".terraform.lock.hcl"):
         for source, (version, found) in terraform_inventory._selections(lock.read_text(), 1).items():
             hashes.setdefault(f"{source}@{version}", set()).update(found)
@@ -188,21 +206,84 @@ def test_real_checkout_can_pass_with_review_and_exact_acceptance(tmp_path, monke
         g.inventory(digest, gaps[1:], service)
 
 
-def test_template_lists_the_gaps_and_approves_nothing(tmp_path, monkeypatch, capsys):
+def test_a_matching_archive_is_not_verification_of_the_files_terraform_runs(tmp_path, monkeypatch):
+    review, archives = synthetic_review(tmp_path.resolve(), "key-vault")
+    monkeypatch.setenv("AAC_PLAN_EVIDENCE", str(review))
+    monkeypatch.setenv("AAC_PLAN_ARCHIVES", str(archives))
+    data = dependency_inventory.build(ROOT, dependency_inventory.read_evidence(review, archives))
+    modules, digest = data["terraform"]["modules"], g.sha256(g.canonical(data))
+    assert modules and {m["content"] for m in modules} == {"matched"}
+    for module in modules:
+        gap, = [x for x in data["gaps"] if x.startswith(f"{module['path']}: {module['name']} module archive")]
+        with pytest.raises(ValueError):
+            g.inventory(digest, [x for x in data["gaps"] if x != gap], "key-vault")
+
+
+def template(monkeypatch, capsys, service, *options):
+    monkeypatch.setattr(g, "revision", lambda: "a" * 40)
+    code = plan_scope_template.main([service, *options])
+    out, err = capsys.readouterr()
+    return code, out, err
+
+
+def test_template_accepts_nothing_and_approves_nothing(tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("AAC_PLAN_EVIDENCE", raising=False)
+    monkeypatch.delenv("AAC_PLAN_ARCHIVES", raising=False)
+    code, out, err = template(monkeypatch, capsys, "container-registry")
+    assert code == 2  # No review material yet.
+    scope = json.loads(out)
+    gaps, digest = current_gaps()
+    groups = scope["review_these"]
+    assert scope["accepted_gaps"] == [] and scope["inventory_sha256"] == digest
+    assert sorted(x for names in groups.values() for x in names) == gaps
+    assert set(groups) <= {"repository-wide", "workflows", "this-kit", "other-terraform"}
+    assert any("examples/container-registry" in x for x in groups["this-kit"])
+    assert scope["approved_by"] == "" and scope["expires"] == 0 and scope["operations"] == []
+    assert "hashicorp/azurerm@4.81.0" in err and "verified" not in err.replace("unverified", "")
+    path = tmp_path.resolve() / "scope.json"
+    path.write_text(out)
+    monkeypatch.setenv("AAC_PLAN_SCOPE", str(path))
+    monkeypatch.setenv("AAC_PLAN_SCOPE_SHA256", g.sha256(path.read_bytes()))
+    with pytest.raises(ValueError):
+        g.authority(tmp_path / "work", "container-registry", "", "training", "a" * 40)
+
+
+def test_the_helper_prints_the_exact_edit_for_the_groups_you_name(monkeypatch, capsys):
+    monkeypatch.delenv("AAC_PLAN_EVIDENCE", raising=False)
+    monkeypatch.delenv("AAC_PLAN_ARCHIVES", raising=False)
+    _, out, _ = template(monkeypatch, capsys, "container-registry")
+    groups = json.loads(out)["review_these"]
+    gaps, _ = current_gaps()
+    code, edit, err = template(monkeypatch, capsys, "container-registry", "--accept", *groups)
+    assert code == 0 and json.loads(edit) == gaps  # Every group, in the order the guard compares.
+    code, edit, _ = template(monkeypatch, capsys, "container-registry", "--accept", "workflows")
+    assert json.loads(edit) == groups["workflows"] and groups["workflows"] != gaps
+    for options in (["--accept"], ["--accept", "nope"], ["--accept", "workflows", "workflows"], ["--other"]):
+        code, edit, _ = template(monkeypatch, capsys, "container-registry", *options)
+        assert code == 1 and edit == ""
+
+
+@pytest.mark.parametrize("fault", ["service", "git", "inventory", "shape"])
+def test_the_template_script_never_prints_json_then_fails(monkeypatch, capsys, fault):
     monkeypatch.delenv("AAC_PLAN_EVIDENCE", raising=False)
     monkeypatch.delenv("AAC_PLAN_ARCHIVES", raising=False)
     monkeypatch.setattr(g, "revision", lambda: "a" * 40)
-    assert plan_scope_template.main(["container-registry"]) == 2  # No review material yet.
-    out, err = capsys.readouterr()
-    template = json.loads(out)
-    gaps, digest = current_gaps()
-    assert template["accepted_gaps"] == gaps and template["inventory_sha256"] == digest
-    assert template["approved_by"] == "" and template["expires"] == 0 and template["operations"] == []
-    assert "hashicorp/azurerm@4.81.0" in err
-    scope = tmp_path.resolve() / "scope.json"
-    scope.write_text(out)
-    monkeypatch.setenv("AAC_PLAN_SCOPE", str(scope))
-    monkeypatch.setenv("AAC_PLAN_SCOPE_SHA256", g.sha256(scope.read_bytes()))
-    with pytest.raises(ValueError):
-        g.authority(tmp_path / "work", "container-registry", "", "training", "a" * 40)
-    assert plan_scope_template.main(["service-bus"]) == 1
+    if fault == "service":
+        assert plan_scope_template.main(["service-bus"]) == 1
+    elif fault == "git":
+        monkeypatch.setattr(g, "revision", lambda: (_ for _ in ()).throw(RuntimeError("boom")))
+        assert plan_scope_template.main(["container-registry"]) == 1
+    elif fault == "inventory":
+        monkeypatch.setattr(g, "inventory_command", lambda: [sys.executable, "-c", "print('{')"])
+        assert plan_scope_template.main(["container-registry"]) == 1
+    else:
+        monkeypatch.setattr(g, "unverified", lambda *a: 1 / 0)
+        assert plan_scope_template.main(["container-registry"]) == 1
+    assert capsys.readouterr().out == ""
+
+
+def test_the_document_claims_no_module_verification():
+    text = (ROOT / "docs/architecture/dependency-inventory.md").read_text()
+    for claim in ("has `matched` content", "kit's own code is verified", "module content verified"):
+        assert claim not in text
+    assert "Nothing compares it with the files that `terraform init` unpacks" in text

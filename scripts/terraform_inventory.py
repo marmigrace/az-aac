@@ -293,6 +293,9 @@ def collect(root: Path, evidence=None):
                             errors.append(f"{path}: {name} module digest mismatch")
                         elif record["content"] == "unverified":
                             gaps.append(f"{path}: {name} module content unverified")
+                        else:
+                            # Nothing binds the archive to what `terraform init` unpacks and runs.
+                            gaps.append(f"{path}: {name} module archive matched, files Terraform unpacks unverified")
                         gaps.append(f"{path}: {name} nested dependencies unresolved")
         except ValueError as exc:
             errors.append(f"{path}: {exc}")

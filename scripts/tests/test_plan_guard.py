@@ -1,6 +1,7 @@
 """Synthetic saved plans only. No network, credentials, provider or state backend."""
 import copy
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -242,3 +243,55 @@ def test_inline_azapi_lock_must_protect_the_approved_primary():
     for bad in (dict(values, parent_id=BASE + "shared"), dict(values, body={"properties": {"level": "ReadOnly"}})):
         with pytest.raises(ValueError):
             g.approved_lock(scope(), target, bad)
+
+
+@pytest.mark.parametrize("offset,allowed", [(1, True), (86400, True), (86401, False), (10 ** 9, False),
+                                            (0, False), (-1, False), (True, False), (1.5, False)])
+def test_scope_cannot_outlive_a_day(tmp_path, monkeypatch, offset, allowed):
+    now = 1900000000
+    expires = offset if isinstance(offset, (bool, float)) else now + offset
+    file = tmp_path / "scope.json"
+    file.write_text(json.dumps(dict(scope(), expires=expires)))
+    monkeypatch.setenv("AAC_PLAN_SCOPE", str(file))
+    monkeypatch.setenv("AAC_PLAN_SCOPE_SHA256", g.sha256(file.read_bytes()))
+    monkeypatch.setattr(g.time, "time", lambda: now)
+    if allowed:
+        assert g.authority(tmp_path / "work", "managed-identity", GROUP, SUB, "a" * 40)["expires"] == expires
+    else:
+        with pytest.raises(ValueError):
+            g.authority(tmp_path / "work", "managed-identity", GROUP, SUB, "a" * 40)
+
+
+@pytest.mark.parametrize("error", [
+    RuntimeError("x"), ZeroDivisionError(), OverflowError(), StopIteration(), UnicodeDecodeError("utf-8", b"", 0, 1, "x"),
+    subprocess.TimeoutExpired("x", 1), json.JSONDecodeError("x", "y", 0), MemoryError(),
+])
+def test_any_unexpected_error_holds_and_leaves_a_record(tmp_path, monkeypatch, capsys, error):
+    import io
+    from types import SimpleNamespace
+
+    def explode(*args):
+        raise error
+
+    monkeypatch.setattr(g.sys, "argv", ["guard", "create", "managed-identity", str(tmp_path)])
+    monkeypatch.setattr(g.sys, "stdin", SimpleNamespace(buffer=io.BytesIO(b"test\0")))
+    monkeypatch.setattr(g, "decide", explode)
+    assert g.main() == 1
+    out, err = capsys.readouterr()
+    assert out == "" and "Decision refused" in err and "Traceback" not in err
+    line, = (tmp_path / "decisions.jsonl").read_text().splitlines()
+    assert json.loads(line)["outcome"] == "hold"
+
+
+def test_a_scope_that_still_has_the_review_list_is_refused(tmp_path, monkeypatch):
+    file = tmp_path / "scope.json"
+    monkeypatch.setenv("AAC_PLAN_SCOPE", str(file))
+    monkeypatch.setattr(g.time, "time", lambda: 1999999999)
+    for data, allowed in ((scope(), True), (dict(scope(), review_these={}), False)):
+        file.write_text(json.dumps(data))
+        monkeypatch.setenv("AAC_PLAN_SCOPE_SHA256", g.sha256(file.read_bytes()))
+        if allowed:
+            assert g.authority(tmp_path / "work", "managed-identity", GROUP, SUB, "a" * 40)
+        else:
+            with pytest.raises(ValueError):
+                g.authority(tmp_path / "work", "managed-identity", GROUP, SUB, "a" * 40)
