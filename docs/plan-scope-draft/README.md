@@ -11,11 +11,11 @@ The guard refuses the draft on purpose. Four things in it are only known at run 
 - It must be outside the repository (`AAC_PLAN_SCOPE` is a private absolute path).
 - `revision` must equal `git rev-parse HEAD` of a clean checkout.
 - `expires` must be a Unix time less than 24 hours ahead.
-- Every target ID holds the real subscription ID, and the workspace name is made new on each run.
+- Every target ID holds the real subscription ID.
 
 The draft also has an extra `_owner_todo` key, and the guard refuses any scope with a key it does not know. So the draft stays held until you remove that key.
 
-The SHA-256 of `scope-draft.json` is `1e44c96bbd638e001ecc0f1c1e738fb3f1b1eff616530812f085b656d4f3e8e9`. It lets you check you read the committed draft. It is not `AAC_PLAN_SCOPE_SHA256`. The digest you set must be the digest of your finished private file.
+The SHA-256 of `scope-draft.json` is `4bc65f5d97946fd58815b7aaac534306549fef3da7602ff47d4c0f2049f46f1b`. It lets you check you read the committed draft. It is not `AAC_PLAN_SCOPE_SHA256`. The digest you set must be the digest of your finished private file.
 
 ## What to read
 
@@ -25,13 +25,16 @@ The SHA-256 of `scope-draft.json` is `1e44c96bbd638e001ecc0f1c1e738fb3f1b1eff616
 
 ## What the draft pins
 
-| Rule | Where it is pinned |
+The guard has no field for region, tags or budget. Read this table as a checklist, not as enforcement.
+
+| Rule | How it is set |
 | --- | --- |
 | Test subscription only | `subscription_sha256` (a digest, never the ID). The guard also checks `az account show`. |
-| East US only | `TEST_LOCATION` in `infra/tests/azure/config.sh`. The guard has no region field. |
+| East US | A default, not a lock. `config.sh` has `TEST_LOCATION=${TEST_LOCATION:-eastus}`, so an environment variable overrides it. The scope carries the region only as the `eus` code in the group and workspace names, which every target ID must match. Run `echo $TEST_LOCATION` before the run. |
 | Group name `rg-aactest-<x>-<short>-eus-001` | `group`, and every target ID must sit inside that group. |
-| Tags `cost_centre`, `owner`, `environment`, `data_classification` | The kit's tfvars file and the policy checks. The guard has no tag field. |
-| US$20 total | Written in `change`. Nothing enforces it. Check `PRICING.md` and your bill. |
+| Fixed workspace name | Export `AAC_WORKSPACE_NAME=log-aactest-lawkit-test-eus-001` ([PR 421](https://github.com/marmigrace/az-aac/pull/421)) and use the same name in the scope. Use a new name for each run, because a deleted workspace keeps its name for 14 days. The draft uses the example name. |
+| Tags `cost_centre`, `owner`, `environment`, `data_classification` | The kit's tfvars file and the policy checks. |
+| Budget | Not enforced. Issue 41 says each kit's run stays within US$20. The draft `change` uses that per-run limit. If you want US$20 for all runs together, edit `change` and add up the per-run prices in `infra/tests/azure/PRICING.md`. Your choice, and it is the text you sign. |
 | Destroy and verify | `operations` holds `destroy`, `group-cleanup` and `delete-group`. The kit checks the group is empty and deletes it. |
 
 ## Kits for the three issues
@@ -42,23 +45,26 @@ The SHA-256 of `scope-draft.json` is `1e44c96bbd638e001ecc0f1c1e738fb3f1b1eff616
 | 41 | `virtual-network` | `rg-aactest-network-test-eus-001` | none |
 | 41 | `container-registry` | `rg-aactest-acr-test-eus-001` | `delete-registry` in place of `destroy`; `acr-private-endpoint` only with `AAC_ACR_PRIVATE_ENDPOINT=1` |
 | 41 | `key-vault` | `rg-aactest-kv-test-eus-001` | `unlock`, `delete-probe` |
-| 41 | `postgresql-flexible-server` | `rg-aactest-postgresql-test-eus-001` | none |
+| 41 | `postgresql-flexible-server` | `rg-aactest-postgresql-test-eus-001` | none now. If issue 41 adds the delete lock the standard requires, add `unlock` and `delete-probe` (the guard asks for both only for the services in its `LOCKED` set, which does not list PostgreSQL, so that change may need a guard change too) |
 
-Each kit needs its own scope file. Copy the draft, change `service`, `group`, `operations`, `targets`, `temporary_ids` and `drift_address`. Take the addresses and IDs from the kit's own saved plan. Issue 59 also needs the run for issue 42, which has no kit in this folder yet.
+Each kit needs its own scope file. Copy the draft, change `service`, `group`, `operations`, `targets`, `temporary_ids` and `drift_address`. Take the addresses and IDs from the kit's own saved plan. Issue 42 is closed. Its diagnostics proof runs in the existing `key-vault` kit, so issue 59 needs no extra kit beyond issue 43's.
 
 ## How to approve
 
-1. Review the draft and the points under "Open points" below.
-2. Make the template from a clean checkout:
+1. Review the draft and the open points below.
+2. Set the evidence variables the run will use, or the digest differs. `AAC_PLAN_EVIDENCE` is the absolute path of your dependency review file. Add `AAC_PLAN_ARCHIVES` if you supply module archives. Both must be outside the repository.
+3. For the Log Analytics kit, export `AAC_WORKSPACE_NAME=log-aactest-lawkit-test-eus-001` (after PR 421 merges) and keep `TEST_LOCATION` at `eastus`.
+4. Make the template from a clean checkout:
    `python3 scripts/plan_scope_template.py <kit> > /private/path/scope.json`
-3. Copy the field values you accept from the draft into that file. Fill the blanks. Type `approved_by` yourself. Set `expires`. Delete `review_these` and `_owner_todo`.
-4. `export AAC_PLAN_SCOPE=/private/path/scope.json` and `export AAC_PLAN_SCOPE_SHA256=$(shasum -a 256 "$AAC_PLAN_SCOPE" | cut -d' ' -f1)`
-5. Run the kit. The guard allows only what the file names.
+   Exit 2 means the kit's providers still hold it. Read what it prints.
+5. Read each group under `review_these`. For each group you accept, run `python3 scripts/plan_scope_template.py <kit> --accept <group> ...`, naming every group in one run. Paste the list it prints into `accepted_gaps`. The guard needs `accepted_gaps` to equal the report's gaps, name for name. If you accept none and gaps remain, the run stays held.
+6. Copy the values you accept from the draft into that file. Fill the blanks, including `revision` (the clean HEAD), `subscription_sha256` and `inventory_sha256` (the template sets it). Type `approved_by` yourself. Set `expires` to a Unix time within 24 hours. Delete `review_these` and `_owner_todo`.
+7. `export AAC_PLAN_SCOPE=/private/path/scope.json` and `export AAC_PLAN_SCOPE_SHA256=$(shasum -a 256 "$AAC_PLAN_SCOPE" | cut -d' ' -f1)`
+8. Run the kit. After any change to the checkout or the evidence files, make a new template and a new digest.
 
 Never commit the finished file. It holds the subscription ID.
 
 ## Open points
 
-- The Log Analytics kit makes a new workspace name each run (`law_new_name` in its `service.sh`), but the guard compares the plan with the exact name in the scope. A scope written before the run cannot match, as far as the code shows. The kit needs a way to fix the name for a reviewed run. That change is not in this draft.
-- `PRICING.md` says PostgreSQL provisioning is restricted in East US for the test subscription. "East US only" may make that kit impossible. Your call.
-- Nothing enforces the US$20 limit. Total the five kits' per-run prices in `PRICING.md` before you approve.
+- PostgreSQL: `infra/tests/azure/PRICING.md` says provisioning is restricted in East US for the test subscription, so the PostgreSQL kit needs a different region. It cannot run under an East US scope. You must choose another region for that kit and change the region code in its group and names.
+- Nothing enforces the budget. See the table above.
