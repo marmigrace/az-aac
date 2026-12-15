@@ -53,8 +53,24 @@ law_new_name() {
   printf 'log-%s-test-%s-%s' "aac$token" "$code" "$suffix"
 }
 
+# A reviewed run can fix the name with AAC_WORKSPACE_NAME, so a plan scope written
+# beforehand can match it. Unset or empty keeps the random name. A fixed name must
+# look like log-aactest-lawkit-test-eus-001 (aactest, then a workload, test, the
+# region code, the suffix) and be at most 63 characters, or the run stops. The same name within 14 days meets the
+# soft-deleted workspace.
+law_fixed_name() {
+  [[ ${#AAC_WORKSPACE_NAME} -le 63 && $AAC_WORKSPACE_NAME =~ ^(log)-aactest-[a-z0-9]+(-[a-z0-9]+)*-test-${code}-${suffix}$ ]] && printf '%s' "$AAC_WORKSPACE_NAME"
+}
+
 svc_vars() {
-  WS_NAME=$(law_new_name) || WS_NAME=""
+  if [[ -n ${AAC_WORKSPACE_NAME:-} ]]; then
+    WS_NAME=$(law_fixed_name) || {
+      echo "AAC_WORKSPACE_NAME must look like log-aactest-lawkit-test-$code-$suffix (lower case, at most 63 characters)." >&2
+      return 1
+    }
+  else
+    WS_NAME=$(law_new_name) || WS_NAME=""
+  fi
   VARS=(
     -var-file="$KIT/log-analytics-workspace/log-analytics-workspace.tfvars.json"
     -var "location=$location"

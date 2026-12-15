@@ -1319,6 +1319,49 @@ def test_the_workspace_kit_has_its_own_group_marker_and_names_apart_from_the_sha
     assert "log-analytics" not in kit_values(LAW, "true", "SERVICES")[0].split()
 
 
+def workspace_vars(fixed):
+    """Run the kit's svc_vars with AAC_WORKSPACE_NAME set to `fixed` (None leaves it unset). Returns (status, name, stderr)."""
+    script = (
+        f'KIT="{KIT}"; . "$KIT/lib.sh"; service={LAW}; location=eastus; suffix=001; code=eus; RG_NAME=rg; '
+        'load_service; if svc_vars; then echo "$WS_NAME"; else exit 3; fi'
+    )
+    env = {k: v for k, v in os.environ.items() if k != "AAC_WORKSPACE_NAME"}
+    env["AAC_TEST_CONFIG_LOADED"] = ""
+    if fixed is not None:
+        env["AAC_WORKSPACE_NAME"] = fixed
+    done = subprocess.run(["bash", "-c", script], capture_output=True, text=True, timeout=30, env=env)
+    return done.returncode, done.stdout.strip(), done.stderr
+
+
+def test_the_workspace_name_is_random_unless_a_fixed_name_is_set():
+    first, second = workspace_vars(None)[1], workspace_vars("")[1]
+    assert re.fullmatch(r"log-aac[0-9a-f]{8}-test-eus-001", first)
+    assert re.fullmatch(r"log-aac[0-9a-f]{8}-test-eus-001", second) and first != second
+
+
+def test_a_fixed_workspace_name_is_used_as_given():
+    name = "log-aactest-lawkit-test-eus-001"
+    assert workspace_vars(name)[:2] == (0, name)
+    assert check_names.wrong(name) == []
+
+
+@pytest.mark.parametrize("bad", [
+    "log-lawkit-test-eus-001",                 # not aactest
+    "log-aac1a2b3c4d-test-eus-001",            # the random shape is not aactest
+    "log-aactest-lawkit-test-wus-001",         # wrong region code
+    "log-aactest-lawkit-test-eus-002",         # wrong suffix
+    "log-aactest-lawkit-prod-eus-001",         # wrong environment
+    "log-aactest-LawKit-test-eus-001",         # upper case
+    "log-aactest-law_kit-test-eus-001",        # bad character
+    "log-aactest--test-eus-001",               # empty workload
+    "log-aactest-" + "a" * 60 + "-test-eus-001",  # over 63 characters
+    "log-aactest-lawkit-test-eus-001\nx",      # trailing line
+])
+def test_an_invalid_or_non_aactest_workspace_name_is_refused(bad):
+    status, name, err = workspace_vars(bad)
+    assert status == 3 and name == "" and "AAC_WORKSPACE_NAME" in err
+
+
 def test_the_workspace_kit_files_never_name_the_shared_sink():
     text = "".join(p.read_text() for p in (KIT / LAW).iterdir())
     assert not re.search(r"LAW_(NAME|GROUP|APPINSIGHTS|RETENTION|DAILY)|appi-aactest|law-aactest|rg-aactest-law-|export_workspace_id|workspace_id\)", text)
