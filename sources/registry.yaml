@@ -920,6 +920,7 @@ candidates:
       - sources/claims/azure-api-management-platform.yaml
       - architecture/reference-architectures/integration/azure-api-management-platform.md
   - url: "https://learn.microsoft.com/azure/api-management/llm-token-limit-policy"
+    checked_on: 2026-12-15
     cited_in:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/ai/azure-ai-gateway-platform.md
@@ -4497,6 +4498,7 @@ candidates:
     cited_in:
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
   - url: "https://learn.microsoft.com/azure/foundry/agents/concepts/what-is-foundry-iq"
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-search-platform.md
   - url: "https://learn.microsoft.com/azure/foundry/agents/faq"
@@ -4524,6 +4526,7 @@ candidates:
       - sources/claims/evidence-review.yaml
       - sources/claims/foundry-standard.yaml
   - url: "https://learn.microsoft.com/azure/foundry/concepts/rbac-foundry"
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
       - docs/architecture/connectivity-desktop-ai/evidence-review.md
@@ -4580,6 +4583,7 @@ candidates:
       - architecture/reference-architectures/ai/azure-ai-services-platform.md
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
   - url: "https://learn.microsoft.com/azure/foundry/what-is-foundry"
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/ai/microsoft-foundry-platform.md
       - architecture/standards/microsoft-foundry.yaml
@@ -5955,8 +5959,14 @@ candidates:
       - architecture/pattern-catalogue.md
       - architecture/reference-architectures/ai/azure-ai-search-platform.md
   - url: "https://learn.microsoft.com/azure/search/search-what-is-azure-search"
+    checked_on: 2026-12-15
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-search-platform.md
+  - url: "https://learn.microsoft.com/azure/search/search-what-is-data-import"
+    checked_on: 2026-12-15
+    cited_in:
+      - architecture/reference-architectures/ai/azure-ai-search-platform.md
+      - sources/claims/azure-ai-search-platform.yaml
   - url: "https://learn.microsoft.com/azure/search/service-create-private-endpoint"
     cited_in:
       - architecture/reference-architectures/ai/azure-ai-search-platform.md
