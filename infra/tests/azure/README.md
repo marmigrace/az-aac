@@ -251,6 +251,7 @@ and logs with real resource IDs. Do not copy them into this repository.
 | 4 | apply | The saved plan applies as planned |
 | 5 | as-built | Azure's settings match the requirements in `<service>/as-built.yaml` |
 | 5b | diagnostics | Key Vault and Kubernetes Service only: rows for the resource reach the shared workspace within 15 minutes (`AZKVAuditLogs`, `AKSAuditAdmin`). The other kits have no such step, see [Diagnostics by kit](#diagnostics-by-kit) |
+| 5c | policy | Owner-run only, skipped by default. Azure evaluates the kit's Azure Policy definitions on the kit's group and calls the right resources Compliant, see [Policy step](#policy-step-5c) |
 | 6 | per service | A delete is refused (Event Hubs, Container Registry, Key Vault, managed identity, Log Analytics workspace), a local administrator credential is refused (AKS), or public network access reads Disabled and no firewall rule is listed (PostgreSQL) |
 | 7 | drift | A hand change is caught by plan and as-built, then fixed |
 | 8 | destroy and clean up | Nothing is left behind. For AKS, 8e shows the node group has gone |
@@ -258,6 +259,24 @@ and logs with real resource IDs. Do not copy them into this repository.
 Teardown runs on a normal finish, a failure, Ctrl-C, TERM or HUP, and ignores a
 second signal while it runs. For Event Hubs it first removes the delete lock with
 `lock=null`, because Azure refuses to delete child resources that inherit it.
+
+## Policy step (5c)
+
+Event Hubs, Container Registry, Key Vault, Kubernetes Service and PostgreSQL
+carry `SVC_POLICY_DIR`. Step 5c is off unless `AAC_POLICY_RUN=1` is set, and a
+default run records it as `SKIP`. The owner runs it by hand.
+
+- It needs Resource Policy Contributor at subscription scope, held by the person
+  running it. A policy definition lives at subscription scope even when the
+  assignment is at the group, so a role on the group is not enough.
+- The test identity has no such role and is not given one. It cannot run this step.
+- It makes each definition, assigns it to the kit's group, scans, reads the state
+  and removes everything. Names and metadata carry a per-run token, and it deletes
+  only what carries that token.
+- `POLICY_WAIT` (default 900 seconds) bounds the scan, and `POLICY_POLL` (default
+  15) the read. Both must be positive whole numbers. A scan took about 12 minutes
+  on 15 December 2026, so raise `POLICY_WAIT` if a run times out.
+- Only `Compliant` passes. `NonCompliant` is a FINDING. Any other state is a FAIL.
 
 ## Diagnostics by kit
 

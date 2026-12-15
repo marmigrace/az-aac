@@ -457,7 +457,9 @@ step5() {
 # makes each definition in it, assigns it to the kit's group only, starts one scan
 # and reads what Azure says about the kit's resources. A resource Azure calls
 # NonCompliant is a FINDING. The assignments and definitions are removed before
-# the next step, and again on exit if the run stops part way.
+# the next step, and again on exit if the run stops part way. The step is off
+# unless AAC_POLICY_RUN=1, because it writes at subscription scope, which the
+# test identity cannot do and must not be given. The owner runs it.
 POLICY_MADE=()
 POLICY_WAIT=${POLICY_WAIT:-900}
 POLICY_POLL=${POLICY_POLL:-15}
@@ -465,22 +467,28 @@ POLICY_POLL=${POLICY_POLL:-15}
 # assignments, and a definition made by anyone else is never touched.
 POLICY_TOKEN=$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n')
 
+# Only a confirmed not-found counts as absent. Any other answer from Azure, such as a
+# throttle or a denial, leaves the item in POLICY_MADE for another try.
+policy_not_found() { [[ $1 == *ResourceNotFound* || $1 == *PolicyDefinitionNotFound* || $1 == *PolicyAssignmentNotFound* ]]; }
+
 # Delete only what carries this run's token in its metadata.
 policy_cleanup() {
-  local made left=0 scope="/subscriptions/$current_id/resourceGroups/$RG_NAME"
-  for made in ${POLICY_MADE[@]+"${POLICY_MADE[@]}"}; do
-    if [[ $(az policy assignment show --name "$made" --scope "$scope" --query metadata.aac_run -o tsv --only-show-errors 2>/dev/null) == "$POLICY_TOKEN" ]]; then
-      az policy assignment delete --name "$made" --scope "$scope" --only-show-errors >/dev/null 2>&1 || left=1
-    elif az policy assignment show --name "$made" --scope "$scope" --only-show-errors >/dev/null 2>&1; then
-      left=1
-    fi
-  done
-  for made in ${POLICY_MADE[@]+"${POLICY_MADE[@]}"}; do
-    if [[ $(az policy definition show --name "$made" --query metadata.aac_run -o tsv --only-show-errors 2>/dev/null) == "$POLICY_TOKEN" ]]; then
-      az policy definition delete --name "$made" --only-show-errors >/dev/null 2>&1 || left=1
-    elif az policy definition show --name "$made" --only-show-errors >/dev/null 2>&1; then
-      left=1
-    fi
+  local made kind out left=0 scope="/subscriptions/$current_id/resourceGroups/$RG_NAME"
+  local args
+  for kind in assignment definition; do
+    for made in ${POLICY_MADE[@]+"${POLICY_MADE[@]}"}; do
+      args=(--name "$made")
+      if [[ $kind == assignment ]]; then args+=(--scope "$scope"); fi
+      if ! out=$(az policy "$kind" show "${args[@]}" --query metadata.aac_run -o tsv --only-show-errors 2>&1); then
+        policy_not_found "$out" || left=1
+        continue
+      fi
+      if [[ $out != "$POLICY_TOKEN" ]]; then
+        left=1
+        continue
+      fi
+      az policy "$kind" delete "${args[@]}" --only-show-errors >/dev/null 2>&1 || left=1
+    done
   done
   if ((left)); then return 1; fi
   POLICY_MADE=()
@@ -488,30 +496,39 @@ policy_cleanup() {
 
 step_policy() {
   [[ -n ${SVC_POLICY_DIR:-} ]] || return 0
-  local file gr name scope="/subscriptions/$current_id/resourceGroups/$RG_NAME" start waited
-  local line states results="" bad=0 made=0 note pid
-  start=$(date +%s)
+  if [[ ${AAC_POLICY_RUN:-0} != 1 ]]; then
+    record 5c policy SKIP "off by default. The owner runs it with AAC_POLICY_RUN=1 and Resource Policy Contributor at subscription scope. See the kit README."
+    return 0
+  fi
+  if ! [[ $POLICY_WAIT =~ ^[1-9][0-9]*$ && $POLICY_POLL =~ ^[1-9][0-9]*$ ]]; then
+    record 5c policy FAIL "POLICY_WAIT and POLICY_POLL must be positive whole numbers of seconds."
+    return 1
+  fi
+  local file gr name scope="/subscriptions/$current_id/resourceGroups/$RG_NAME" start waited out
+  local line states uniq results="" bad=0 made=0 note pid
   for file in "$REPO/infra/policy-as-code/azure-policy/$SVC_POLICY_DIR"/GR-*.json; do
     gr=$(basename "$file" | cut -d- -f1-2)
     name="aactest-$code-$service-$gr-$POLICY_TOKEN"
     jq -c '.properties.policyRule' "$file" >"$WORK/policy-rule.json"
     jq -c '.properties.parameters // {}' "$file" >"$WORK/policy-params.json"
-    # Refuse a name that is already taken. The token makes that a surprise.
-    if az policy definition show --name "$name" --only-show-errors >/dev/null 2>&1; then
+    # Refuse a name that is already taken, and a name that cannot be checked.
+    if out=$(az policy definition show --name "$name" --only-show-errors 2>&1); then
       record 5c policy FAIL "$gr: a definition of that name already exists. Nothing was changed."
-      policy_cleanup
+      return 1
+    elif ! policy_not_found "$out"; then
+      record 5c policy FAIL "$gr: Azure could not say whether the definition name is free. Nothing was changed."
       return 1
     fi
+    # Cleanup only removes what carries this run's token, so listing it before the write is safe.
+    POLICY_MADE+=("$name")
     if ! az policy definition create --name "$name" --mode "$(jq -r '.properties.mode' "$file")" \
       --rules "$WORK/policy-rule.json" --params "$WORK/policy-params.json" \
       --metadata aac_run="$POLICY_TOKEN" aac_marker="$SVC_MARKER" --only-show-errors >"$WORK/policy-$gr.log" 2>&1; then
       show_tail "$WORK/policy-$gr.log"
-      record 5c policy FAIL "$gr could not be defined."
+      record 5c policy FAIL "$gr could not be defined. The owner needs Resource Policy Contributor at subscription scope."
       policy_cleanup
       return 1
     fi
-    # Owned from here, so cleanup removes it.
-    POLICY_MADE+=("$name")
     if ! az policy assignment create --name "$name" --policy "$name" --scope "$scope" \
       --metadata aac_run="$POLICY_TOKEN" aac_marker="$SVC_MARKER" --only-show-errors >>"$WORK/policy-$gr.log" 2>&1; then
       show_tail "$WORK/policy-$gr.log"
@@ -526,6 +543,7 @@ step_policy() {
     return 1
   fi
   # Wait for the scan to finish before reading anything, and stop it at the deadline.
+  start=$(date +%s)
   az policy state trigger-scan --resource-group "$RG_NAME" --only-show-errors >"$WORK/policy-scan.log" 2>&1 &
   pid=$!
   while kill -0 "$pid" 2>/dev/null; do
@@ -555,13 +573,14 @@ step_policy() {
     waited=$(($(date +%s) - start))
     # Allowlist: only the exact states Compliant and NonCompliant are understood.
     local unknown=0 noncompliant=0
-    for line in $(printf '%s' "$states" | tr -s ' ' '\n' | grep -v '^[0-9]*$'); do
+    uniq=$(printf '%s' "$states" | tr -s ' ' '\n' | grep -v '^[0-9]*$')
+    while IFS= read -r line; do
       case $line in
-        Compliant) ;;
+        "" | Compliant) ;;
         NonCompliant) noncompliant=1 ;;
         *) unknown=1 ;;
       esac
-    done
+    done <<<"$uniq"
     if [[ -z $states ]] || ((unknown)); then
       results+="$name: no usable result (${states:-none}) after ${waited}s; "
       bad=2
