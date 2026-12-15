@@ -48,8 +48,11 @@ writes made at the same time with HTTP 409 (MI-STD-018). Two chained credentials
 succeeded without HTTP 409 in the [11 December 2026 Azure test run](../../../../tests/azure/managed-identity/evidence-2026-12-11.md),
 while larger batches remain untested. The lock depends on the last slot, so it is made after
 every credential. On a full destroy only, it is removed before them. Removing
-one credential while the lock is on may be blocked, because the lock is on the
-parent identity. That case is unverified.
+one credential while the lock is on is refused with `ScopeLocked`, because the
+lock is on the parent identity. Azure still allowed a new credential to be
+created under the lock. Both were read from Azure on 15 December 2026
+([evidence](../../../../tests/azure/managed-identity/evidence-2026-12-15.md)).
+Lift the lock before you remove a credential, and restore it after.
 
 ## Inputs and outputs
 
@@ -80,7 +83,7 @@ does not check that. Shorten the name for those hosts.
 | `name` | The identity name |
 
 Role assignments are your input and this module makes none (MI-STD-002).
-Whether the lock stops a federated credential delete is unverified.
+The lock stops a federated credential delete (see the credential section above).
 
 ## Why not the Azure Verified Module
 

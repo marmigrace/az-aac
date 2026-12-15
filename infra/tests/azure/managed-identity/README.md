@@ -6,8 +6,9 @@ reads it back, tries to delete the locked identity, changes the owner tag by
 hand, fixes it, and removes it. On 11 December 2026 the kit passed steps 1 to 8
 ([evidence](evidence-2026-12-11.md)), verifying the step 6 lock
 refusal, step 7 tag drift detection and [as-built.yaml](as-built.yaml) reads.
-Workload token exchange and single-credential deletion while locked remain
-untested.
+A separate CLI check on 15 December 2026 showed the lock refuses a single
+federated credential delete with `ScopeLocked`
+([evidence](evidence-2026-12-15.md)). Workload token exchange remains untested.
 
 ## What this deletes, and what stays
 
@@ -66,7 +67,7 @@ check. The main gaps are:
 - The test assigns no role and no host, so it proves nothing about role scope,
   the assign right or secrets (MI-STD-002, 003, 004).
 - It deploys no alert and no sign-in log setting (MI-STD-011 to 013).
-- It does not show that the lock stops a federated credential delete. Microsoft
-  Learn does not say, and the standard marks it unverified.
+- Step 6 does not try a credential delete. A separate CLI check showed the lock
+  refuses one (see the evidence of 15 December 2026).
 - The credentials are created in order by the module. The test shows they exist,
   not that Azure would have refused concurrent creates.
