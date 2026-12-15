@@ -390,6 +390,14 @@ if sub == "show":
             mine += [{"mode": "managed", "type": "azapi_resource", "name": "lock", "values": {"parent_id": "id:other" if mismatch == "lock" else "id:law"}},
                      {"mode": "managed", "type": "azapi_resource_action", "name": "shared_keys", "values": {"resource_id": "id:other" if mismatch == "keys" else "id:law"}}]
             mine[0]["name"] = "this"
+            # noprimary: no workspace, lock parent and keys id null. emptyid: all three empty. twoprimaries: workspace twice.
+            if mismatch == "noprimary":
+                mine = [dict(mine[1], values={"parent_id": None}), dict(mine[2], values={"resource_id": None})]
+            if mismatch == "emptyid":
+                for item in mine:
+                    item["values"] = {k: "" for k in item["values"]}
+            if mismatch == "twoprimaries":
+                mine.append(dict(mine[0]))
         print(json.dumps({"values": {"root_module": {"child_modules": [{"resources": mine}]}}})); sys.exit(0)
     kind = open(a[-1]).read()
     action = ["delete"] if kind == "destroy" else ["create"]
@@ -1427,6 +1435,15 @@ def test_a_lock_whose_real_parent_is_not_the_workspace_fails_the_run_and_still_t
 
 def test_keys_for_another_resource_fail_the_run_and_still_tear_down(kit):
     kit.env["SC_LAW_MISMATCH"] = "keys"
+    done = run(kit, LAW)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 5 as-built: FAIL - the lock or the workspace keys are not tied to the workspace that was made." in done.stdout
+    assert state(kit)["group"] is False
+
+
+@pytest.mark.parametrize("mode", ["noprimary", "emptyid", "twoprimaries"])
+def test_a_missing_empty_or_doubled_workspace_fails_the_run_and_still_tears_down(kit, mode):
+    kit.env["SC_LAW_MISMATCH"] = mode
     done = run(kit, LAW)
     assert done.returncode == 1, done.stdout + done.stderr
     assert "STEP 5 as-built: FAIL - the lock or the workspace keys are not tied to the workspace that was made." in done.stdout
