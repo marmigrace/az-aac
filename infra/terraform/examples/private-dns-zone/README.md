@@ -67,7 +67,7 @@ terraform test
 ```
 
 Expect all checks to pass. The tests need a local provider process even when
-mocked. No Azure deployment or client test has run for this candidate.
+mocked. A direct apply, re-plan and destroy of this example ran on 2026-12-15. No client test has run for this candidate.
 
 ### Acceptance for a later authorised run
 

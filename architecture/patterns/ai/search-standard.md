@@ -81,7 +81,7 @@ A successful service deployment says nothing about search results or user permis
 
 From the example directory, set `LAB_DIR` to a protected directory outside this repository.
 Keep a separate directory for each service's settings and saved plan.
-These steps are untested in Azure. Use only a separately approved lab with synthetic documents.
+These steps have not been run as written. Use only a separately approved lab with synthetic documents.
 
 1. Confirm S1 availability and price `replicas × partitions` units. Validate storage headroom for an independent rebuild.
 2. Run `terraform init -backend-config="$LAB_DIR/lab.hcl"` using the state owner's settings. Confirm the expected backend key.

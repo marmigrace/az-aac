@@ -147,7 +147,7 @@ Use the [Automation standard](../../standards/automation.md) for account and job
 | AA-SRC-004 | State Configuration overview, [DSC] | Checked 2026-12-08 |
 | AA-SRC-005 | Request to author an Automation platform design | Not a versioned record. Business requirements unverified |
 | AA-SRC-006 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository guardrails. Applicability assessed here |
-| AA-SRC-007 | Other Microsoft Learn pages listed under sources | Checked 2026-12-08, not tested in Azure |
+| AA-SRC-007 | Other Microsoft Learn pages listed under sources | Checked 2026-12-08, behaviour not tested |
 | AA-SRC-008 | Python Developer's Guide version status, [PYV], **not Microsoft Learn** | Upstream source, checked 2026-12-08 |
 
 | Requirement ID | Platform requirement and source | Target or acceptance criteria | Design and decision | Validation and evidence |

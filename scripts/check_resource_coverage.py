@@ -312,6 +312,20 @@ def guardrail_lines(coverage):
     return lines
 
 
+def direct_note(register, root):
+    """Say how many tested rows rest on a direct Terraform run, not a test kit."""
+    proofs = [r["azure_proof"]["evidence"] for r in register["resources"] if (r.get("azure_proof") or {}).get("evidence")]
+    direct = [e for e in proofs if not (root / e.rsplit("/", 1)[0] / "service.sh").is_file()]
+    if not direct:
+        return []
+    return [
+        f"{len(direct)} of the {len(proofs)} tested rows rest on a direct Terraform apply, re-plan and "
+        "destroy only. They had no drift-repair, as-built, delete-lock or policy checks. The other "
+        f"{len(proofs) - len(direct)} rows have a test kit run. Each row's evidence file says which it is.",
+        "",
+    ]
+
+
 def render(register, coverage, root):
     rows = [(row["domain"], row_cells(row, coverage, root)) for row in register["resources"]]
     cells = [c for _, c in rows]
@@ -344,6 +358,7 @@ def render(register, coverage, root):
         f"{count(5)} with policy checks, {count(6)} resource standards, "
         f"{count(8)} runbooks, {count(10)} tested in Azure.",
         "",
+        *direct_note(register, root),
         picture("summary", SUMMARY_ALT),
         "",
         picture("by-domain", DOMAIN_ALT),

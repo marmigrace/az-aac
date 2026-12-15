@@ -11,7 +11,7 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Premium Terraform component with offline tests. No Azure deployment recorded |
+| Maturity | Premium Terraform component with offline tests. Direct apply and destroy only, 2026-12-15 |
 | Version | 0.1 |
 | Domain | Integration |
 | Owner | Integration platform owner (recommended role; not appointed) |

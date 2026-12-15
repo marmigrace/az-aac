@@ -22,7 +22,7 @@ This design recommends a repeatable managed MySQL database for workload teams. T
 relational database based on MySQL Community Edition, versions 5.7, 8.0 and 8.4
 ([overview](https://learn.microsoft.com/azure/mysql/flexible-server/overview)).
 No business case, baseline, target estate, funding or approval has been
-supplied. Nothing here has been deployed or tested.
+supplied. Nothing here has been deployed or tested, apart from the direct example run on 2026-12-15 noted below.
 
 **What to do next.**
 
@@ -75,7 +75,7 @@ decision records (ADRs).
 | S-REQ-003 | MY-D4, MY-D5, MY-D7: availability, recovery and export. MY-T2. | Failover, restore and import tests absent. Data and service owners. |
 | S-REQ-004 | MY-D6: capacity, performance and cost. | Load profile absent. Platform and finance. |
 | S-REQ-005 | Operating model. | Runbooks, alerts and support unverified. Operations. |
-| S-REQ-006 | Deployment and guardrails. | Candidate pattern, module, example and mock plan tests exist. No Azure proof or automated policy controls. Engineering and security. |
+| S-REQ-006 | Deployment and guardrails. | Candidate pattern, module, example and mock plan tests exist. The example has a direct Azure apply, re-plan and destroy dated 2026-12-15. No automated policy controls. Engineering and security. |
 
 ## Data loss, irreversible choices and replacement
 
@@ -564,7 +564,7 @@ Include `CONNECTION_V2` events, which record failed sign-in attempts
 
 | Requirements | Pattern and readiness | Gap |
 | --- | --- | --- |
-| S-REQ-001–006 | [MySQL pattern](../../patterns/data/mysql-standard.md) and [example](../../../infra/terraform/examples/mysql/README.md), guidance with mock plans. No Azure proof. | Select this scoped profile and follow the [operations runbook](../../runbooks/mysql-operations.md). Verify client access and recovery separately. |
+| S-REQ-001–006 | [MySQL pattern](../../patterns/data/mysql-standard.md) and [example](../../../infra/terraform/examples/mysql/README.md), guidance with mock plans. The example had a direct Azure apply, re-plan and destroy on 2026-12-15, with no client, failover or restore test. | Select this scoped profile and follow the [operations runbook](../../runbooks/mysql-operations.md). Verify client access and recovery separately. |
 
 ## Well-Architected Framework and evidence
 
@@ -676,7 +676,8 @@ The `azurerm` resources are `azurerm_mysql_flexible_server` and
 The quickstart cites AzureRM provider 3.20.0, so do not copy it as a current
 baseline. The [repository module](../../../infra/terraform/modules/data/mysql/README.md) uses direct AzureRM resources with [mock plan assertions](../../../infra/terraform/modules/data/mysql/tests/baseline.tftest.hcl).
 It fixes MySQL 8.4, delegated VNet integration, zone-redundant HA, TLS enforcement and a delete lock.
-It sets retention from inputs and leaves geo backup off. No Azure verification is recorded.
+It sets retention from inputs and leaves geo backup off. The only Azure verification is a
+[direct apply, re-plan and destroy on 2026-12-15](../../../infra/tests/azure/mysql/evidence-2026-12-15.md) of the example, not of this exact configuration.
 
 This profile selects the VNet-integration alternative, not the private-endpoint default above.
 It uses an ephemeral bootstrap password in a write-only provider field. It does not configure Entra administration or `aad_auth_only`.
@@ -739,4 +740,5 @@ with no reviewer acceptance.
 - [ADR catalogue](../../standards/decisions/README.md) and [data patterns](../../patterns/data/README.md)
 
 Product statements rest on the Microsoft Learn and provider pages linked beside
-them. No Azure deployment, test or independent review is evidenced.
+them. The only Azure evidence is a
+[direct apply, re-plan and destroy on 2026-12-15](../../../infra/tests/azure/mysql/evidence-2026-12-15.md) of the example. No other test or independent review is evidenced.

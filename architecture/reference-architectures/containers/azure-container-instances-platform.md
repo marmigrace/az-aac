@@ -37,7 +37,7 @@ The recommended outcome is a controlled interface for short-lived or other suita
    - Logs are visible to operators.
    - A path that should be denied is refused.
 
-The [private Linux job pattern](../../patterns/containers/containers-containerinstances-standard.md) covers the group in step 5. Deployment remains blocked pending provider confirmation and a registry exception. No Azure test has run.
+The [private Linux job pattern](../../patterns/containers/containers-containerinstances-standard.md) covers the group in step 5. Deployment remains blocked pending provider confirmation and a registry exception. A direct apply and destroy of the example on 2026-12-15 used a Microsoft sample image and did not test the job or these steps.
 
 ## Applicability and boundaries
 
