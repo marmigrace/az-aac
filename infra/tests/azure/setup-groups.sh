@@ -20,8 +20,8 @@
 #   - makes the shared observability sink if absent: a Log Analytics workspace
 #     (daily cap and retention from config.sh) and a workspace-based Application
 #     Insights component linked to it, in the log-analytics group. It needs the
-#     Azure CLI extension application-insights and never installs it. It reads
-#     the stored retention and cap back and fails if they differ.
+#     Azure CLI extension application-insights and never installs it. It checks
+#     the stored retention, cap and workspace delete lock.
 #
 # It checks every group before it changes anything. It deletes nothing.
 #
@@ -271,7 +271,25 @@ if ! law_show >/dev/null; then
     die "could not create the workspace $LAW_NAME."
   echo "$LAW_NAME: created."
 fi
-workspace_id=$(law_show | jq -r .id) || die "cannot read the workspace $LAW_NAME."
+workspace_id=$(law_show | jq -er '.id | select(type == "string" and length > 0)') || die "cannot read the workspace $LAW_NAME."
+workspace_scope="$subscription_scope/resourceGroups/$LAW_GROUP/providers/Microsoft.OperationalInsights/workspaces/$LAW_NAME"
+[[ $(tr '[:upper:]' '[:lower:]' <<<"$workspace_id") == "$(tr '[:upper:]' '[:lower:]' <<<"$workspace_scope")" ]] ||
+  die "the workspace ID does not match the shared sink."
+law_lock=aac-test-workspace-delete-lock
+law_lock_level() {
+  az lock list --resource "$workspace_id" --only-show-errors -o json 2>/dev/null |
+    jq -r --arg id "$workspace_id/providers/Microsoft.Authorization/locks/$law_lock" '
+      if type != "array" then error("invalid lock list")
+      else [.[] | select((.id | ascii_downcase) == ($id | ascii_downcase)) | .level] |
+        if length == 0 then "absent" elif length == 1 then .[0] else error("duplicate lock") end
+      end'
+}
+lock_level=$(law_lock_level) || die "cannot read the delete lock on the shared workspace."
+if [[ $lock_level == "absent" ]]; then
+  az lock create --name "$law_lock" --lock-type CanNotDelete --resource "$workspace_id" --only-show-errors -o none 2>/dev/null ||
+    die "could not create the delete lock on the shared workspace."
+fi
+[[ $(law_lock_level) == "CanNotDelete" ]] || die "the shared workspace does not have the expected delete lock."
 if ! appi_show >/dev/null; then
   az monitor app-insights component create -a "$LAW_APPINSIGHTS_NAME" -g "$LAW_GROUP" --location "$location" \
     --workspace "$workspace_id" --kind web --application-type web --tags "${TEST_TAGS[@]}" --only-show-errors -o none ||
@@ -319,7 +337,7 @@ stored_cap=$(jq -r '.workspaceCapping.dailyQuotaGb // "none"' <<<"$law")
 jq -e --argjson want "$LAW_DAILY_CAP_GB" '.workspaceCapping.dailyQuotaGb == $want' <<<"$law" >/dev/null 2>&1 ||
   result="DAILY CAP IS $stored_cap GB, NOT $LAW_DAILY_CAP_GB"
 [[ $result == "OK" ]] || failed=1
-echo "  $result  $LAW_NAME  retention $LAW_RETENTION_DAYS days, daily cap $LAW_DAILY_CAP_GB GB, in $LAW_GROUP"
+echo "  $result  $LAW_NAME  retention $LAW_RETENTION_DAYS days, daily cap $LAW_DAILY_CAP_GB GB, delete lock, in $LAW_GROUP"
 linked=$(appi_show | jq -r '.workspaceResourceId // "none"' | tr '[:upper:]' '[:lower:]')
 result=OK
 [[ $linked == "$(tr '[:upper:]' '[:lower:]' <<<"$workspace_id")" ]] || result="NOT LINKED TO THE WORKSPACE"

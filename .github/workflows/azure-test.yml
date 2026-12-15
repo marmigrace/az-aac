@@ -117,19 +117,42 @@ jobs:
             exit 1
           fi
       - name: Run the test
+        id: test
+        env:
+          PG_ENTRA_ADMIN_OBJECT_ID: ${{ matrix.service == 'postgresql-flexible-server' && secrets.PG_ENTRA_ADMIN_OBJECT_ID || '' }}
+          PG_ENTRA_ADMIN_NAME: ${{ matrix.service == 'postgresql-flexible-server' && secrets.PG_ENTRA_ADMIN_NAME || '' }}
+          PG_ENTRA_ADMIN_TYPE: ${{ matrix.service == 'postgresql-flexible-server' && vars.PG_ENTRA_ADMIN_TYPE || '' }}
         run: >-
           infra/tests/azure/run.sh "$SERVICE" "$LOCATION" "$SUFFIX"
           "$ARM_SUBSCRIPTION_ID" "$RUNNER_TEMP/work" --keep-group
       # Runs even when the job is cancelled or times out. It removes anything
       # the test made and fails loudly if something is left.
       - name: Remove anything the test left
+        id: cleanup
         if: always() && steps.empty.outcome == 'success'
         run: >-
           infra/tests/azure/teardown.sh "$SERVICE" "$LOCATION" "$SUFFIX"
           "$ARM_SUBSCRIPTION_ID" --remove-leftovers --keep-group
+      - name: Summarise test evidence
+        if: always()
+        env:
+          TEST_OUTCOME: ${{ steps.test.outcome }}
+          CLEANUP_OUTCOME: ${{ steps.cleanup.outcome }}
+        run: |
+          {
+            printf '### Azure test outcomes\n\n- Harness: %s\n- Cleanup backstop: %s\n\n' "${TEST_OUTCOME:-skipped}" "${CLEANUP_OUTCOME:-skipped}"
+            if [[ -f "$RUNNER_TEMP/work/evidence.md" ]]; then
+              cat "$RUNNER_TEMP/work/evidence.md"
+            else
+              echo "The harness did not produce an evidence report."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: ${{ matrix.service }}-evidence
-          path: ${{ runner.temp }}/work/evidence.md
+          path: |
+            ${{ runner.temp }}/work/evidence.md
+            ${{ runner.temp }}/work/junit.xml
+            ${{ runner.temp }}/work/activity-log.json
           if-no-files-found: warn

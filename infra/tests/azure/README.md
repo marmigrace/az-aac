@@ -152,8 +152,8 @@ are in `config.sh`, and each can be set in the environment: `LAW_NAME`,
 
 - **They are never deleted by a test.** `run.sh`, `prerequisites.sh` and
   `teardown.sh` do not name them. A test checks this. The test identity has
-  **Contributor** on the group, so it could delete them by hand. Nothing in the
-  kits does.
+  **Contributor** on the group. Setup applies a delete lock directly to the
+  workspace and verifies it before reporting success.
 - **Public network access is left at Azure's default.** The sink is for test
   data only, and a private link needs a network the test subscription does not
   have.
@@ -216,7 +216,16 @@ Exit codes: 0 all passed, 1 a step failed or something remains, 2 refused to sta
 3 a finding and nothing else.
 
 It worked when each run ends `RESULT: PASS` after `STEP 8d empty-group: PASS` (or
-`delete-group` without `--keep-group`), and each work directory has `evidence.md`.
+`delete-group` without `--keep-group`). Each run that starts writes `evidence.md`
+and `junit.xml`. When Azure returns Activity Log entries, `activity-log.json`
+contains the event times, operations, categories and statuses for the test group.
+Later events can still arrive.
+
+After teardown, the harness reports the cost Azure returned for the group in the
+query window or explains why the result is unavailable. Costs can arrive later.
+If the group is reused, the result can include earlier runs. Activity Log and cost
+reads require separate access at their Azure scopes.
+
 Delete the work directories when you have what you need. They hold state, plans
 and logs with real resource IDs. Do not copy them into this repository.
 
@@ -278,8 +287,16 @@ the managed identity, so no secret or personal sign-in is used.
 2. Open **Actions**, **Azure test**, **Run workflow** on `main`.
 3. Choose one pattern, or `all` to run them one at a time.
 
-It worked when every job is green. Each job uploads its `evidence.md`. A job
-stops without changing anything if its group already holds resources.
+The job summary shows the harness and cleanup outcomes and the evidence report.
+Each job uploads its report, JUnit results and any Activity Log evidence it received.
+A job stops without changing anything if its group already holds resources.
+
+For PostgreSQL, set the repository secrets `PG_ENTRA_ADMIN_OBJECT_ID` and
+`PG_ENTRA_ADMIN_NAME` so Actions masks them in logs. Set the repository variable
+`PG_ENTRA_ADMIN_TYPE` for the administrator type.
+
+The GitHub identity may lack permission to read Activity Log or costs. The
+summary reports when those results are unavailable.
 
 Do not run a kit from your machine while the workflow is running.
 

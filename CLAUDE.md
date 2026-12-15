@@ -58,6 +58,7 @@ Run commands from the repository root.
     --external-checks-dir infra/policy-as-code/checkov/event-hubs/checks
     --external-checks-dir infra/policy-as-code/checkov/acr
     --external-checks-dir infra/policy-as-code/checkov/vnet/checks
+    --external-checks-dir infra/policy-as-code/checkov/key-vault/checks
     --check 'CKV_AAC_*' --skip-download`
   - `opa eval --input plan.json --data infra/policy-as-code/opa --fail-defined
     'data[_].guardrails.deny[_]'`

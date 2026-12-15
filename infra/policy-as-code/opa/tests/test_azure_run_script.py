@@ -17,6 +17,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 import yaml
@@ -122,6 +123,22 @@ if a[:2] == ["account", "show"]:
     print("stub-subscription" if q == "name" else GUID); sys.exit(0)
 if a[:2] == ["provider", "show"]:
     print("Registered"); sys.exit(0)
+if a[:3] == ["monitor", "activity-log", "list"]:
+    if os.environ.get("SC_EVIDENCE_DENIED"):
+        sys.stderr.write("AuthorizationFailed: " + GUID)
+        sys.exit(1)
+    print(json.dumps([{"eventTimestamp": "2026-12-15T11:20:00Z",
+                      "operationName": {"value": "Microsoft.Network/virtualNetworks/delete"},
+                      "category": {"value": "Administrative"}, "status": {"value": "Succeeded"},
+                      "resourceId": "/subscriptions/" + GUID, "caller": "private@example.test"}]))
+    sys.exit(0)
+if a[:1] == ["rest"] and "Microsoft.CostManagement/query" in (opt("--url") or ""):
+    if os.environ.get("SC_EVIDENCE_DENIED"):
+        sys.stderr.write("AuthorizationFailed: " + GUID)
+        sys.exit(1)
+    rows = [] if os.environ.get("SC_NO_COST_ROWS") else [[0, "AUD"]]
+    print(json.dumps({"properties": {"columns": [{"name": "PreTaxCost"}, {"name": "Currency"}], "rows": rows}}))
+    sys.exit(0)
 if a[:2] == ["group", "exists"]:
     print("true" if st["group"] else "false"); sys.exit(0)
 if a[:2] == ["group", "show"]:
@@ -574,6 +591,9 @@ def test_plan_hold_stops_apply_and_fallback_deletion(kit, service, hold, earlier
     later = log[held[0] + 1:]
     assert not any(line.startswith(("terraform apply", "terraform destroy", "guard ")) for line in later)
     assert not any(line.startswith("az ") and " delete " in line for line in later)
+    assert not any("activity-log list" in line or "Microsoft.CostManagement/query" in line for line in later)
+    report = ElementTree.parse(kit.work / "junit.xml").getroot()
+    assert int(report.get("failures")) > 0
     if hold in ("before-proof", "before-drift"):
         assert all(line.startswith("az group exists ") for line in later)
         assert sum("namespace delete " in line for line in log) == (1 if hold == "before-drift" else 0)
@@ -946,6 +966,12 @@ def test_aks_local_admin_credentials_being_issued_is_a_finding(kit):
     assert "STEP 6 local-admin-refused: FINDING" in done.stdout
     assert "kubeconfig" not in done.stdout + done.stderr
     assert state(kit)["group"] is False
+    cost = next(call for call in calls(kit) if "Microsoft.CostManagement/query" in call)
+    assert "/subscriptions/00000000-0000-0000-0000-000000000001/providers/Microsoft.CostManagement/query" in cost
+    assert '"name": "ResourceGroup"' in cost and GROUP[AKS] in cost
+    suite = ElementTree.parse(kit.work / "junit.xml").getroot()
+    failure = suite.find("./testcase[@name='6 local-admin-refused']/failure")
+    assert failure is not None and failure.get("type") == "FINDING"
 
 
 def test_postgresql_a_firewall_rule_is_a_finding(kit):
@@ -1501,6 +1527,17 @@ if a[:4] == ["monitor", "log-analytics", "workspace", "create"]:
                  "retentionInDays": int(st.get("law_keeps", opt("--retention-time"))),
                  "workspaceCapping": {"dailyQuotaGb": float(opt("--quota"))}}
     save(st); sys.exit(0)
+if a[:2] == ["lock", "list"]:
+    assert opt("--resource") == st["law"]["id"]
+    if st.get("no_lock_read"):
+        sys.stderr.write("AuthorizationFailed: " + GUID)
+        sys.exit(1)
+    stored_lock = st.get("law_lock")
+    lock_id = st["law"]["id"] + "/providers/Microsoft.Authorization/locks/aac-test-workspace-delete-lock"
+    print(json.dumps([{"id": lock_id, "level": stored_lock}] if stored_lock else [])); sys.exit(0)
+if a[:2] == ["lock", "create"]:
+    assert opt("--resource") == st["law"]["id"]
+    st["law_lock"] = opt("--lock-type"); save(st); sys.exit(0)
 if a[:4] == ["monitor", "app-insights", "component", "show"]:
     if "appi" not in st: sys.exit(1)
     print(json.dumps(st["appi"])); sys.exit(0)
@@ -1824,3 +1861,69 @@ def test_postgresql_teardown_removes_the_server_by_id_then_the_group_whatever_th
     assert done.returncode == 0, done.stdout + done.stderr
     assert any(line.startswith("az resource delete --ids id:pg ") for line in calls(kit))
     assert state(kit)["group"] is False
+
+
+def test_run_writes_scoped_evidence_after_cleanup(kit):
+    given(kit, "virtual-network")
+    done = run(kit, "virtual-network", "--keep-group")
+    assert done.returncode == 0, done.stdout + done.stderr
+    suite = ElementTree.parse(kit.work / "junit.xml").getroot()
+    assert suite.tag == "testsuite" and suite.get("failures") == "0"
+    assert any(case.get("name") == "8d empty-group" for case in suite.findall("testcase"))
+    events = json.loads((kit.work / "activity-log.json").read_text())
+    assert events == [{"timestamp": "2026-12-15T11:20:00Z",
+                       "operation": "Microsoft.Network/virtualNetworks/delete",
+                       "category": "Administrative", "status": "Succeeded"}]
+    assert "0 AUD" in done.stdout
+    issued = calls(kit)
+    activity = next(i for i, call in enumerate(issued) if call.startswith("az monitor activity-log list"))
+    cost = next(i for i, call in enumerate(issued) if "Microsoft.CostManagement/query" in call)
+    assert issued[activity - 1].startswith("az resource list")
+    assert f"--resource-group {GROUP['virtual-network']}" in issued[activity]
+    assert "--start-time" in issued[activity] and "--end-time" in issued[activity]
+    assert f"/resourceGroups/{GROUP['virtual-network']}/providers/Microsoft.CostManagement/query" in issued[cost]
+    assert '"name": "ResourceGroup"' in issued[cost]
+
+
+@pytest.mark.parametrize("failure", ["SC_EVIDENCE_DENIED", "SC_NO_COST_ROWS"])
+def test_run_reports_unavailable_cost_without_failing_a_green_test(kit, failure):
+    kit.env[failure] = "1"
+    given(kit, "virtual-network")
+    done = run(kit, "virtual-network", "--keep-group")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "Cost unavailable" in (kit.work / "evidence.md").read_text()
+    assert "00000000-0000" not in done.stdout + done.stderr
+    assert "0 AUD" not in done.stdout
+
+
+def test_workspace_lock_is_scoped_and_reused(setup):
+    first = run_setup(setup)
+    assert first.returncode == 0, first.stdout + first.stderr
+    assert state(setup)["law_lock"] == "CanNotDelete"
+    made = [call for call in calls(setup) if call.startswith("az lock create")]
+    assert len(made) == 1 and "/providers/Microsoft.OperationalInsights/workspaces/" in made[0]
+    second = run_setup(setup)
+    assert second.returncode == 0, second.stdout + second.stderr
+    assert [call for call in calls(setup) if call.startswith("az lock create")] == made
+
+
+@pytest.mark.parametrize("refusal", [{"law_lock": "ReadOnly"}, {"no_lock_read": True}])
+def test_setup_refuses_to_replace_a_wrong_or_unreadable_lock(setup, refusal):
+    found = state(setup)
+    found.update(refusal)
+    (setup.stubs / "state.json").write_text(json.dumps(found))
+    done = run_setup(setup)
+    assert done.returncode == 1
+    assert "delete lock" in done.stderr and "00000000-0000" not in done.stderr
+    assert not any(call.startswith("az lock create") for call in calls(setup))
+
+
+def test_junit_preserves_empty_notes_and_escapes_failure_text(tmp_path):
+    result = subprocess.run(
+        [sys.executable, str(KIT / "run_evidence.py"), "junit", str(tmp_path), "kit", "3"],
+        input="1\0plan\0FAIL\0A & B <value>\0" "2\0apply\0SKIP\0\0", text=True, timeout=10,
+    )
+    assert result.returncode == 0
+    suite = ElementTree.parse(tmp_path / "junit.xml").getroot()
+    assert (suite.get("tests"), suite.get("failures"), suite.get("skipped")) == ("2", "1", "1")
+    assert suite.find("./testcase/failure").get("message") == "A & B <value>"
