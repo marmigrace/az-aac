@@ -69,21 +69,21 @@ The programme is the set of platform and technology topics agreed for delivery o
 | 11 | Azure SQL (incl. Managed Instance) | Data | yes | tested in Azure 2026-12-15 |
 | 12 | Service Bus | Integration | yes | tested in Azure 2026-12-15 |
 | 13 | API Management | Integration | yes | built, not tested in Azure |
-| – | Network security and inspection (incl. NSG) | Networking | yes | supporting component only, no service proof |
-| – | Private connectivity (Private Link, DNS) | Networking | yes | tested in Azure 2026-12-15 |
-| – | Hybrid connectivity (incl. ExpressRoute) | Networking | yes | built, not tested in Azure |
-| – | Edge traffic management | Networking | yes | tested in Azure 2026-12-15 |
-| – | Container Instances | Containers | yes | tested in Azure 2026-12-15 |
-| – | Azure Files | Data | yes | built, not tested in Azure |
-| – | Virtual Machines | Compute | yes | built, not tested in Azure |
-| – | VM Scale Sets | Compute | yes | built, not tested in Azure |
-| – | Virtual Desktop | Compute | yes | built, not tested in Azure |
-| – | Microsoft Foundry | AI | yes | built, not tested in Azure |
-| – | AI Search | AI | yes | tested in Azure 2026-12-15 |
-| – | AI gateway | AI | yes | built, not tested in Azure |
+| 14 | Private connectivity (Private Link, DNS) | Networking | yes | tested in Azure 2026-12-15 |
+| 15 | Network security and inspection (incl. NSG) | Networking | yes | supporting component only, no service proof |
+| 16 | Azure Files | Data | yes | built, not tested in Azure |
+| 17 | Backup | Management | yes | built, not tested in Azure |
+| 18 | Site Recovery | Management | yes | built, not tested in Azure |
+| 19 | Virtual Machines | Compute | yes | built, not tested in Azure |
+| 20 | VM Scale Sets | Compute | yes | built, not tested in Azure |
+| 21 | Container Instances | Containers | yes | tested in Azure 2026-12-15 |
+| 22 | Hybrid connectivity (incl. ExpressRoute) | Networking | yes | built, not tested in Azure |
+| 23 | Edge traffic management | Networking | yes | tested in Azure 2026-12-15 |
+| 24 | Virtual Desktop | Compute | yes | built, not tested in Azure |
+| 25 | Microsoft Foundry | AI | yes | built, not tested in Azure |
+| 26 | AI Search | AI | yes | tested in Azure 2026-12-15 |
+| 27 | AI gateway | AI | yes | built, not tested in Azure |
 | – | Defender for Cloud | Security | no | pattern guidance, no dedicated module |
-| – | Backup | Management | yes | built, not tested in Azure |
-| – | Site Recovery | Management | yes | built, not tested in Azure |
 | – | Azure Policy | Governance | no | pattern guidance, no dedicated module |
 | – | Cost Management | Governance | no | pattern guidance, no dedicated module |
 
@@ -143,12 +143,12 @@ The programme is the set of platform and technology topics agreed for delivery o
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | App Service | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | Functions | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | 2026-12-15 |
-| Virtual Machines | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
-| VM Scale Sets | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Virtual Machines | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | 2026-12-15 | – |
+| VM Scale Sets | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | 2026-12-15 | – |
 | Virtual Desktop | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | Batch | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | 2026-12-15 |
-| Arc-enabled servers | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
-| VM Image Builder | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Arc-enabled servers | ✓ | 1 | – | – | – | ✓ | – | ✓ | 2026-12-15 | – |
+| VM Image Builder | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | 2026-12-15 | – |
 | DevTest Labs | ✓ | 1 | component | offline | – | ✓ | – | ✓ | – | 2026-12-15 |
 
 ## Integration
