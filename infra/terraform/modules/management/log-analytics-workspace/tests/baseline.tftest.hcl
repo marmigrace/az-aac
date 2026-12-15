@@ -171,6 +171,14 @@ run "LAW_STD_024_table_plan_requested" {
   }
 }
 
+run "LAW_STD_018_basic_rejects_analytics_retention" {
+  command = plan
+  variables {
+    tables = { noisy = { name = "ContainerLogV2", plan = "Basic", retention_in_days = 60 } }
+  }
+  expect_failures = [var.tables]
+}
+
 run "LAW_STD_018_table_retention_below_minimum_rejected" {
   command = plan
   variables {

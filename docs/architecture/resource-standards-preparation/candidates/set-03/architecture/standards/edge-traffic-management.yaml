@@ -1,0 +1,171 @@
+# Staged version 2 candidate. Not a registered or approved standard.
+# Scope: Front Door Standard/Premium and Traffic Manager. DNS routing does not provide proxy inspection.
+# sources_checked records a sampled check only, as required by the current schema.
+# Full applicable-source review is open. Do not promote this date as G1 acceptance.
+# review_by is a proposed review date.
+version: 2
+resource: "Edge traffic management"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: EDGE-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Choose the edge service according to the required protocol and inspection path."
+    rationale: "DNS routing does not provide proxy inspection."
+    verify: "Record protocol, proxy or DNS selection and origin controls."
+    basis: "our-choice"
+    waf: ["SE:06", "PE:03"]
+    source: "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-how-it-works"
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: EDGE-STD-002
+    topic: "network"
+    level: "must"
+    statement: "Restrict public Front Door origins to the approved Front Door service source ranges."
+    rationale: "Unrestricted origin access can bypass the edge."
+    verify: "Inspect origin filtering and test direct access denial."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    source: "https://learn.microsoft.com/en-us/azure/frontdoor/origin-security"
+    when: "Front Door reaches the origin over a public path."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: EDGE-STD-003
+    topic: "network"
+    level: "must"
+    statement: "Reject public origin requests without the authorised Front Door profile identifier."
+    rationale: "Shared Front Door addresses do not identify a particular profile."
+    verify: "Test authorised and different profile requests through origin restrictions."
+    basis: "our-choice"
+    waf: ["SE:06", "SE:05"]
+    source: "https://learn.microsoft.com/en-us/azure/frontdoor/origin-security"
+    when: "The public origin uses Front Door source filtering."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: EDGE-STD-004
+    topic: "network"
+    level: "must"
+    statement: "Check each origin's private connectivity support before choosing a private origin path."
+    rationale: "Unsupported combinations cannot provide intended access."
+    verify: "Record tier, origin type, region, approval and reachability tests."
+    basis: "our-choice"
+    waf: ["SE:06", "PE:03"]
+    when: "Private Front Door origins are required."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: EDGE-STD-005
+    topic: "identity"
+    level: "must"
+    statement: "Restrict edge, domain, certificate and origin configuration changes to authorised roles."
+    rationale: "A privileged change can redirect traffic or weaken inspection."
+    verify: "Review profile, DNS, certificate and origin permissions."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: EDGE-STD-006
+    topic: "encryption"
+    level: "must"
+    statement: "Require approved TLS on applicable client and origin legs."
+    rationale: "A protected client connection can leave the origin leg exposed."
+    verify: "Check protocol, certificate trust and origin identity on each leg."
+    basis: "our-choice"
+    waf: ["SE:07"]
+    when: "The deployed service is an HTTP proxy carrying protected application traffic."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: EDGE-STD-007
+    topic: "encryption"
+    level: "must"
+    statement: "Check certificate renewal before expiry of each edge certificate."
+    rationale: "Expired certificates interrupt connections."
+    verify: "Record ownership, renewal and a tested expiry alert."
+    basis: "our-choice"
+    waf: ["SE:07", "RE:07"]
+    when: "The edge path uses TLS certificates."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: EDGE-STD-008
+    topic: "resilience"
+    level: "must"
+    statement: "Configure health checks that represent service availability criteria."
+    rationale: "Shallow probes can mark failed applications healthy."
+    verify: "Record normal, degraded and unavailable probe outcomes."
+    basis: "our-choice"
+    waf: ["RE:07", "RE:10"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: EDGE-STD-009
+    topic: "recovery"
+    level: "must"
+    statement: "Rehearse traffic failover against [your: edge recovery target]."
+    rationale: "DNS caching or shared edge dependencies can delay recovery."
+    verify: "Record client recovery, cached DNS behaviour and healthy endpoint selection."
+    basis: "our-choice"
+    waf: ["RE:09", "RE:08"]
+    source: "https://learn.microsoft.com/en-us/azure/traffic-manager/traffic-manager-how-it-works"
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: EDGE-STD-010
+    topic: "monitoring"
+    level: "must"
+    statement: "Collect edge health, request and inspection telemetry where applicable."
+    rationale: "Missing records obstruct incident diagnosis."
+    verify: "Verify supported logs and alerts at the monitored destination."
+    basis: "our-choice"
+    waf: ["OE:07", "SE:10"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: EDGE-STD-011
+    topic: "threat"
+    level: "must"
+    statement: "Use prevention mode for production edge web application firewall policies required to block threats."
+    rationale: "Detection alone does not satisfy blocking."
+    verify: "Test safe malicious-pattern fixtures and valid requests."
+    basis: "our-choice"
+    waf: ["SE:08", "SE:11"]
+    when: "A web application firewall is required."
+    default:
+      value: "Prevention"
+      input: "edge_waf_mode"
+      source: "our-choice"
+      note: "Use blocking after controlled tuning."
+    exception: "Time-bound tuning in detection mode requires a risk owner, monitoring and an agreed return to prevention."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: EDGE-STD-012
+    topic: "threat"
+    level: "must"
+    statement: "Disable edge caching on personalised or authenticated responses."
+    rationale: "Cached responses can disclose data to other users."
+    verify: "Confirm caching is disabled and separate test identities cannot retrieve each other's data."
+    basis: "microsoft-recommends"
+    waf: ["SE:03", "SE:08"]
+    source: "https://learn.microsoft.com/en-us/azure/frontdoor/front-door-caching"
+    when: "Front Door serves personalised or authenticated content."
+    default:
+      value: false
+      input: "personalised_route_caching"
+      source: "our-choice"
+      note: "Prevent cross-user response reuse."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: EDGE-STD-013
+    topic: "lifecycle"
+    level: "must"
+    statement: "Use a supported Front Door tier for new deployments."
+    rationale: "A retiring tier cannot be a new production baseline."
+    verify: "Inspect selected tier and migration plans for legacy profiles."
+    basis: "our-choice"
+    waf: ["OE:11", "PE:03"]
+    source: "https://learn.microsoft.com/en-us/azure/frontdoor/origin-security"
+    when: "Front Door is selected."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: EDGE-STD-014
+    topic: "change"
+    level: "must"
+    statement: "Review domain, routing and cache policy changes before release."
+    rationale: "Incorrect changes can redirect traffic or disclose cached data."
+    verify: "Record reviewed diff, rollback plan and fresh origin and client tests."
+    basis: "our-choice"
+    waf: ["OE:11", "SE:11"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: EDGE-STD-015
+    topic: "cost"
+    level: "should"
+    statement: "Review profile and traffic charges against [your: edge budget]."
+    rationale: "Higher tiers or poor caching can increase cost."
+    verify: "Reconcile measured traffic, origin load and required features with the estimate."
+    basis: "our-choice"
+    waf: ["CO:02", "CO:07", "PE:02"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."

@@ -1,0 +1,30 @@
+# Sampled primary-source evidence, opened 2026-12-13. Not exhaustive or independently accepted.
+document: architecture/standards/automation.md
+claims:
+  - id: C1
+    claim: "Cloud jobs cannot access private-endpoint resources."
+    url: "https://learn.microsoft.com/en-us/azure/automation/how-to/private-link-security"
+    quote: "cloud jobs cannot access Azure resources that are secured using private endpoint"
+  - id: C2
+    claim: "Private Link does not support cloud jobs."
+    url: "https://learn.microsoft.com/en-us/azure/automation/how-to/private-link-security"
+    quote: "does not support cloud jobs"
+  - id: C3
+    claim: "Disabling local auth affects webhooks, sync and State Configuration."
+    url: "https://learn.microsoft.com/en-us/azure/automation/disable-local-authentication"
+    quote: "it impacts starting a runbook using a webhook, source control auto sync, and Automation Desired State Configuration"
+  - id: C4
+    claim: "Treat a webhook URL as a secret."
+    url: "https://learn.microsoft.com/en-us/azure/automation/automation-webhooks"
+    quote: "you should treat the URL like a password"
+  - id: C5
+    claim: "Extension-based workers are supported."
+    url: "https://learn.microsoft.com/en-us/azure/automation/automation-hybrid-runbook-worker"
+    quote: "This is the supported platform."
+  - id: C6
+    claim: "Agent-based workers no longer run jobs."
+    url: "https://learn.microsoft.com/en-us/azure/automation/automation-hybrid-runbook-worker"
+    quote: "Starting 1st April 2025, all jobs running on agent-based Hybrid Worker will be stopped."
+unverified:
+  - "Verify runtime versions and tooling, Azure Monitor webhook limitations on private accounts, identity and local worker execution contexts, retirements, log categories, quotas and supported regional recovery. Private-only access must not assume cloud sandbox compatibility. No deployed job was tested."
+  - "Full service guidance and security-baseline comparison, exact live quote script, native checks and independent source, domain, security and engineering review remain open."

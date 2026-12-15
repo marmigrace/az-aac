@@ -46,13 +46,13 @@ claims:
     url: https://learn.microsoft.com/azure/reliability/reliability-storage-blob
     quote: "After an unplanned failover completes, your storage account in the destination region uses the locally redundant storage (LRS) tier."
   - id: C11
-    claim: "Point-in-time restore covers block blobs for up to 365 days."
+    claim: "Point-in-time restore covers eligible block blobs subject to the shorter retention constraints in C58."
     url: https://learn.microsoft.com/azure/reliability/reliability-storage-blob
     quote: "allows you to restore block blob data to a previous state within a configured retention period of up to 365 days."
   - id: C12
     claim: "Lock the storage account against deletion; the lock does not protect containers or blobs."
     url: https://learn.microsoft.com/azure/storage/blobs/data-protection-overview
-    quote: "Protects the storage account against deletion or configuration changes.Doesn't protect containers or blobs in the account from being deleted or overwritten."
+    quote: "Protects the storage account against deletion or configuration changes. Doesn't protect containers or blobs in the account from being deleted or overwritten."
   - id: C13
     claim: "Microsoft recommends container soft delete on all accounts with at least seven days retention."
     url: https://learn.microsoft.com/azure/storage/blobs/data-protection-overview
@@ -66,7 +66,7 @@ claims:
     url: https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview
     quote: "Containers and blobs in the deleted account aren't recoverable."
   - id: C16
-    claim: "Account deletion and ransomware need Azure Backup in addition to in-account features."
+    claim: "Microsoft suggests considering Azure Backup alongside account protections for account deletion and ransomware."
     url: https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview
     quote: "For protection against broader data loss scenarios such as accidental account deletion or ransomware, consider enabling Azure Backup in addition to in-account features."
   - id: C17
@@ -144,23 +144,23 @@ claims:
   - id: C33
     claim: "Default quota is 250 standard-endpoint storage accounts per region per subscription, 1000 by request."
     url: https://learn.microsoft.com/azure/storage/common/scalability-targets-standard-account
-    quote: "Maximum number of storage accounts with standard endpoints per region per subscription, including standard and premium storage accounts. | 250 by default, 1000 by request"
+    quote: "per region per subscription 250 by default, up to 1,000 by self-service quota request"
   - id: C34
     claim: "Hitting a partition limit returns 503 or 500; clients should back off."
     url: https://learn.microsoft.com/azure/storage/common/scalability-targets-standard-account
-    quote: "Azure Storage begins to return error code 503 (Server Busy) or error code 500 (Operation Timeout) responses."
+    quote: "503 (Server Busy) or 500 (Operation Timeout)"
   - id: C35
-    claim: "Default maximum account capacity is 5 PiB."
+    claim: "Standard accounts have no fixed architectural capacity limit."
     url: https://learn.microsoft.com/azure/storage/common/scalability-targets-standard-account
-    quote: "Default maximum storage account capacity. | 5 PiB"
+    quote: "Maximum storage account capacity No limit"
   - id: C36
     claim: "A storage account supports at most 200 private endpoints."
     url: https://learn.microsoft.com/azure/storage/common/scalability-targets-standard-account
-    quote: "Maximum number of private endpoints per storage account. | 200"
+    quote: "private endpoints per storage account 200"
   - id: C37
-    claim: "A single block blob targets up to 3,000 requests per second."
+    claim: "Throughput per block blob is bounded by the throughput available to its account."
     url: https://learn.microsoft.com/azure/storage/blobs/scalability-targets
-    quote: "Target request rate for a single block blob | Up to 3,000 requests per second"
+    quote: "Target throughput for a single block blob Up to the throughput available to the storage account"
 
   # SKUs and tiers
   - id: C38
@@ -251,6 +251,26 @@ claims:
     claim: "With the customer-managed key disabled, unlisted data operations can still proceed."
     url: https://learn.microsoft.com/azure/storage/common/customer-managed-keys-overview
     quote: "All data operations that aren't listed in the following sections can proceed"
+  - id: C57
+    claim: "Check the backup matrix for network perimeter restrictions."
+    url: https://learn.microsoft.com/azure/backup/blob-backup-support-matrix
+    quote: "Azure Backup is not supported for Storage Accounts enabled with Network Security Perimeter (NSP)."
+  - id: C58
+    claim: "The restore window must be shorter than both prerequisite retention periods."
+    url: https://learn.microsoft.com/azure/storage/blobs/point-in-time-restore-overview
+    quote: "retention period must be set to at least one day less than the soft delete and change feed retention periods."
+  - id: C59
+    claim: "Versioning retains earlier versions for recovery."
+    url: https://learn.microsoft.com/azure/storage/blobs/versioning-overview
+    quote: "you can access earlier versions of a blob to recover your data if it's modified or deleted."
+  - id: C60
+    claim: "AllowedCopyScope restricts the source of copy operations."
+    url: https://learn.microsoft.com/azure/storage/common/security-restrict-copy-operations
+    quote: "The AllowedCopyScope property of a storage account is used to specify the environments from which data can be copied"
+  - id: C61
+    claim: "Secure transfer requires HTTPS for REST requests."
+    url: https://learn.microsoft.com/azure/storage/common/storage-require-secure-transfer
+    quote: "When secure transfer is required, a call to an Azure Storage REST API operation must be made over HTTPS."
 unverified:
   - "Quote not recorded: operational blob backup keeps data in the source account and does not recover a deleted account (https://learn.microsoft.com/azure/backup/blob-backup-overview). Reported by the fact review."
   - "Quote not recorded: to upgrade to a hierarchical namespace, disable soft delete, upgrade, then re-enable it (https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview). Reported by the fact review."

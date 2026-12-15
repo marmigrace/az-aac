@@ -1,0 +1,29 @@
+document: architecture/standards/container-instances.md
+claims:
+- id: C1
+  claim: Local state can be lost after interruption.
+  url: https://learn.microsoft.com/en-us/azure/container-instances/container-instances-volume-azure-files
+  quote: If the container is restarted, crashes, or stops, all of its state is lost.
+- id: C2
+  claim: Adding zones to a nonzonal standalone group requires replacement.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-instances
+  quote: You can't enable availability zones on an existing nonzonal container group.
+- id: C3
+  claim: Virtual network deployments need a NAT gateway for outbound connectivity.
+  url: https://learn.microsoft.com/en-us/azure/container-instances/container-instances-virtual-network-concepts
+  quote: you must use a NAT gateway for outbound connectivity
+- id: C4
+  claim: The documented private registry pull requires the trusted services setting.
+  url: https://learn.microsoft.com/en-us/azure/container-instances/using-azure-container-registry-mi
+  quote: Your container registry must have Trusted Services enabled.
+- id: C5
+  claim: The Never policy does not rule out retries after failure.
+  url: https://learn.microsoft.com/en-us/azure/container-instances/container-instances-restart-policy
+  quote: the platform might still restart the container regardless of the restart policy setting
+- id: C6
+  claim: Groups support user-assigned identities.
+  url: https://learn.microsoft.com/en-us/azure/container-instances/container-instances-managed-identity
+  quote: On a container group, you can enable a system-assigned identity, one or more user-assigned identities, or both types of identities.
+unverified:
+- Verify the chosen registry identity and trusted services path against the target registry before approval.
+- Check regional quota, group operating system and zonal capacity before any replacement.

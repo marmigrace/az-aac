@@ -1,0 +1,26 @@
+# Proposed isolated mapping. Azure tests NOT RUN. Never pass captured requests or policy bodies to the evidence writer.
+standard: architecture/standards/ai-search.yaml
+resource_output: service_id
+api_version: '2025-05-01'
+checks:
+- requirement: SEA-STD-001
+  path: properties.publicNetworkAccess
+  equals: Disabled
+- requirement: SEA-STD-004
+  path: properties.disableLocalAuth
+  equals: true
+notes:
+  SEA-STD-001: Configuration only. Test approved and denied client paths separately.
+  SEA-STD-004: Setting only. Test key denial on the private path separately.
+not_checked:
+  SEA-STD-002: Inspect source network and authentication configuration and denied source tests.
+  SEA-STD-003: Inspect service authentication settings and verify data-plane role-based requests.
+  SEA-STD-005: Run representative allowed and denied document retrieval tests.
+  SEA-STD-006: Inspect data classification, transport, service encryption and key requirements.
+  SEA-STD-007: Inspect tier limits, redundancy and representative load and failure tests.
+  SEA-STD-008: Inspect versioned schema, source inventory and measured rebuild result.
+  SEA-STD-009: Inspect service metrics, indexer results and tested alert delivery.
+  SEA-STD-010: Inspect threat detections and security response ownership.
+  SEA-STD-011: Inspect supported API inventory and migration plan.
+  SEA-STD-012: Inspect versioned index configuration, result comparison and rollback evidence.
+  SEA-STD-013: Inspect storage, query load, capacity and cost reports.

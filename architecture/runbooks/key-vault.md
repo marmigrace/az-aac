@@ -163,8 +163,8 @@ Do this at each access review and after a vault recovery.
    service can bypass the firewall even with public access disabled.
    Check any deviation against the specific approved exception. Stop on an
    unexpected difference. Retention is fixed at creation.
-3. Check the lock on the vault itself (KV-STD-008). The example defaults to
-   `lock = null`. Set `lock = {}` for a `CanNotDelete` lock.
+3. Check the lock on the vault itself (KV-STD-008). The example requests a `CanNotDelete` lock by default.
+   Direct module callers must pass `lock = {}`. Stop release if the planned parent or level is missing or unresolved.
 
    ```sh
    az lock list --resource-group <resource-group> --resource-name <vault-name> --resource-type Microsoft.KeyVault/vaults --query "[].{id:id,level:level}" -o table

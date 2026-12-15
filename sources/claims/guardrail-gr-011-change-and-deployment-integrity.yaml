@@ -1,0 +1,14 @@
+document: architecture/standards/all-resources/GR-011-change-and-deployment-integrity.md
+claims:
+- id: C1
+  claim: A digest identifies an image manifest.
+  url: https://learn.microsoft.com/azure/container-registry/container-registry-image-tag-version
+  quote: identified by a unique SHA-256 hash
+- id: C2
+  claim: Azure Policy field counts can test array members against a condition.
+  url: https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays
+  quote: count how many array members meet a condition
+- id: C3
+  claim: DS-2 addresses software supply chain security.
+  url: https://learn.microsoft.com/security/benchmark/azure/mcsb-devops-security
+  quote: 'DS-2: Ensure software supply chain security'

@@ -1,0 +1,22 @@
+# Sampled source evidence for the future generated standard. Not exhaustive.
+document: architecture/standards/network-security-inspection.md
+claims:
+  - id: C1
+    claim: "Removing an allow rule does not terminate existing connections."
+    url: "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"
+    quote: "existing connections remain uninterrupted"
+  - id: C2
+    claim: "Microsoft advises UDRs to force traffic through Azure Firewall."
+    url: "https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-firewall"
+    quote: "Configure user-defined routes (UDRs) to force traffic through Azure Firewall."
+  - id: C3
+    claim: "Endpoint subnet policy support is needed for NSG and UDR enforcement."
+    url: "https://learn.microsoft.com/en-us/azure/private-link/inspect-traffic-with-azure-firewall"
+    quote: "network policy support must be enabled for the subnet"
+  - id: C4
+    claim: "NSG flow logs retire on 30 September 2027."
+    url: "https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-overview"
+    quote: "Network security group (NSG) flow logs retire on September 30, 2027."
+unverified:
+  - "No complete inspection module or live route and traffic evidence established. Verify firewall SKU-specific threat features, zones, limits and log categories."
+  - "Complete service-guide and security-baseline comparison, exact live quote checks, full applicability and independent review remain outstanding."

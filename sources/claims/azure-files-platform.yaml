@@ -1,0 +1,86 @@
+document: architecture/reference-architectures/data/azure-files-platform.md
+claims:
+  - id: C1
+    claim: Azure Files backup and restore depend on the source account key access setting.
+    url: https://learn.microsoft.com/en-us/azure/backup/azure-file-share-support-matrix
+    quote: must have the Allow storage account key access setting enabled for successful Azure Files backup and restore
+  - id: C2
+    claim: The file subresource uses a dedicated private DNS zone in Azure public cloud.
+    url: https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns
+    quote: file privatelink.file.core.windows.net file.core.windows.net
+  - id: C3
+    claim: Permission to list account keys gives access to those keys.
+    url: https://learn.microsoft.com/en-us/azure/storage/common/shared-key-authorization-prevent
+    quote: "However, they include the Microsoft.Storage/storageAccounts/listkeys/action, which grants access to the account access keys."
+  - id: C4
+    claim: Azure Files supports several layers of protection.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/files-data-protection-overview
+    quote: including soft delete, share snapshots, Azure Backup, and Azure File Sync
+  - id: C5
+    claim: Plan for the Storage Sync Service as well as the account during failover.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/files-disaster-recovery
+    quote: Azure File Sync only supports storage account failover if the Storage Sync Service is also failed over
+  - id: C6
+    claim: SMB traffic supports channel encryption.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/files-encryption-in-transit
+    quote: Azure Files encrypts SMB traffic by using SMB 3.x channel encryption
+  - id: C7
+    claim: Windows clients using managed identity authentication must stay outside the domain.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/files-managed-identities
+    quote: Windows clients can't be joined to a domain, or managed identity authentication won't work
+  - id: C8
+    claim: Each share uses a single protocol.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/files-nfs-protocol
+    quote: Azure file shares don't support accessing an individual Azure file share with both the SMB and NFS protocols
+  - id: C9
+    claim: Root squash can reduce the privileges of an NFS client administrator.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/nfs-root-squash
+    quote: By converting root users to anonymous users
+  - id: C10
+    claim: Choose one file identity source for the storage account.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/storage-files-active-directory-overview
+    quote: You can use only one identity source for file access authentication per storage account
+  - id: C11
+    claim: Managed file shares support both SMB and NFS deployments.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/storage-files-introduction
+    quote: file shares in the cloud that you can access through the industry-standard SMB and NFS protocols
+  - id: C12
+    claim: NFS migration tools are candidates for a copy exercise. Recovery needs a separate test.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/storage-files-migration-nfs
+    quote: compares the open source file copy tools fpsync and rsync
+  - id: C13
+    claim: Collecting resource logs requires both a diagnostic setting and a destination.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/storage-files-monitoring
+    quote: Resource logs aren't collected and stored until you create a diagnostic setting and route the logs
+  - id: C14
+    claim: Disabling public access leaves existing trusted service exceptions in effect for classic shares.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/storage-files-networking-overview
+    quote: existing trusted service and resource instance exceptions remain in effect after you disable public network access
+  - id: C15
+    claim: SMB account key mounts use NTLMv2.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/storage-files-planning
+    quote: the storage account key to mount over SMB, the NTLMv2 authentication protocol is used
+  - id: C16
+    claim: Select a share soft delete period within the supported range.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/storage-files-prevent-file-share-deletion
+    quote: specify any retention period between 1 and 365 days
+  - id: C17
+    claim: Check limits at both the account and share levels.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/storage-files-scale-targets
+    quote: Two types of limits apply to storage accounts and classic file shares
+  - id: C18
+    claim: A share snapshot provides a read-only recovery point.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/storage-snapshots-files
+    quote: A share snapshot is a point-in-time, read-only copy of your data
+  - id: C19
+    claim: Separate the costs of capacity, operations and data transfer when comparing billing models.
+    url: https://learn.microsoft.com/en-us/azure/storage/files/understanding-billing
+    quote: used storage, transaction, and data transfer costs
+  - id: C20
+    claim: The reliability pillar addresses recovery and availability.
+    url: https://learn.microsoft.com/en-us/azure/well-architected/pillars
+    quote: Reliability Resiliency, availability, recovery
+  - id: C21
+    claim: The service guide recommends disabling public access separately from creating the private endpoint.
+    url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-files
+    quote: A private endpoint doesn't block connections to the public endpoint

@@ -1,0 +1,6 @@
+document: architecture/runbooks/automation-operations.md
+claims:
+- id: C1
+  claim: Private Link does not support cloud jobs.
+  url: https://learn.microsoft.com/en-us/azure/automation/how-to/private-link-security
+  quote: does not support cloud jobs

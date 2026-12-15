@@ -10,7 +10,8 @@ review_by: 2027-06-08
 This design describes a shared service for requesting, running and retiring
 individually managed Azure virtual machines (VMs). It is for platform and
 workload teams that need control of the operating system (OS). It is guidance
-only. There is no VM module or deployment root to run.
+only. The [private Ubuntu VM pattern](../../patterns/compute/compute-vm-standard.md)
+has an offline Terraform example. No Azure deployment has been verified.
 
 To request or build a VM, follow [Start here](#start-here). Before you change an
 existing VM, read [Data loss and irreversible choices](#data-loss-and-irreversible-choices).
@@ -40,7 +41,7 @@ adopting organisation names the people.
 | 6 | Recovery owner and consumer | Set up backup, or have the data owner record that none is needed. Decide how disks behave when the VM is deleted. | The decision is recorded. |
 | 7 | Compute owner and finance | Set the `cost_centre`, `owner`, `environment` and `data_classification` tags with approved values. | The values are agreed. |
 | 8 | Operations owner | Choose the patching and monitoring route. | Alerts and patch reporting have a named recipient. |
-| 9 | Engineering | Deploy by a route the organisation agrees. This repository supplies none. | The [validation checklist](#validation-checklist) passes. |
+| 9 | Engineering | Deploy by a route the organisation agrees. An offline single-VM [example](../../../infra/terraform/examples/virtual-machines/README.md) exists (untested in Azure). | The [validation checklist](#validation-checklist) passes. |
 
 Until step 9 has an agreed route, stop at a reviewed request. Do not treat this
 document as approval to deploy.
@@ -120,6 +121,8 @@ The existing baseline, target deployment and operational owners are unknown.
 
 ## Requirements and traceability
 
+For provisioning requirements and verification steps, see the [Virtual Machines standard](../../standards/virtual-machines.md).
+
 These design needs come from the programme and task. They are not approved
 enterprise requirements. Guardrails (GR) apply in their stated scopes, and their
 presence does not prove enforcement.
@@ -129,22 +132,22 @@ presence does not prove enforcement.
 | VM-SRC-001 | [Programme](../../../COVERAGE.md) and task request | Programme agreed 2026-12-08; request is not a versioned requirements record. |
 | VM-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository files read 2026-12-08. GR-001 applies to workload and shared network paths. |
 | VM-SRC-003 | [Azure VMs overview](https://learn.microsoft.com/en-us/azure/virtual-machines/overview) | Read 2026-12-08: customer maintenance, temporary storage, Trusted Launch, licences. No independent verifier review. |
-| VM-SRC-004 | [Compute patterns](../../patterns/compute/README.md), [ADR catalogue](../../standards/decisions/README.md), [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) | Repository context read 2026-12-08; revisions unrecorded. |
+| VM-SRC-004 | [Compute patterns](../../patterns/compute/README.md), [ADR catalogue](../../standards/decisions/README.md), [landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) | Repository context read 2026-12-08; revisions unrecorded. |
 | VM-SRC-005 to 006 | Disk encryption and default outbound access ([sources](#related-artefacts-and-sources)) | Evidence review 2026-12-08. |
 | VM-SRC-007 to 019 | Migration, sizes, placement, maintenance, billing, deletion, patching and access ([sources](#related-artefacts-and-sources)) | Read during authoring 2026-12-08. No independent verifier review. |
 
 | Requirement ID | Need and source | Acceptance | Design and pattern | Validation and evidence |
 | --- | --- | --- | --- | --- |
-| VM-REQ-001 | Define individual VM provisioning and consumer contract (VM-SRC-001, 003). | Supported images, versions, interfaces and eligibility TBD. | VM-DEC-001; no compute pattern. | Onboarding and compatibility tests missing; compute owner. |
-| VM-REQ-002 | Limit access and protect data and paths (VM-SRC-002). | GR-001 flows; GR-002 encryption and transport baseline; approved scope and exceptions TBD. | VM-DEC-002; no compute pattern. | Allowed/denied access, path, encryption and guest tests missing; security and network owners. |
-| VM-REQ-003 | Define availability and recovery hand-offs (VM-SRC-001). | Availability, RPO, RTO, retention and restore scope TBD. | VM-DEC-003; no compute pattern. | Restore and failure exercises missing; compute and consumer owners. |
-| VM-REQ-004 | Plan size, capacity and cost attribution (VM-SRC-001, 002). | Performance, capacity and budget TBD; GR-003 tag keys apply to taggable resources. | VM-DEC-004; no compute pattern. | Capacity and cost reconciliation missing; compute and finance owners. |
-| VM-REQ-005 | Operate, patch and change the service (VM-SRC-001, 003). | Guest patch ownership, support and evidence TBD. | VM-DEC-005; no compute pattern. | Runbook, patch, alert and change tests missing; operations owner. |
+| VM-REQ-001 | Define individual VM provisioning and consumer contract (VM-SRC-001, 003). | Supported images, versions, interfaces and eligibility TBD. | VM-DEC-001, [private VM](#pattern-selection). | Onboarding and compatibility tests missing; compute owner. |
+| VM-REQ-002 | Limit access and protect data and paths (VM-SRC-002). | GR-001 flows; GR-002 encryption and transport baseline; approved scope and exceptions TBD. | VM-DEC-002, [private VM](#pattern-selection). | Live access, path, encryption and guest tests missing; security and network owners. |
+| VM-REQ-003 | Define availability and recovery hand-offs (VM-SRC-001). | Availability, RPO, RTO, retention and restore scope TBD. | VM-DEC-003, [private VM](#pattern-selection). | Restore and failure exercises missing; compute and consumer owners. |
+| VM-REQ-004 | Plan size, capacity and cost attribution (VM-SRC-001, 002). | Performance, capacity and budget TBD; GR-003 tag keys apply to taggable resources. | VM-DEC-004, [private VM](#pattern-selection). | Capacity and cost reconciliation missing; compute and finance owners. |
+| VM-REQ-005 | Operate, patch and change the service (VM-SRC-001, 003). | Guest patch ownership, support and evidence TBD. | VM-DEC-005, [private VM](#pattern-selection). | Operations must exercise the [runbook](../../runbooks/virtual-machines-operations.md) and verify patching, alerts and changes. |
 
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
 | VM-REQ-001–005, VM-DEC-001–005 | This design v0.1; VM-SRC-001–019; enterprise source of truth and decision authority unverified. | Compute owner to agree criteria and review consequential choices. |
-| Pattern, component and deployment | VM-SRC-004; a VM module is planned, but no compute pattern, module or deployment root identified. Landing zone is a scaffold. | VM-REQ-001–005; engineering to identify version, root and test evidence. |
+| Pattern, component and deployment | VM-SRC-004. The [private VM profile](#deployment-and-guardrails) covers one Ubuntu guest. The landing zone provides a runnable base network. Its optional inspection candidate remains policy-blocked. Service composition and effective paths need separate verification. | VM-REQ-001–005. Engineering must verify the deployed revision and record live tests. |
 | Guardrails, controls and evidence | VM-SRC-002, working-tree revision unrecorded; [control inventory](../../../infra/policy-as-code/README.md). | VM-REQ-002, 004–005; policy owner to verify resource-specific coverage, tests and assignment. |
 
 ## Platform architecture
@@ -268,7 +271,7 @@ can still reach its required endpoints, including OS updates.
 
 | Area | Interface and responsibility | Evidence or gap |
 | --- | --- | --- |
-| Landing zone | Landing zone owner supplies placement, policy scope and shared services. Compute owner specifies requirements. | [Scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) only; baseline unknown. |
+| Landing zone | Landing zone owner supplies placement, policy scope and shared services. Compute owner specifies requirements. | [Network root](../../../infra/terraform/environments/reference-landing-zone/README.md) only; baseline unknown. |
 | Identity | Identity owner supplies grants and lifecycle. Compute owner limits administration. Consumer owns workload grants. | [Identity platform design](../security/platform-identity-access.md); unimplemented dependency for this design. |
 | Networking | Network owner supplies segmentation, DNS, ingress and egress. Consumer supplies flows. | [Hub-spoke platform design](../networking/hub-spoke-platform.md), [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) Recommended; actual topology and enforcement unknown. |
 | Governance | Governance owner agrees policy, tag values and exceptions. Engineering implements controls. | GR-001–003; assignment and exceptions unknown. |
@@ -399,8 +402,8 @@ needs to assess threats and identify who can accept risk.
 
 | Requirement IDs | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| VM-REQ-001–005 | [Compute patterns](../../patterns/compute/README.md): none documented or deployable. | No standard VM component, parameters or supported variants; engineering owner to recommend. |
-| VM-REQ-002 | [VNet pattern](../../patterns/networking/virtual-network.md): buildable, not verified in Azure. | Potential network dependency only, not a VM implementation. |
+| VM-REQ-001–005 | The [private Ubuntu VM pattern](../../patterns/compute/compute-vm-standard.md) is guidance. See the [compute index](../../patterns/compute/README.md). | One zonal Ubuntu 22.04 Gen2 guest with an existing interface and identity. Engineering must verify suitability for the workload. |
+| VM-REQ-002 | [VNet pattern](../../patterns/networking/virtual-network.md): buildable, component exercised in the [virtual network component test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md). | Potential network dependency only, not a VM implementation. |
 
 ## Well-Architected Framework and evidence
 
@@ -414,7 +417,7 @@ and need evidence-verifier review. Recommendations are not Microsoft mandates.
 | Reliability | VM-REQ-003, VM-DEC-003 | Extra placement and recovery options cost more. Availability, restore and region support unverified. |
 | Security | VM-REQ-002, VM-DEC-002 | Restricted access and key dependencies add operational work. Threat review and controls missing. |
 | Cost Optimization | VM-REQ-004, VM-DEC-004 | Headroom and resilience add cost. Sizing, licensing and tag attribution unverified. See cost drivers below. |
-| Operational Excellence | VM-REQ-005, VM-DEC-005 | Standard images reduce variation but need change and patch ownership. Runbooks missing. |
+| Operational Excellence | VM-REQ-005, VM-DEC-005 | Standard images reduce variation but need change and patch ownership. The operating procedure needs a live exercise. |
 | Performance Efficiency | VM-REQ-004, VM-DEC-004 | Larger sizes may add headroom at a cost. Workload measurements, quotas and SKU support missing. |
 
 Cost drivers to estimate:
@@ -434,7 +437,7 @@ Cost drivers to estimate:
 | Activity | Recommended platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
 | Onboarding | Check catalogue, access, policy and capacity. Agree guest support. | Supply owner, image, licence, flows, classification and recovery needs. | Contract, service versions and onboarding test missing. |
-| Operations | Monitor infrastructure and the agreed guest baseline. Coordinate patching, maintenance, incidents, capacity, costs and restore. | Own application health, data and recovery acceptance. Agree patch split and escalation. | Runbooks, support hours and restore exercise missing. |
+| Operations | Monitor infrastructure and the agreed guest baseline. Coordinate patching, maintenance, incidents, capacity, costs and restore. | Own application health, data and recovery acceptance. Agree patch split and escalation. | Confirm support hours and exercise the guest recovery procedure. |
 | Change and transition | Assess image, API, interface, dependency and control compatibility. Communicate, stage and verify changes. Keep a recovery option before rollout. | Test workload and dependencies. Agree rollback triggers. | Migration, rollback and data recovery plans missing. Rollback may not undo guest or data changes. |
 | Exceptions and deprecation | Record scope, risk, compensating controls, approver, review or expiry and retirement notice. | Risk owner accepts exceptions and plans migration. | Authority, approvals, support period and schedule unknown. |
 | Offboarding | Remove access, retire resources and verify agreed retention and disposal. | Authorise export, retention, recovery and deletion. | Disposal evidence and ownership missing. |
@@ -452,27 +455,45 @@ To offboard a VM:
 
 ## Deployment and guardrails
 
-A VM module is planned; it is not an existing component. No VM root was identified.
+The offline example covers a single VM. Networking and identity remain external.
 Cross-domain composition belongs in the
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md),
-currently a scaffold. Modules must be flat and independent.
+a runnable base network with a separate policy-blocked inspection candidate. Modules must be flat and independent.
 
 | Requirement IDs | Pattern and component | Root, inputs and version | Validation, state and owner |
 | --- | --- | --- | --- |
-| VM-REQ-001–005 | No VM pattern or component identified. | No VM root; image, size, placement, identity, network, disk, tags and versions TBD. | Engineering to define state/backend ownership and secure access, tests and tested revision; no deployment evidence. |
+| VM-REQ-001–005 | Private VM [module](../../../infra/terraform/modules/compute/virtual-machines/README.md) and [runbook](../../runbooks/virtual-machines-operations.md). | The [example](../../../infra/terraform/examples/virtual-machines/README.md) pins AzureRM 4.81.0. Supply the image version, size, zone, interface, subnet, identity, access key and tags. | Engineering must agree state ownership, backend access and the live test revision. No deployment evidence. |
 
 | Requirement and guardrail | Checkov | OPA and tests | Azure Policy and assignment | Coverage and owner |
 | --- | --- | --- | --- | --- |
 | VM-REQ-002; [GR-001](../../standards/all-resources/GR-001-network-isolation.md), approved paths | No VM-specific check identified. | No VM-specific policy or test identified. | No VM-specific definition or assignment evidence identified. | Network paths and private service dependencies need separate verification; policy and network owners. |
 | VM-REQ-002; GR-001, the subnet a VM uses (partial) | [VNet subnet check](../../../infra/policy-as-code/checkov/vnet/checks/GR_001_vnet_subnets.py) | [Policy](../../../infra/policy-as-code/opa/vnet/GR_001.rego) and [tests](../../../infra/policy-as-code/opa/vnet/GR_001_test.rego) | [Definition](../../../infra/policy-as-code/azure-policy/vnet/GR-001-vnet-subnets.json); assignment unverified. | Checks NSG (network security group) association and default outbound access disabled, for `azapi` subnets and inline VNet subnets. Does not check `azurerm` subnets, NSG rules or routes. See the [coverage register](../../standards/all-resources/coverage.yaml). |
-| VM-REQ-002; [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), encryption and transport | No VM-specific check identified. | No VM-specific policy or test identified. | No VM-specific definition or assignment evidence identified. | Disk, guest transport and key lifecycle coverage unverified; security and policy owners. |
+| VM-REQ-002; [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), encryption and transport | No VM-specific check identified. | [VM-STD-003](../../../infra/policy-as-code/opa/virtual-machines/VM_STD_003.rego) and its [tests](../../../infra/policy-as-code/opa/virtual-machines/VM_STD_003_test.rego) check only planned host encryption. | No VM-specific definition or assignment evidence identified. | Disk, guest transport and key lifecycle coverage unverified; security and policy owners. |
 | VM-REQ-004; [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md), cost tags | No VM-specific check identified. | No VM-specific policy or test identified. | No VM-specific definition or assignment evidence identified. | Confirm effective `cost_centre`, `owner`, `environment`, `data_classification` and approved values on taggable resources; policy and finance owners. |
 
-No [existing control](../../../infra/policy-as-code/README.md) checks a VM
-resource. The VNet control above covers part of a dependency only. No control
-tests were run, and no live assignments or enforcement have been verified for
-this design. Engineering and policy owners must establish lifecycle coverage and
-record commands, dates, results and tested revisions.
+The [offline checks](../../../docs/architecture/compute-recovery/validation.md) cover the VM profile. The VNet control checks only part of the network dependency.
+The [control inventory](../../../infra/policy-as-code/README.md) provides no evidence of live assignment or enforcement for this design.
+Engineering and policy owners must establish lifecycle coverage and record commands, dates, results and tested revisions.
+
+## Current guardrail applicability
+
+GR-004–012 apply to the service scope below, including its external dependencies.
+Trace VM-REQ-001–005 through the [virtual-machines standard](../../standards/virtual-machines.md) and the scoped operating assets identified above.
+The rows identify required outcomes, not completed tests or new policy enforcement.
+Use the [coverage register](../../standards/all-resources/coverage.yaml) to identify partial automated checks.
+The service owner must retain dated evidence for each applicable outcome. No blanket exemption is assumed.
+
+| Guardrail | Service outcome and trace | Evidence still required and owner |
+| --- | --- | --- |
+| [GR-004 Identity and authentication](../../standards/all-resources/GR-004-identity-and-authentication.md) | Verify workload identity and guest-administrator sign-in separately. VM-REQ-001–005. | Allowed and denied identity tests. Identity and service owners. |
+| [GR-005 Least privilege](../../standards/all-resources/GR-005-least-privilege.md) | Scope VM, network and recovery grants to their own resources. VM-REQ-001–005. | Effective grants and denied cross-scope actions. Identity and security owners. |
+| [GR-006 Secrets and keys](../../standards/all-resources/GR-006-secrets-and-keys.md) | Protect bootstrap keys and disk-key recovery dependencies. VM-REQ-001–005. | Secret exposure, rotation and recovery checks. Security and credential owners. |
+| [GR-007 Security logs](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Verify guest, administrative and boot signals and alert receipt. VM-REQ-001–005. | Event arrival, alert receipt and retention checks. Operations and security owners. |
+| [GR-008 Recovery](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Recover durable state outside the disposable OS disk and rehearse replacement. VM-REQ-001–005. | Measured restore or reconciliation results. Service and recovery owners. |
+| [GR-009 Secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Verify image provenance, supported SKU and guest patching. VM-REQ-001–005. Partial `compute/virtual-machines` Checkov, OPA and Audit Azure Policy controls (`VM-STD-014`) check pinned images against an owner-supplied approved list. | Supported configuration, provenance, patching and live policy assignment review. Engineering and service owners. |
+| [GR-010 Approved locations](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Approve disk, diagnostic, replica and backup locations. VM-REQ-001–005. | Approved location and data-flow record. Data and service owners. |
+| [GR-011 Release integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Review pinned image, replacement plan and exact change revision. VM-REQ-001–005. | Reviewed revision, preview and rollback or forward-recovery evidence. Release and service owners. |
+| [GR-012 Drift and evidence](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Read back host encryption, NIC paths, identity and patch drift. VM-REQ-001–005. | Readback comparison and disposition of stale evidence. Operations and governance owners. |
 
 ## Promotion gates and acceptance
 
@@ -514,7 +535,7 @@ Check the design before promotion:
 | VM-OPEN-001 | VM-REQ-001–005 | Agree requirements, baseline, service targets, supported variants and ownership; record authority and criteria. | Compute service owner; unassigned | Open |
 | VM-OPEN-002 | VM-DEC-001–005 | Verify Azure support, OS/image, placement, disk, backup and region/SKU limits against current Microsoft sources; request evidence-verifier review. | Compute architect and evidence verifier | Open |
 | VM-OPEN-003 | VM-REQ-002–003 | Threat model, control lifecycle, assignment, restore and risk acceptance evidence absent. | Security, policy, network and recovery owners | Open |
-| VM-OPEN-004 | VM-REQ-001–005 | Implement pattern and root through repository owner; agree state, operational dependencies, runbooks and test revision. | Engineering and operations owners | Open |
+| VM-OPEN-004 | VM-REQ-001–005 | Review the VM profile with the repository owner. Agree state, operational dependencies, runbook ownership and the live test revision. | Engineering and operations owners | Open |
 | VM-OPEN-005 | VM-REQ-005 | Agree promotion gates and exception authority. Agree one shared, machine-readable traceability and evidence record; none was identified. Confirm provenance and tested revision. Links are not deployment evidence. | Repository owner and reviewers | Open |
 
 ## Related artefacts and sources
@@ -523,19 +544,19 @@ Check the design before promotion:
 - [Compute pattern index](../../patterns/compute/README.md). No deployable VM pattern.
 - [Scale sets platform design](azure-virtual-machine-scale-sets-platform.md). Complementary group capability, not a deployed dependency.
 - [Azure Well-Architected Framework pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars): reference only. Opened and checked 2026-12-08.
-- [VM-SRC-003] — [Azure VMs overview](https://learn.microsoft.com/en-us/azure/virtual-machines/overview)
-- [VM-SRC-005] — [Azure Disk Encryption overview](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview)
-- [VM-SRC-006] — [Default outbound access in Azure](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access)
-- [VM-SRC-007] — [Migrate from Azure Disk Encryption](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-migrate)
-- [VM-SRC-008] — [Enable encryption at host](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-host-based-encryption-portal)
-- [VM-SRC-009] — [VM size retirements and restrictions](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions)
-- [VM-SRC-010] — [VM availability options](https://learn.microsoft.com/en-us/azure/virtual-machines/availability)
-- [VM-SRC-011] — [Change a VM's availability set](https://learn.microsoft.com/en-us/azure/virtual-machines/windows/change-availability-set)
-- [VM-SRC-012] — [Reliability in Azure Virtual Machines](https://learn.microsoft.com/en-us/azure/reliability/reliability-virtual-machines)
-- [VM-SRC-013] — [Maintenance for VMs](https://learn.microsoft.com/en-us/azure/virtual-machines/maintenance-and-updates)
-- [VM-SRC-014] — [VM states and billing](https://learn.microsoft.com/en-us/azure/virtual-machines/states-billing)
-- [VM-SRC-015] — [Delete a VM and attached resources](https://learn.microsoft.com/en-us/azure/virtual-machines/delete)
-- [VM-SRC-016] — [Azure Update Manager](https://learn.microsoft.com/en-us/azure/update-manager/overview)
-- [VM-SRC-017] — [What is Azure Bastion](https://learn.microsoft.com/en-us/azure/bastion/bastion-overview)
-- [VM-SRC-018] — [Microsoft Entra sign-in to Linux VMs](https://learn.microsoft.com/en-us/entra/identity/devices/howto-vm-sign-in-azure-ad-linux)
-- [VM-SRC-019] — [Microsoft Entra sign-in to Windows VMs](https://learn.microsoft.com/en-us/entra/identity/devices/howto-vm-sign-in-azure-ad-windows)
+- VM-SRC-003: [Azure VMs overview](https://learn.microsoft.com/en-us/azure/virtual-machines/overview)
+- VM-SRC-005: [Azure Disk Encryption overview](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview)
+- VM-SRC-006: [Default outbound access in Azure](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access)
+- VM-SRC-007: [Migrate from Azure Disk Encryption](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-migrate)
+- VM-SRC-008: [Enable encryption at host](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-host-based-encryption-portal)
+- VM-SRC-009: [VM size retirements and restrictions](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions)
+- VM-SRC-010: [VM availability options](https://learn.microsoft.com/en-us/azure/virtual-machines/availability)
+- VM-SRC-011: [Change a VM's availability set](https://learn.microsoft.com/en-us/azure/virtual-machines/windows/change-availability-set)
+- VM-SRC-012: [Reliability in Azure Virtual Machines](https://learn.microsoft.com/en-us/azure/reliability/reliability-virtual-machines)
+- VM-SRC-013: [Maintenance for VMs](https://learn.microsoft.com/en-us/azure/virtual-machines/maintenance-and-updates)
+- VM-SRC-014: [VM states and billing](https://learn.microsoft.com/en-us/azure/virtual-machines/states-billing)
+- VM-SRC-015: [Delete a VM and attached resources](https://learn.microsoft.com/en-us/azure/virtual-machines/delete)
+- VM-SRC-016: [Azure Update Manager](https://learn.microsoft.com/en-us/azure/update-manager/overview)
+- VM-SRC-017: [What is Azure Bastion](https://learn.microsoft.com/en-us/azure/bastion/bastion-overview)
+- VM-SRC-018: [Microsoft Entra sign-in to Linux VMs](https://learn.microsoft.com/en-us/entra/identity/devices/howto-vm-sign-in-azure-ad-linux)
+- VM-SRC-019: [Microsoft Entra sign-in to Windows VMs](https://learn.microsoft.com/en-us/entra/identity/devices/howto-vm-sign-in-azure-ad-windows)

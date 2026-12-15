@@ -46,6 +46,7 @@ resources:
   runbook: architecture/runbooks/virtual-network.md
   standard: architecture/standards/virtual-network.yaml
 - name: Hub-spoke platform
+  composition: infra/terraform/environments/reference-landing-zone
   domain: Networking
   deployable: true
   test_group: vnet
@@ -70,6 +71,15 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/networking/network-security-inspection-platform.md
+  patterns:
+  - architecture/patterns/networking/firewall-standard.md
+  standard: architecture/standards/network-security-inspection.yaml
+  supporting_modules:
+  - infra/terraform/modules/networking/network-security-group
+  - infra/terraform/modules/networking/route-table
+  - infra/terraform/modules/networking/firewall-policy
+  - infra/terraform/modules/networking/azure-firewall
+  runbook: architecture/runbooks/network-security-inspection-operations.md
 - name: Private connectivity (Private Link, DNS)
   domain: Networking
   deployable: true
@@ -81,6 +91,11 @@ resources:
   architecture: architecture/reference-architectures/networking/private-service-connectivity-platform.md
   patterns:
   - architecture/patterns/networking/privatelink-standard.md
+  standard: architecture/standards/private-connectivity.yaml
+  supporting_modules:
+  - infra/terraform/modules/networking/private-dns-zone
+  - infra/terraform/modules/networking/private-endpoint
+  runbook: architecture/runbooks/private-connectivity-operations.md
 - name: Hybrid connectivity (incl. ExpressRoute)
   domain: Networking
   deployable: true
@@ -90,6 +105,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/networking/hybrid-connectivity-platform.md
+  standard: architecture/standards/hybrid-connectivity.yaml
+  patterns:
+  - architecture/patterns/networking/hybrid-standard.md
+  module: infra/terraform/modules/networking/hybrid-connectivity
+  runbook: architecture/runbooks/hybrid-connectivity.md
 - name: Edge traffic management
   domain: Networking
   deployable: true
@@ -99,6 +119,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
+  standard: architecture/standards/edge-traffic-management.yaml
+  patterns:
+  - architecture/patterns/networking/edge-global.md
+  module: infra/terraform/modules/networking/edge-traffic-management
+  runbook: architecture/runbooks/edge-traffic-management.md
 - name: Regional traffic management
   domain: Networking
   deployable: true
@@ -108,6 +133,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/networking/regional-traffic-management-platform.md
+  standard: architecture/standards/regional-traffic-management.yaml
+  patterns:
+  - architecture/patterns/networking/loadbalancing-regional.md
+  module: infra/terraform/modules/networking/regional-traffic-management
+  runbook: architecture/runbooks/regional-traffic-management-operations.md
 - name: Container Registry
   domain: Containers
   deployable: true
@@ -156,6 +186,8 @@ resources:
   patterns:
   - architecture/patterns/containers/containerapps-standard.md
   standard: architecture/standards/container-apps.yaml
+  runbook: architecture/runbooks/container-apps.md
+  module: infra/terraform/modules/containers/container-apps
 - name: Container Instances
   domain: Containers
   deployable: true
@@ -165,6 +197,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/containers/azure-container-instances-platform.md
+  standard: architecture/standards/container-instances.yaml
+  patterns:
+  - architecture/patterns/containers/containers-containerinstances-standard.md
+  runbook: architecture/runbooks/container-instances-operations.md
+  module: infra/terraform/modules/containers/container-instances
 - name: GitHub Container Registry
   domain: Containers
   deployable: false
@@ -174,6 +211,10 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/containers/github-container-registry-platform.md
+  standard: architecture/standards/github-container-registry.yaml
+  patterns:
+  - architecture/patterns/containers/ghcr-standard.md
+  runbook: architecture/runbooks/github-container-registry-operations.md
 - name: PostgreSQL
   domain: Data
   deployable: true
@@ -204,6 +245,10 @@ resources:
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-sql-platform.md
   standard: architecture/standards/azure-sql.yaml
+  patterns:
+  - architecture/patterns/data/azuresql-standard.md
+  runbook: architecture/runbooks/azure-sql.md
+  module: infra/terraform/modules/data/azure-sql
 - name: SQL Server and Oracle on VMs
   domain: Data
   deployable: true
@@ -213,6 +258,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/database-engines-on-azure-vms-platform.md
+  standard: architecture/standards/database-engines-on-vms.yaml
+  patterns:
+  - architecture/patterns/data/databasevm-standard.md
+  supporting_module: infra/terraform/modules/data/database-engines-on-vms
+  runbook: architecture/runbooks/database-engines-on-vms-operations.md
 - name: Oracle Database@Azure
   domain: Data
   deployable: false
@@ -222,6 +272,10 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/oracle-database-at-azure-platform.md
+  standard: architecture/standards/oracle-database-at-azure.yaml
+  patterns:
+  - architecture/patterns/data/oracle-managed.md
+  runbook: architecture/runbooks/oracle-database-at-azure-operations.md
 - name: Blob Storage
   domain: Data
   deployable: true
@@ -235,6 +289,7 @@ resources:
   - architecture/patterns/data/blob-standard.md
   standard: architecture/standards/blob-storage.yaml
   module: infra/terraform/modules/data/blob-storage
+  runbook: architecture/runbooks/blob-storage-operations.md
 - name: Azure Files
   domain: Data
   deployable: true
@@ -244,6 +299,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-files-platform.md
+  standard: architecture/standards/azure-files.yaml
+  patterns:
+  - architecture/patterns/data/files-standard.md
+  runbook: architecture/runbooks/azure-files.md
+  module: infra/terraform/modules/data/azure-files
 - name: MySQL
   domain: Data
   deployable: true
@@ -253,6 +313,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-database-for-mysql-platform.md
+  standard: architecture/standards/mysql.yaml
+  patterns:
+  - architecture/patterns/data/mysql-standard.md
+  module: infra/terraform/modules/data/mysql
+  runbook: architecture/runbooks/mysql-operations.md
 - name: Managed Redis
   domain: Data
   deployable: true
@@ -262,6 +327,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-managed-redis-platform.md
+  standard: architecture/standards/managed-redis.yaml
+  patterns:
+  - architecture/patterns/data/redis-managed.md
+  module: infra/terraform/modules/data/managed-redis
+  runbook: architecture/runbooks/managed-redis-operations.md
 - name: SQL Server enabled by Arc
   domain: Data
   deployable: false
@@ -271,6 +341,10 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
+  standard: architecture/standards/sql-server-enabled-by-arc.yaml
+  patterns:
+  - architecture/patterns/data/sqlserver-arc.md
+  runbook: architecture/runbooks/sql-server-enabled-by-arc-operations.md
 - name: Database Migration Service
   domain: Data
   deployable: true
@@ -280,6 +354,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-database-migration-service-platform.md
+  standard: architecture/standards/database-migration-service.yaml
+  patterns:
+  - architecture/patterns/data/migration-standard.md
+  module: infra/terraform/modules/data/database-migration-service
+  runbook: architecture/runbooks/database-migration-service-operations.md
 - name: Data Lake Storage
   domain: Data
   deployable: true
@@ -289,6 +368,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
+  standard: architecture/standards/data-lake-storage.yaml
+  patterns:
+  - architecture/patterns/data/datalake-standard.md
+  module: infra/terraform/modules/data/data-lake-storage
+  runbook: architecture/runbooks/data-lake-storage-operations.md
 - name: Data Explorer
   domain: Data
   deployable: true
@@ -298,6 +382,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-data-explorer-platform.md
+  standard: architecture/standards/data-explorer.yaml
+  patterns:
+  - architecture/patterns/data/explorer-standard.md
+  module: infra/terraform/modules/data/data-explorer
+  runbook: architecture/runbooks/data-explorer-operations.md
 - name: Databricks
   domain: Data
   deployable: true
@@ -307,6 +396,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-databricks-platform.md
+  standard: architecture/standards/databricks.yaml
+  patterns:
+  - architecture/patterns/data/databricks-standard.md
+  module: infra/terraform/modules/data/databricks
+  runbook: architecture/runbooks/databricks-operations.md
 - name: Fabric
   domain: Data
   deployable: false
@@ -316,6 +410,10 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/microsoft-fabric-platform.md
+  standard: architecture/standards/fabric.yaml
+  patterns:
+  - architecture/patterns/data/fabric-standard.md
+  runbook: architecture/runbooks/fabric-operations.md
 - name: Managed Disks
   domain: Data
   deployable: true
@@ -325,6 +423,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-managed-disks-platform.md
+  standard: architecture/standards/managed-disks.yaml
+  patterns:
+  - architecture/patterns/data/disks-managed.md
+  module: infra/terraform/modules/data/managed-disks
+  runbook: architecture/runbooks/managed-disks-operations.md
 - name: Elastic SAN
   domain: Data
   deployable: true
@@ -334,6 +437,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-elastic-san-platform.md
+  standard: architecture/standards/elastic-san.yaml
+  patterns:
+  - architecture/patterns/data/elasticsan-standard.md
+  supporting_module: infra/terraform/modules/data/elastic-san
+  runbook: architecture/runbooks/elastic-san-operations.md
 - name: Container Storage
   domain: Data
   deployable: true
@@ -343,6 +451,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-container-storage-platform.md
+  standard: architecture/standards/container-storage.yaml
+  patterns:
+  - architecture/patterns/data/containerstorage-standard.md
+  supporting_module: infra/terraform/modules/data/container-storage
+  runbook: architecture/runbooks/container-storage-operations.md
 - name: NetApp Files
   domain: Data
   deployable: true
@@ -352,6 +465,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-netapp-files-platform.md
+  standard: architecture/standards/netapp-files.yaml
+  patterns:
+  - architecture/patterns/data/netappfiles-standard.md
+  supporting_module: infra/terraform/modules/data/netapp-files
+  runbook: architecture/runbooks/netapp-files-operations.md
 - name: Managed Lustre
   domain: Data
   deployable: true
@@ -361,6 +479,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/data/azure-managed-lustre-platform.md
+  standard: architecture/standards/managed-lustre.yaml
+  patterns:
+  - architecture/patterns/data/lustre-managed.md
+  module: infra/terraform/modules/data/managed-lustre
+  runbook: architecture/runbooks/managed-lustre-operations.md
 - name: App Service
   domain: Compute
   deployable: true
@@ -370,6 +493,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/compute/azure-app-service-platform.md
+  standard: architecture/standards/app-service.yaml
+  patterns:
+  - architecture/patterns/compute/appservice-standard.md
+  module: infra/terraform/modules/compute/app-service
+  runbook: architecture/runbooks/app-service-operations.md
 - name: Functions
   domain: Compute
   deployable: true
@@ -379,6 +507,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/compute/azure-functions-platform.md
+  standard: architecture/standards/functions.yaml
+  patterns:
+  - architecture/patterns/compute/functions-standard.md
+  module: infra/terraform/modules/compute/functions
+  runbook: architecture/runbooks/functions-operations.md
 - name: Virtual Machines
   domain: Compute
   deployable: true
@@ -388,6 +521,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/compute/azure-virtual-machine-platform.md
+  standard: architecture/standards/virtual-machines.yaml
+  patterns:
+  - architecture/patterns/compute/compute-vm-standard.md
+  runbook: architecture/runbooks/virtual-machines-operations.md
+  module: infra/terraform/modules/compute/virtual-machines
 - name: VM Scale Sets
   domain: Compute
   deployable: true
@@ -397,6 +535,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
+  standard: architecture/standards/vm-scale-sets.yaml
+  patterns:
+  - architecture/patterns/compute/compute-vmss-standard.md
+  runbook: architecture/runbooks/vm-scale-sets-operations.md
+  module: infra/terraform/modules/compute/vm-scale-sets
 - name: Virtual Desktop
   domain: Compute
   deployable: true
@@ -406,6 +549,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
+  standard: architecture/standards/virtual-desktop.yaml
+  patterns:
+  - architecture/patterns/compute/virtualdesktop-standard.md
+  module: infra/terraform/modules/compute/virtual-desktop
+  runbook: architecture/runbooks/virtual-desktop.md
 - name: Batch
   domain: Compute
   deployable: true
@@ -415,6 +563,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/compute/azure-batch-platform.md
+  standard: architecture/standards/batch.yaml
+  patterns:
+  - architecture/patterns/compute/batch-standard.md
+  module: infra/terraform/modules/compute/batch
+  runbook: architecture/runbooks/batch-operations.md
 - name: Arc-enabled servers
   domain: Compute
   deployable: false
@@ -424,6 +577,10 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/compute/azure-arc-enabled-servers-platform.md
+  standard: architecture/standards/arc-enabled-servers.yaml
+  patterns:
+  - architecture/patterns/compute/arcservers-standard.md
+  runbook: architecture/runbooks/arc-enabled-servers-operations.md
 - name: VM Image Builder
   domain: Compute
   deployable: true
@@ -433,6 +590,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/compute/azure-vm-image-builder-platform.md
+  standard: architecture/standards/vm-image-builder.yaml
+  patterns:
+  - architecture/patterns/compute/imagebuilder-standard.md
+  module: infra/terraform/modules/compute/vm-image-builder
+  runbook: architecture/runbooks/vm-image-builder-operations.md
 - name: DevTest Labs
   domain: Compute
   deployable: true
@@ -442,6 +604,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/compute/azure-devtest-labs-platform.md
+  standard: architecture/standards/devtest-labs.yaml
+  patterns:
+  - architecture/patterns/compute/devtestlabs-standard.md
+  supporting_module: infra/terraform/modules/compute/devtest-labs
+  runbook: architecture/runbooks/devtest-labs-operations.md
 - name: Event Hubs
   domain: Integration
   deployable: true
@@ -470,6 +637,9 @@ resources:
   architecture: architecture/reference-architectures/integration/azure-event-grid-platform.md
   patterns:
   - architecture/patterns/integration/event-grid-event-distribution.md
+  standard: architecture/standards/event-grid.yaml
+  module: infra/terraform/modules/integration/event-grid
+  runbook: architecture/runbooks/event-grid-operations.md
 - name: Service Bus
   domain: Integration
   deployable: true
@@ -483,6 +653,7 @@ resources:
   - architecture/patterns/integration/servicebus-standard.md
   module: infra/terraform/modules/integration/service-bus
   standard: architecture/standards/service-bus.yaml
+  runbook: architecture/runbooks/service-bus-operations.md
 - name: API Management
   domain: Integration
   deployable: true
@@ -493,6 +664,10 @@ resources:
   azure_proof: null
   architecture: architecture/reference-architectures/integration/azure-api-management-platform.md
   standard: architecture/standards/api-management.yaml
+  patterns:
+  - architecture/patterns/integration/apim-standard.md
+  runbook: architecture/runbooks/api-management.md
+  module: infra/terraform/modules/integration/api-management
 - name: API Center
   domain: Integration
   deployable: true
@@ -502,6 +677,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/integration/azure-api-center-platform.md
+  standard: architecture/standards/api-center.yaml
+  patterns:
+  - architecture/patterns/integration/apicenter-standard.md
+  module: infra/terraform/modules/integration/api-center
+  runbook: architecture/runbooks/api-center-operations.md
 - name: Application communication
   domain: Integration
   deployable: false
@@ -511,6 +691,10 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/integration/azure-application-communication-platform.md
+  standard: architecture/standards/application-communication.yaml
+  patterns:
+  - architecture/patterns/integration/appcommunication-standard.md
+  runbook: architecture/runbooks/application-communication-operations.md
 - name: Workflow and data movement (Logic Apps, Data Factory)
   domain: Integration
   deployable: false
@@ -520,6 +704,10 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/integration/azure-workflow-data-movement-platform.md
+  standard: architecture/standards/workflow-data-movement.yaml
+  patterns:
+  - architecture/patterns/integration/workflow-standard.md
+  runbook: architecture/runbooks/workflow-data-movement-operations.md
 - name: App Configuration
   domain: Integration
   deployable: true
@@ -529,6 +717,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/integration/azure-app-configuration-platform.md
+  standard: architecture/standards/app-configuration.yaml
+  patterns:
+  - architecture/patterns/integration/appconfiguration-standard.md
+  module: infra/terraform/modules/integration/app-configuration
+  runbook: architecture/runbooks/app-configuration-operations.md
 - name: Power Platform
   domain: Integration
   deployable: false
@@ -538,6 +731,10 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/integration/power-platform-azure-integration-platform.md
+  standard: architecture/standards/power-platform.yaml
+  patterns:
+  - architecture/patterns/integration/powerplatform-standard.md
+  runbook: architecture/runbooks/power-platform-operations.md
 - name: Microsoft Foundry
   domain: AI
   deployable: true
@@ -547,6 +744,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/ai/microsoft-foundry-platform.md
+  standard: architecture/standards/microsoft-foundry.yaml
+  patterns:
+  - architecture/patterns/ai/foundry-standard.md
+  module: infra/terraform/modules/ai/microsoft-foundry
+  runbook: architecture/runbooks/microsoft-foundry.md
 - name: AI Search
   domain: AI
   deployable: true
@@ -556,6 +758,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/ai/azure-ai-search-platform.md
+  standard: architecture/standards/ai-search.yaml
+  patterns:
+  - architecture/patterns/ai/search-standard.md
+  module: infra/terraform/modules/ai/ai-search
+  runbook: architecture/runbooks/ai-search.md
 - name: AI gateway
   domain: AI
   deployable: true
@@ -565,6 +772,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/ai/azure-ai-gateway-platform.md
+  standard: architecture/standards/ai-gateway.yaml
+  patterns:
+  - architecture/patterns/ai/gateway-standard.md
+  module: infra/terraform/modules/ai/ai-gateway
+  runbook: architecture/runbooks/ai-gateway.md
 - name: AI services
   domain: AI
   deployable: true
@@ -574,6 +786,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/ai/azure-ai-services-platform.md
+  standard: architecture/standards/ai-services.yaml
+  patterns:
+  - architecture/patterns/ai/services-standard.md
+  module: infra/terraform/modules/ai/ai-services
+  runbook: architecture/runbooks/ai-services-operations.md
 - name: Identity and access (incl. managed identities)
   domain: Security
   deployable: true
@@ -587,6 +804,7 @@ resources:
     evidence: infra/tests/azure/managed-identity/evidence-2026-12-11.md
   architecture: architecture/reference-architectures/security/platform-identity-access.md
   patterns:
+  - architecture/patterns/security/identity-standard.md
   - architecture/patterns/security/user-assigned-managed-identity.md
   module: infra/terraform/modules/security/managed-identity
   runbook: architecture/runbooks/managed-identity.md
@@ -617,6 +835,10 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/security/cloud-security-posture-threat-protection-platform.md
+  standard: architecture/standards/defender-for-cloud.yaml
+  patterns:
+  - architecture/patterns/security/defender-standard.md
+  runbook: architecture/runbooks/defender-for-cloud-operations.md
 - name: Entra External ID
   domain: Security
   deployable: false
@@ -626,6 +848,10 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
+  standard: architecture/standards/entra-external-id.yaml
+  patterns:
+  - architecture/patterns/security/externalid-standard.md
+  runbook: architecture/runbooks/entra-external-id-operations.md
 - name: Azure Monitor (incl. Application Insights)
   domain: Management
   deployable: true
@@ -666,7 +892,13 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/management/azure-backup-platform.md
+  standard: architecture/standards/backup.yaml
+  patterns:
+  - architecture/patterns/management/management-backup-standard.md
+  runbook: architecture/runbooks/backup-operations.md
+  module: infra/terraform/modules/management/backup
 - name: Site Recovery
+  module: infra/terraform/modules/management/site-recovery
   domain: Management
   deployable: true
   test_group: asr
@@ -675,6 +907,10 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/management/azure-site-recovery-platform.md
+  standard: architecture/standards/site-recovery.yaml
+  patterns:
+  - architecture/patterns/management/management-siterecovery-standard.md
+  runbook: architecture/runbooks/site-recovery-operations.md
 - name: Network Watcher
   domain: Management
   deployable: true
@@ -684,6 +920,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/management/network-watcher-platform.md
+  standard: architecture/standards/network-watcher.yaml
+  patterns:
+  - architecture/patterns/management/networkwatcher-standard.md
+  module: infra/terraform/modules/management/network-watcher
+  runbook: architecture/runbooks/network-watcher-operations.md
 - name: Automation
   domain: Management
   deployable: true
@@ -693,6 +934,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/management/azure-automation-platform.md
+  standard: architecture/standards/automation.yaml
+  patterns:
+  - architecture/patterns/management/automation-standard.md
+  module: infra/terraform/modules/management/automation
+  runbook: architecture/runbooks/automation-operations.md
 - name: Chaos Studio
   domain: Management
   deployable: true
@@ -702,6 +948,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/management/azure-chaos-studio-platform.md
+  standard: architecture/standards/chaos-studio.yaml
+  patterns:
+  - architecture/patterns/management/chaos-standard.md
+  module: infra/terraform/modules/management/chaos-studio
+  runbook: architecture/runbooks/chaos-studio-operations.md
 - name: Portal dashboards
   domain: Management
   deployable: false
@@ -711,6 +962,10 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/management/azure-portal-dashboards-platform.md
+  standard: architecture/standards/portal-dashboards.yaml
+  patterns:
+  - architecture/patterns/management/dashboards-standard.md
+  runbook: architecture/runbooks/portal-dashboards-operations.md
 - name: Database watcher (retiring)
   domain: Management
   deployable: false
@@ -720,6 +975,10 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/management/database-watcher-platform.md
+  standard: architecture/standards/database-watcher.yaml
+  patterns:
+  - architecture/patterns/management/databasewatcher-standard.md
+  runbook: architecture/runbooks/database-watcher-operations.md
 - name: ARM and Bicep deployment
   domain: Management
   deployable: false
@@ -729,6 +988,10 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/management/arm-bicep-deployment-platform.md
+  standard: architecture/standards/arm-bicep-deployment.yaml
+  patterns:
+  - architecture/patterns/management/deployment-standard.md
+  runbook: architecture/runbooks/arm-bicep-deployment-operations.md
 - name: Azure Policy
   domain: Governance
   deployable: false
@@ -738,6 +1001,10 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/governance/azure-policy-governance-platform.md
+  standard: architecture/standards/azure-policy.yaml
+  patterns:
+  - architecture/patterns/governance/policy-standard.md
+  runbook: architecture/runbooks/azure-policy-operations.md
 - name: Cost Management
   domain: Governance
   deployable: false
@@ -747,6 +1014,10 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/governance/azure-cost-management-allocation-platform.md
+  standard: architecture/standards/cost-management.yaml
+  patterns:
+  - architecture/patterns/governance/costmanagement-standard.md
+  runbook: architecture/runbooks/cost-management-operations.md
 - name: Management groups and subscriptions
   domain: Governance
   deployable: false
@@ -756,6 +1027,10 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
+  standard: architecture/standards/management-groups-subscriptions.yaml
+  patterns:
+  - architecture/patterns/governance/managementgroups-standard.md
+  runbook: architecture/runbooks/management-groups-subscriptions-operations.md
 - name: Bastion
   domain: Networking
   deployable: true
@@ -765,6 +1040,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/networking/azure-bastion-platform.md
+  standard: architecture/standards/bastion.yaml
+  patterns:
+  - architecture/patterns/networking/bastion-standard.md
+  module: infra/terraform/modules/networking/bastion
+  runbook: architecture/runbooks/bastion-operations.md
 - name: NAT Gateway
   domain: Networking
   deployable: true
@@ -774,6 +1054,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/networking/nat-gateway-platform.md
+  standard: architecture/standards/nat-gateway.yaml
+  patterns:
+  - architecture/patterns/networking/natgateway-standard.md
+  module: infra/terraform/modules/networking/nat-gateway
+  runbook: architecture/runbooks/nat-gateway-operations.md
 - name: Virtual WAN
   domain: Networking
   deployable: true
@@ -783,6 +1068,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/networking/virtual-wan-platform.md
+  standard: architecture/standards/virtual-wan.yaml
+  patterns:
+  - architecture/patterns/networking/vwan-standard.md
+  module: infra/terraform/modules/networking/virtual-wan
+  runbook: architecture/runbooks/virtual-wan-operations.md
 - name: DDoS Protection
   domain: Networking
   deployable: true
@@ -792,6 +1082,11 @@ resources:
   priority: null
   azure_proof: null
   architecture: architecture/reference-architectures/networking/ddos-protection-platform.md
+  standard: architecture/standards/ddos-protection.yaml
+  patterns:
+  - architecture/patterns/networking/ddos-standard.md
+  module: infra/terraform/modules/networking/ddos-protection
+  runbook: architecture/runbooks/ddos-protection-operations.md
 supporting:
 - architecture/reference-architectures/containers/private-acr-image-release.md
 - architecture/reference-architectures/data/selection-platform-common.md

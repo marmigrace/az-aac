@@ -162,7 +162,7 @@ claims:
   - id: C39
     claim: "A private DNS zone supports up to 1,000 virtual network links."
     url: https://learn.microsoft.com/azure/dns/private-dns-privatednszone
-    quote: "Virtual Network Links per private DNS zone | 1000"
+    quote: "Virtual Network Links per private DNS zone 1000"
 
   # Deployment risks
   - id: C40

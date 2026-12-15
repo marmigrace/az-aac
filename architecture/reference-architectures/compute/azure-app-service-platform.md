@@ -11,8 +11,7 @@ This is a design for a shared hosting service. A platform team runs it, and
 workload teams put web apps and APIs on it. It uses Azure App Service, which
 runs your code or container without you managing virtual machines.
 
-It is guidance only. Nothing here can be deployed from this repository, and
-nothing has been verified in Azure or approved.
+It is guidance only. The narrow implementation below supplies selected configuration. No Azure acceptance or architecture approval is recorded.
 
 - To check fit, read [Business need and applicability](#business-need-and-applicability).
 - Before you build, read [Data loss and hard-to-change choices](#data-loss-and-hard-to-change-choices).
@@ -77,6 +76,8 @@ region, pricing tier, instance size and instance count (AS-SRC-005).
 
 ## Requirements and traceability
 
+For provisioning requirements and verification steps, see the [App Service standard](../../standards/app-service.md).
+
 | Source | What it is |
 | --- | --- |
 | AS-SRC-001 | The [compute guide](../../tech-select-guide/technology-selection-guide-compute.md) and the authoring request |
@@ -109,7 +110,7 @@ is not a versioned requirements record.
 | AS-REQ-002, AS-SRC-002 | Control paths, identities, data and transport (AS-DEC-002, GR-001, GR-002). | Flow, TLS, encryption, authorised and denied access tests missing. Security and network owners. |
 | AS-REQ-003, AS-SRC-001 | Define availability, deployment and recovery (AS-DEC-003, AS-DEC-005). | Agree SLO, RTO and RPO, then run failure and restore tests. Operations and consumer owners. |
 | AS-REQ-004, AS-SRC-001, 002 | Manage capacity, cost and allocation (AS-DEC-004, GR-003). | Plan-level load tests, budget and effective tag reconciliation missing. Platform and FinOps (cloud cost management) owners. |
-| AS-REQ-005, AS-SRC-001 | Operate releases and external dependencies (AS-DEC-003, AS-DEC-004). | Onboarding, observability and rollback runbooks and exercises missing. Operations and release owners. |
+| AS-REQ-005, AS-SRC-001 | Operate releases and external dependencies (AS-DEC-003, AS-DEC-004). | Candidate operations runbook exists. Onboarding, observability and rollback exercises remain missing. Operations and release owners. |
 
 Requirement and decision IDs are local to this v0.1 design. Repository revision,
 enterprise source of truth and machine-readable traceability are unverified.
@@ -369,10 +370,9 @@ Landing-zone placement, identity, network, governance, telemetry and recovery
 are external. Their ownership, supported versions and integration evidence are
 not agreed. The existing baseline and implemented topology are unknown.
 
-No App Service pattern or golden component was found in the
-[compute patterns](../../patterns/compute/README.md). The
-[private ACR pattern](../../patterns/containers/private-acr.md) is buildable but
-not verified in Azure. It applies only if you select that registry.
+The [App Service profile](../../patterns/compute/appservice-standard.md) supplies a narrow code-hosting implementation. The
+[private ACR pattern](../../patterns/containers/private-acr.md) is buildable
+(its standalone registry passed an [Azure component test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md), while private pulls from App Service remain unverified). It applies only if you select that registry.
 
 ## Security and Well-Architected assessment
 
@@ -390,15 +390,22 @@ and acceptance authority are unverified.
 | Reliability | AS-REQ-003: choose redundancy and restore options. Topology and failure tests unverified. |
 | Security | AS-REQ-002, AS-REQ-005: least privilege and private paths. Feature support and threat review missing. |
 | Cost Optimization | AS-REQ-004: shared plans can improve utilisation but make cost attribution harder. Test actual costs. |
-| Operational Excellence | AS-REQ-005: version releases and monitor dependencies. Runbooks and patch hand-offs missing. |
+| Operational Excellence | AS-REQ-005: version releases and monitor dependencies. Candidate runbook exists. Rehearsal and patch hand-offs remain missing. |
 | Performance Efficiency | AS-REQ-004: measure plan contention and scaling under representative load. Limits and quotas unverified. |
 
 ## Operating model, deployment and guardrails
 
-No App Service component or runnable root exists here. The
-[landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md)
-is a scaffold, not deployment evidence. Engineering must identify the component,
-version, state owner, inputs and tests.
+[Profile](../../patterns/compute/appservice-standard.md), [standard](../../standards/app-service.md), [module](../../../infra/terraform/modules/compute/app-service/README.md), [example](../../../infra/terraform/examples/app-service/README.md) and [runbook](../../runbooks/app-service-operations.md) exist.
+
+The delivered profile creates a Linux P1v3 plan with three workers and zone balancing, plus a Python 3.12 code app.
+It disables public access and publishing basic authentication, sets TLS and HTTPS, and assigns system identity.
+Network owners supply app and SCM private endpoints and DNS. Identity owners supply grants.
+Containers, slots, releases, dependency routes and live health remain outside this profile.
+
+[Named mock assertions](../../../infra/terraform/modules/compute/app-service/tests/requirements.tftest.hcl) inspect planned settings.
+They do not prove Azure paths, effective permissions, recovery or operational acceptance.
+
+The reference landing zone does not compose this application profile. Agree protected state ownership before use.
 
 ### First non-production app
 
@@ -470,13 +477,34 @@ unverified. Then:
 
 | Guardrail and requirement | Checkov, OPA and tests, Azure Policy | Gap and owner |
 | --- | --- | --- |
-| GR-001, AS-REQ-002 | No App Service-specific lifecycle coverage identified. | Flow, DNS, private endpoint and policy assignment tests missing. Policy and network owners. |
-| GR-002, AS-REQ-002 | No App Service-specific lifecycle coverage identified. | Verify encryption, TLS and identity across paths. Security and policy owners. |
-| GR-003, AS-REQ-004 | No App Service-specific lifecycle coverage identified. | Verify effective tags and attribution. Governance and policy owners. |
+| GR-001, AS-REQ-002 | Profile mocks inspect public access, publishing, identity, TLS, HTTPS, zones and tags. Live enforcement remains unverified. | Flow, DNS, private endpoint and policy assignment tests missing. Policy and network owners. |
+| GR-002, AS-REQ-002 | Profile mocks inspect public access, publishing, identity, TLS, HTTPS, zones and tags. Live enforcement remains unverified. | Verify encryption, TLS and identity across paths. Security and policy owners. |
+| GR-003, AS-REQ-004 | Profile mocks inspect public access, publishing, identity, TLS, HTTPS, zones and tags. Live enforcement remains unverified. | Verify effective tags and attribution. Governance and policy owners. |
 
-The [control inventory](../../../infra/policy-as-code/README.md) describes
-partial ACR controls. They are not evidence for App Service. A file existing does
+The [control inventory](../../../infra/policy-as-code/README.md) lists partial
+controls for other services and none for App Service. A file existing does
 not prove scope, test results or live assignment.
+
+## Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for scoped automation and remaining gaps.
+The earlier GR-001–003 table does not replace the complete baseline.
+The [service standard](../../standards/app-service.md), [profile](../../patterns/compute/appservice-standard.md) and [runbook](../../runbooks/app-service-operations.md) supply these evidence routes.
+These are applicable design responses, not completed acceptance. Record workload-specific exclusions and reasons before release.
+
+| Guardrail | Service evidence route | Owner check and remaining boundary |
+| --- | --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | APP-STD-005, APP-STD-006 | Identity owner tests authorised and denied callers. A configured identity does not prove effective access. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | APP-STD-006 | Resource owners review grants, inheritance and scope. Dependent role assignments remain separately owned. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | APP-STD-006 | Apply to certificates, keys and fallback credentials where used. Secret owners supply rotation and recovery evidence. No secret store is created here. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | APP-STD-012 | Operations verifies source events, retention, access and responder receipt. Configuration does not prove delivery. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | APP-STD-001, APP-STD-011 | Service and data owners rehearse rebuild and independent state recovery where state exists. Stateless resources still need configuration recovery. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | APP-STD-013, APP-STD-014 | Security and service owners verify supported versions and applicable threat protection. Full protection remains unproved. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | APP-STD-001 | Data owners choose approved locations and classification for payloads, logs and recovery copies. No organisation-specific location is selected. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | APP-STD-015 | Engineering reviews the exact plan, dependency versions, rollback and change authority. No deployment approval is implied. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | APP-STD-003, APP-STD-004, APP-STD-014 | Operations compares effective configuration with the approved revision and tests drift response. Mocks do not prove continuous assessment. |
+
+Check the selected profile and external dependencies. This map establishes no policy assignment, live result or exception.
 
 ## Promotion gates and open items
 

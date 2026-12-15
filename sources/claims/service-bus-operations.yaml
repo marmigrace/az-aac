@@ -1,0 +1,6 @@
+document: architecture/runbooks/service-bus-operations.md
+claims:
+- id: C1
+  claim: Private endpoints need the Premium tier.
+  url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/secure-service-bus
+  quote: Private endpoints, virtual network rules, Geo-Replication, and customer-managed key encryption require Premium-tier namespaces.

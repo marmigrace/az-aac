@@ -1,0 +1,59 @@
+document: architecture/standards/aks.md
+claims:
+- id: C1
+  claim: Critical patch support for the application routing NGINX add-on ran through November 2026.
+  url: https://learn.microsoft.com/azure/aks/app-routing
+  quote: support for critical security patches for application routing add-on NGINX Ingress resources through November 2026
+- id: C2
+  claim: Kubernetes version upgrades and node OS updates have separate channels.
+  url: https://learn.microsoft.com/azure/aks/auto-upgrade-cluster
+  quote: AKS provides separate channel settings for Kubernetes version upgrades and node OS updates.
+- id: C3
+  claim: Entra authorisation delegates Kubernetes API access decisions to Microsoft Entra ID.
+  url: https://learn.microsoft.com/azure/aks/concepts-cluster-authorization
+  quote: AKS deploys an authorization webhook that delegates Kubernetes API authorization decisions to Microsoft Entra ID
+- id: C4
+  claim: The reduced audit category omits get and list events.
+  url: https://learn.microsoft.com/azure/aks/monitor-aks
+  quote: "Enable collection from kube-audit-admin, which excludes the get and list audit events."
+- id: C5
+  claim: For a baseline policy, deny blocks new violations while audit reports them.
+  url: https://learn.microsoft.com/azure/aks/use-azure-policy
+  quote: update the Effect from audit to deny to block new deployments that violate the baseline initiative
+- id: C6
+  claim: Nodes can communicate without individual public addresses.
+  url: https://learn.microsoft.com/azure/aks/use-node-public-ips
+  quote: AKS nodes don't require their own public IP addresses for communication.
+- id: C7
+  claim: The compute decision tree includes AKS and Container Apps as separate service options.
+  url: https://learn.microsoft.com/azure/architecture/guide/technology-choices/compute-decision-tree
+  quote: Azure Kubernetes Service (AKS), or Azure Container Apps
+- id: C8
+  claim: Tags carry key-value metadata. The four required keys are a repository decision.
+  url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  quote: Azure resource tags add metadata to your Azure resources through key-value pairs
+- id: C9
+  claim: Defender for Containers offers agentless vulnerability assessment for registry images.
+  url: https://learn.microsoft.com/azure/defender-for-cloud/defender-for-containers-introduction
+  quote: Performs agentless vulnerability assessment of container registry images
+- id: C10
+  claim: Standard and Premium are production cluster management tiers.
+  url: https://learn.microsoft.com/azure/reliability/reliability-aks
+  quote: The Standard and Premium tiers are designed for production workloads.
+- id: C11
+  claim: The service guide recommends minimum node counts for the two pool roles.
+  url: https://learn.microsoft.com/azure/well-architected/service-guides/azure-kubernetes-service
+  quote: include two nodes for user node pools and three nodes for the system node pool
+- id: C12
+  claim: The guide presents a private cluster as a design choice.
+  url: https://learn.microsoft.com/azure/well-architected/service-guides/azure-kubernetes-service
+  quote: Consider using a private AKS cluster
+- id: C13
+  claim: "AKS supports disabling local accounts."
+  url: https://learn.microsoft.com/azure/aks/manage-local-accounts-managed-azure-ad
+  quote: "You can disable local accounts using the parameter"
+unverified:
+- AKS-STD-006 has partial evidence only. The 12 December 2026 kit observed AKSAuditAdmin rows. It does not establish kube-apiserver or guard ingestion.
+- Verify the exact pool and zone exceptions in AKS-STD-004, upgrade settings in AKS-STD-005, excluded namespaces and enforcement in AKS-STD-007, and the actual workload identity bindings in AKS-STD-010.
+- Check per-cluster migration from NGINX application routing and confirm current upgrade compatibility. The guidance alone is not a record of migration.
+- The AKS-MS advice matrix still needs line-by-line review. A service guide does not turn repository choices into Microsoft requirements.

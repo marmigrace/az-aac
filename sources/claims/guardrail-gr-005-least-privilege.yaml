@@ -1,0 +1,10 @@
+document: architecture/standards/all-resources/GR-005-least-privilege.md
+claims:
+- id: C1
+  claim: Key Vault separates management access from access to stored data.
+  url: https://learn.microsoft.com/azure/key-vault/general/rbac-guide
+  quote: The access controls for the two planes work independently
+- id: C2
+  claim: PA-2 addresses standing access.
+  url: https://learn.microsoft.com/security/benchmark/azure/mcsb-privileged-access
+  quote: 'PA-2: Avoid standing access for user accounts and permissions'

@@ -1,0 +1,10 @@
+document: architecture/patterns/data/containerstorage-standard.md
+claims:
+- id: C1
+  claim: Local NVMe data is lost on virtual machine stop or deallocation.
+  url: https://learn.microsoft.com/en-us/azure/storage/container-storage/use-container-storage-with-local-disk
+  quote: Data is lost on these disks if you stop/deallocate your VM.
+- id: C2
+  claim: AKS Backup excludes Azure Container Storage persistent volumes.
+  url: https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix
+  quote: Azure Container Storage based persistent volumes aren't supported by AKS Backup.

@@ -1,0 +1,13 @@
+document: architecture/standards/workflow-data-movement.md
+claims:
+  - id: C1
+    claim: "Inbound Private Link does not control outbound traffic."
+    url: "https://learn.microsoft.com/en-us/azure/logic-apps/secure-single-tenant-workflow-virtual-network-private-endpoint"
+    quote: "Enabling Private Link doesn't affect outbound traffic, which still flows through the App Service infrastructure."
+  - id: C2
+    claim: "Existing global and managed virtual network integration runtimes cannot switch directly."
+    url: "https://learn.microsoft.com/en-us/azure/data-factory/managed-virtual-network-private-endpoint"
+    quote: "An existing global integration runtime can't switch to an integration runtime in a Data Factory managed virtual network and vice versa."
+unverified:
+  - "Verify connector-specific networking and authentication, managed private endpoint support, trigger handling, stateful storage recovery, runtime variants and threat protection eligibility."
+  - "Full applicable Microsoft service-guide and security-baseline review, precise control applicability, live quotation check and independent review remain open. No runtime proof established."

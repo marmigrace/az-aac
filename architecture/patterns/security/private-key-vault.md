@@ -423,14 +423,16 @@ Inherited with no further note: KV-STD-002, KV-STD-004.
 | KV-REQ-014 | Inherited | The module creates the vault with API version 2026-02-01. You check other tools ([Run it](#run-it)). |
 
 The [coverage register](../../standards/all-resources/coverage.yaml), entry
-`security/key-vault`, records partial GR-001 and GR-003 controls and none for
-GR-002. The [policy page](../../../infra/policy-as-code/KeyVault.md) says what
-each checks:
+`security/key-vault`, records partial GR-001, GR-003, GR-005 and GR-006 controls
+and none for GR-002. The [policy page](../../../infra/policy-as-code/KeyVault.md)
+says what each checks:
 
 - GR-001: public network access is `Disabled` on the vault.
 - GR-003: the four tags are on the vault and its private endpoint.
-- OPA only: the bypass is `None` (KV-STD-003), RBAC is on (KV-STD-004) and purge
-  protection is on (KV-STD-005).
+- GR-005: Azure RBAC is enabled on the vault (overlaps KV-STD-004, count once).
+- GR-006: purge protection is enabled on the vault (overlaps KV-STD-005, count
+  once).
+- OPA requirement check only: firewall bypass is `None` (KV-STD-003).
 
 ## Run it
 
@@ -470,8 +472,9 @@ Who may lift the lock is your input. For recovery, use the
   reachability, encryption, TLS, the lock, retention, diagnostic logs, alerts,
   Defender or a plan that deletes the vault. Vaults declared with `azurerm`,
   `azapi_update_resource` or other tools are not matched.
-- **Azure Policy:** the two definitions default to `Audit`, which does not stop
-  creation. Their aliases are not verified, and neither is assigned or evaluated.
+- **Azure Policy:** the four definitions (GR-001, GR-003, GR-005 and GR-006)
+  default to `Audit`, which does not stop creation. Their aliases are not
+  verified, and none is assigned or evaluated.
   Microsoft also publishes
   [built-in definitions](https://learn.microsoft.com/en-us/azure/key-vault/policy-reference),
   whose effects were not checked.

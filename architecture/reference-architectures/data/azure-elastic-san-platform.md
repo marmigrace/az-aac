@@ -18,6 +18,12 @@ that runs over the network. Nothing here has been deployed or tested.
 - **What to do next:** read the [risks](#data-loss-and-deployment-risks), get the
   encryption exception decided, then follow the [build order](#build-order).
 
+## Terraform coverage
+
+The [module](../../../infra/terraform/modules/data/elastic-san/README.md) and [example](../../../infra/terraform/examples/elastic-san/README.md) include an optional `managed_san` input. Use an existing SAN or create a zone-redundant SAN with public access disabled and named volumes. Verify the private endpoint and DNS before connecting clients. The owner must resolve the GR-002 transport exception before use.
+
+The profile covers one configuration. The service owner still needs to verify the deployed controls and recovery steps.
+
 ## Document information
 
 | Field | Value |
@@ -145,8 +151,8 @@ Not designed. Priority and dates are TBD. None is a commitment.
 | Backlog item | Related IDs | Owner |
 | --- | --- | --- |
 | GR-002 exception decision | ES-D2, ES-OPEN-001 | Security role, TBD |
-| Terraform component and controls | ES-OPEN-002 | Engineering role, TBD |
-| Host connection standard and runbooks | ES-D4, ES-OPEN-003 | Compute and operations roles, TBD |
+| Policy controls and remaining Terraform profiles (candidate volume-group module exists) | ES-OPEN-002 | Engineering role, TBD |
+| Host connection standard and tested runbooks (candidate operations runbook exists) | ES-D4, ES-OPEN-003 | Compute and operations roles, TBD |
 | Threat model | ES-T1–T4, ES-OPEN-004 | Security role, TBD |
 
 ### Platform service contract
@@ -170,16 +176,15 @@ criteria. No separate requirement register exists for Elastic SAN.
 | S-REQ-002 | Network-only access control, encryption and management roles | Denied access tested; GR-002 exception recorded | ES-D2, D6, D8 | Tests and exception missing |
 | S-REQ-003 | Protection against deletion, zone and region loss | Recovery objectives TBD; restore tested | ES-D3, D5, D7 | Restore evidence missing |
 | S-REQ-004 | Shared capacity, performance and cost | Demand profile and allocation TBD | ES-D4 | Benchmark missing |
-| S-REQ-005 | Safe change and removal | Delete order and runbooks agreed | ES-D4, D5 | Runbooks missing |
-| S-REQ-006 | Implementation and control traceability | Tested revision recorded | None yet | No component or controls |
+| S-REQ-005 | Safe change and removal | Delete order and runbooks agreed | ES-D4, D5 | Candidate [operations runbook](../../runbooks/elastic-san-operations.md) exists (untested) |
+| S-REQ-006 | Implementation and control traceability | Tested revision recorded | Candidate module and pattern | Deployment controls and live outcomes unverified |
 
 | Source ID | Source | Verification status |
 | --- | --- | --- |
 | ES-SRC-001 | Elastic SAN overview, [E-INTRO] | Read 2026-12-08; no quote record |
 
-No Elastic SAN ADR, pattern document, resource standard in
-[standards](../../standards/README.md) or machine-readable traceability model
-exists. This document is the only record of the ES decisions and threats.
+The [Elastic SAN standard](../../standards/elastic-san.md) covers the storage service. The [private-volume-group pattern](../../patterns/data/elasticsan-standard.md) covers the current candidate. No adopted Elastic SAN ADR or complete platform model is claimed.
+This document records the ES decisions and threats.
 
 ## Diagrams
 
@@ -270,7 +275,7 @@ compensating controls, accountable approver, review or expiry and evidence.
 
 ### Build order
 
-**Recommended** order. No runbook, module or pipeline exists yet, and this order
+**Recommended** order. A scoped module and runbook exist. No pipeline is supplied, and this order
 is untested.
 
 1. Security role: record the GR-002 decision. Stop here if it is refused.
@@ -639,7 +644,7 @@ recovered transaction with the RPO. No rehearsal evidence is available.
 
 | Building block | Platform role and requirement IDs | Interface or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| SAN | Capacity and performance; S-REQ-001, 004 | Azure management plane | Storage owner; no component |
+| SAN | Capacity and performance; S-REQ-001, 004 | Azure management plane | Storage owner; profile unverified |
 | Volume group | Network and key boundary; S-REQ-002 | Private endpoint, Key Vault | Storage, network and security; unverified |
 | Volume | Block device; S-REQ-001, 003 | iSCSI, host multipath | Storage and host owners; unverified |
 | Backup and exported snapshots | Durable copies; S-REQ-003 | Azure Backup, managed disks | Recovery owner; unverified |
@@ -683,7 +688,7 @@ formal threat model or risk acceptance exists.
 
 | Pattern and readiness | Design parts used | Requirement IDs | Dependencies and gap |
 | --- | --- | --- | --- |
-| `data-elasticsan-standard` in the [pattern catalogue](../../pattern-catalogue.md): planned, no pattern document | All of [platform design](#platform-design) | S-REQ-001–006 | Engineering owner to define |
+| [Candidate pattern](../../patterns/data/elasticsan-standard.md), guidance | Scoped private volume group and optional ZRS SAN profile | S-REQ-001–006 | Candidate module, example and mock tests exist. Host setup, policy controls and Azure proof remain open |
 
 ## Well-Architected Framework and evidence
 
@@ -697,28 +702,60 @@ five pillars. It is not a certification.
 | Reliability | S-REQ-003; ES-D3, D5, D7 | Verify host reconnection and restore an exported snapshot | Single region. Recovery targets unverified |
 | Security | S-REQ-002; ES-D2, D6, D8 | Network isolation, restricted management | No transport encryption or iSCSI authentication |
 | Cost Optimization | S-REQ-004; ES-D1, D4 | Size base from performance; allocate shared cost | Allocation model unagreed |
-| Operational Excellence | S-REQ-005; ES-D3, D4 | Delete order, naming, host standard | No component or runbooks |
+| Operational Excellence | S-REQ-005; ES-D3, D4 | Delete order, naming, host standard | Operating checks unverified |
 | Performance Efficiency | S-REQ-004; ES-D4 | Benchmark mixed hosts and contention | No per-volume metrics; no measurements |
 
 ## Operating model and consumer lifecycle
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Create volume group, network access, volumes and backup | Prove initiator, MPIO and operating system support | No runbook |
+| Onboarding | Create volume group, network access, volumes and backup | Prove initiator, MPIO and operating system support | [Candidate runbook](../../runbooks/elastic-san-operations.md), untested |
 | Operations | Watch SAN capacity, performance, availability and backup jobs | Watch host paths and latency | Thresholds TBD |
 | Change and transition | Plan growth, key rotation and migration to a new SAN | Plan reconnection and rollback | Redundancy change needs a new SAN |
 | Exceptions and deprecation | Review GR-002 and service endpoint exceptions | Risk owner accepts | None approved |
-| Offboarding | Disconnect, then delete in order after retention approval | Data owner authorises and confirms export | No runbook |
+| Offboarding | Disconnect, then delete in order after retention approval | Data owner authorises and confirms export | [Candidate runbook](../../runbooks/elastic-san-operations.md), untested |
 
 ## Deployment and guardrails
 
-This repository has no Elastic SAN module, pattern document or deployment root. Provider and Azure Verified Module coverage were not checked.
+The candidate [pattern](../../patterns/data/elasticsan-standard.md), [module](../../../infra/terraform/modules/data/elastic-san/README.md), [example](../../../infra/terraform/examples/elastic-san/README.md) and [runbook](../../runbooks/elastic-san-operations.md) exist. Their scope is described below. Provider and Azure Verified Module coverage were not checked.
 
 | Requirement and guardrail | Checkov, OPA and Azure Policy coverage | Gap and owner |
 | --- | --- | --- |
 | S-REQ-002, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | None | Private endpoint and public access controls; network and policy owners |
 | S-REQ-002, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | None | Transport gap and exception; security and policy owners |
 | S-REQ-004, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | None | Tags on SAN and exported snapshots; child resource tag support unverified; governance owner |
+
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to disk, volume and recovery copies. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Conditional on client or appliance images. Compute owners verify image provenance, support, patching and vulnerability findings. This profile does not create a guest image. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to disk, volume and recovery copies. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
+
+## Current candidate delivery scope
+
+The current [pattern](../../patterns/data/elasticsan-standard.md), [module](../../../infra/terraform/modules/data/elastic-san/README.md), [example](../../../infra/terraform/examples/elastic-san/README.md) and [runbook](../../runbooks/elastic-san-operations.md) are scoped candidates. They cover a private volume group on an existing SAN, or optionally a new ZRS SAN with public access disabled and named volumes. Host multipath, transport exceptions and recovery remain external.
+
+The named `ESAN_STD_002_bind_private_path` assertion checks planned configuration. It does not establish effective access or recovery in Azure.
+
+Follow the pattern requirement dispositions and numbered runbook checks. Keep unperformed client, denial, telemetry, performance and recovery checks open.
+
+| Profile | Implementation boundary |
+| --- | --- |
+| Base | The linked module creates only its stated service resources. |
+| Optional | Follow the example for any optional profile. Reassess its dependencies and plan separately. |
+| Environment | Operators verify the full consumer path and recovery outcome. No new Azure evidence is claimed. |
 
 ## Promotion gates and acceptance
 
@@ -757,8 +794,8 @@ Each item states the expected result. None has been run.
 | Item ID | Related IDs | Gap or risk | Owner | Status |
 | --- | --- | --- | --- | --- |
 | ES-OPEN-001 | ES-D2, ES-D6, ES-T1 | Connectivity, DNS and key vault network path unvalidated; GR-002 encryption-in-transit exception not decided or approved | Host, network and security owners | Open |
-| ES-OPEN-002 | ES-D3, S-REQ-006 | Backup and deployment unvalidated; no component or controls | Recovery and engineering owners | Open |
-| ES-OPEN-003 | ES-D4, ES-D8 | Host standard, Windows digest setup, thresholds and runbooks missing | Compute and operations owners | Open |
+| ES-OPEN-002 | ES-D3, S-REQ-006 | Backup and deployment unvalidated; deployment controls unverified | Recovery and engineering owners | Open |
+| ES-OPEN-003 | ES-D4, ES-D8 | Candidate operations runbook exists (untested). Host standard, Windows digest setup and alert thresholds missing | Compute and operations owners | Open |
 | ES-OPEN-004 | ES-T1–T4 | Threat model pending or risk acceptance; exported snapshot keys unverified | Security owner | Open |
 | ES-OPEN-005 | ES-D7 | Regional recovery not designed or tested | Recovery owner | Open |
 
@@ -768,41 +805,43 @@ Each item states the expected result. None has been run.
   [managed disks](azure-managed-disks-platform.md),
   [Container Storage](azure-container-storage-platform.md),
   [Azure Backup](../management/azure-backup-platform.md).
+- Patterns: [Elastic SAN](../../patterns/data/elasticsan-standard.md).
+- Standard: [Elastic SAN](../../standards/elastic-san.md).
 - Selection guide:
   [storage](../../tech-select-guide/technology-selection-guide-storage.md).
-- Guardrails: GR-001, GR-002 and GR-003 above.
+- Guardrails: GR-001 to GR-012 above and in the [coverage register](../../standards/all-resources/coverage.yaml).
 - Service guide and ADR: none for Elastic SAN.
 
 Microsoft sources, read 2026-12-08. No quotes are recorded or checked by script,
 so `sources_checked` is not set.
 
-- [E-INTRO] — [Elastic SAN introduction](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-introduction)
-- [E-PLAN] — [Plan an Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-planning)
-- [E-NET] — [Networking concepts](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-networking-concepts)
-- [E-PE] — [Configure private endpoints](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-configure-private-endpoints)
-- [E-DNS] — [Private endpoint DNS zone values](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns)
-- [E-NSG] — [Network security groups](https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview)
-- [E-LIM] — [Scale targets](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-scale-targets)
-- [E-CREATE] — [Create an Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-create)
-- [E-BP] — [Best practices](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-best-practices)
-- [E-LIN] — [Connect from Linux](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-connect-linux)
-- [E-WIN] — [Connect from Windows](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-connect-windows)
-- [E-AKS] — [Connect from AKS](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-connect-aks)
-- [E-SHV] — [Shared volumes](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-shared-volumes)
-- [E-SNAP] — [Snapshots](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-snapshots)
-- [E-DEL] — [Delete an Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-delete)
-- [E-EXP] — [Expand capacity](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-expand)
-- [E-CMK] — [Manage customer-managed keys](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-encryption-manage-customer-keys)
-- [E-CMKC] — [Configure customer-managed keys](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-configure-customer-managed-keys)
-- [E-CSENC] — [Encryption for Elastic SAN with Container Storage](https://learn.microsoft.com/en-us/azure/storage/container-storage/configure-encryption-for-elastic-san)
-- [E-MET] — [Metrics](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-metrics)
-- [E-REL] — [Reliability in Elastic SAN](https://learn.microsoft.com/en-us/azure/reliability/reliability-elastic-san)
-- [E-BKO] — [Azure Backup for Elastic SAN](https://learn.microsoft.com/en-us/azure/backup/azure-elastic-san-backup-overview)
-- [E-BKM] — [Elastic SAN backup support matrix](https://learn.microsoft.com/en-us/azure/backup/azure-elastic-san-backup-support-matrix)
-- [E-DCOPY] — [Copy an incremental snapshot to another region](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-copy-incremental-snapshot-across-regions)
-- [E-DISKX] — [Restrict managed disk import and export](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-restrict-import-export-overview)
-- [E-ROLE] — [Built-in storage roles](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/storage)
-- [E-LOCK] — [Lock resources](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources)
-- [E-PRICE] — [Elastic SAN pricing](https://azure.microsoft.com/pricing/details/elastic-san/)
-- [E-NEXT] — [Elastic SAN Next Generation preview](https://learn.microsoft.com/en-us/azure/storage/elastic-san/next-generation-introduction)
-- [E-NEXTC] — [Deploy Next Generation preview](https://learn.microsoft.com/en-us/azure/storage/elastic-san/next-generation-create)
+- E-INTRO: [Elastic SAN introduction](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-introduction)
+- E-PLAN: [Plan an Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-planning)
+- E-NET: [Networking concepts](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-networking-concepts)
+- E-PE: [Configure private endpoints](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-configure-private-endpoints)
+- E-DNS: [Private endpoint DNS zone values](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns)
+- E-NSG: [Network security groups](https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview)
+- E-LIM: [Scale targets](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-scale-targets)
+- E-CREATE: [Create an Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-create)
+- E-BP: [Best practices](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-best-practices)
+- E-LIN: [Connect from Linux](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-connect-linux)
+- E-WIN: [Connect from Windows](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-connect-windows)
+- E-AKS: [Connect from AKS](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-connect-aks)
+- E-SHV: [Shared volumes](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-shared-volumes)
+- E-SNAP: [Snapshots](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-snapshots)
+- E-DEL: [Delete an Elastic SAN](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-delete)
+- E-EXP: [Expand capacity](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-expand)
+- E-CMK: [Manage customer-managed keys](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-encryption-manage-customer-keys)
+- E-CMKC: [Configure customer-managed keys](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-configure-customer-managed-keys)
+- E-CSENC: [Encryption for Elastic SAN with Container Storage](https://learn.microsoft.com/en-us/azure/storage/container-storage/configure-encryption-for-elastic-san)
+- E-MET: [Metrics](https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-metrics)
+- E-REL: [Reliability in Elastic SAN](https://learn.microsoft.com/en-us/azure/reliability/reliability-elastic-san)
+- E-BKO: [Azure Backup for Elastic SAN](https://learn.microsoft.com/en-us/azure/backup/azure-elastic-san-backup-overview)
+- E-BKM: [Elastic SAN backup support matrix](https://learn.microsoft.com/en-us/azure/backup/azure-elastic-san-backup-support-matrix)
+- E-DCOPY: [Copy an incremental snapshot to another region](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-copy-incremental-snapshot-across-regions)
+- E-DISKX: [Restrict managed disk import and export](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-restrict-import-export-overview)
+- E-ROLE: [Built-in storage roles](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/storage)
+- E-LOCK: [Lock resources](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources)
+- E-PRICE: [Elastic SAN pricing](https://azure.microsoft.com/pricing/details/elastic-san/)
+- E-NEXT: [Elastic SAN Next Generation preview](https://learn.microsoft.com/en-us/azure/storage/elastic-san/next-generation-introduction)
+- E-NEXTC: [Deploy Next Generation preview](https://learn.microsoft.com/en-us/azure/storage/elastic-san/next-generation-create)

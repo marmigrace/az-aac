@@ -1,0 +1,29 @@
+flowchart TB
+  accTitle: Azure SQL platform logical variants
+  accDescr: Proposed SQL Database and Managed Instance variants. Private endpoints, management and audit flows are separate. Retained backups are distinct from optional like-for-like regional replication targets.
+  client["External: authorised clients"]
+  identity["External: Entra identity"]
+  ops["External: privileged operators"]
+  subgraph db["Recommended: SQL Database variant"]
+    pe["Private endpoint in client network"]
+    sql["SQL Database service outside subnet"]
+    pe -->|"Private SQL connection"| sql
+  end
+  subgraph mi["Recommended: Managed Instance variant"]
+    instance["Managed Instance in delegated subnet"]
+  end
+  logs["External: approved monitoring"]
+  backup["Selected: retained backup storage"]
+  dbReplica["Optional: SQL Database secondary"]
+  miReplica["Optional: Managed Instance failover target"]
+  client -->|"Obtain token"| identity
+  client -->|"Private SQL path if selected"| pe
+  client -->|"VNet-local or approved private endpoint path"| instance
+  ops -->|"Authorised management changes"| sql
+  ops -->|"Authorised management changes"| instance
+  sql -->|"Approved audit signals"| logs
+  instance -->|"Approved audit signals"| logs
+  sql -->|"Selected backup protection"| backup
+  instance -->|"Selected backup protection"| backup
+  sql -.->|"Optional active geo-replication or failover group"| dbReplica
+  instance -.->|"Optional failover group replication"| miReplica

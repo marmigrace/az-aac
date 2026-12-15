@@ -1,0 +1,89 @@
+document: architecture/standards/hub-spoke-platform.md
+claims:
+- id: C1
+  claim: The VNet guide recommends routing external traffic through a network appliance.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-network
+  quote: Route all external traffic through a network virtual appliance
+- id: C2
+  claim: Concentrate shared network services in the hub.
+  url: https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke
+  quote: The hub virtual network hosts shared Azure networking services
+- id: C3
+  claim: The architecture allows room for gateway growth.
+  url: https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke
+  quote: with an IP address range of at least /26 or larger named GatewaySubnet
+- id: C4
+  claim: Creating an alert requires read access to its target.
+  url: https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-create-activity-log-alert-rule
+  quote: Read permission on the target resource of the alert rule
+- id: C5
+  claim: Check the published peering limit separately from the route limits.
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits
+  quote: Virtual network peerings per virtual network
+- id: C6
+  claim: Check the current route limit before planning changes.
+  url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits
+  quote: User-defined routes per route table
+- id: C7
+  claim: Traditional hub and spoke networking leaves routing and security with the operator.
+  url: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/define-an-azure-network-topology
+  quote: you manage the routing and security
+- id: C8
+  claim: Private Resolver supports hybrid DNS.
+  url: https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview
+  quote: DNS resolution between Azure virtual networks and on-premises environments
+- id: C9
+  claim: A /26 provides Azure Firewall scaling space.
+  url: https://learn.microsoft.com/en-us/azure/firewall/firewall-faq
+  quote: A /26 subnet ensures sufficient IP addresses for scaling
+- id: C10
+  claim: Connection Monitor provides ongoing connection monitoring.
+  url: https://learn.microsoft.com/en-us/azure/network-watcher/connection-monitor-overview
+  quote: Connection monitor provides unified and continuous network connectivity monitoring
+- id: C11
+  claim: Connection troubleshoot helps investigate connectivity.
+  url: https://learn.microsoft.com/en-us/azure/network-watcher/connection-troubleshoot-manage
+  quote: diagnose and troubleshoot connectivity issues
+- id: C12
+  claim: A fresh connection is needed to test a changed security rule.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview
+  quote: Network security group rules only affect new connections
+- id: C13
+  claim: Peering between networks within a region is a chargeable traffic category.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-cost-optimization
+  quote: Data transfer between peered VNets in same region
+- id: C14
+  claim: Check for the Connected peering state.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering
+  quote: the peering status will change from Updating to Connected
+- id: C15
+  claim: Peering supports gateway transit.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-peering-overview
+  quote: Both virtual network peering and global virtual network peering support gateway transit
+- id: C16
+  claim: Custom routes can change the effective traffic path.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-udr-overview
+  quote: override some of the Azure system routes with custom routes
+- id: C17
+  claim: The VirtualNetwork service tag includes connected networks.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview
+  quote: all connected on-premises address spaces, peered virtual networks
+- id: C23
+  claim: The VNet baseline covers subnet network security groups.
+  url: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/virtual-network-security-baseline
+  quote: Service network traffic respects Network Security Groups
+- id: C24
+  claim: Virtual networks are zone redundant where the region supports zones.
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-virtual-network
+  quote: Zone redundancy is configured automatically
+- id: C25
+  claim: For non-Basic VPN gateways, check the minimum for the selected configuration.
+  url: https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings
+  quote: all other SKUs require a gateway subnet of size /27 or larger
+- id: C26
+  claim: Connection Monitor lists three probe protocols.
+  url: https://learn.microsoft.com/en-us/azure/network-watcher/connection-monitor-overview
+  quote: Support for connectivity checks that are based on HTTP, TCP, and ICMP.
+unverified:
+- Verify exact peering properties and provider defaults. Exercise permitted and denied traffic on fresh connections.
+- Source sampling does not establish the complete mapping of every requirement or recommendation. Independent specialist review is outstanding.

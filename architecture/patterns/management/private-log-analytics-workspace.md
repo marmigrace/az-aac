@@ -29,8 +29,8 @@ Read this before you build. These choices lose data or cannot be undone.
 | Permanent delete | The workspace and its data, with no recovery window. An ordinary delete is [soft](https://learn.microsoft.com/azure/azure-monitor/logs/delete-workspace) and recoverable for 14 days | Name an approver (LAW-STD-014). Use the lock (LAW-STD-016) |
 | Soft-deleted name | The name stays reserved for 14 days while the workspace is soft-deleted | Recover it, or choose another name |
 | Resource group delete | A workspace deleted with its resource group needs the group re-created before recovery. Whether the lock stops this is unverified | Lock the workspace and read destroy plans |
-| Shorter retention | Azure Monitor Logs [waits 30 days](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure) before it removes the data. The `immediatePurgeDataOn30Days` flag allows an immediate purge that cannot be recovered | Approver agrees (LAW-STD-020). Export first where needed (LAW-STD-019). We infer that restoring the old value inside the 30 days keeps the data (untested) |
-| Table delete | A custom table on the Analytics or Basic plan keeps its data, which falls back to workspace retention after 15 days, and its name stays reserved for 15 days. Auxiliary plan data is deleted permanently after 15 days. A search results table goes at once and for good. Retained data still costs money | Same approval. See [remove a table](../../runbooks/log-analytics.md#remove-a-table) |
+| Shorter retention | [Reducing total table retention](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure) has a 30-day grace period. On a 30-day workspace, `immediatePurgeDataOn30Days` makes removal at day 30 irreversible. | Obtain approval under LAW-STD-020 and verify any required copy under LAW-STD-019. |
+| Table delete | Effects depend on the table type and plan. Do not assume a retention grace period applies to deletion, or that recreating a table restores its records | Match named approval to the affected table. Verify required copies and current deletion, recovery, billing and name-reuse rules before [removal](../../runbooks/log-analytics.md#remove-a-table) (LAW-STD-020) |
 | Data purge | The purged data. It is destructive and cannot be reversed. Purge is limited to 50 requests an hour with a 30-day service level | Restrict Data Purger and Log Analytics Contributor, which both hold the purge action (LAW-STD-004) |
 | Reaching the daily cap | New billable data stops, security data included, except Auxiliary plan tables. Nothing collected in that time can be recovered. The reset hour cannot be configured | Alert (LAW-STD-011), and also before the cap is reached. Do not use a [cap as routine cost control](https://learn.microsoft.com/azure/azure-monitor/logs/daily-cap) |
 | Public ingestion off, or local authentication off | Logs from a sender that cannot use the private path or Entra ID are lost while it fails | Check every sender first (steps 2 and 5) |
@@ -92,7 +92,7 @@ takes these inputs. Pricing tier is not an input yet.
 | Subscription, resource group, `location` | An existing resource group. The region is unverified as fixed, so treat it as fixed | Platform operator |
 | `name` | A name that follows your convention. Naming limits are unverified | Platform operator |
 | `tags` | Non-blank `cost_centre`, `owner`, `environment` and `data_classification` | Governance owner |
-| `retention_in_days` | LAW-STD-017. No default. From 30 to 730 days for the workspace (Azure rejected less when the shared test workspace was created in the test subscription, not by this module. Microsoft Learn is unchecked). Per-table values as LAW-STD-018 needs, from 4 to 730 | Approver |
+| `retention_in_days` | LAW-STD-017. No default. The module accepts 30 to 730 workspace days. Check the approved value and workspace pricing plan. Table overrides are separate. For Basic table inputs, omit analytics retention and check total retention separately | Approver |
 | `daily_quota_gb` | LAW-STD-023. No default. Leave unset only by decision | Approver |
 | Pricing tier | LAW-STD-026. Not an input. The module leaves Azure's `PerGB2018` | Cost owner |
 | `resource_only_permissions_allowed`, `local_authentication_enabled` | LAW-STD-002 and LAW-STD-003. Both default to `false` | Identity and security owner |
@@ -125,7 +125,7 @@ flowchart LR
   end
   subgraph monitor["Trust boundary: Azure Monitor service, outside the subnet"]
     ampls["External: Azure Monitor Private Link Scope"]
-    law["Not in code: Log Analytics workspace<br/>public query and ingestion off, lock, retention"]
+    law["In code: Log Analytics workspace<br/>public query and ingestion off, lock, retention"]
   end
   senders -.->|"resolve names"| dns
   senders -->|"ingest, private path"| pe
@@ -136,13 +136,14 @@ flowchart LR
   arm -->|"manage workspace"| law
   law -.->|"Audit logs, only if set"| audit
   law -.->|"export rule, only if set"| export
-  classDef notincode stroke-width:4px
+  classDef incode stroke-width:4px
   classDef external stroke-width:1px,stroke-dasharray:5 5
-  class law notincode
+  class law incode
   class senders,operators,identity,dns,arm,audit,export,pe,ampls external
 ```
 
-Legend: "Not in code" is the component this pattern designs, with no code yet.
+Legend: "In code" is the workspace component this module defines (component-tested
+in Azure on 11 December 2026).
 "External" comes from someone else. Subgraphs are trust boundaries. In words,
 senders and operators resolve names, reach the scope through a private endpoint
 and so reach the workspace, while management goes through Azure Resource Manager.
@@ -160,13 +161,16 @@ so the workspace's public access settings do not control them (unverified).
 | A network path for operators and pipelines that query | Network owner | A test query succeeds from that network (step 8) |
 | Groups and role assignments | Identity and security owner | Step 8 passes |
 | An audit log destination, action group and budget | Monitoring owner | Steps 7 and 10 pass |
-| An approved backend and subscription access | Platform operator | A saved plan exists (step 3). The module and example exist, but no plan has been run against Azure |
+| An approved backend and subscription access | Platform operator | A saved plan exists (step 3). The module and example passed the standalone [11 December Azure test](../../../infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md). Backend setup and private-link integration remain untested |
 | A list of every sender | Workload owners | Each sender is on the list and has a private path |
 
 ## Build it
 
-The Terraform in steps 3 and 4 passes mock-provider tests and has not been run
-against Azure. The other steps are untested. The command names and property
+The Terraform in steps 3 and 4 passes mock-provider tests and passed the
+standalone [11 December Azure component test](../../../infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md)
+(plan, policy checks, apply, as-built, lock refusal, drift and destroy). The
+other steps (private link scope, ingestion, query, alerts and recovery) are
+untested. The command names and property
 names in them have been checked against Microsoft Learn, but no command has been
 run. No backend commands are supplied.
 
@@ -214,11 +218,9 @@ run. No backend commands are supplied.
 5. **Add the workspace to the scope** (LAW-STD-007, LAW-STD-008: the scope lists
    the workspace, and one scope serves each set of networks that share DNS). The
    network owner does this, and moves existing senders to private paths before
-   public access goes off. Set Private Only query mode (LAW-STD-009: queries from
-   connected networks reach only resources in the scope) and ingestion mode
-   (LAW-STD-028: the same for ingestion) only when the condition in each holds. It worked
-   if the scope lists the workspace and a sender on a private path still
-   delivers a test log.
+   public access goes off. Set Private Only query mode under LAW-STD-009 and ingestion mode under LAW-STD-028 only when their conditions hold.
+   Log Analytics ingestion does not follow the scope ingestion mode. Verify LAW-STD-006 independently and test sender egress denial to unintended public endpoints.
+   It worked if the scope lists the workspace, private query and ingestion tests pass independently, and the outbound denial evidence is recorded.
 6. **Read the settings back** (not run):
 
    ```sh
@@ -230,17 +232,17 @@ run. No backend commands are supplied.
      --resource-type Microsoft.OperationalInsights/workspaces -o table
    ```
 
-   It worked if retention equals the agreed days (LAW-STD-017), both public
+   It worked if workspace retention equals the approved value for its pricing plan (LAW-STD-017). Check table overrides separately. Both public
    values are `Disabled` (LAW-STD-005, LAW-STD-006), the cap matches
    LAW-STD-023, the tags have non-blank values for all four keys
    (LAW-STD-027) and a `CanNotDelete` lock shows (LAW-STD-016). It also worked
    if `onlyResourcePermissions` is `false` (workspace permissions required,
    LAW-STD-002) and `noLocalAuth` is `true` (LAW-STD-003).
-7. **Prove the audit logs** (LAW-STD-010). Run any query as a user, wait for
-   delivery, then read the destination. It worked if a row with your query
-   appears. Only user-context queries are logged, not scheduled alert queries or
-   service-to-service queries. The category name `Audit` and the delivery time
-   are unverified.
+7. **Prove the audit logs** (LAW-STD-010). Confirm the diagnostic setting selects `Audit` and the approved destination.
+   Run a user-context query with a unique test marker and record its time. Match that query at the intended destination.
+   For a workspace destination, inspect `LAQueryLogs` and correlate the marker and time rather than accepting any recent row.
+   Scheduled alert queries are not a substitute. Record a delivery failure if no matching record appears within the owner-agreed test interval.
+   No query-audit delivery result is established here.
 
    ```kusto
    LAQueryLogs
@@ -254,20 +256,28 @@ run. No backend commands are supplied.
    `az monitor log-analytics query --workspace <workspace_id-output> --analytics-query "<query>"`
    (not run), or in the portal. The refused account should get an authorisation
    error, not rows.
-9. **Test refusal.** From a network with no private path, run the same query as
-   step 8. Then send a test log with a diagnostic setting from a test resource,
-   or with the Logs Ingestion API through your usual sender, from that network.
-   It worked if both are refused. If either succeeds, public access is still
-   on. The query is the data plane. Reading settings in step 4 or 6 still works.
-10. **Create the alerts and budget.** The monitoring owner creates the daily cap
-    alert if a cap is set (LAW-STD-011) and the cost alert (LAW-STD-022). It
-    worked if the named responder acknowledges a test notification from each.
+9. **Test refusal.** From a network with no private path, run the same query as step 8 and test the sender's actual ingestion protocol.
+   Expected: the intended public query and ingestion attempts are refused. Investigate any successful request against its actual path and settings.
+   Test Azure platform diagnostic routes separately. They cannot substitute for client-path refusal.
+   Also attempt sender egress to an unintended public ingestion endpoint and confirm denial (LAW-STD-028). Record the private successes and both denial results.
+   Reading settings through the management plane in step 4 or 6 does not establish data-plane access.
+10. **Create the alerts and budget.** The monitoring owner creates the daily cap alert if a cap is set (LAW-STD-011).
+    For LAW-STD-022, record a supported budget scope, such as the subscription or resource group, and the workspace filter.
+    Compare the filtered charges with actual workspace charges and record shared charges separately. Stop if the scope or attribution is unverified.
+    It worked if the named cost owner and cap responder acknowledge the applicable test notifications.
 11. **Set table plans, categories and retention per table** (LAW-STD-018,
-    LAW-STD-024, LAW-STD-025). Add export rules where LAW-STD-019 applies. It
-    worked if each table and category has a recorded decision.
+    LAW-STD-024, LAW-STD-025). For LAW-STD-019, check [table support](../../standards/log-analytics.md)
+    before configuring export. Confirm new records arrive. Reconcile earlier records separately.
+    If a table is unsupported, document the reason and test an alternative.
+    Keep the source until the destination contains the required records.
 12. **Rehearse recovery** outside production
     ([runbook](../../runbooks/log-analytics.md#recovery-rehearsal)). It worked
     if every result matches (LAW-STD-015).
+
+## Before adoption
+
+If logs must remain available during a regional failure, resolve LAW-STD-013 together with AZMON-STD-003.
+Neither pattern demonstrates that recovery. Record the service owner's recovery targets and a tested design or the reason for deviation.
 
 ## Requirement inheritance
 
@@ -307,17 +317,18 @@ line is yours to do through the steps named. All are recommended, not accepted.
 | LAW-STD-025 | Inherited | You do it (step 11). |
 | LAW-STD-026 | Inherited | You do it ([Run it](#run-it)). Commitment tiers are outside the module. |
 | LAW-STD-027 | Inherited | Set by module, you verify (steps 3 and 6). |
-| LAW-STD-028 | Inherited | You do it (step 5), only when its condition holds. |
+| LAW-STD-028 | Inherited | Steps 5 and 9 check scope mode, LAW-STD-006 and outbound denial separately. Scope mode does not control Log Analytics ingestion. |
 
 The [coverage register](../../standards/all-resources/coverage.yaml), entry
-`management/log-analytics-workspace`, records partial GR-001 and GR-003 controls
-and none for GR-002. The
+`management/log-analytics-workspace`, records partial GR-001, GR-003 and GR-007
+controls and none for GR-002. The
 [policy page](../../../infra/policy-as-code/LogAnalytics.md) says what each
 checks:
 
 - GR-001: public network access for query and ingestion are `Disabled` on the
   workspace.
 - GR-003: the four tags are on the workspace.
+- GR-007: default workspace retention is 30 to 730 days (LAW-STD-017).
 - OPA and Azure Policy only: the workspace has a `CanNotDelete` lock
   (LAW-STD-016).
 
@@ -330,7 +341,7 @@ inputs.
 | Alert | Signal | Note |
 | --- | --- | --- |
 | Daily cap reached | A log search alert on the [cap signal](../../runbooks/log-analytics.md#signals) | A cap stops collection of security data too. Also alert before the cap |
-| Ingestion cost above budget | Cost alert on the workspace scope | Alerts on cost are not instant |
+| Ingestion cost above budget | Cost alert at a supported parent scope with verified workspace filtering | Alerts on cost are not instant |
 | Workspace deleted | Not alerted. No activity-log alert is defined here. Whether to add one is an owner question | Deletion shows only when someone reads the activity log |
 | Logs stop from a sender | No verified signal. See the [runbook](../../runbooks/log-analytics.md#signals) | A sender with no private path fails silently |
 

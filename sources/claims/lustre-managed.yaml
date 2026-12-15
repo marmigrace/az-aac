@@ -1,0 +1,10 @@
+document: architecture/patterns/data/lustre-managed.md
+claims:
+- id: C1
+  claim: A content export can miss file permission changes.
+  url: https://learn.microsoft.com/en-us/azure/azure-managed-lustre/export-data
+  quote: Files with metadata changes only aren't exported.
+- id: C2
+  claim: Enabling network encryption alone does not exclude cleartext connections.
+  url: https://learn.microsoft.com/en-us/azure/azure-managed-lustre/vnet-encryption
+  quote: Unencrypted traffic is still allowed, even when virtual network encryption is enabled.

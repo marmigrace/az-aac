@@ -110,7 +110,7 @@ class OpaPlanTest(unittest.TestCase):
     def test_plans(self):
         self.assertEqual(self.denials("plan-pass"), [])
         self.assertEqual(self.denials("plan-fail"),
-                         ["GR-001", "GR-003", "GR-003", "KV-STD-003", "KV-STD-004", "KV-STD-005"])
+                         ["GR-001", "GR-003", "GR-003", "GR-005", "GR-006", "KV-STD-003", "KV-STD-004", "KV-STD-005"])
 
 
 class AzurePolicyTest(unittest.TestCase):
@@ -121,13 +121,18 @@ class AzurePolicyTest(unittest.TestCase):
         expected = {
             "GR-001-key-vault-public-access.json": ("GR-001", ["KV-STD-002"]),
             "GR-003-key-vault-tags.json": ("GR-003", ["KV-STD-007", "KV-REQ-007"]),
+            "GR-005-key-vault-rbac.json": ("GR-005", ["KV-STD-004"]),
+            "GR-006-key-vault-purge-protection.json": ("GR-006", ["KV-STD-005"]),
         }
         self.assertEqual(sorted(p.name for p in folder.glob("*.json")), sorted(expected))
         for name, (guardrail, requirements) in expected.items():
             properties = json.loads((folder / name).read_text())["properties"]
             self.assertEqual(properties["metadata"]["guardrail"], guardrail)
             self.assertEqual(properties["metadata"]["requirementIds"], requirements)
-            self.assertEqual(properties["parameters"]["effect"]["defaultValue"], "Audit")
+            if guardrail in {"GR-005", "GR-006"}:
+                self.assertEqual(properties["policyRule"]["then"], {"effect": "Audit"})
+            else:
+                self.assertEqual(properties["parameters"]["effect"]["defaultValue"], "Audit")
             self.assertIn("Microsoft.KeyVault/vaults", json.dumps(properties["policyRule"]))
 
 

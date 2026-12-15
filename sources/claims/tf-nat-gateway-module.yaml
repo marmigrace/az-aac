@@ -1,0 +1,6 @@
+document: infra/terraform/modules/networking/nat-gateway/README.md
+claims:
+- id: C1
+  claim: StandardV2 needs matching IP resources.
+  url: https://learn.microsoft.com/en-us/azure/nat-gateway/nat-sku
+  quote: The StandardV2 SKU requires StandardV2 public IP addresses and prefixes.

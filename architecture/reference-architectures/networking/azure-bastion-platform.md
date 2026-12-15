@@ -134,10 +134,10 @@ Not designed. Priority and dates are TBD, and none is a commitment.
 
 | Backlog item | Related IDs | Owner |
 | --- | --- | --- |
-| Terraform component, deployment root and controls | BAS-OPEN-003 | Engineering role, TBD |
-| Requirements register entry | BAS-OPEN-001 | Architecture role, TBD |
+| Verify private-only component, root and controls | BAS-OPEN-003 | Engineering role, TBD |
+| Agree targets, owners and acceptance for the Bastion standard | BAS-OPEN-001 | Architecture role, TBD |
 | Threat model and access review procedure | BAS-OPEN-004 | Security role, TBD |
-| Runbook for session incidents, scaling and redeployment | BAS-REQ-005, BAS-OPEN-005 | Operations role, TBD |
+| Rehearse the candidate runbook for session incidents, scaling and redeployment | BAS-REQ-005, BAS-OPEN-005 | Operations role, TBD |
 
 ### Platform service contract
 
@@ -150,9 +150,9 @@ Not designed. Priority and dates are TBD, and none is a commitment.
 
 ## Requirements and traceability
 
-These are design-scoped requirements, not approved enterprise obligations. No
-requirement register exists for Bastion. Requirements for a resource belong in its
-[resource standard](../../standards/README.md) once one is written.
+These are design-scoped requirements, not approved enterprise obligations.
+Provisioning requirements are recorded in the
+[Bastion resource standard](../../standards/bastion.md).
 
 | Source ID | Source | Verification status |
 | --- | --- | --- |
@@ -233,8 +233,8 @@ flowchart TB
 
 Text description: in each region, a host sits in a dedicated subnet of the hub
 network with an associated network security group. A public IP address is
-attached unless the deployment is private-only. Deployment tooling and state
-placement are not designed (BAS-OPEN-003).
+attached unless the deployment is private-only. State placement and Azure
+validation remain open (BAS-OPEN-003).
 
 ## Variants and key decisions
 
@@ -253,7 +253,7 @@ No Architecture Decision Record (ADR) records a Bastion decision.
 | Alternative or variant | Requirement and decision IDs | When it fits | Impact and reason for selection or rejection |
 | --- | --- | --- | --- |
 | Developer SKU | BAS-DEC-005 | Development or test, one VM connection at a time | Shared resource with no peering. Microsoft states it is not suitable for production. |
-| Private-only (Premium) | BAS-REQ-002, BAS-DEC-005 | No public entry point is allowed and administrators have private connectivity | Cannot be converted from a regular deployment. Not ready to build from this page. See [private-only](#private-only-deployment). |
+| Private-only (Premium) | BAS-REQ-002, BAS-DEC-005 | No public entry point is allowed and administrators have private connectivity | Cannot be converted from a regular deployment. Use the private-only profile with its external prerequisites and open verification gates. See [private-only](#private-only-deployment). |
 | Host in each consumer network | BAS-REQ-001, BAS-DEC-001 | Isolation or no peering | More hosts to pay for and operate. |
 | Public IP on each VM | BAS-REQ-001 | Not preferred | Exposes each VM and needs a GR-001 exception. |
 
@@ -450,6 +450,10 @@ Microsoft Entra ID sign-in
   Login role and the `AADLoginForWindows` or `AADSSHLoginForLinux` VM extension.
 - Entra ID RDP needs a target running Windows 10 version 20H2 or later,
   Windows 11 version 21H2 or later, or Windows Server 2022 or later.
+- For native-client Entra ID RDP, the client must run Windows 10 or later and
+  be Microsoft Entra registered, joined or hybrid joined to the same directory
+  as the VM. Verify the Azure CLI and extension prerequisites in the linked
+  Entra ID authentication guidance.
 - Entra ID RDP in the portal cannot be used together with graphical session
   recording.
 - Entra ID authentication is not supported for IP-based RDP connections. For
@@ -558,7 +562,9 @@ From [reliability in Bastion](https://learn.microsoft.com/en-us/azure/reliabilit
 - a zone-redundant host typically sees a few seconds of downtime in a zone
   outage. Sessions in the failed zone end, and replacement of instances is not
   guaranteed.
-- zone redundancy needs a Standard zone-redundant public IP address.
+- where the host uses a public IP address, zone redundancy needs a Standard
+  zone-redundant public IP address. Zone support for the private-only profile
+  remains unverified.
 - Bastion is a single-region service.
 
 **Microsoft recommends** Basic or higher and zone redundancy in supported
@@ -637,14 +643,14 @@ No prices were checked.
 | Key Vault access for SSH keys | The [Bastion security page](https://learn.microsoft.com/en-us/azure/bastion/secure-bastion) says access policies. The [Key Vault page](https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-access-policy) recommends role-based access control | Follow the Key Vault page |
 | Inbound 22 and 3389 on the Bastion subnet | The NSG page says they are not required. The security page says native client scenarios can be an exception | Do not add without a tested need |
 | Ports 8080 and 5701 protocol | The NSG page table says any protocol. Its script uses TCP | Follow the table and test |
-| Private-only reach | [Architecture](https://learn.microsoft.com/en-us/azure/bastion/design-architecture) says same virtual network. The private-only page adds peered networks | Test peered access |
+| Private-only reach | [Architecture](https://learn.microsoft.com/en-us/azure/bastion/design-architecture) illustrates a same-network target. The private-only deployment page explicitly includes peered targets | Test the selected peered path |
 | Not checked | Subscription limits, SLA percentage, Developer SKU target rules, NAT gateway on the subnet | Verify before use |
 
 ### Building blocks and interfaces
 
 | Building block or service | Platform role and requirement IDs | Interface or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| Bastion host | Access path. BAS-REQ-001, 004–006 | Portal and native client over 443 | Owner TBD. No component |
+| Bastion host | Access path. BAS-REQ-001, 004–006 | Portal and native client over 443 | Owner TBD. Private-only component exists |
 | Subnet, group and public IP | Network boundary. BAS-REQ-002 | Rules above. The [VNet pattern](../../patterns/networking/virtual-network.md) covers the network and subnets only | Network owner. Unverified |
 | Identity and roles | Authorisation. BAS-REQ-003 | Azure roles and guest accounts | Identity owner. Unverified |
 | Logs and recording storage | Audit. BAS-REQ-004 | Diagnostic setting and storage container | Operations and security owners. Unverified |
@@ -681,11 +687,11 @@ threat model or risk acceptance exists.
 | --- | --- | --- | --- |
 | [VNet pattern](../../patterns/networking/virtual-network.md) | [Subnet, public IP and routing](#subnet-public-ip-and-routing) | BAS-REQ-002 | Creates no security group, public IP or Bastion host |
 | [Central monitoring](../../patterns/management/central-monitoring.md) | [Monitoring](#monitoring) | BAS-REQ-004–005 | Bastion signals and thresholds not mapped |
-| `networking-bastion-standard`, planned in the [pattern catalogue](../../pattern-catalogue.md). No pattern document yet | Host, recording and access | BAS-REQ-001, 003, 006 | Engineering owner to define |
+| [Private-only profile](../../patterns/networking/bastion-standard.md), guidance | Host, recording and access | BAS-REQ-001, 003, 006 | Candidate module and example exist. Recording, public-host variant and Azure tests remain open |
 
 ## Well-Architected Framework and evidence
 
-Microsoft publishes no Azure Well-Architected service guide for Azure Bastion
+Azure Bastion is not listed in the Azure Well-Architected service guide catalogue
 ([service guide catalogue](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/), checked
 2026-12-08). The grouping below is this repository's synthesis of product
 documentation, not a Microsoft assessment or certification.
@@ -695,14 +701,14 @@ documentation, not a Microsoft assessment or certification.
 | Reliability | BAS-REQ-005, BAS-DEC-005 | Zones and a host per region | Zones are preview. Recovery targets and exercises missing |
 | Security | BAS-REQ-001–004, BAS-DEC-002–004 | No VM public IPs, full rules, time-bound roles, audit logs | The public path accepts inbound 443. Private-only costs more and constrains clients |
 | Cost Optimization | BAS-REQ-006, BAS-DEC-001, 005 | Hub consolidation, sized SKU and instances | Hourly charge when idle. Budget TBD |
-| Operational Excellence | BAS-REQ-004–005 | Diagnostic logs, change windows, infrastructure as code | No component or runbook |
+| Operational Excellence | BAS-REQ-004–005 | Diagnostic logs, change windows, infrastructure as code | Private-only component and candidate runbook exist. Live recovery unverified |
 | Performance Efficiency | BAS-REQ-006 | Instance count matched to concurrent sessions | Manual scaling disrupts sessions. Load not measured |
 
 ## Operating model and consumer lifecycle
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Confirm peering, rules and access request | Supply VM list, protocol, ports and approvers | No runbook |
+| Onboarding | Confirm peering, rules and access request | Supply VM list, protocol, ports and approvers | Candidate runbook exists. Rehearsal missing |
 | Operations | Watch health, sessions and capacity. Review access and logs | Maintain guest accounts and report failures | Targets TBD |
 | Change and transition | Schedule scaling and upgrades. Announce session loss | Save work before the window | SKU downgrade, zone and private-only changes need redeployment |
 | Exceptions and deprecation | Record approvals and review dates. Track preview features | Accept risk through the accountable authority | None approved |
@@ -724,8 +730,18 @@ To retire a host:
 
 ## Deployment and guardrails
 
-No Bastion module or deployment root exists in this
-repository. The [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md)
+The private-only profile is separate from the regular public-host procedure.
+
+[Profile](../../patterns/networking/bastion-standard.md), [standard](../../standards/bastion.md), [module](../../../infra/terraform/modules/networking/bastion/README.md), [example](../../../infra/terraform/examples/bastion/README.md) and [runbook](../../runbooks/bastion-operations.md) exist.
+
+The delivered profile creates Premium private-only Bastion with native tunnelling and no public IP. Recording is disabled.
+Network owners supply the dedicated subnet, complete applicable rules and private administrator connectivity.
+Identity owners supply guest sign-in and scoped roles. Zones, recording and successful sessions remain unverified.
+
+[Named mock assertions](../../../infra/terraform/modules/networking/bastion/tests/baseline.tftest.hcl) inspect planned settings.
+They do not prove Azure paths, effective permissions, recovery or operational acceptance.
+
+The [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md)
 can create `AzureBastionSubnet` and associate an existing security group. Its
 [single-service root](../../../infra/terraform/examples/virtual-network/README.md)
 does not deploy Bastion.
@@ -741,8 +757,7 @@ default outbound access test under
 
 ### Build sequence
 
-This is a manual route for a regular (public) Basic or higher host, until a
-module exists. It has not been tested. Hourly charges start when the host
+This is a separate manual route for a regular public Basic or higher host. It has not been tested. Hourly charges start when the host
 deploys. Roles for each step are an adopter input, except the deployment
 permissions listed under [Identity and access](#identity-and-access).
 
@@ -787,12 +802,33 @@ or higher, with native client support enabled), use `az network bastion rdp` or
 | BAS-REQ-004, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | None for Bastion | Transport, recording storage and access settings unverified. Security owner |
 | BAS-REQ-006, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | None for the host or public IP. VNet tag checks cover the network only | Tag values and controls missing. Governance owner |
 
-No Bastion resource standard exists under [standards](../../standards/README.md).
+Apply the [Bastion standard](../../standards/bastion.md). The private-only profile does not implement recording or public-host variants.
 
 Built-in policy definitions seen for Bastion only enable diagnostic logging by
 category group, to Log Analytics, Event Hubs or storage
 ([networking policy reference](https://learn.microsoft.com/en-us/azure/networking/policy-reference)). This repository
 assigns none.
+
+## Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for scoped automation and remaining gaps.
+The earlier GR-001–003 table does not replace the complete baseline.
+The [service standard](../../standards/bastion.md), [profile](../../patterns/networking/bastion-standard.md) and [runbook](../../runbooks/bastion-operations.md) supply these evidence routes.
+These are applicable design responses, not completed acceptance. Record workload-specific exclusions and reasons before release.
+
+| Guardrail | Service evidence route | Owner check and remaining boundary |
+| --- | --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | BAS-STD-007, BAS-STD-008 | Identity owner tests authorised and denied callers. A configured identity does not prove effective access. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | BAS-STD-007, BAS-STD-008 | Resource owners review grants, inheritance and scope. Dependent role assignments remain separately owned. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | BAS-STD-009, BAS-STD-013 | Apply to certificates, keys and fallback credentials where used. Secret owners supply rotation and recovery evidence. No secret store is created here. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | BAS-STD-012, BAS-STD-013 | Operations verifies source events, retention, access and responder receipt. Configuration does not prove delivery. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | BAS-STD-011 | Service and data owners rehearse rebuild and independent state recovery where state exists. Stateless resources still need configuration recovery. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | BAS-STD-014 | Security and service owners verify supported versions and applicable threat protection. Full protection remains unproved. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | BAS-STD-013 | Data owners choose approved locations and classification for payloads, logs and recovery copies. No organisation-specific location is selected. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | BAS-STD-015 | Engineering reviews the exact plan, dependency versions, rollback and change authority. No deployment approval is implied. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | BAS-STD-003, BAS-STD-004, BAS-STD-012 | Operations compares effective configuration with the approved revision and tests drift response. Mocks do not prove continuous assessment. |
+
+Check the selected profile and external dependencies. This map establishes no policy assignment, live result or exception.
 
 ## Promotion gates and acceptance
 
@@ -822,11 +858,11 @@ Recommended gates, not an agreed governance model.
 
 | Item ID | Related IDs | Gap or risk | Owner | Status |
 | --- | --- | --- | --- | --- |
-| BAS-OPEN-001 | BAS-REQ-001–006 | Requirements, targets, owners and register entry missing | Architecture and repository owners | Open |
+| BAS-OPEN-001 | BAS-REQ-001–006 | Agreed targets, owners and acceptance for the [Bastion standard](../../standards/bastion.md) missing | Architecture and repository owners | Open |
 | BAS-OPEN-002 | BAS-SRC-003 | Source check done 2026-12-08 and its findings applied. Nothing tested in Azure | Evidence verifier | Closed |
-| BAS-OPEN-003 | BAS-DEC-001–005 | No component, deployment root, pattern document or ADR | Engineering and architecture owners | Open |
+| BAS-OPEN-003 | BAS-DEC-001–005 | Private-only component, root and pattern exist. ADR and integrated evidence remain missing | Engineering and architecture owners | Open |
 | BAS-OPEN-004 | BAS-THR-001–006 | No threat model or risk acceptance | Security owner | Open |
-| BAS-OPEN-005 | BAS-REQ-005 | No runbook, alert thresholds or break-glass method | Operations owner | Open |
+| BAS-OPEN-005 | BAS-REQ-005 | Candidate runbook exists. Alert thresholds, break-glass decision and rehearsal remain missing | Operations owner | Open |
 | BAS-OPEN-006 | BAS-REQ-002, GR-001 | Effect of default outbound access off on `AzureBastionSubnet` unverified | Network and engineering owners | Open |
 | BAS-OPEN-007 | BAS-REQ-002, BAS-DEC-005 | NSG rule set for private-only not established | Network owner | Open |
 
@@ -845,3 +881,12 @@ Recommended gates, not an agreed governance model.
 - Guardrails and ADR: GR-001, GR-002, GR-003 above, and
   [ADR-0001, Recommended](../../standards/decisions/0001-hub-spoke-private-link-networking.md).
 - Microsoft Learn sources are linked beside the claims they support.
+
+## Source verification boundary
+
+The [RA claim record](../../../sources/claims/azure-bastion-platform.yaml) records the independent product-source review and unresolved conditions for this architecture.
+The [standard claim record](../../../sources/claims/bastion.yaml) has a separate scope.
+The review remains partial. The companion record identifies unsupported or conflicting evidence.
+Native quotation retrieval was unavailable. A successful native quotation check is not claimed.
+Source support, quotation matching, architecture approval and live verification are separate.
+Keep the source-check date unset while the recorded verification gaps remain.

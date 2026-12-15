@@ -54,7 +54,7 @@ or alerting ([D-FAQ]).
 
 | Not covered or limited | Behaviour |
 | --- | --- |
-| Azure Virtual WAN | Not supported. Hub public IPs do not support DDoS Protection ([D-REF], [D-SKU], [D-SEC], [V-WAF]). One firewall page differs for secured hubs: see [conflicts](#source-conflicts-and-unchecked-items). |
+| Azure Virtual WAN | General product and Virtual WAN guidance exclude hub public IPs ([D-REF], [D-SKU], [D-SEC], [V-WAF]). The secured-hub page describes enhanced mitigation for customer-provided public IPs, leaving support unresolved for that case. Do not rely on it until Microsoft confirms. See [conflicts](#source-conflicts-and-unchecked-items). |
 | Multitenant platform as a service (PaaS) and some API Management modes | Not supported ([D-REF]). For API Management, [D-SKU] supports only the mode it calls "APIM with virtual network integration". See [conflicts](#source-conflicts-and-unchecked-items). |
 | NAT Gateway | The Standard SKU (product tier) is not supported. StandardV2 support is in preview ([D-REF]). |
 | Classic (RDFE) virtual machines, the older deployment model | Not supported ([D-SKU]). |
@@ -82,9 +82,8 @@ alert recipients, availability targets and risk acceptance.
 ## Requirements and traceability
 
 These requirements respond to the request and existing guardrails within this
-design only. They are not approved enterprise requirements. No DDoS
-Protection resource standard is written yet
-([standards index](../../standards/README.md)). The
+design only. They are not approved enterprise requirements.
+For protection scope, see the [DDoS Protection standard](../../standards/ddos-protection.md). The
 [virtual network standard](../../standards/virtual-network.md) covers choosing
 DDoS protection for a virtual network (VNET-MS-019).
 [HUB-STD-022](../../standards/hub-spoke-platform.md) recommends a dated
@@ -367,7 +366,7 @@ Other behaviour:
 - Cost protection gives service credit for data transfer and scale-out from
   documented DDoS attacks, with Network Protection only ([D-OVER]). Its terms
   were not checked.
-- Log ingestion is a separate Azure Monitor cost.
+- Confirm Azure Monitor ingestion charges for the selected log destination and plan before agreeing the monitoring budget. This cost was not checked.
 - Budget for the Azure support plan, and for any simulation partner fees.
   Neither price was checked.
 
@@ -456,7 +455,7 @@ someone dissociating a virtual network.
 | Requirement ID | Pattern and readiness | Platform role and fit | Dependencies or gap |
 | --- | --- | --- | --- |
 | DDOS-REQ-001 | [VNet component](../../patterns/networking/virtual-network.md), buildable | The optional `ddos_protection_plan_id` input associates a virtual network. It is off by default. | Does not create the plan or protect individual IPs. |
-| DDOS-REQ-001–005 | `networking-ddos-standard`, planned only in the [pattern catalogue](../../pattern-catalogue.md) | Plan, IP Protection, alerts and response. | No pattern document or Terraform root. |
+| DDOS-REQ-001–005 | [Plan-plus-alert profile](../../patterns/networking/ddos-standard.md), guidance | Network Protection plan and attack alerts. | Associations, diagnostics, IP Protection and live response remain external. |
 
 ## Well-Architected Framework and evidence
 
@@ -469,14 +468,14 @@ when checked. The pillar mapping below is this document's own, drawn from
 | Reliability | DDOS-REQ-003; DEC-004 | Scale out. Multi-region where required. | Targets and exercises missing. |
 | Security | DDOS-REQ-001, 004; DEC-002 | Coverage, WAF, restricted roles. | Some resources cannot be protected. |
 | Cost Optimization | DDOS-REQ-005; DEC-001, 005 | One plan, tier choice, regular review. | Prices and cost protection terms unchecked. |
-| Operational Excellence | DDOS-REQ-002, 003; DEC-003 | Policy, alerts, runbook, simulation. | No runbook yet. |
+| Operational Excellence | DDOS-REQ-002, 003, DEC-003 | Policy, alerts, runbook, simulation. | Candidate runbook exists. No response rehearsal. |
 | Performance Efficiency | DDOS-REQ-003; DEC-004 | Auto-tuning and application autoscale. | Capacity under attack untested. |
 
 ## Operating model and consumer lifecycle
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Associate the virtual network or enable the IP. Create alerts and diagnostic settings for each public IP. | Declare public IPs, owners and critical services. Grant needed roles. | [First-time setup](#first-time-setup). Runbook missing. |
+| Onboarding | Associate the virtual network or enable the IP. Create alerts and diagnostic settings for each public IP. | Declare public IPs, owners and critical services. Grant needed roles. | [First-time setup](#first-time-setup). Runbook rehearsal missing. |
 | Operations | Monitor, run incident response, raise DDoS Rapid Response, review after attacks. Add alerts and logs for new or replaced IPs. | Confirm application impact and recovery. Tell the platform team about new or replaced public IPs. | Support hours TBD. |
 | Change and transition | Assess plan, association and log schema changes, and stage them. | Tell the platform team before moving or replacing resources. | Moving can reset tuned thresholds. |
 | Exceptions and deprecation | Record unprotected resources with approver and expiry. | Accept risk through the accountable authority. | None approved. |
@@ -520,7 +519,7 @@ Then, for both tiers:
    lists both categories and your workspace. Do not expect rows in normal
    operation, because these logs report attacks and mitigation ([D-LOG],
    [D-MON]).
-3. Create the `IfUnderDDoSAttack` alert and its action group ([D-ALERT]).
+3. Create the `IfUnderDDoSAttack` alert and its action group ([D-ALERT]). For email receivers, complete the required one-time passcode verification within 30 minutes of saving. An unverified receiver cannot receive alert or test notifications after enforcement is active ([AZ-AG]).
 4. Test the action group from its **Test** button. It worked if the test status
    is **Success** and recipients get the message ([AZ-AG]). This tests
    notification delivery only. Verify attack detection, mitigation and alert
@@ -540,13 +539,21 @@ can associate an existing plan. The [single-network example](../../../infra/terr
 does not pass that input. Neither does the reference landing zone. For either
 root, extend the configuration that owns the network through review first.
 The [Azure test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md)
-verified network settings without a DDoS plan. No module or deployment root creates a plan,
-enables IP Protection or configures DDoS alerts. State ownership is an adopter
-input.
+verified network settings without a DDoS plan. State ownership remains an adopter input.
+
+[Profile](../../patterns/networking/ddos-standard.md), [standard](../../standards/ddos-protection.md), [module](../../../infra/terraform/modules/networking/ddos-protection/README.md), [example](../../../infra/terraform/examples/ddos-protection/README.md) and [runbook](../../runbooks/ddos-protection-operations.md) exist.
+
+The delivered profile creates a Network Protection plan and an attack-status metric alert for each supplied public IP.
+Network owners supply VNet associations. Operations supplies diagnostics and verifies notification receipt.
+IP Protection, eligibility checks, effective mitigation and response exercises remain outside the module.
+
+[Named mock assertions](../../../infra/terraform/modules/networking/ddos-protection/tests/baseline.tftest.hcl) inspect planned settings.
+They do not prove Azure paths, effective permissions, recovery or operational acceptance.
 
 | Requirement ID and guardrail ID | Checkov check | OPA policy and unit tests | Azure Policy definition and assignment | Coverage, gap and owner |
 | --- | --- | --- | --- | --- |
 | DDOS-REQ-001, no repository guardrail | None | None | Built-ins above. Not assigned or verified here. | Adopter decides whether DDoS coverage needs a guardrail. Security owner. |
+| DDOS-REQ-002, GR-001 and GR-002 | None for DDoS plans | None | None | Confirm protected public IP scope, transport security and exceptions separately. Network and security owners. |
 | DDOS-REQ-005, GR-003 | None for DDoS plans | None | None | Tag the plan and public IPs. Policy owner. |
 
 ## Source conflicts and unchecked items
@@ -564,6 +571,27 @@ Not checked: pricing page, SLA percentage, cost protection terms, alert
 templates, the Firewall Manager DDoS page,
 support plan prices and severity table, and landing zone guidance on plan
 placement.
+
+## Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for scoped automation and remaining gaps.
+The earlier GR-001–003 table does not replace the complete baseline.
+The [service standard](../../standards/ddos-protection.md), [profile](../../patterns/networking/ddos-standard.md) and [runbook](../../runbooks/ddos-protection-operations.md) supply these evidence routes.
+These are applicable design responses, not completed acceptance. Record workload-specific exclusions and reasons before release.
+
+| Guardrail | Service evidence route | Owner check and remaining boundary |
+| --- | --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | DDOS-STD-005 | Identity owner tests authorised and denied callers. A configured identity does not prove effective access. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | DDOS-STD-005 | Resource owners review grants, inheritance and scope. Dependent role assignments remain separately owned. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | DDOS-STD-006 | Apply to certificates, keys and fallback credentials where used. Secret owners supply rotation and recovery evidence. No secret store is created here. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | DDOS-STD-009, DDOS-STD-010 | Operations verifies source events, retention, access and responder receipt. Configuration does not prove delivery. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | DDOS-STD-008 | Service and data owners rehearse rebuild and independent state recovery where state exists. Stateless resources still need configuration recovery. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | DDOS-STD-011, DDOS-STD-012 | Security and service owners verify supported versions and applicable threat protection. Full protection remains unproved. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | DDOS-STD-006 | Data owners choose approved locations and classification for payloads, logs and recovery copies. No organisation-specific location is selected. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | DDOS-STD-012, DDOS-STD-013 | Engineering reviews the exact plan, dependency versions, rollback and change authority. No deployment approval is implied. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | DDOS-STD-001, DDOS-STD-013 | Operations compares effective configuration with the approved revision and tests drift response. Mocks do not prove continuous assessment. |
+
+Check the selected profile and external dependencies. This map establishes no policy assignment, live result or exception.
 
 ## Promotion gates and acceptance
 
@@ -595,9 +623,9 @@ environment are separate.
 
 | Item ID | Related IDs | Gap or risk | Owner | Validation and evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| DDOS-OPEN-001 | DDOS-REQ-001–005 | Requirements, targets, contract and requirement register missing. | Platform and repository owners | Dated agreement. | Open |
+| DDOS-OPEN-001 | DDOS-REQ-001–005 | Agreed targets, contract and acceptance for the [DDoS Protection standard](../../standards/ddos-protection.md) missing. | Platform and repository owners | Dated agreement. | Open |
 | DDOS-OPEN-002 | DDOS-DEC-001 | Tier and plan placement undecided. No ADR. | Architecture owner | Recorded decision. | Open |
-| DDOS-OPEN-003 | DDOS-REQ-001–002 | No plan, IP Protection or alert implementation, no per-IP protection check and no runbook. | Engineering and operations owners | Tested revision. | Open |
+| DDOS-OPEN-003 | DDOS-REQ-001–002 | Plan and alert profile exists. IP Protection, effective association, protection checks and runbook rehearsal remain open. | Engineering and operations owners | Tested revision. | Open |
 | DDOS-OPEN-004 | DDOS-THR-004 | Unsupported resources need risk acceptance. | Security and risk owners | Signed decision. | Open |
 | DDOS-OPEN-005 | DDOS-SRC-003 | Source conflicts, log retirement status and unchecked items. | Evidence verifier | Recheck before use. | Open |
 
@@ -611,37 +639,37 @@ environment are separate.
 
 Microsoft Learn, read 2026-12-08:
 
-- [D-OVER] — overview
-- [D-SKU] — tier comparison
-- [D-REF] — reference architectures
-- [D-FAQ] — FAQ
-- [D-BP] — fundamental best practices
-- [D-SEC] — secure DDoS Protection
-- [D-FEAT] — features
-- [D-CUST] — custom policy
-- [D-PERM] — permissions
-- [D-QS] — manage DDoS Protection
-- [D-MON] — monitoring
-- [D-MREF] — monitoring data reference
-- [D-ALERT] — alerts
-- [D-LOG] — diagnostic logs
-- [D-DRR] — Rapid Response
-- [D-RESP] — response strategy
-- [D-TEST] — simulation testing
-- [D-POL] — built-in policy reference
-- [D-REL] — reliability
-- [V-ARCH] — hub-spoke architecture with Virtual WAN
-- [V-WAF] — Virtual WAN service guide
-- [IP-BASIC] — Basic public IP upgrade guidance
-- [WAF-CAT] — Well-Architected service guide catalogue
-- [D-PSIP] — enable IP Protection with PowerShell
-- [D-SWITCH] — switch tiers and check protection status
-- [D-OPT] — cost optimisation principles
-- [D-SUPPORT] — create a support request
-- [AZ-LOCK] — lock resources
-- [AZ-REMEDIATE] — remediate with Azure Policy
-- [AZ-AG] — action groups
-- [FW-PIP] — customer-provided public IPs in secured hubs
+- D-OVER: [overview][D-OVER]
+- D-SKU: [tier comparison][D-SKU]
+- D-REF: [reference architectures][D-REF]
+- D-FAQ: [FAQ][D-FAQ]
+- D-BP: [fundamental best practices][D-BP]
+- D-SEC: [secure DDoS Protection][D-SEC]
+- D-FEAT: [features][D-FEAT]
+- D-CUST: [custom policy][D-CUST]
+- D-PERM: [permissions][D-PERM]
+- D-QS: [manage DDoS Protection][D-QS]
+- D-MON: [monitoring][D-MON]
+- D-MREF: [monitoring data reference][D-MREF]
+- D-ALERT: [alerts][D-ALERT]
+- D-LOG: [diagnostic logs][D-LOG]
+- D-DRR: [Rapid Response][D-DRR]
+- D-RESP: [response strategy][D-RESP]
+- D-TEST: [simulation testing][D-TEST]
+- D-POL: [built-in policy reference][D-POL]
+- D-REL: [reliability][D-REL]
+- V-ARCH: [hub-spoke architecture with Virtual WAN][V-ARCH]
+- V-WAF: [Virtual WAN service guide][V-WAF]
+- IP-BASIC: [Basic public IP upgrade guidance][IP-BASIC]
+- WAF-CAT: [Well-Architected service guide catalogue][WAF-CAT]
+- D-PSIP: [enable IP Protection with PowerShell][D-PSIP]
+- D-SWITCH: [switch tiers and check protection status][D-SWITCH]
+- D-OPT: [cost optimisation principles][D-OPT]
+- D-SUPPORT: [create a support request][D-SUPPORT]
+- AZ-LOCK: [lock resources][AZ-LOCK]
+- AZ-REMEDIATE: [remediate with Azure Policy][AZ-REMEDIATE]
+- AZ-AG: [action groups][AZ-AG]
+- FW-PIP: [customer-provided public IPs in secured hubs][FW-PIP]
 
 [D-OVER]: https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-overview
 [D-SKU]: https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-sku-comparison
@@ -674,3 +702,12 @@ Microsoft Learn, read 2026-12-08:
 [AZ-REMEDIATE]: https://learn.microsoft.com/en-us/azure/governance/policy/how-to/remediate-resources
 [AZ-AG]: https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/action-groups
 [FW-PIP]: https://learn.microsoft.com/en-us/azure/firewall/secured-hub-customer-public-ip
+
+## Source verification boundary
+
+The [RA claim record](../../../sources/claims/ddos-protection-platform.yaml) records the independent product-source review and unresolved conditions for this architecture.
+The [standard claim record](../../../sources/claims/ddos-protection.yaml) has a separate scope.
+The review remains partial. The companion record identifies unsupported or conflicting evidence.
+Native quotation retrieval was unavailable. A successful native quotation check is not claimed.
+Source support, quotation matching, architecture approval and live verification are separate.
+Keep the source-check date unset while the recorded verification gaps remain.

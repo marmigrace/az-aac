@@ -9,6 +9,8 @@ and what it aligns to. People and assistants follow this page.
 | Topic | Standard |
 | --- | --- |
 | Azure content | [Microsoft Learn](https://learn.microsoft.com/azure/) and the [Well-Architected Framework](https://learn.microsoft.com/azure/well-architected/) |
+| Writing style | [Microsoft Writing Style Guide](https://learn.microsoft.com/style-guide/welcome) ([MicrosoftDocs/microsoft-style-guide](https://github.com/MicrosoftDocs/microsoft-style-guide)) and [Vale Microsoft ruleset](https://github.com/errata-ai/Microsoft) |
+| Documentation structure and art | [Microsoft Learn Contributor Guide](https://learn.microsoft.com/contribute) ([MicrosoftDocs/Contribute](https://github.com/MicrosoftDocs/Contribute)), [Azure Architecture Center](https://github.com/MicrosoftDocs/architecture-center) and [Style Guide: Art](https://learn.microsoft.com/style-guide/art) |
 | Shared assistant instructions | [AGENTS.md](https://agents.md/) |
 | Skills | [Agent Skills specification](https://agentskills.io/specification), [Claude Code skills](https://code.claude.com/docs/en/skills) |
 | Claude Code agents and memory | [Subagents](https://code.claude.com/docs/en/sub-agents), [memory](https://code.claude.com/docs/en/memory) |
@@ -120,6 +122,7 @@ possible, a check.
 | `scripts/check_assistant_files.py` | Skill name, description and length; pinned `npx` in workflows and skills |
 | `scripts/check_names.py` | Names in the Azure test kits and workflows follow the naming convention |
 | `scripts/check_stale_proof.py` | Warns when a standard, module or Azure test kit changed after the row's Azure proof date |
+| `scripts/check_candidate_staleness.py` | Warns when a reference architecture says runbooks or Terraform implementation are missing even though `architecture/resource-coverage.yaml` records them (pass `--strict` to fail) |
 | `scripts/check_readme.py` | Root README section order |
 | `scripts/check_plain_writing.py` | No new semicolons or em dashes in prose |
 | `scripts/check_pattern_standards.py` | Every requirement recorded, and reviewed again when its wording changes |

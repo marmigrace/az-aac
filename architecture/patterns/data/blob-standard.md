@@ -203,7 +203,7 @@ Check zone support in your region.
   ([Blob reliability](https://learn.microsoft.com/azure/reliability/reliability-storage-blob)).
 - The example does not enable [point-in-time restore](https://learn.microsoft.com/azure/storage/blobs/point-in-time-restore-overview).
   It needs change feed, versioning and blob soft delete. For eligible block blobs,
-  set its restore window at least one day shorter than blob soft delete.
+  set its restore window at least one day shorter than both the blob soft delete and change feed retention periods.
   Seven days of soft delete allows at most six days of point-in-time restore.
 - Soft delete retention is 1 to 365 days. On hierarchical namespace accounts it
   protects against deletes only, not overwrites
@@ -295,10 +295,10 @@ responsibilities below.
 
 | Limit | Value and source |
 | --- | --- |
-| Standard-endpoint accounts per region per subscription | 250 by default, 1,000 by request ([account targets](https://learn.microsoft.com/azure/storage/common/scalability-targets-standard-account)). |
-| Default maximum account capacity | 5 PiB ([account targets](https://learn.microsoft.com/azure/storage/common/scalability-targets-standard-account)). |
+| Standard-endpoint accounts per region per subscription | 250 by default, up to 1,000 by self-service quota request ([account targets](https://learn.microsoft.com/azure/storage/common/scalability-targets-standard-account)). |
+| Standard account capacity | No fixed architectural limit. Contact Microsoft when planning more than 100 PiB ([account targets](https://learn.microsoft.com/azure/storage/common/scalability-targets-standard-account)). |
 | Private endpoints per account | 200 ([account targets](https://learn.microsoft.com/azure/storage/common/scalability-targets-standard-account)). |
-| Request rate for one block blob | Up to 3,000 requests per second ([blob targets](https://learn.microsoft.com/azure/storage/blobs/scalability-targets)). |
+| Throughput for one block blob | Can reach the throughput available to the account. Measure with the intended request size and concurrency ([blob targets](https://learn.microsoft.com/azure/storage/blobs/scalability-targets)). |
 
 At a partition limit, the service returns 503 or 500; clients should back off
 ([account targets](https://learn.microsoft.com/azure/storage/common/scalability-targets-standard-account)).
@@ -349,7 +349,7 @@ Design assessment only, not certification.
 | Reliability | BLS-REQ-004, BLS-DEC-004 | Geo-redundancy costs more; no restore or failover evidence. |
 | Security | BLS-REQ-002/003, BLS-DEC-002/003 | Entra only excludes some clients. Test access from real clients. |
 | Cost Optimization | BLS-REQ-005, BLS-DEC-005 | See cost drivers below; prices not checked. |
-| Operational Excellence | BLS-REQ-006, BLS-DEC-006 | No runbook or agreed alert owner. |
+| Operational Excellence | BLS-REQ-006, BLS-DEC-006 | Confirm an alert owner and rehearse the [operating procedure](../../runbooks/blob-storage-operations.md). |
 | Performance Efficiency | BLS-REQ-005, BLS-DEC-005 | Workload profile and load tests missing. |
 
 Cost drivers:
@@ -407,6 +407,7 @@ definitions. No assignment or live enforcement is assumed.
 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Public network access disabled | Check DNS from every client network, endpoint approval, bypass settings and denial over the public path. |
 | [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | HTTPS required and minimum TLS 1.2 | Verify the client's negotiated protocol, encryption requirements and identity. |
 | [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Four required tags on account and endpoint | Check values against the agreed catalogue and reconcile actual usage. |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Shared Key and anonymous blob access disabled at the account (BLOB-STD-002) | Check container access, Microsoft Entra data roles and delegated tokens separately. AzAPI accounts are not matched. |
 
 ## Requirement inheritance
 
@@ -459,7 +460,7 @@ All gates are open.
 | BLS-OPEN-002 | Verify prices, service levels, legacy account dates and regional targets. | Evidence verifier |
 | BLS-OPEN-003 | Confirm backup eligibility for the chosen configuration and rehearse restore and failover. | Data protection owner |
 | BLS-OPEN-004 | Validate a real plan, deployed settings and the uncovered controls against the policy report. | Engineering and policy owners |
-| BLS-OPEN-005 | Write a runbook and agree alerts. | Operations owner |
+| BLS-OPEN-005 | Rehearse recovery and agree alerts. | Operations owner |
 | BLS-OPEN-006 | Verify secure transfer, SAS, data roles, copy and replication restrictions, log categories and provider authentication settings. | Evidence verifier |
 
 ## Related artefacts and sources

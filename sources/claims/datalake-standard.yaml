@@ -1,0 +1,10 @@
+document: architecture/patterns/data/datalake-standard.md
+claims:
+- id: C1
+  claim: Blob versioning excludes storage accounts with a hierarchical namespace.
+  url: https://learn.microsoft.com/en-us/azure/storage/blobs/versioning-overview
+  quote: Storage accounts with a hierarchical namespace enabled for use with Azure Data Lake Storage aren't currently supported.
+- id: C2
+  claim: An account upgrade cannot be reversed.
+  url: https://learn.microsoft.com/en-us/azure/storage/blobs/upgrade-to-data-lake-storage-gen2
+  quote: An upgrade is one-way.

@@ -1,0 +1,6 @@
+document: architecture/runbooks/fabric-operations.md
+claims:
+- id: C1
+  claim: Fabric interactions are encrypted and use Entra ID.
+  url: https://learn.microsoft.com/en-us/fabric/security/security-overview
+  quote: Every interaction with Fabric is encrypted by default and authenticated using Microsoft Entra ID.

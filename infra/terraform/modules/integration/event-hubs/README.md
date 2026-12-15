@@ -11,6 +11,10 @@ zone and the namespace's tags, shared access signature (SAS) authentication
 disabled so that clients use Microsoft Entra ID, minimum TLS 1.2, and a
 CanNotDelete lock on the namespace (EH-STD-009). Telemetry is off by default.
 
+The EH-STD-009 production lock check requires a resolved namespace ID and a matching CanNotDelete lock scope.
+A new plan can leave these values unknown. The policy denies that plan until the binding can be verified.
+A null lock is not proof of an approved exception.
+
 ## Resources created
 
 | Terraform resource type | Azure resource type | Tagged | When |
@@ -80,7 +84,9 @@ Existing deployments: the module sent `Deny` before. Where Azure already holds
 replaced or deleted. If a plan shows `Deny` changing to `Allow`, check that
 public network access is still off before you apply.
 
-This version of the module has not been deployed. To check it worked, apply it
+The [11 December 2026 Azure test run](../../../../tests/azure/event-hubs/evidence-2026-12-11.md)
+passed in `eastus`, but the module changed on 13 December 2026 (`check_stale_proof.py`)
+and has not been re-run since that change. To check it worked, apply it
 in a test subscription and run `terraform plan` again. It worked when the plan
 shows no change.
 
@@ -186,7 +192,9 @@ To run them: `terraform init -backend=false`, then `terraform test`. It worked
 when every run passes.
 
 Tests use mock providers. `scripts/tests/test_secure_module_settings.py` pins
-the arguments passed to the Microsoft module; update it only after a security
-review. This version has not been planned or deployed against Azure. The
+the arguments passed to the Microsoft module. Update it only after a security
+review. The [11 December 2026 Azure test run](../../../../tests/azure/event-hubs/evidence-2026-12-11.md)
+passed in `eastus`, though the module changed on 13 December 2026 (`check_stale_proof.py`)
+and has not been re-run since. The
 [policy checks](../../../../policy-as-code/EventHubs.md) for this module are
 partial.

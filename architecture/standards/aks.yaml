@@ -21,6 +21,7 @@ musts:
     proven_by:
       - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
       - architecture/runbooks/aks.md
+    gap: "Adding Kubernetes RBAC does not waive Entra authentication or the local account restriction. Verify disableLocalAccounts on the cluster and deny local administrator credential retrieval. The module covers Azure RBAC only."
   - id: AKS-STD-003
     waf: ["RE:05"]
     must: "Use the Standard or Premium pricing tier for production clusters, not Free."
@@ -57,6 +58,7 @@ musts:
     checked_by: null
     proven_by:
       - architecture/runbooks/aks.md
+      - infra/tests/azure/kubernetes-service/evidence-2026-12-12-diagnostics.md
   - id: AKS-STD-007
     waf: ["SE:08"]
     must: "Enforce at least the Baseline Pod Security Standards with Azure Policy."
@@ -66,6 +68,7 @@ musts:
     checked_by: null
     proven_by:
       - architecture/runbooks/aks.md
+    gap: "The add-on alone cannot prove enforcement. Check the Linux initiative scope and submit a noncompliant test pod. An audit-only interval needs a recorded end date and owner under the AKS runbook. Record any unsupported hosts separately."
   - id: AKS-STD-008
     waf: ["CO:03", "SE:03"]
     must: "Tag the cluster and node pools with non-blank cost_centre, owner, environment and data_classification values."
@@ -538,7 +541,9 @@ microsoft:
     - architecture/patterns/containers/private-aks.md
     - architecture/reference-architectures/containers/azure-kubernetes-service-platform.md
     - infra/terraform/modules/containers/kubernetes-service/variables.tf
-    note: diagnostic_settings is optional and empty by default, so no control plane logs are collected. No alert rules.
+    - infra/terraform/examples/kubernetes-service/main.tf
+    - infra/tests/azure/kubernetes-service/evidence-2026-12-12-diagnostics.md
+    note: "The cluster module leaves `diagnostic_settings` empty by default. When given a workspace, the example creates a separate setting for `kube-audit-admin` only. The 12 December 2026 test found 908 `AKSAuditAdmin` rows for the cluster. AKS-STD-006 still needs evidence for `kube-apiserver` and `guard`. The test covered neither workload telemetry nor alerts."
   - id: AKS-MS-056
     pillar: operational-excellence
     section: checklist

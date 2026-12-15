@@ -131,7 +131,7 @@ claims:
 - id: C33
   claim: 'STD-009: Service Health alerts.'
   url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
-  quote: you can set up [Service Health alerts] to notify you of problems.
+  quote: "you can set up Service Health alerts to notify you of problems."
 - id: C34
   claim: 'STD-010: apps without ingress can stop for good.'
   url: https://learn.microsoft.com/en-us/azure/container-apps/scale-app
@@ -147,7 +147,7 @@ claims:
 - id: C37
   claim: 'STD-012: needs Defender CSPM.'
   url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/posture-for-serverless-containers
-  quote: Enable [Defender CSPM].
+  quote: "Enable Defender CSPM."
 - id: C38
   claim: 'STD-012: full features need Registry access.'
   url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/posture-for-serverless-containers
@@ -163,7 +163,7 @@ claims:
 - id: C41
   claim: 'STD-013: built-in authentication covers only the main HTTP port.'
   url: https://learn.microsoft.com/en-us/azure/container-apps/authentication
-  quote: only applies to the main HTTP ingress port and doesn't protect traffic on [additional TCP ports].
+  quote: "only applies to the main HTTP ingress port and doesn't protect traffic on additional TCP ports."
 - id: C42
   claim: 'STD-014: tag resources.'
   url: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
@@ -175,7 +175,7 @@ claims:
 - id: C44
   claim: 'MS-014: the baseline points to the secure deployment guide.'
   url: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/azure-container-apps-security-baseline
-  quote: For current security guidance for Azure Container Apps, see [Secure your Azure Container Apps deployment]
+  quote: "For current security guidance for Azure Container Apps, see Secure your Azure Container Apps deployment"
 - id: C45
   claim: 'MS-019: platform encryption at rest.'
   url: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/azure-container-apps-security-baseline
@@ -183,7 +183,7 @@ claims:
 - id: C46
   claim: 'MS-019: customer-managed keys are not supported.'
   url: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/azure-container-apps-security-baseline
-  quote: Data at-rest encryption using customer-managed keys is supported for customer content stored by the service. [Learn more]. Supported Enabled By Default Configuration Responsibility False
+  quote: "Data at-rest encryption using customer-managed keys is supported for customer content stored by the service. Learn more. Supported Enabled By Default Configuration Responsibility False"
 - id: C47
   claim: 'MS-073: application retries.'
   url: https://learn.microsoft.com/en-us/azure/reliability/reliability-container-apps
@@ -200,6 +200,10 @@ claims:
   claim: 'MS-085: test disaster recovery.'
   url: https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment
   quote: Regularly test backup and recovery procedures
+- id: C51
+  claim: "Tags describe resources. The repository defines the required keys."
+  url: https://learn.microsoft.com/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging
+  quote: "Azure resource tags add metadata to your Azure resources through key-value pairs"
 unverified:
 - 'Delete protection (a resource lock) for environments: no Container Apps page read recommends one, so it is not a must.'
 - 'That excluding jobs from the probe line is right: the service guide says all services and does not mention jobs.'

@@ -1,0 +1,22 @@
+# Sampled primary-source evidence, opened 2026-12-13. Not exhaustive or independently accepted.
+document: architecture/standards/defender-for-cloud.md
+claims:
+  - id: C1
+    claim: "Defender for Cloud includes foundational CSPM capabilities."
+    url: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/connect-azure-subscription"
+    quote: "includes foundational CSPM capabilities"
+  - id: C2
+    claim: "Charges begin according to plans enabled when trial or usage limits are reached."
+    url: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/connect-azure-subscription"
+    quote: "charges begin based on the plans enabled in your environment"
+  - id: C3
+    claim: "Storage malware scanning is charged from the first day."
+    url: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/connect-azure-subscription"
+    quote: "is charged from the first day"
+  - id: C4
+    claim: "Sample alerts validate configured integrations."
+    url: "https://learn.microsoft.com/en-us/azure/defender-for-cloud/alert-validation"
+    quote: "Validate any configurations you've made for your security alerts"
+unverified:
+  - "Verify workload-specific plan scope, serverless posture versus runtime protection, paid scanning and portal migration, roles and continuous export. An enabled plan, sample alert or recommendation is not proof of runtime detection or enforcement."
+  - "Full service guidance and security-baseline comparison, exact live quote script, native checks and independent source, domain, security and engineering review remain open."

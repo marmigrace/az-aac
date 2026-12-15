@@ -304,15 +304,32 @@ risk acceptance exists. Owners are recommended roles, not appointed.
 
 ## Requirement inheritance
 
-This pattern does not yet record how it meets each line of a resource
-standard. This is a gap. The table in Purpose and selection lists recommended
-needs. Use the [resource standard](../../standards/service-bus.md) to review each requirement.
+Apply the [Service Bus standard](../../standards/service-bus.md). Verify the namespace, endpoint, entities and alerts separately.
+The [operating procedure](../../runbooks/service-bus-operations.md) gives the live checks.
+A test of an exception path does not authorise its use.
+
+| ID | Disposition | Evidence and follow-up |
+| --- | --- | --- |
+| SB-STD-001 | Inherited | [`SB_STD_001_premium_tier`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl). Confirm the live result in check 001. |
+| SB-STD-002 | Inherited | [`SB_STD_002_trusted_service_bypass_off`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl). Confirm the live result in check 002. |
+| SB-STD-003 | Inherited | [`SB_STD_003_private_endpoint_with_private_dns`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl). Confirm the live result in check 003. |
+| SB-STD-004 | Inherited | [`SB_STD_004_local_authentication_off`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl). Confirm the live result in check 004. |
+| SB-STD-005 | Inherited | [`SB_STD_005_only_sender_and_receiver_roles`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl). Confirm the live result in check 005. |
+| SB-STD-006 | Inherited | [`SB_STD_006_minimum_tls_1_2`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl). Confirm the live result in check 006. |
+| SB-STD-007 | Inherited | [`SB_STD_007_namespace_in_the_supplied_region`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl). The test checks the supplied location. The owner must confirm zone support before use. |
+| SB-STD-008 | Inherited | [`SB_STD_008_logs_sent_to_log_analytics`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl). Confirm the live result in check 008. |
+| SB-STD-009 | Inherited | [`SB_STD_009_alerts_with_action_group`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl). Confirm the live result in check 009. |
+| SB-STD-010 | Inherited | [`SB_STD_010_can_not_delete_lock`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl). Confirm the live result in check 010. |
+| SB-STD-011 | Inherited | [`SB_STD_011_namespace_and_private_endpoint_tagged`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl). Confirm the live result in check 011. |
+| SB-STD-012 | Inherited | [`SB_STD_012_auto_delete_on_idle_left_off`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl). Confirm the live result in check 012. |
 
 ## Guardrail lifecycle mapping
 
 The [Service Bus control inventory](../../../infra/policy-as-code/ServiceBus.md)
-maps GR-001 to public access, GR-002 to TLS and local authentication, and
-GR-003 to tag keys. Checkov and OPA use synthetic plans. Verify the Azure
+maps GR-001 to public access, GR-002 to TLS and local authentication, GR-003 to
+tag keys, and GR-004 to disabled local authentication (`SB-STD-004`). Count the
+local authentication setting once across GR-002 and GR-004. Checkov and OPA use
+synthetic plans. Verify the Azure
 Policy aliases, assignments, effective network paths and client permissions
 before recording live enforcement.
 
@@ -362,7 +379,7 @@ guidance above.
 - Decide who may promote or fail over, and on what evidence.
 - Review exceptions, retirements and quotas at each review date.
 
-No runbook exists (gap).
+Use the [operating procedure](../../runbooks/service-bus-operations.md) to diagnose backlog and replay dead letters. Rehearsal remains outstanding.
 
 ## Known limitations
 

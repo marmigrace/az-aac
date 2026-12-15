@@ -1,0 +1,6 @@
+document: architecture/runbooks/network-security-inspection-operations.md
+claims:
+- id: C1
+  claim: Removing an allow rule does not terminate existing connections.
+  url: https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview
+  quote: existing connections remain uninterrupted

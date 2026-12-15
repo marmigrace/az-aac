@@ -1,0 +1,10 @@
+document: architecture/patterns/management/automation-standard.md
+claims:
+- id: C1
+  claim: Private Link does not support cloud jobs.
+  url: https://learn.microsoft.com/en-us/azure/automation/how-to/private-link-security
+  quote: does not support cloud jobs
+- id: C2
+  claim: Disabling local auth affects webhooks, sync and State Configuration.
+  url: https://learn.microsoft.com/en-us/azure/automation/disable-local-authentication
+  quote: it impacts starting a runbook using a webhook, source control auto sync, and Automation Desired State Configuration

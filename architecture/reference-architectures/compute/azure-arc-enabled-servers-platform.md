@@ -92,6 +92,8 @@ and networking infrastructure that runs it
 
 ## Requirements and traceability
 
+For provisioning requirements and verification steps, see the [Arc-enabled servers standard](../../standards/arc-enabled-servers.md).
+
 ARC-REQ-001 to ARC-REQ-006 are recommended design needs, not signed
 requirements. Their source is the repository's resource coverage and guardrails.
 No workload acceptance criteria are supplied. Decisions ARC-D1 to ARC-D10 are
@@ -609,7 +611,7 @@ risk acceptance are missing. The security owner leads that work.
 
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| ARC-REQ-001 to ARC-REQ-006 | [Compute patterns](../../patterns/compute/README.md): none documented or deployable. | No golden component or supported parameters are recorded. Engineering and architecture owners must define one. |
+| ARC-REQ-001 to ARC-REQ-006 | [Existing-server operating pattern](../../patterns/compute/arcservers-standard.md) (guidance, design only, no Terraform module). See the [compute index](../../patterns/compute/README.md). | Covers onboarding and independent agent-health verification alongside the [runbook](../../runbooks/arc-enabled-servers-operations.md). No deployable Terraform component is supplied. |
 
 ## Well-Architected Framework and evidence
 
@@ -794,7 +796,7 @@ Include restore and replica cases in the disconnection test.
 
 | Requirements | Pattern and component | Root and dependencies | Status and owner |
 | --- | --- | --- | --- |
-| ARC-REQ-001 to ARC-REQ-006 | Pattern and component missing. | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is the composition location, not a verified root for this service. | No deployment or test evidence. Engineering owner. |
+| ARC-REQ-001 to ARC-REQ-006 | [Existing-server operating pattern](../../patterns/compute/arcservers-standard.md) and [procedure](../../runbooks/arc-enabled-servers-operations.md) exist. No Arc server Terraform component exists. | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is the composition location, not a verified root for this service. | No deployment or test evidence. Engineering owner. |
 
 Private link scopes and machine extensions can be defined with the AzAPI
 Terraform provider
@@ -810,6 +812,26 @@ types.
 | ARC-REQ-005, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Not found. | Not found. | Not evidenced. | Verify tags and cost allocation. Governance and engineering. |
 
 Manual review is not an implemented control.
+
+## Current guardrail applicability
+
+GR-004–012 apply to the service scope below, including its external dependencies.
+Trace ARC-REQ-001–006 through the [arc-enabled-servers standard](../../standards/arc-enabled-servers.md) and the scoped operating assets identified above.
+The rows identify required outcomes, not completed tests or new policy enforcement.
+Use the [coverage register](../../standards/all-resources/coverage.yaml) to identify partial automated checks.
+The service owner must retain dated evidence for each applicable outcome. No blanket exemption is assumed.
+
+| Guardrail | Service outcome and trace | Evidence still required and owner |
+| --- | --- | --- |
+| [GR-004 Identity and authentication](../../standards/all-resources/GR-004-identity-and-authentication.md) | Verify onboarding identity and host-local managed-identity callers. ARC-REQ-001–006. | Allowed and denied identity tests. Identity and service owners. |
+| [GR-005 Least privilege](../../standards/all-resources/GR-005-least-privilege.md) | Review Azure grants alongside host root, extension and guest-configuration privilege. ARC-REQ-001–006. | Effective grants and denied cross-scope actions. Identity and security owners. |
+| [GR-006 Secrets and keys](../../standards/all-resources/GR-006-secrets-and-keys.md) | Protect onboarding credentials and host agent identity material. ARC-REQ-001–006. | Secret exposure, rotation and recovery checks. Security and credential owners. |
+| [GR-007 Security logs](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Verify connection, extension, action and host security events. ARC-REQ-001–006. | Event arrival, alert receipt and retention checks. Operations and security owners. |
+| [GR-008 Recovery](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Recover host data and identity independently of Azure inventory. ARC-REQ-001–006. | Measured restore or reconciliation results. Service and recovery owners. |
+| [GR-009 Secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Review agent support, extension allowlists and host patching. ARC-REQ-001–006. | Supported configuration and vulnerability review. Engineering and service owners. |
+| [GR-010 Approved locations](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Approve host, agent metadata, monitoring and backup locations. ARC-REQ-001–006. | Approved location and data-flow record. Data and service owners. |
+| [GR-011 Release integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Review onboarding waves, local settings and extension changes. ARC-REQ-001–006. | Reviewed revision, preview and rollback or forward-recovery evidence. Release and service owners. |
+| [GR-012 Drift and evidence](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Detect disconnected hosts, outdated agents and altered local controls. ARC-REQ-001–006. | Readback comparison and disposition of stale evidence. Operations and governance owners. |
 
 ## Promotion gates and acceptance
 

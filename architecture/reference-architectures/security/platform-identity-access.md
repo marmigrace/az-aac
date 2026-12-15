@@ -367,8 +367,13 @@ policy can also lock them out. Recommended, following Microsoft's guidance
 - Test sign-in and an administrative task at least every 90 days, and after
   staff or subscription changes.
 
-Global Administrator is an Entra role. How emergency accounts get Azure resource
-access is not decided here (I-O06).
+Global Administrator is an Entra role, not an Azure resource role.
+For a bounded Azure-resource recovery variant, pre-identify the affected subscription, recovery operation and required Azure role.
+The identity and resource owners approve the narrowest supported assignment and its removal route before the incident.
+Use a separately protected recovery identity where ordinary elevation is unavailable. Do not grant tenant-wide resource rights by default.
+Record the incident authority, target, operator, start time and allowed actions. Preserve audit events and stop after the approved operation.
+Revoke temporary grants, rotate exposed credentials and independently compare effective access with the pre-incident baseline.
+I-O06 remains open until owners verify the role path, containment action and cleanup in an authorised isolated test.
 
 Emergency accounts depend on Microsoft Entra ID. They do not recover from an
 Entra ID outage, and Microsoft states there is no workaround until Microsoft
@@ -533,6 +538,24 @@ records its tested revision and result. Tenant and workload enforcement are
 not evidenced. Coordinate controls through the
 repository owner. Do not infer them from a guardrail or similarly named file.
 
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to identities, grants and access records. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Conditional on client or appliance images. Compute owners verify image provenance, support, patching and vulnerability findings. This profile does not create a guest image. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to identities, grants and access records. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
+
 ## Promotion gates and acceptance
 
 These are example gates only, subject to owner agreement. No approval is
@@ -567,8 +590,8 @@ general deployability.
 | I-O02 | I-R01–I-R04, I-T01–I-T03 | Product support, emergency access, threat model and residual risk not verified. | Security and identity owners. | Request evidence-verifier to check current primary sources. Exercise controls and record acceptance. Date TBD. | Open |
 | I-O03 | I-R02, I-R05–I-R06 | Managed identity runbook exists. Tenant-wide capacity, monitoring and lifecycle agreements missing. | Operations and consumer owners. | Agree and rehearse. Evidence and date TBD. | Open |
 | I-O04 | I-R01–I-R06, GR-001–GR-003 | Managed identity component and partial tests exist. Target grants, tenant controls and live policy assignment need evidence. | Engineering and policy owners via repository owner. | Define scope, test revision and coverage. Separately authorise any Azure validation. | Open |
-| I-O05 | I-R01–I-R06 | Figure, service guide and shared traceability model missing. | Architecture owner. | Request diagram and agree model and source of truth. Date TBD. | Open |
-| I-O06 | I-R04, I-D03, I-T02 | Azure resource access for emergency accounts and immediate containment steps for each target are not designed. | Identity operations, security and resource owners. | Decide, then test. Date TBD. | Open |
+| I-O05 | I-R01–I-R06 | The logical figure exists. Rendered review, service guide and shared traceability evidence remain incomplete. | Architecture owner. | Review the existing logical figure and agree model and source of truth. Date TBD. | Open |
+| I-O06 | I-R04, I-D03, I-T02 | Bounded resource recovery is proposed above. Target-specific roles, containment, cleanup and exercise evidence remain unverified. | Identity operations, security and resource owners. | Decide, then test. Date TBD. | Open |
 
 ## Related artefacts and sources
 
@@ -582,8 +605,8 @@ general deployability.
 - Managed identity component evidence is linked above. No end-to-end tenant or workload integration proof.
 - [Microsoft identity and access guidance](https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access):
   checked 2026-12-08 as described in I-S02. Not independently verified.
-- [I-S05] — [Mandatory multifactor authentication](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication):
+- I-S05: [Mandatory multifactor authentication](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication),
   checked 2026-12-08 as described in I-S05.
-- [I-S06] — [Managed identities overview](https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview):
+- I-S06: [Managed identities overview](https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview),
   checked 2026-12-08 as described in I-S06.
 - I-S07 to I-S13 are linked in the source table above.

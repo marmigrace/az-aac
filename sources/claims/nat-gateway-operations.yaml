@@ -1,0 +1,6 @@
+document: architecture/runbooks/nat-gateway-operations.md
+claims:
+- id: C1
+  claim: A default UDR to an appliance or gateway overrides NAT internet connectivity.
+  url: https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview
+  quote: instead overrides NAT gateway connectivity to the internet.

@@ -31,7 +31,8 @@ You also need your tenant ID.
 
 ## Defaults to check
 
-Optional variables have the module's defaults. The
+Optional variables have the module's defaults, except `lock`, which defaults to
+`CanNotDelete` here. The
 [module README](../../modules/security/key-vault/README.md#defaults-to-check)
 gives the Microsoft sources. Decide each one for production.
 
@@ -43,7 +44,7 @@ gives the Microsoft sources. Decide each one for production.
 | `trusted_service_access_enabled` | Off | Enable only with an approved exception |
 | `log_analytics_workspace_id` | None | Set the workspace for production. It adds one `AuditEvent` setting to resource-specific tables (`AZKVAuditLogs`) |
 | `diagnostic_settings` | None | The vault module's own input. It cannot set resource-specific tables. Leave it empty when you set `log_analytics_workspace_id`, which refuses both |
-| `lock` | None | `{}` adds a CanNotDelete lock |
+| `lock` | CanNotDelete | Check the vault parent and lock level before release. Only set null for an authorised removal. |
 | `enable_telemetry` | Off | Azure Verified Module usage telemetry |
 
 This root creates no role assignments, secrets, keys, certificates or alerts.

@@ -53,8 +53,8 @@ IDs that start `AR-D` are decisions defined in
 
 Product statements cite Microsoft Learn pages, with extracts recorded in the
 [claims file](../../../sources/claims/sql-server-enabled-by-azure-arc-platform.yaml).
-A full source check is not recorded, so `sources_checked` is empty. The shared
-baseline's statement that sources were checked does not extend to this document.
+A full source check is not recorded, so `sources_checked` is empty. Each design
+records its own source check status independently of the shared baseline.
 
 ## Business need and platform outcome
 
@@ -713,16 +713,16 @@ are operator-to-Azure, Azure-to-host, host-to-outbound-network and
 application-to-instance. A formal threat model and risk acceptance are missing.
 The security owner leads that work.
 
-"No guardrail" means none of GR-001 to GR-003 covers the risk.
+Apply the current baseline below. Licensing-specific financial decisions remain owner responsibilities.
 
 | Risk | Requirements and controls | Recommended mitigation | Test and residual risk |
 | --- | --- | --- | --- |
-| AR-T1: an Azure role gains full control of a host. Run Command (preview) runs scripts as Local System or root, with full access to the host and its instances ([security overview](https://learn.microsoft.com/sql/sql-server/azure-arc/security-overview)). Other extensions may also run privileged code. | S-REQ-002. No guardrail | Limit and review roles. Use time-bound access. Set the local extension allowlist and disable unused remote features (ARC-D2). Audit use (AR-D10). Security owner. | Test denied access and blocked extensions. Evidence absent. A compromised privileged identity remains. |
+| AR-T1: an Azure role gains full control of a host. Run Command (preview) runs scripts as Local System or root, with full access to the host and its instances ([security overview](https://learn.microsoft.com/sql/sql-server/azure-arc/security-overview)). Other extensions may also run privileged code. | S-REQ-002. GR-004, GR-005 | Limit and review roles. Use time-bound access. Set the local extension allowlist and disable unused remote features (ARC-D2). Audit use (AR-D10). Security owner. | Test denied access and blocked extensions. Evidence absent. A compromised privileged identity remains. |
 | AR-T2: unexpected charges or loss of entitlement | S-REQ-004. No guardrail | Review licence type, passive instances, ESU and disconnection. Platform and finance. | Reconciliation not run. Metering disputes remain. |
-| AR-T3: stale or excessive SQL privilege | S-REQ-002. No guardrail | Use least privilege mode, remove old admin logins, review logins periodically and audit `sysadmin` changes. Security and instance owner. | Login review absent. Linux hosts cannot use least privilege mode. |
+| AR-T3: stale or excessive SQL privilege | S-REQ-002. GR-004, GR-005 | Use least privilege mode, remove old admin logins, review logins periodically and audit `sysadmin` changes. Security and instance owner. | Login review absent. Linux hosts cannot use least privilege mode. |
 | AR-T4: interception or exposure on outbound and client paths | S-REQ-002. GR-001, GR-002 | Restrict outbound destinations, enforce encryption with certificate validation, and record the public upload path as an exception. Network and security. | Path and TLS tests absent. The public upload path remains. |
-| AR-T5: lost data or backups, including after a dropped database or a compromised host | S-REQ-003. No guardrail for loss, GR-002 for encryption | One backup owner per database, an immutable or offline copy, certificate copies off the host, tested restores. Data owner. | Restore tests absent. Data loss between backups remains. |
-| AR-T6: a leaked onboarding credential registers unwanted machines (ARC-T2) | S-REQ-002. GR-002 for secret storage | Dedicated, narrowly scoped, short-lived identity, revoked after each wave. Platform and security. | Revocation test absent. Misuse within the credential lifetime remains. |
+| AR-T5: lost data or backups, including after a dropped database or a compromised host | S-REQ-003. GR-008 for recovery, GR-002 for encryption | One backup owner per database, an immutable or offline copy, certificate copies off the host, tested restores. Data owner. | Restore tests absent. Data loss between backups remains. |
+| AR-T6: a leaked onboarding credential registers unwanted machines (ARC-T2) | S-REQ-002. GR-006 for secret custody | Dedicated, narrowly scoped, short-lived identity, revoked after each wave. Platform and security. | Revocation test absent. Misuse within the credential lifetime remains. |
 
 Residual-risk acceptance and accountable risk owners are unverified.
 
@@ -730,7 +730,7 @@ Residual-risk acceptance and accountable risk owners are unverified.
 
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| S-REQ-001–006 | [`data-sqlserver-arc`](../../pattern-catalogue.md#data-sqlserver-arc) is listed as planned. The [data patterns](../../patterns/data/README.md) have no deployable pattern for this service. | No pattern document, golden component or supported parameters are recorded. Engineering and architecture owners must define one. |
+| S-REQ-001–006 | The [Arc SQL operating pattern](../../patterns/data/sqlserver-arc.md) exists as guidance. | The profile supplies an operating design. Onboarding automation, feature configuration and runtime evidence remain open. |
 
 ## Well-Architected Framework and evidence
 
@@ -742,7 +742,7 @@ Platform assessment only, not certification, against the
 | Reliability | S-REQ-003. AR-D4, AR-D7, AR-D9 | Arc does not replace backup or high availability. Restore and disconnection tests absent. |
 | Security | S-REQ-002. AR-D2, AR-D3, AR-D9, AR-D10 | Central management widens the reach of Azure roles. Threat model and tests missing. |
 | Cost Optimization | S-REQ-004. AR-D5, AR-D6 | Licence, ESU and telemetry charges need reconciliation. Prices unverified. |
-| Operational Excellence | S-REQ-005. AR-D7, AR-D8, AR-D10 | Extension currency and connection health add work. Runbooks missing. |
+| Operational Excellence | S-REQ-005. AR-D7, AR-D8, AR-D10 | Extension currency and connection health add work. Candidate [operating pattern](../../patterns/data/sqlserver-arc.md) and [operations runbook](../../runbooks/sql-server-enabled-by-arc-operations.md) exist, untested. |
 | Performance Efficiency | S-REQ-004. AR-D1 | Agent and extension overhead on the host is not measured. |
 
 ## Operating model and consumer lifecycle
@@ -752,7 +752,7 @@ Roles are recommended, not accepted.
 | Activity | Platform | Instance owner or dependency | Evidence and action |
 | --- | --- | --- | --- |
 | Onboarding | Follow the [onboarding order](#onboarding-order). Onboard in waves with a short-lived credential. | Supply inventory, licence position and hardening constraints. Test applications. | Intake and acceptance unverified. |
-| Operations | Watch agent and extension health, versions, backups, backup disks, features, audit alerts and charges. | Own database health, backups, patching and recovery. | Runbooks, alerts and support hours missing. |
+| Operations | Watch agent and extension health, versions, backups, backup disks, features, audit alerts and charges. | Own database health, backups, patching and recovery. | Candidate runbooks exist (untested). Alerts and support hours missing. |
 | Change and transition | Review extension updates, region or resource group moves, VM ID changes, long outages and licence changes. | Test and approve. Plan rollback. | No change plan. Check ESU and billing effects first. |
 | Exceptions and deprecation | Record scope, risk, compensating controls, approver and review date. | Risk owner accepts explicitly. | No exceptions or approvals recorded. |
 | Offboarding | Follow the [offboarding order](#offboarding-order). | Confirm recovery, sign-in, patching, licensing and access do not depend on Arc. | Procedure not exercised. |
@@ -840,11 +840,26 @@ pay-as-you-go charges is unverified (AR-OPEN-015), except where stated.
    Arc-enabled servers design.
 10. Check the next bill to confirm that charges stopped.
 
+### Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for current controls and gaps.
+The earlier GR-001 to GR-003 rows describe only part of the baseline.
+
+| Guardrails | Service scope and verification owner |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Security and identity owners verify Arc identities, host and SQL privileges and onboarding secrets. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Operations and data owners verify host and SQL audit events, independent backups and upload destinations. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md), [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Engineering and operations verify extension support, reviewed remote changes and privilege drift. |
+
+These obligations do not prove automated coverage or live enforcement.
+Record unsupported service-plane controls and compensating measures before adoption.
+No non-applicability decision or exception is approved here.
+
 ## Deployment and guardrails
 
 | Requirements | Pattern and component | Root and dependencies | Status and owner |
 | --- | --- | --- | --- |
-| S-REQ-001–006 | Pattern and component missing. | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is the composition location, not a verified root for this service. | No deployment or test evidence. Engineering owner. |
+| S-REQ-001–006 | [Operating pattern](../../patterns/data/sqlserver-arc.md) and [runbook](../../runbooks/sql-server-enabled-by-arc-operations.md) exist. No Terraform component is supplied. | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is the composition location, not a verified root for this service. | No deployment or test evidence. Engineering owner. |
 
 The instance resource is documented for Terraform with the AzAPI provider
 ([template reference](https://learn.microsoft.com/azure/templates/microsoft.azurearcdata/sqlserverinstances)).
@@ -853,8 +868,7 @@ onboarding method is undecided (AR-OPEN-002). No Azure Verified Module or
 `azurerm` resource for the instance or extension has been verified. This
 repository has no module for the service.
 
-The [resource standards](../../standards/README.md) have no standard for this
-service. The [Key Vault standard](../../standards/key-vault.md) applies to the
+The [Arc SQL standard](../../standards/sql-server-enabled-by-arc.md) defines the service requirements. The [Key Vault standard](../../standards/key-vault.md) applies to the
 certificate vault.
 
 | Requirement and guardrail | Checkov | OPA and unit tests | Azure Policy and assignment | Coverage and owner |

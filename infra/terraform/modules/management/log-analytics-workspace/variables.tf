@@ -87,6 +87,10 @@ variable "tables" {
     error_message = "Use Analytics or Basic as the table plan."
   }
   validation {
+    condition     = alltrue([for t in values(var.tables) : t.plan != "Basic" || t.retention_in_days == null])
+    error_message = "Basic tables have fixed analytics retention. Omit retention_in_days and set total_retention_in_days separately."
+  }
+  validation {
     condition     = alltrue([for t in values(var.tables) : (t.retention_in_days == null || t.total_retention_in_days == null) ? true : t.total_retention_in_days >= t.retention_in_days])
     error_message = "Table total_retention_in_days must not be less than retention_in_days."
   }

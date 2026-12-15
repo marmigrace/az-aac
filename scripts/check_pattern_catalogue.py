@@ -33,6 +33,15 @@ def decisions(entry, resources):
     )
 
 
+def terraform_cell(entry):
+    if entry["terraform_root"]:
+        return f"[Yes]({link(entry['terraform_root'])}/README.md)"
+    examples = entry.get("component_roots", [])
+    if examples:
+        return ", ".join(f"[{path.split('/')[-1]}]({link(path)}/README.md)" for path in examples)
+    return "No"
+
+
 def render(catalogue):
     lines = [
         "# Technology pattern catalogue",
@@ -41,9 +50,8 @@ def render(catalogue):
         "`python scripts/check_pattern_catalogue.py --write`. Do not edit by hand.",
         "",
         "**No entry is verified end to end in Azure.** `Terraform: Yes` means code exists, "
-        "not that it is ready for production. Costs are not estimated. Every Terraform root "
-        "needs a subscription, a name, a location, the required tags and an existing "
-        "resource group.",
+        "not that it is ready for production. Costs are not estimated. Check each root for its inputs and scope. "
+        "Named component examples run separately. They do not build the full path.",
         "",
         "`planned` means the menu has the item, but its pattern is not written.",
     ]
@@ -51,7 +59,8 @@ def render(catalogue):
     lines += [
         "",
         f"**{len(patterns)} entries:** {sum(bool(e['pattern_doc']) for e in patterns)} with a "
-        f"pattern doc, {sum(bool(e['terraform_root']) for e in patterns)} with Terraform, "
+        f"pattern doc, {sum(bool(e['terraform_root']) for e in patterns)} with a Terraform root, "
+        f"{sum(bool(e.get('component_roots')) for e in patterns)} with component examples only, "
         f"{sum(e['maturity'] == 'planned' for e in patterns)} planned.",
     ]
     domain = None
@@ -65,13 +74,13 @@ def render(catalogue):
                 "| I need | Name | Reference architecture | Pattern doc | Terraform | Maturity |",
                 "| --- | --- | --- | --- | --- | --- |",
             ]
-        ra, doc, root = e.get("reference_architecture"), e["pattern_doc"], e["terraform_root"]
+        ra, doc = e.get("reference_architecture"), e["pattern_doc"]
         cells = [
             e["need"],
             f"[`{e['name']}`](#{e['name']})",
             f"[Yes]({link(ra)})" if ra else "No",
             f"[Yes]({link(doc)})" if doc else "No",
-            f"[Yes]({link(root)}/README.md)" if root else "No",
+            terraform_cell(e),
             e["maturity"],
         ]
         lines.append("| " + " | ".join(cells) + " |")
@@ -102,6 +111,12 @@ def errors(catalogue, root):
         for key in ("pattern_doc", "reference_architecture", "terraform_root"):
             if entry.get(key) and not (root / entry[key]).exists():
                 found.append(f"{entry['name']}: missing {entry[key]}")
+        if entry.get("component_roots") and entry.get("terraform_root"):
+            found.append(f"{entry['name']}: choose a Terraform root or separate component examples")
+        for example in entry.get("component_roots", []):
+            for file in ("main.tf", "README.md"):
+                if not (root / example / file).is_file():
+                    found.append(f"{entry['name']}: missing {example}/{file}")
         for need in entry["needs"]:
             if need not in names:
                 found.append(f"{entry['name']}: needs unknown entry {need}")

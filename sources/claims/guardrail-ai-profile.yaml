@@ -1,0 +1,10 @@
+document: architecture/standards/all-resources/ai-profile.md
+claims:
+- id: C1
+  claim: AI-1 calls for approved models.
+  url: https://learn.microsoft.com/security/benchmark/azure/mcsb-v2-artificial-intelligence-security
+  quote: 'AI-1: Ensure use of approved models'
+- id: C2
+  claim: AI Search supports document-level permissions for retrieval.
+  url: https://learn.microsoft.com/azure/search/search-document-level-access-overview
+  quote: enforce fine-grained permissions at the document level

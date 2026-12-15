@@ -119,8 +119,8 @@ Not designed. Priority and dates are TBD. None is a commitment.
 
 | Backlog item | Related IDs | Owner |
 | --- | --- | --- |
-| Terraform component, deployment root and controls | AA-OPEN-003 | Engineering role, TBD |
-| Requirements register entry | AA-OPEN-004 | Architecture role, TBD |
+| Azure validation and policy-as-code controls for the candidate component | AA-OPEN-003 | Engineering role, TBD |
+| Agree targets, owners and acceptance for the Automation standard | AA-OPEN-004 | Architecture role, TBD |
 | Threat model | AA-REQ-002, AA-OPEN-005 | Security role, TBD |
 | Runbook publishing pipeline for PowerShell 7 and Python | AA-REQ-004, AA-OPEN-006 | Engineering role, TBD |
 | Disaster recovery exercise | AA-REQ-005, AA-OPEN-007 | Operations role, TBD |
@@ -136,9 +136,8 @@ Not designed. Priority and dates are TBD. None is a commitment.
 
 ## Requirements and traceability
 
-These are design-scoped requirements, not approved enterprise obligations. No
-requirement register exists for Automation. Requirements for a resource belong in its
-[resource standard](../../standards/README.md) once one is written.
+These design requirements need approval from the adopting organisation.
+Use the [Automation standard](../../standards/automation.md) for account and job requirements.
 
 | Source ID | Source | Verification status |
 | --- | --- | --- |
@@ -680,7 +679,7 @@ installed by default. Treat that text as stale.
 
 | Building block or service | Platform role and requirement IDs | Interface or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| Automation account and runbooks | Task definition and jobs. AA-REQ-001, 004 | Management API, runtime environments | Platform and task owners. No component |
+| Automation account and runbooks | Task definition and jobs. AA-REQ-001, 004 | Management API, runtime environments | Platform and task owners. Account-only component, see deployment below |
 | Triggers | Start jobs. AA-REQ-001–002 | Schedules, webhooks, action groups | Task owner. Unverified |
 | Hybrid worker group | Private and local execution. AA-REQ-001 | VM or Arc extension, port 443 | Platform and host owners. Unverified |
 | Managed identities and roles | Access to targets. AA-REQ-002 | Microsoft Entra ID, Azure RBAC | Identity and task owners. Unverified |
@@ -690,7 +689,7 @@ installed by default. Treat that text as stale.
 
 | Integration area | Interface, dependency and scope | Platform, enterprise and consumer responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Subscription, region, quota, state | Enterprise supplies scope. Platform operates accounts | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold |
+| Landing zone | Subscription, region, quota, state | Enterprise supplies scope. Platform operates accounts | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides a runnable base network. Its optional inspection candidate remains policy-blocked. Service composition and effective paths need separate verification |
 | Identity | Managed identities, operator roles, PIM | Identity team supplies. Task owners justify scope | Untested |
 | Networking | Private endpoints, DNS, worker egress | Network owner supplies. Task owners state targets | Untested |
 | Governance | Policy, tags, runtime exceptions | Governance and security owners decide | No assignment |
@@ -719,7 +718,7 @@ formal threat model or risk acceptance exists.
 | --- | --- | --- | --- |
 | [Central monitoring](../../patterns/management/central-monitoring.md) | [Monitoring](#monitoring-and-alerts) | AA-REQ-003 | Automation alerts not mapped |
 | [Virtual network](../../patterns/networking/virtual-network.md) | [Network access](#network-access) | AA-REQ-001–002 | Network and subnets only |
-| No Automation pattern is written. The [pattern catalogue](../../pattern-catalogue.md) lists `management-automation-standard` as planned | Account, runtimes, triggers, workers, recovery | AA-REQ-001–006 | Engineering owner to define |
+| [Private hybrid account pattern](../../patterns/management/automation-standard.md), guidance | Account, runtimes, triggers, workers, recovery | AA-REQ-001–006 | Engineering owner to define |
 
 ## Well-Architected Framework and evidence
 
@@ -734,14 +733,14 @@ product documentation, not a Microsoft assessment or certification.
 | Reliability | AA-REQ-003, 005, AA-D4, D7 | Rerunnable jobs, worker groups, rebuildable accounts, manual fallback | Single region. Objectives missing |
 | Security | AA-REQ-002, AA-D1, D6, D8 | Managed identity, scoped roles, controlled triggers and paths | Conflicting access statements. No threat model |
 | Cost Optimization | AA-REQ-006, AA-D2 | Cloud jobs by default. Review schedules and worker hosts | Prices unchecked |
-| Operational Excellence | AA-REQ-004, AA-D3, D5 | Reviewed code, pipeline, runtime inventory | No pipeline or operating procedure |
+| Operational Excellence | AA-REQ-004, AA-D3, D5 | Reviewed code, pipeline, runtime inventory | [Operating procedure](../../runbooks/automation-operations.md) exists. Pipeline and rehearsal remain open |
 | Performance Efficiency | AA-REQ-001, AA-D2 | Match tasks to sandbox or worker limits | Demand not measured |
 
 ## Operating model and consumer lifecycle
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Check fit and limits. Create identity, schedule and alerts | Name an owner, scope, fallback and test run | Follow [Start here](#start-here). No operating procedure written |
+| Onboarding | Check fit and limits. Create identity, schedule and alerts | Name an owner, scope, fallback and test run | Follow [Start here](#start-here). Rehearse the [operating procedure](../../runbooks/automation-operations.md) |
 | Operations | Watch failed, stopped and missing jobs. Patch workers. Install and update runtimes and modules on workers (host owner). Review roles and webhooks | Fix task failures. Validate results | Thresholds TBD |
 | Change and transition | Track runtime and feature retirements. Version releases | Test on the new runtime before cutover | No migration plan |
 | Exceptions and deprecation | Review unsupported runtimes and public access | Accept risk through the accountable authority | None approved |
@@ -749,7 +748,11 @@ product documentation, not a Microsoft assessment or certification.
 
 ## Deployment and guardrails
 
-This repository has no Automation module, pattern or deployment root. Azure Verified Modules lists a Terraform resource module,
+The [module](../../../infra/terraform/modules/management/automation/README.md) and [example](../../../infra/terraform/examples/automation/README.md) create one Basic account for compatible hybrid jobs.
+The account has a system identity, with public and local access disabled.
+Workers, endpoints, DNS, runbooks, jobs, triggers and role grants remain external.
+Apply the [standard](../../standards/automation.md) through the [pattern](../../patterns/management/automation-standard.md) for AA-REQ-001–006.
+Mock plan assertions cover selected settings. No job or recovery exercise is established. Azure Verified Modules lists a Terraform resource module,
 `avm-res-automation-automationaccount`, at version 0.3.0 in its
 [index](https://azure.github.io/Azure-Verified-Modules/indexes/terraform/tf-resource-modules/)
 (Microsoft-maintained, outside Microsoft Learn, checked 2026-12-08). Its
@@ -768,6 +771,28 @@ repository implements or assigns none of them. **Recommended:** exclude
 accounts that run cloud sandbox jobs from the public access and private endpoint
 policies. Exclude accounts that need webhooks, auto-sync or State Configuration
 from the disable local authentication policy.
+
+## Current guardrail applicability
+
+AA-REQ-002 and AA-D1/D3/D6 inherit AA-STD-001–006 for worker reachability, authentication, identity scope, account separation and webhook secrets. The account-only module sets selected account properties. The operating procedure verifies the remaining outcomes.
+
+GR-004–012 apply to the service scope below, including its external dependencies.
+Trace AA-REQ-001–006 through the [automation standard](../../standards/automation.md) and the scoped operating assets identified above.
+The rows identify required outcomes, not completed tests or new policy enforcement.
+Use the [coverage register](../../standards/all-resources/coverage.yaml) to identify partial automated checks.
+The service owner must retain dated evidence for each applicable outcome. No blanket exemption is assumed.
+
+| Guardrail | Service outcome and trace | Evidence still required and owner |
+| --- | --- | --- |
+| [GR-004 Identity and authentication](../../standards/all-resources/GR-004-identity-and-authentication.md) | Verify job and worker identity against each target. AA-REQ-001–006. | Allowed and denied identity tests. Identity and service owners. |
+| [GR-005 Least privilege](../../standards/all-resources/GR-005-least-privilege.md) | Separate publishing, starting jobs and target privileges. AA-REQ-001–006. | Effective grants and denied cross-scope actions. Identity and security owners. |
+| [GR-006 Secrets and keys](../../standards/all-resources/GR-006-secrets-and-keys.md) | Protect webhooks, credentials and sensitive job output. AA-REQ-001–006. | Secret exposure, rotation and recovery checks. Security and credential owners. |
+| [GR-007 Security logs](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Prove job, account-change and missing-job alert receipt. AA-REQ-001–006. | Event arrival, alert receipt and retention checks. Operations and security owners. |
+| [GR-008 Recovery](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Rebuild accounts and worker dependencies, then reconcile incomplete jobs. AA-REQ-001–006. | Measured restore or reconciliation results. Service and recovery owners. |
+| [GR-009 Secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Inventory supported runtimes and patch worker hosts. AA-REQ-001–006. | Supported configuration and vulnerability review. Engineering and service owners. |
+| [GR-010 Approved locations](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Approve worker, job-output and log locations. AA-REQ-001–006. | Approved location and data-flow record. Data and service owners. |
+| [GR-011 Release integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Review runbook revision, trigger bindings and rollback before publication. AA-REQ-001–006. | Reviewed revision, preview and rollback or forward-recovery evidence. Release and service owners. |
+| [GR-012 Drift and evidence](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Compare accounts, worker groups, grants and runtime inventory with the approved revision. AA-REQ-001–006. | Readback comparison and disposition of stale evidence. Operations and governance owners. |
 
 ## Promotion gates and acceptance
 
@@ -804,8 +829,8 @@ Recommended gates, not an agreed governance model.
 | --- | --- | --- | --- | --- |
 | AA-OPEN-001 | AA-REQ-001 | Tasks not listed or compared with other options | Operations owners | Open |
 | AA-OPEN-002 | AA-REQ-004 | State Configuration use not found or planned for migration | Platform owner | Open |
-| AA-OPEN-003 | AA-D1–D8 | No deployment component or policy coverage | Engineering owner | Open |
-| AA-OPEN-004 | AA-REQ-001–006 | Targets, owners and register entry missing | Architecture and repository owners | Open |
+| AA-OPEN-003 | AA-D1–D8 | Account-only module exists. Dedicated policy coverage and live job proof remain open | Engineering owner | Open |
+| AA-OPEN-004 | AA-REQ-001–006 | Account profile is registered. Task targets, accountable owners and deployment-specific records remain open | Architecture and repository owners | Open |
 | AA-OPEN-005 | AA-T1–T7 | No threat model or risk acceptance | Security owner | Open |
 | AA-OPEN-006 | AA-REQ-004, AA-D3, D5 | Runtime inventory and pipeline missing. PowerShell 7.4 and Python 3.10 are past upstream end of support but still listed as supported | Platform and evidence-verifier roles | Open |
 | AA-OPEN-007 | AA-REQ-005 | No recovery objectives or exercise | Operations owner | Open |
@@ -825,41 +850,40 @@ checked.
 - Patterns: [central monitoring](../../patterns/management/central-monitoring.md),
   [virtual network](../../patterns/networking/virtual-network.md).
 - Guardrails: GR-001, GR-002 and GR-003 above.
-- Resource standard, service guide and selection guide for Automation: none
-  identified in this repository.
+- No service guide or selection guide for Automation was identified in this repository.
 
 Sources, checked 2026-12-08. All are Microsoft Learn except [PYV] and [TFS]:
 
-- [OV] — [Azure Automation overview](https://learn.microsoft.com/en-us/azure/automation/overview)
-- [AUTH] — [Authentication overview](https://learn.microsoft.com/en-us/azure/automation/automation-security-overview)
-- [SEC] — [Security guidelines](https://learn.microsoft.com/en-us/azure/automation/automation-security-guidelines)
-- [RBAC] — [Role-based access control](https://learn.microsoft.com/en-us/azure/automation/automation-role-based-access-control)
-- [EXE] — [Runbook execution](https://learn.microsoft.com/en-us/azure/automation/automation-runbook-execution)
-- [TYP] — [Runbook types](https://learn.microsoft.com/en-us/azure/automation/automation-runbook-types)
-- [HRW] — [Hybrid Runbook Worker](https://learn.microsoft.com/en-us/azure/automation/automation-hybrid-runbook-worker)
-- [HRUN] — [Run runbooks on a Hybrid Runbook Worker](https://learn.microsoft.com/en-us/azure/automation/automation-hrw-run-runbooks)
-- [INST] — [Install extension-based workers](https://learn.microsoft.com/en-us/azure/automation/extension-based-hybrid-runbook-worker-install)
-- [RTE] — [Runtime environment overview](https://learn.microsoft.com/en-us/azure/automation/runtime-environment-overview)
-- [RTM] — [Manage runtime environments](https://learn.microsoft.com/en-us/azure/automation/manage-runtime-environment)
-- [PUB] — [Manage runbooks](https://learn.microsoft.com/en-us/azure/automation/manage-runbooks)
-- [PL] — [Private Link](https://learn.microsoft.com/en-us/azure/automation/how-to/private-link-security)
-- [NET] — [Network configuration](https://learn.microsoft.com/en-us/azure/automation/automation-network-configuration)
-- [DLA] — [Disable local authentication](https://learn.microsoft.com/en-us/azure/automation/disable-local-authentication)
-- [WH] — [Webhooks](https://learn.microsoft.com/en-us/azure/automation/automation-webhooks)
-- [SC] — [Source control integration](https://learn.microsoft.com/en-us/azure/automation/source-control-integration)
-- [LOG] — [Send job logs to Log Analytics](https://learn.microsoft.com/en-us/azure/automation/automation-manage-send-joblogs-log-analytics)
-- [ALR] — [Create a log search alert rule](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-create-log-alert-rule)
-- [ACT] — [Activity log](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/activity-log)
-- [PERM] — [Azure permissions for management and governance](https://learn.microsoft.com/en-us/azure/role-based-access-control/permissions/management-and-governance)
-- [DATA] — [Data management](https://learn.microsoft.com/en-us/azure/automation/automation-managing-data)
-- [DR] — [Disaster recovery](https://learn.microsoft.com/en-us/azure/automation/automation-disaster-recovery)
-- [REL] — [Reliability in Azure Automation](https://learn.microsoft.com/en-us/azure/reliability/reliability-automation)
-- [LIM] — [Azure subscription and service limits](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits), Automation section
-- [NEW] — [What's new](https://learn.microsoft.com/en-us/azure/automation/whats-new)
-- [RT] — [Runtime retirement policy](https://learn.microsoft.com/en-us/azure/automation/automation-runtime-retirement-policy)
-- [DSC] — [State Configuration overview](https://learn.microsoft.com/en-us/azure/automation/automation-dsc-overview)
-- [CMK] — [Secure asset encryption](https://learn.microsoft.com/en-us/azure/automation/automation-secure-asset-encryption)
-- [PREF] — [Built-in policy reference](https://learn.microsoft.com/en-us/azure/automation/policy-reference)
-- [PSL] — [PowerShell support lifecycle](https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle)
-- [PYV] — **Not Microsoft Learn:** [Python Developer's Guide, status of Python versions](https://devguide.python.org/versions/)
-- [TFS] — **Not Microsoft Learn:** [Terraform, manage sensitive data](https://developer.hashicorp.com/terraform/language/manage-sensitive-data)
+- OV: [Azure Automation overview](https://learn.microsoft.com/en-us/azure/automation/overview)
+- AUTH: [Authentication overview](https://learn.microsoft.com/en-us/azure/automation/automation-security-overview)
+- SEC: [Security guidelines](https://learn.microsoft.com/en-us/azure/automation/automation-security-guidelines)
+- RBAC: [Role-based access control](https://learn.microsoft.com/en-us/azure/automation/automation-role-based-access-control)
+- EXE: [Runbook execution](https://learn.microsoft.com/en-us/azure/automation/automation-runbook-execution)
+- TYP: [Runbook types](https://learn.microsoft.com/en-us/azure/automation/automation-runbook-types)
+- HRW: [Hybrid Runbook Worker](https://learn.microsoft.com/en-us/azure/automation/automation-hybrid-runbook-worker)
+- HRUN: [Run runbooks on a Hybrid Runbook Worker](https://learn.microsoft.com/en-us/azure/automation/automation-hrw-run-runbooks)
+- INST: [Install extension-based workers](https://learn.microsoft.com/en-us/azure/automation/extension-based-hybrid-runbook-worker-install)
+- RTE: [Runtime environment overview](https://learn.microsoft.com/en-us/azure/automation/runtime-environment-overview)
+- RTM: [Manage runtime environments](https://learn.microsoft.com/en-us/azure/automation/manage-runtime-environment)
+- PUB: [Manage runbooks](https://learn.microsoft.com/en-us/azure/automation/manage-runbooks)
+- PL: [Private Link](https://learn.microsoft.com/en-us/azure/automation/how-to/private-link-security)
+- NET: [Network configuration](https://learn.microsoft.com/en-us/azure/automation/automation-network-configuration)
+- DLA: [Disable local authentication](https://learn.microsoft.com/en-us/azure/automation/disable-local-authentication)
+- WH: [Webhooks](https://learn.microsoft.com/en-us/azure/automation/automation-webhooks)
+- SC: [Source control integration](https://learn.microsoft.com/en-us/azure/automation/source-control-integration)
+- LOG: [Send job logs to Log Analytics](https://learn.microsoft.com/en-us/azure/automation/automation-manage-send-joblogs-log-analytics)
+- ALR: [Create a log search alert rule](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-create-log-alert-rule)
+- ACT: [Activity log](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/activity-log)
+- PERM: [Azure permissions for management and governance](https://learn.microsoft.com/en-us/azure/role-based-access-control/permissions/management-and-governance)
+- DATA: [Data management](https://learn.microsoft.com/en-us/azure/automation/automation-managing-data)
+- DR: [Disaster recovery](https://learn.microsoft.com/en-us/azure/automation/automation-disaster-recovery)
+- REL: [Reliability in Azure Automation](https://learn.microsoft.com/en-us/azure/reliability/reliability-automation)
+- LIM: [Azure subscription and service limits](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits), Automation section
+- NEW: [What's new](https://learn.microsoft.com/en-us/azure/automation/whats-new)
+- RT: [Runtime retirement policy](https://learn.microsoft.com/en-us/azure/automation/automation-runtime-retirement-policy)
+- DSC: [State Configuration overview](https://learn.microsoft.com/en-us/azure/automation/automation-dsc-overview)
+- CMK: [Secure asset encryption](https://learn.microsoft.com/en-us/azure/automation/automation-secure-asset-encryption)
+- PREF: [Built-in policy reference](https://learn.microsoft.com/en-us/azure/automation/policy-reference)
+- PSL: [PowerShell support lifecycle](https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle)
+- PYV: **Not Microsoft Learn:** [Python Developer's Guide, status of Python versions](https://devguide.python.org/versions/)
+- TFS: **Not Microsoft Learn:** [Terraform, manage sensitive data](https://developer.hashicorp.com/terraform/language/manage-sensitive-data)

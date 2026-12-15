@@ -1,0 +1,6 @@
+document: architecture/runbooks/entra-external-id-operations.md
+claims:
+- id: C1
+  claim: The selected country or region cannot be changed.
+  url: https://learn.microsoft.com/en-us/entra/external-id/customers/how-to-create-external-tenant-portal
+  quote: This selection can't be changed later.

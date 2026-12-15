@@ -2,8 +2,8 @@
 
 Adds one Azure Monitor diagnostic setting to a resource that already exists. Use
 it to onboard a deployed resource to monitoring without redeploying it. Key
-Vault is the first resource with verified categories. It sends logs and metrics
-to a Log Analytics workspace only.
+Vault and Kubernetes Service have verified diagnostic categories in Azure test
+evidence. It sends logs and metrics to a Log Analytics workspace only.
 
 ## Changes that delete or replace something
 
@@ -62,8 +62,8 @@ or later.
 
 You supply every value. The module chooses no name, region or category. Do not
 guess categories for other resource types. Read them from the Microsoft Learn
-reference for that service. Only Key Vault is verified in the requirements this
-module was written from.
+reference for that service. Key Vault (`AuditEvent`) and Kubernetes Service
+(`kube-audit-admin`) are verified in the recorded diagnostics evidence.
 
 ## Outputs
 
@@ -116,8 +116,11 @@ AZKVAuditLogs
 | take 10
 ```
 
-Rows mean it worked. No run has proved this yet. The query, the table name and
-the `AuditEvent` category are **unverified** against a live vault.
+Rows mean it worked. The [Key Vault 11 December 2026 diagnostics run](../../../../tests/azure/key-vault/evidence-2026-12-11-diagnostics.md)
+verified `AuditEvent` delivery to `AZKVAuditLogs`, and the
+[Kubernetes Service 12 December 2026 diagnostics run](../../../../tests/azure/kubernetes-service/evidence-2026-12-12-diagnostics.md)
+verified `kube-audit-admin` delivery to `AKSAuditAdmin`. Other resource types
+and categories remain unverified.
 
 ## Test it
 
@@ -145,4 +148,5 @@ when disabled, and that bad input is rejected.
 - It writes no policy. A guardrail for it would need its own identifier, a
   Checkov check, an OPA policy with tests, and an Azure Policy definition.
 - It does not create the workspace, alerts, roles or action groups.
-- It has not been planned or deployed against Azure.
+- It has been exercised in Azure through the Key Vault and Kubernetes Service
+  diagnostics runs above, not for other resource types.

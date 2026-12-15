@@ -264,3 +264,47 @@ claims:
   claim: "Only the connection_throttle Defender assessment is marked preview."
   url: https://learn.microsoft.com/en-us/azure/postgresql/security/security-defender-for-cloud
   quote: "Set `connection_throttle` to `on` for PostgreSQL Servers (preview)"
+- id: PG-M3
+  claim: "Older TLS versions are denied by default."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/security/security-tls
+  quote: "TLS 1.0 and TLS 1.1, are denied by default"
+- id: PG-M4
+  claim: "Zone redundancy isolates the primary and standby stacks."
+  url: https://learn.microsoft.com/en-us/azure/reliability/reliability-azure-database-postgresql
+  quote: "A zone-redundant configuration provides physical isolation of the entire stack"
+- id: PG-M5
+  claim: "Check the published support end date for the selected PostgreSQL major version."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy
+  quote: "Azure Standard Support Start Date Azure Standard Support End Date"
+- id: PG-M7
+  claim: "Point-in-time restore creates another server in the source region."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore
+  quote: "performing a PITR creates a new server in the same region"
+- id: PG-M9
+  claim: "Select an availability design that meets workload reliability needs."
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/postgresql
+  quote: "Determine whether you need zone-redundant or zonal configurations to meet your reliability requirements"
+- id: PG-M10
+  claim: "Production workloads needing sustained capacity should consider General Purpose or Memory Optimized."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/overview
+  quote: "The General Purpose and Memory Optimized tiers are better for production workloads"
+- id: PG-M11
+  claim: "Vaulted backup supports primary servers only."
+  url: https://learn.microsoft.com/en-us/azure/backup/backup-azure-database-postgresql-flex-support-matrix
+  quote: "backup can be configured only on primary servers"
+- id: PG-M12
+  claim: "Defender alerts on anomalous database activity."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/security/security-defender-for-cloud
+  quote: "Defender for Cloud provides security alerts on anomalous activities"
+- id: PG-M13
+  claim: "A maintenance window can use a chosen day and time."
+  url: https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-maintenance
+  quote: "You can schedule maintenance during a specific day of the week"
+- id: PG-M14
+  claim: "Check the pricing identifier separately from evidence of protection for each server."
+  url: https://learn.microsoft.com/rest/api/defenderforcloud/pricings/list
+  quote: "OpenSourceRelationalDatabases"
+unverified:
+- "PG-STD-006 has no passing delivery evidence in the diagnostics attempt. Verify both log streams."
+- "PG-STD-010 needs a client recovery exercise, including role and connectivity recovery. Check the deleted-server recovery prerequisites separately."
+- "The quotations cover cited pages. Independent review of requirement scope, exceptions, defaults and implementation remains open."

@@ -9,7 +9,10 @@ description: Use when creating or updating a guide that helps choose between Azu
 2. State the decision, who makes it, what is in and out of scope, and the
    options, including non-Microsoft or "do not build" options where real.
 3. Give ordered questions with observable answers that lead to one candidate or
-   to an explicit exception. Update the `.drawio` tree when the order changes.
+   to an explicit exception. Keep the guide's text decision tree in step with
+   its criteria (and update
+   `docs/diagrams/technology-selection-guide-workflow.drawio.svg` only if the
+   overall selection workflow changes).
 4. Compare only criteria that change the choice. Cite Microsoft Learn for each
    product claim, and mark the rest unverified.
 5. Follow the Azure Architecture Center decision guidance where it exists.

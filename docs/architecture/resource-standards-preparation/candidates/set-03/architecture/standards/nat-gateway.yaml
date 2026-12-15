@@ -1,0 +1,150 @@
+# Staged version 2 candidate. Not a registered or approved standard.
+# Scope: Standard and StandardV2 NAT Gateway with attached subnet egress and inspected egress integration. Not an inbound load balancer or firewall.
+# sources_checked records a sampled check only, as required by the current schema.
+# Full applicable-source review is open. Do not promote this date as G1 acceptance.
+# review_by is a proposed review date.
+version: 2
+resource: "NAT Gateway"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: NAT-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Use NAT Gateway only on subnets approved for direct or inspected egress."
+    rationale: "Unintended association can change the outbound path."
+    verify: "Inspect subnet associations against the approved egress topology."
+    basis: "our-choice"
+    waf: ["SE:06", "RE:02"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NAT-STD-002
+    topic: "network"
+    level: "must"
+    statement: "Check the effective next hop for each intended outbound path."
+    rationale: "A user-defined route can override NAT connectivity."
+    verify: "Inspect effective routes and observe source addresses from representative clients."
+    basis: "our-choice"
+    waf: ["SE:06", "RE:02"]
+    source: "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview"
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NAT-STD-003
+    topic: "network"
+    level: "must"
+    statement: "Restrict outbound destinations using the approved filtering control."
+    rationale: "Address translation does not filter destinations."
+    verify: "Run permitted and denied destination tests through the actual filtering path."
+    basis: "our-choice"
+    waf: ["SE:06", "SE:11"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NAT-STD-004
+    topic: "network"
+    level: "must"
+    statement: "Use public IP resources compatible with the chosen NAT Gateway SKU."
+    rationale: "Incompatible IPs or prefixes prevent deployment."
+    verify: "Compare public IP SKU and prefix support with the chosen region and gateway."
+    basis: "our-choice"
+    waf: ["RE:02", "OE:11"]
+    source: "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-sku"
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NAT-STD-005
+    topic: "identity"
+    level: "must"
+    statement: "Restrict gateway association and public IP changes to authorised network roles."
+    rationale: "Unauthorised association can divert shared egress."
+    verify: "Review role assignments on gateways, subnets, public IPs and routes."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NAT-STD-006
+    topic: "encryption"
+    level: "must"
+    statement: "Require approved transport encryption for workloads using NAT egress."
+    rationale: "Address translation does not encrypt client traffic."
+    verify: "Confirm negotiated encryption or a documented GR-002 exception."
+    basis: "our-choice"
+    waf: ["SE:07"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NAT-STD-007
+    topic: "resilience"
+    level: "should"
+    statement: "Use StandardV2 for production egress where region and configuration support the required resilience."
+    rationale: "Zone redundancy reduces dependence on one availability zone."
+    verify: "Record region support, public IP compatibility and failure-domain design."
+    basis: "microsoft-recommends"
+    waf: ["RE:04"]
+    source: "https://learn.microsoft.com/en-us/azure/reliability/reliability-nat-gateway"
+    when: "StandardV2 supports the required configuration."
+    default:
+      value: "StandardV2"
+      input: "nat_gateway_sku"
+      source: "our-choice"
+      note: "Prefer zone redundancy where compatible."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NAT-STD-008
+    topic: "resilience"
+    level: "must"
+    statement: "Plan outbound address capacity for [your: peak connection demand]."
+    rationale: "Insufficient source network address translation ports can block new connections."
+    verify: "Record concurrent connections, destination distribution, headroom and IP allocation."
+    basis: "our-choice"
+    waf: ["RE:05", "PE:02"]
+    source: "https://learn.microsoft.com/en-us/azure/reliability/reliability-nat-gateway"
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NAT-STD-009
+    topic: "recovery"
+    level: "must"
+    statement: "Rehearse recovery of outbound connectivity from approved configuration."
+    rationale: "Restored egress may use different source addresses or routes."
+    verify: "Confirm associations, allowlists, observed addresses and application reconnection."
+    basis: "our-choice"
+    waf: ["RE:09"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NAT-STD-010
+    topic: "monitoring"
+    level: "must"
+    statement: "Monitor failed connections and datapath health against [your: alert thresholds]."
+    rationale: "Undetected saturation can cause intermittent failures."
+    verify: "Verify supported metrics, connection demand, thresholds and tested alert delivery."
+    basis: "our-choice"
+    waf: ["PE:04", "RE:10", "OE:07"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NAT-STD-011
+    topic: "threat"
+    level: "must"
+    statement: "Review unexpected changes to gateway associations and outbound paths."
+    rationale: "A changed path can bypass controls or disrupt allowlists."
+    verify: "Demonstrate detection and investigation of a configuration change."
+    basis: "our-choice"
+    waf: ["SE:10"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NAT-STD-012
+    topic: "lifecycle"
+    level: "must"
+    statement: "Check SKU, region, provider and public IP compatibility before changing the gateway."
+    rationale: "New features or incompatible IP types can require replacement."
+    verify: "Record supported configuration and reviewed provider change plan."
+    basis: "our-choice"
+    waf: ["OE:11", "PE:03"]
+    source: "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-sku"
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NAT-STD-013
+    topic: "change"
+    level: "must"
+    statement: "Plan replacement when migrating a Standard gateway to StandardV2."
+    rationale: "The SKU cannot be upgraded in place."
+    verify: "Record compatible IPs, allowlist updates, maintenance window and tested rollback."
+    basis: "our-choice"
+    waf: ["OE:11", "RE:09"]
+    source: "https://learn.microsoft.com/en-us/azure/nat-gateway/nat-sku"
+    when: "A Standard gateway is being migrated."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NAT-STD-014
+    topic: "cost"
+    level: "should"
+    statement: "Review gateway hours and processed traffic against [your: egress budget]."
+    rationale: "Overprovisioned egress and unplanned traffic increase costs."
+    verify: "Compare measured connections, IP allocation and processed data with the estimate."
+    basis: "our-choice"
+    waf: ["CO:02", "CO:03", "PE:02"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."

@@ -19,7 +19,7 @@ review_by: 2027-06-08
 
 ## Business need and platform outcome
 
-This is guidance for a shared platform that runs Azure Virtual Machine Scale Sets. A scale set is a group of virtual machines (VMs) that Azure creates and manages from one configuration, called the scale set model. It is for platform and workload teams that need such a group. It is not deployable: no Terraform module, pattern or approved owner exists.
+This is guidance for a shared platform that runs Azure Virtual Machine Scale Sets. A scale set is a group of virtual machines (VMs) that Azure creates and manages from one configuration, called the scale set model. It is for platform and workload teams that need such a group. The [Flexible scale set pattern](../../patterns/compute/compute-vmss-standard.md) has an offline example. Ownership and deployment approval remain open.
 
 The [programme](../../../COVERAGE.md) and task request (SS-SRC-001) call for a reusable virtual machine scale sets platform. Recommended: offer a service contract for the group lifecycle and capacity interface, not a workload architecture. Microsoft describes scale sets as scalable groups of VMs, with the orchestration mode chosen at creation (SS-SRC-003). The orchestration mode sets how Azure manages the instances:
 
@@ -46,7 +46,7 @@ Then work through these steps in order. The roles are recommended and unassigned
 5. Compute and consumer owners: choose the image, VM size and [patching method](#image-rollout-and-patching) (SS-DEC-004).
 6. Consumer and operations owners: agree health, repair and scale-in rules (SS-DEC-006).
 7. Compute and finance owners: approve maximum capacity, quota, budget and budget alert (SS-DEC-002, 005).
-8. Engineering: define the deployment root and state. No module or root exists yet (SS-OPEN-004).
+8. Engineering must review the [example](../../../infra/terraform/examples/vm-scale-sets/README.md) and agree state ownership before deployment (SS-OPEN-004).
 9. Compute and operations owners: in an authorised non-production environment, run the [validation checks](#validation-checklist).
 
 ## Applicability and boundaries
@@ -75,6 +75,8 @@ The landing zone, identity, network, approved images, monitoring and recovery se
 
 ## Requirements and traceability
 
+For provisioning requirements and verification steps, see the [VM Scale Sets standard](../../standards/vm-scale-sets.md).
+
 These design needs come from the request and repository guidance. They are not approved enterprise requirements. A guardrail states intent and does not prove enforcement.
 
 | Source ID | Source and provenance | Verification |
@@ -82,7 +84,7 @@ These design needs come from the request and repository guidance. They are not a
 | SS-SRC-001 | [Programme](../../../COVERAGE.md) and task request | Programme agreed 2026-12-08. The request is not a versioned requirements record. |
 | SS-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository files read 2026-12-08. |
 | SS-SRC-003 | [Scale sets overview](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview) | Checked during authoring 2026-12-08 for scalable VM groups and orchestration mode chosen at creation. No independent verifier review. |
-| SS-SRC-004 | [Compute patterns](../../patterns/compute/README.md), [ADR catalogue](../../standards/decisions/README.md), [landing zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) | Repository context read 2026-12-08. Revisions unrecorded. |
+| SS-SRC-004 | [Compute patterns](../../patterns/compute/README.md), [ADR catalogue](../../standards/decisions/README.md), [landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) | Repository context read 2026-12-08. Revisions unrecorded. |
 | SS-SRC-005 | [Orchestration modes](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes) | Checked 2026-12-08: Microsoft recommends Flexible, the mode cannot be changed after creation, and the feature limits of each mode. |
 | SS-SRC-006 | [Automatic OS image upgrades](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-upgrade) | Evidence review 2026-12-08: Flexible support is preview, and upgrades overwrite provisioning data. |
 | SS-SRC-007 | [Azure Disk Encryption overview](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview) | Evidence review 2026-12-08: retirement on 15 September 2028. |
@@ -91,16 +93,16 @@ These design needs come from the request and repository guidance. They are not a
 
 | Requirement ID | Need and source | Acceptance | Design and pattern | Validation and evidence |
 | --- | --- | --- | --- | --- |
-| SS-REQ-001 | Offer a bounded group lifecycle and mode selection interface (SS-SRC-001, 003). | Supported modes, API versions and eligibility TBD. | SS-DEC-001, 007. No compute pattern. | Mode and onboarding tests missing. Compute owner. |
-| SS-REQ-002 | Control capacity changes and protect instance lifecycle (SS-SRC-001). | Capacity bounds, scale latency, health and safe removal criteria TBD. | SS-DEC-002, 006, 007. No compute pattern. | Scale-out, scale-in, drain and failure tests missing. Compute and consumer owners. |
-| SS-REQ-003 | Protect group, guest, data and access paths (SS-SRC-002). | GR-001 flows and GR-002 data and transport controls. Approval and exceptions TBD. | SS-DEC-003. No compute pattern. | Allowed and denied path, encryption, guest and image tests missing. Security and network owners. |
-| SS-REQ-004 | Provide controlled rollout, recovery and operations (SS-SRC-001). | Availability, RPO, RTO, rollout limits, patch and incident ownership TBD. | SS-DEC-004, 006. No compute pattern. | Upgrade, rollback and restore exercises missing. Operations and consumer owners. |
-| SS-REQ-005 | Plan group performance, quota and cost attribution (SS-SRC-001, 002). | Demand, limits and budget TBD. GR-003 tag keys apply to taggable resources. | SS-DEC-005. No compute pattern. | Load, quota and cost reconciliation missing. Compute and finance owners. |
+| SS-REQ-001 | Offer a bounded group lifecycle and mode selection interface (SS-SRC-001, 003). | Supported modes, API versions and eligibility TBD. | SS-DEC-001, 007, [Flexible workers](#pattern-selection). | Mode and onboarding tests missing. Compute owner. |
+| SS-REQ-002 | Control capacity changes and protect instance lifecycle (SS-SRC-001). | Capacity bounds, scale latency, health and safe removal criteria TBD. | SS-DEC-002, 006, 007, [Flexible workers](#pattern-selection). | Scale-out, scale-in, drain and failure tests missing. Compute and consumer owners. |
+| SS-REQ-003 | Protect group, guest, data and access paths (SS-SRC-002). | GR-001 flows and GR-002 data and transport controls. Approval and exceptions TBD. | SS-DEC-003, [Flexible workers](#pattern-selection). | Live tests of allowed and denied paths, encryption, guest access and images remain outstanding. Security and network owners. |
+| SS-REQ-004 | Provide controlled rollout, recovery and operations (SS-SRC-001). | Availability, RPO, RTO, rollout limits, patch and incident ownership TBD. | SS-DEC-004, 006, [Flexible workers](#pattern-selection). | Upgrade, rollback and restore exercises missing. Operations and consumer owners. |
+| SS-REQ-005 | Plan group performance, quota and cost attribution (SS-SRC-001, 002). | Demand, limits and budget TBD. GR-003 tag keys apply to taggable resources. | SS-DEC-005, [Flexible workers](#pattern-selection). | Load, quota and cost reconciliation missing. Compute and finance owners. |
 
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
 | SS-REQ-001–005, SS-DEC-001–007 | This design v0.1 and SS-SRC-001–022. Enterprise source of truth and decision authority unverified. | Compute owner to agree criteria and review consequential choices. |
-| Pattern, component and deployment | SS-SRC-004. No scale-set pattern, component or deployment root identified. The landing zone is a scaffold only. | SS-REQ-001–005. Engineering to define versions, root and test evidence. |
+| Pattern, component and deployment | SS-SRC-004. The [Flexible profile](#deployment-and-guardrails) covers stateless workers. The landing zone provides a runnable base network. Its optional inspection candidate remains policy-blocked. Service composition and effective paths need separate verification. | SS-REQ-001–005. Engineering must verify versions, state and live test results. |
 | Guardrails, controls and evidence | SS-SRC-002, working-tree revision unrecorded, and the [control inventory](../../../infra/policy-as-code/README.md). | SS-REQ-003, 005. Policy owner to verify resource-specific scope, tests and assignment. |
 
 No shared machine-readable traceability model or canonical cross-artefact evidence record was identified. The repository owner must confirm provenance and tested revision. A link is not deployment evidence.
@@ -178,7 +180,7 @@ validation remain open.
 
 | Area | Interface and responsibility | Evidence or gap |
 | --- | --- | --- |
-| Landing zone | Placement, quotas, policy scope and shared services are supplied externally. Compute specifies group needs. | [Scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) only. Baseline unknown. |
+| Landing zone | Placement, quotas, policy scope and shared services are supplied externally. Compute specifies group needs. | [Network root](../../../infra/terraform/environments/reference-landing-zone/README.md) only. Baseline unknown. |
 | Identity | The identity owner supplies grants. Compute limits management and instance access. The consumer owns workload permissions. | [Identity platform design](../security/platform-identity-access.md). Unimplemented dependency for this design. |
 | Networking | The network owner supplies segmentation, DNS and permitted flows. The consumer defines traffic and health dependencies. | [Hub-spoke platform design](../networking/hub-spoke-platform.md), [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) Recommended. No actual topology evidenced. |
 | Governance | The governance owner agrees policy, tagging and exceptions. Engineering implements lifecycle controls. | GR-001–003. Assignments and exception authority unknown. |
@@ -327,8 +329,8 @@ Assets include group configuration, images, instance identities and credentials,
 
 | Requirement IDs | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| SS-REQ-001–005 | [Compute patterns](../../patterns/compute/README.md): none documented or deployable. | No golden scale-set component, parameters or supported modes. Engineering owner to recommend. |
-| SS-REQ-003 | [VNet pattern](../../patterns/networking/virtual-network.md): buildable, not verified in Azure. | Potential network dependency only, not a scale-set implementation. |
+| SS-REQ-001–005 | The [Flexible scale set pattern](../../patterns/compute/compute-vmss-standard.md) is guidance. See the [compute index](../../patterns/compute/README.md). | Stateless Ubuntu workers with operator-controlled capacity and upgrades. Engineering must verify the health endpoint, drain procedure and recovery. |
+| SS-REQ-003 | [VNet pattern](../../patterns/networking/virtual-network.md): buildable, component exercised in the [virtual network component test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md). | Potential network dependency only, not a scale-set implementation. |
 
 ## Well-Architected Framework and evidence
 
@@ -339,7 +341,7 @@ This is a platform view of the Azure Well-Architected Framework (WAF), not a cer
 | Reliability | SS-REQ-002, 004. SS-DEC-002, 004, 006, 007 | Group size, spread, health and rollout safeguards trade cost for resilience. Recovery support unverified. |
 | Security | SS-REQ-003. SS-DEC-003 | Image and access controls add operations. Group-wide blast radius and control coverage unreviewed. |
 | Cost Optimization | SS-REQ-005. SS-DEC-005 | Capacity headroom improves responsiveness but raises spend. Quota, scale and allocation evidence missing. |
-| Operational Excellence | SS-REQ-004. SS-DEC-004 | Staged updates and image versions add coordination. Patch, rollback and incident runbooks missing. |
+| Operational Excellence | SS-REQ-004. SS-DEC-004 | Staged updates and image versions add coordination. Exercise the [runbook](../../runbooks/vm-scale-sets-operations.md) for patching, rollback and incidents. |
 | Performance Efficiency | SS-REQ-002, 005. SS-DEC-002 | Scaling may help variable demand, but convergence, warm-up, quotas and workload benchmarks are unknown. |
 
 ## Operating model and consumer lifecycle
@@ -347,28 +349,48 @@ This is a platform view of the Azure Well-Architected Framework (WAF), not a cer
 | Activity | Recommended platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
 | Onboarding | Follow [Start here](#start-here). Review mode, image, quota, policy, interfaces and capacity. | Supply health, state, traffic, licence, capacity, security and recovery inputs. | Supported-mode matrix and contract missing. |
-| Operations | Monitor group and instances. Coordinate capacity, patching, incidents, cost and recovery. | Own health semantics, safe drain, workload state and recovery acceptance. Agree the guest patch split. | Runbooks, alerts, support hours and exercises missing. |
+| Operations | Monitor group and instances. Coordinate capacity, patching, incidents, cost and recovery. | Own health semantics, safe drain, workload state and recovery acceptance. Agree the guest patch split. | Confirm alerts and support hours. Exercise the operating procedure. |
 | Change and transition | Assess mode, API, image, dependencies and controls. Stage rollout with agreed stop and rollback criteria and a recovery option. Orchestration mode cannot be changed after creation, so plan migration to a new scale set and verify the approach. | Test compatibility, state and traffic hand-off, and approve workload cutover. | Migration, rollback and recovery plans missing. Image rollback may not reverse data or guest changes. |
 | Exceptions and deprecation | Record scope, risk, compensating controls, approver, review or expiry date and retirement notice. | The risk owner accepts exceptions and plans migration. | Authority, approvals, support period and schedule unknown. |
 | Offboarding | Remove access, retire the group and handle data retention and disposal as agreed. | Authorise export, retention and deletion. Confirm no required state remains. | Disposal and retention evidence missing. |
 
 ## Deployment and guardrails
 
-No scale-set pattern, module or root was identified. Cross-domain composition belongs in the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md), currently a scaffold only. Modules must be flat and independent.
+The offline example covers Flexible workers only. Cross-domain composition belongs in the [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md), a runnable base network with a separate policy-blocked inspection candidate. Modules must be flat and independent.
 
 | Requirement IDs | Pattern and component | Root, inputs and version | Validation, state and owner |
 | --- | --- | --- | --- |
-| SS-REQ-001–005 | No scale-set pattern or component identified. | No root. Mode, image, size, capacity, health, placement, identity, network, disks, tags and versions TBD. | Engineering to define state and backend ownership, secure access, tests and tested revision. No deployment evidence. |
+| SS-REQ-001–005 | Flexible worker [module](../../../infra/terraform/modules/compute/vm-scale-sets/README.md) and [runbook](../../runbooks/vm-scale-sets-operations.md). | The [example](../../../infra/terraform/examples/vm-scale-sets/README.md) pins AzureRM 4.81.0. Supply image version, size, zones, capacity bounds, subnet, identity, access key and tags. | Engineering must agree state and backend ownership, secure access and the live test revision. No deployment evidence. |
 
 | Requirement and guardrail | Checkov | OPA and tests | Azure Policy and assignment | Coverage and owner |
 | --- | --- | --- | --- | --- |
 | SS-REQ-003, [GR-001](../../standards/all-resources/GR-001-network-isolation.md), approved paths | No scale-set-specific check identified. | No scale-set-specific policy or test identified. | No scale-set-specific definition or assignment evidence identified. | Partial subnet dependency coverage only, described below. Group, guest and network path coverage unverified. Policy and network owners. |
-| SS-REQ-003, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), encryption and transport | No scale-set-specific check identified. | No scale-set-specific policy or test identified. | No scale-set-specific definition or assignment evidence identified. | Disk, guest transport and key lifecycle coverage unverified. Security and policy owners. |
+| SS-REQ-003, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), encryption and transport | No scale-set-specific check identified. | [VMSS-STD-006](../../../infra/policy-as-code/opa/vm-scale-sets/VMSS_STD_006.rego) and its [tests](../../../infra/policy-as-code/opa/vm-scale-sets/VMSS_STD_006_test.rego) check only the planned host encryption setting. | No scale-set-specific definition or assignment evidence identified. | Disk, guest transport and key lifecycle coverage unverified. Security and policy owners. |
 | SS-REQ-005, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md), cost tags | No scale-set-specific check identified. | No scale-set-specific policy or test identified. | No scale-set-specific definition or assignment evidence identified. | Confirm effective `cost_centre`, `owner`, `environment`, `data_classification` and approved values for each taggable resource. Policy and finance owners. |
 
 The virtual network [GR-001 control](../../standards/all-resources/coverage.yaml) partly covers the subnet that a scale set uses. It checks network security group (NSG) association and disabled default outbound access, for `azapi` subnets and inline virtual network subnets. It does not cover NSG rules, routes, flows, reachability, `azurerm` subnets or `azapi_resource_action`. Checkov can pass a plan with one unknown inline subnet, while OPA fails it.
 
-Other [existing controls](../../../infra/policy-as-code/README.md) target other services and are not evidence of scale-set coverage. No control tests, live assignment or enforcement have been verified for this design. Engineering and policy owners must establish lifecycle coverage and record commands, dates, results and tested revisions.
+Other [existing controls](../../../infra/policy-as-code/README.md) target other services and are not evidence of scale-set coverage. The [offline checks](../../../docs/architecture/compute-recovery/validation.md) leave live assignment and enforcement unverified. Engineering and policy owners must establish lifecycle coverage and record commands, dates, results and tested revisions.
+
+## Current guardrail applicability
+
+GR-004–012 apply to the service scope below, including its external dependencies.
+Trace SS-REQ-001–005 through the [vm-scale-sets standard](../../standards/vm-scale-sets.md) and the scoped operating assets identified above.
+The rows identify required outcomes, not completed tests or new policy enforcement.
+Use the [coverage register](../../standards/all-resources/coverage.yaml) to identify partial automated checks.
+The service owner must retain dated evidence for each applicable outcome. No blanket exemption is assumed.
+
+| Guardrail | Service outcome and trace | Evidence still required and owner |
+| --- | --- | --- |
+| [GR-004 Identity and authentication](../../standards/all-resources/GR-004-identity-and-authentication.md) | Verify user-assigned workload identity and guest access. SS-REQ-001–005. | Allowed and denied identity tests. Identity and service owners. |
+| [GR-005 Least privilege](../../standards/all-resources/GR-005-least-privilege.md) | Separate group capacity, instance administration and data authority. SS-REQ-001–005. | Effective grants and denied cross-scope actions. Identity and security owners. |
+| [GR-006 Secrets and keys](../../standards/all-resources/GR-006-secrets-and-keys.md) | Protect bootstrap keys and image supply-chain secrets. SS-REQ-001–005. | Secret exposure, rotation and recovery checks. Security and credential owners. |
+| [GR-007 Security logs](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Verify application health, scale events and guest alerts. SS-REQ-001–005. | Event arrival, alert receipt and retention checks. Operations and security owners. |
+| [GR-008 Recovery](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Test draining, instance replacement and independent durable-state recovery. SS-REQ-001–005. | Measured restore or reconciliation results. Service and recovery owners. |
+| [GR-009 Secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Verify image, extension and orchestration compatibility before rollout. SS-REQ-001–005. | Supported configuration and vulnerability review. Engineering and service owners. |
+| [GR-010 Approved locations](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Approve image, disk, log and recovery locations. SS-REQ-001–005. | Approved location and data-flow record. Data and service owners. |
+| [GR-011 Release integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Review exact image revision and staged manual rollout. SS-REQ-001–005. | Reviewed revision, preview and rollback or forward-recovery evidence. Release and service owners. |
+| [GR-012 Drift and evidence](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Detect capacity, health, identity and instance-model drift. SS-REQ-001–005. | Readback comparison and disposition of stale evidence. Operations and governance owners. |
 
 ## Promotion gates and acceptance
 
@@ -414,7 +436,7 @@ Then:
 | SS-OPEN-001 | SS-REQ-001–005 | Agree requirements, baseline, service targets, mode variants and ownership. Record authority and criteria. | Compute service owner, unassigned | Open |
 | SS-OPEN-002 | SS-DEC-001–007 | Verify mode differences, transitions, scaling, upgrades, region and SKU limits, OS, image and recovery support against current Microsoft sources. Request evidence-verifier review. | Compute architect and evidence verifier | Open |
 | SS-OPEN-003 | SS-REQ-002–004 | Provide the threat model, scale-in safeguards, control lifecycle, assignment, recovery and risk acceptance evidence. | Security, policy, operations and consumer owners | Open |
-| SS-OPEN-004 | SS-REQ-001–005 | Implement pattern and root through the repository owner. Agree state, dependency interfaces, runbooks and test revision. | Engineering and operations owners | Open |
+| SS-OPEN-004 | SS-REQ-001–005 | Review the Flexible profile with the repository owner. Agree state, dependency interfaces, runbook ownership and the live test revision. | Engineering and operations owners | Open |
 | SS-OPEN-005 | SS-REQ-004 | Agree promotion gates, exception authority and canonical traceability model. | Repository owner and reviewers | Open |
 | SS-OPEN-006 | SS-DEC-003, 004, 007 | Resolve the Flexible upgrade policy and automatic OS upgrade conflicts. Verify whether the fault domain count can change, and the scale-set method for leaving Azure Disk Encryption. | Compute architect and evidence verifier | Open |
 
@@ -426,20 +448,20 @@ Then:
 - [Scale sets overview](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview), checked during authoring 2026-12-08 as described in SS-SRC-003.
 - [Azure Well-Architected Framework pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars): reference only, opened and checked 2026-12-08.
 - [Scale set orchestration modes](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes), checked 2026-12-08 as described in SS-SRC-005.
-- [SS-SRC-006] — [Automatic OS image upgrades](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-upgrade)
-- [SS-SRC-007] — [Azure Disk Encryption overview](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview)
-- [SS-SRC-008] — [Default outbound access in Azure](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access)
-- [SS-SRC-009] — [Migrate from Azure Disk Encryption](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-migrate)
-- [SS-SRC-010] — [Enable encryption at host](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-host-based-encryption-portal)
-- [SS-SRC-011] — [VM size retirements and capacity restrictions](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions)
-- [SS-SRC-012] — [Upgrade policy modes](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-upgrade-policy)
-- [SS-SRC-013] — [Application Health extension](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-health-extension)
-- [SS-SRC-014] — [Automatic instance repairs](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-instance-repairs)
-- [SS-SRC-015] — [Scale-in policies](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-scale-in-policy)
-- [SS-SRC-016] — [Terminate notification](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-terminate-notification)
-- [SS-SRC-017] — [Instance protection](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-instance-protection)
-- [SS-SRC-018] — [Automatic VM guest patching](https://learn.microsoft.com/en-us/azure/virtual-machines/automatic-vm-guest-patching)
-- [SS-SRC-019] — [Custom data](https://learn.microsoft.com/en-us/azure/virtual-machines/custom-data)
-- [SS-SRC-020] — [Manage fault domains](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-manage-fault-domains)
-- [SS-SRC-021] — [Configure availability zones](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-configure-customer-selected-zones)
-- [SS-SRC-022] — [Rolling upgrades with MaxSurge](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-maxsurge)
+- SS-SRC-006: [Automatic OS image upgrades](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-upgrade)
+- SS-SRC-007: [Azure Disk Encryption overview](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview)
+- SS-SRC-008: [Default outbound access in Azure](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access)
+- SS-SRC-009: [Migrate from Azure Disk Encryption](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-migrate)
+- SS-SRC-010: [Enable encryption at host](https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-host-based-encryption-portal)
+- SS-SRC-011: [VM size retirements and capacity restrictions](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions)
+- SS-SRC-012: [Upgrade policy modes](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-upgrade-policy)
+- SS-SRC-013: [Application Health extension](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-health-extension)
+- SS-SRC-014: [Automatic instance repairs](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-instance-repairs)
+- SS-SRC-015: [Scale-in policies](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-scale-in-policy)
+- SS-SRC-016: [Terminate notification](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-terminate-notification)
+- SS-SRC-017: [Instance protection](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-instance-protection)
+- SS-SRC-018: [Automatic VM guest patching](https://learn.microsoft.com/en-us/azure/virtual-machines/automatic-vm-guest-patching)
+- SS-SRC-019: [Custom data](https://learn.microsoft.com/en-us/azure/virtual-machines/custom-data)
+- SS-SRC-020: [Manage fault domains](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-manage-fault-domains)
+- SS-SRC-021: [Configure availability zones](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-configure-customer-selected-zones)
+- SS-SRC-022: [Rolling upgrades with MaxSurge](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-maxsurge)

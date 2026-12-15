@@ -370,12 +370,11 @@ must verify this, including whether Go-Local changes it, before tenant creation.
 
 A custom domain puts a reverse proxy in the sign-in path.
 
-- **Client IP can be spoofed.** If a client sends an `x-forwarded-for` header to
-  Azure Front Door,
-  [Conditional Access uses it as the user's IP address](https://learn.microsoft.com/entra/external-id/customers/concept-custom-url-domain).
-  Have the proxy remove or overwrite the incoming header. How to do that is
-  unverified. Do not rely on IP-based Conditional Access until you have tested
-  it (EID-OPEN-010).
+**This optional variant is blocked for production adoption.** The identity and network owners must first verify supported header sanitisation and support-assisted recovery.
+Keep the hosted default-domain variant until those checks and the flow tests below pass.
+Do not block the default domain or depend on IP-based Conditional Access before then.
+
+- **Client IP trust is unresolved.** The [External ID custom-domain guidance](https://learn.microsoft.com/entra/external-id/customers/concept-custom-url-domain) documents use of the originator's `x-forwarded-for` value for Conditional Access. Front Door [appends the client socket IP to an existing XFF value](https://learn.microsoft.com/azure/frontdoor/front-door-http-headers-protocol). Its [ordinary header actions cannot modify XFF](https://learn.microsoft.com/azure/frontdoor/front-door-rules-engine-actions?pivots=front-door-standard-premium). Do not prescribe a normal rule to remove or overwrite it. Keep this variant blocked until a supported client-IP trust design is documented and tested. Do not depend on IP-based Conditional Access before then (EID-OPEN-010).
 - The proxy is not the application authorisation boundary. Until the default
   domain is blocked, test the direct sign-in path as well as the proxy path.
   After blocking, test each supported flow and certificate renewal, and record
@@ -391,11 +390,7 @@ A custom domain puts a reverse proxy in the sign-in path.
   [names Cloudflare, Akamai or Azure WAF](https://learn.microsoft.com/entra/external-id/customers/concept-security-customers)
   for tenant security against DDoS attacks. How this fits with the managed
   rules limitation above is open (EID-OPEN-005).
-- Move applications to the custom domain and test them before asking for the
-  default domain to be blocked. Microsoft says to
-  [check the custom domain works first, and that some features stop working after blocking](https://learn.microsoft.com/entra/external-id/customers/how-to-custom-url-domain).
-  After blocking, a proxy failure has no direct route. How to request
-  unblocking is unverified.
+- Move applications to the custom domain and test them before asking for default-domain blocking. Check the documented feature impacts and application authority settings. The [support guidance](https://learn.microsoft.com/entra/fundamentals/how-to-get-support) directs external-tenant technical requests through a workforce tenant. That contact route does not establish default-domain unblocking or its restoration time. Obtain written confirmation of the recovery process and test the agreed escalation and proxy recovery before blocking. No support reversal or recovery target has been demonstrated.
 
 ### Sign-in protection
 
@@ -543,7 +538,7 @@ so plan other detection for risky sign-ins.
 
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| EID-REQ-001 to 006 | [Security patterns](../../patterns/security/README.md): none for External ID. | No pattern, component or supported parameters are recorded. Engineering and architecture owners must define and verify one. |
+| EID-REQ-001 to 006 | [External ID operating pattern](../../patterns/security/externalid-standard.md), guidance only. | EID-REQ-001–006 inherit EID-STD-001–017. Use the [operations runbook](../../runbooks/entra-external-id-operations.md). No standalone Terraform component is supplied. |
 
 ## Well-Architected Framework
 
@@ -557,7 +552,7 @@ file.
 | Reliability | EID-REQ-004, EID-D6/D10 | Extensions and the proxy add failure points. Recovery evidence absent. |
 | Security | EID-REQ-003, EID-D4/D8/D11 | Stronger authentication adds friction. Threat tests missing. |
 | Cost Optimization | EID-REQ-005, EID-D7 | Active users, SMS, proxy, logs and extension hosting drive cost. Forecast missing. |
-| Operational Excellence | EID-REQ-006, EID-D5 | Preview monitoring or short tenant retention. Runbooks missing. |
+| Operational Excellence | EID-REQ-006, EID-D5 | Preview monitoring or short tenant retention. [Operating checks](../../runbooks/entra-external-id-operations.md) exist, but delivery and recovery remain untested. |
 | Performance Efficiency | EID-REQ-005, EID-D7 | Request limits need load testing. No load evidence. |
 
 ## Operating model and consumer lifecycle
@@ -606,9 +601,10 @@ Thresholds are adopter inputs. Detection sources are unverified unless named.
 
 ## Deployment and guardrails
 
-This repository has no Terraform, pattern,
-[resource standard](../../standards/README.md) or guardrail control for External
-ID. Options an adopter can assess:
+The [Entra External ID standard](../../standards/entra-external-id.md) covers customer identity.
+An [operating pattern](../../patterns/security/externalid-standard.md) and [runbook](../../runbooks/entra-external-id-operations.md) exist.
+No External ID Terraform deployment or service-specific automated enforcement is established.
+Adopters can assess the following options.
 
 - The external tenant is an
   [ARM resource type that AzAPI can deploy](https://learn.microsoft.com/azure/templates/microsoft.azureactivedirectory/ciamdirectories)
@@ -631,6 +627,18 @@ ID. Options an adopter can assess:
 | EID-REQ-003, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | No External ID control found. | Sign-in is public by purpose. Record exceptions for supporting resources. |
 | EID-REQ-003, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | No External ID control found. | Tenant settings need separate mapping and manual review. |
 | EID-REQ-005, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | No External ID control found. | Tag support and allocation unverified. |
+
+### Current guardrail applicability
+
+Apply the current [guardrail coverage register](../../standards/all-resources/coverage.yaml) alongside the original GR-001 to GR-003 mappings.
+Configuration checks do not prove assignment, effective access or operational outcomes.
+
+| Requirement and threat | Current guardrail and standard | Evidence still required |
+| --- | --- | --- |
+| EID-REQ-001/003, sign-in and application access | [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) and [GR-005](../../standards/all-resources/GR-005-least-privilege.md), EID-STD-003–009/014 | Validate tokens, customer-level permissions, MFA, privileged roles and denied journeys. |
+| EID-REQ-003/006, credentials and telemetry | [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) and [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), EID-STD-010/013 | Protected federation credentials, expiry, log delivery and approved retention. |
+| EID-REQ-002/004/006, placement and change | [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) and [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md), EID-STD-012/015/016 | Country decision, configuration recovery, domain bypass and support-assisted unblocking. |
+| EID-REQ-006, baseline review | [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) and [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Review journey configuration, runtime support and drift. No automated tenant enforcement is claimed. |
 
 ## Promotion gates and acceptance
 
@@ -669,7 +677,7 @@ Suggested gates require agreement with the repository owner. All remain open.
 | EID-OPEN-007 | EID-REQ-004 | Verify the effect on sign-in of a disabled or capped billing subscription, and of a cancelled one for methods other than SMS. | Evidence verifier and platform | Open, unverified |
 | EID-OPEN-008 | EID-REQ-006 | Verify log retrieval through Microsoft Graph, account export and default domain unblocking. | Evidence verifier and operations | Open, unverified |
 | EID-OPEN-009 | EID-REQ-006 | Resolve the seven-day and 30-day log retention conflict in the tenant. | Operations | Open, unverified |
-| EID-OPEN-010 | EID-REQ-003 | Verify how to remove or overwrite incoming `x-forwarded-for` at the proxy, and test it. | Network and security | Open, unverified |
+| EID-OPEN-010 | EID-REQ-003 | Front Door ordinary header rules cannot modify XFF. Establish a supported client-IP trust design and test forged, duplicate and chained values on each supported flow. | Network and security | Open, implementation unverified |
 
 ## Related artefacts and sources
 

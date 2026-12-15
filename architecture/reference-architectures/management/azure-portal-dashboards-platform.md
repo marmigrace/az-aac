@@ -105,7 +105,7 @@ Not designed. Priority and dates are TBD, and none is a commitment.
 | --- | --- | --- |
 | Dashboard component, deployment root and controls | PD-OPEN-002 | Engineering, TBD |
 | Comparison of dashboards with Grafana, workbooks and portal dashboards | PD-OPEN-003 | Architecture, TBD |
-| Requirements register entry | PD-OPEN-001 | Architecture, TBD |
+| Agree targets, owners and acceptance for the portal dashboards standard | PD-OPEN-001 | Architecture, TBD |
 
 ### Platform service contract
 
@@ -118,9 +118,9 @@ Not designed. Priority and dates are TBD, and none is a commitment.
 
 ## Requirements and traceability
 
-These are design-scoped requirements, not approved enterprise obligations. No
-requirements register exists for portal dashboards. Requirements for a resource belong in its
-[resource standard](../../standards/README.md) once one is written.
+These are design-scoped requirements, not approved enterprise obligations.
+Provisioning requirements are recorded in the
+[portal dashboards resource standard](../../standards/portal-dashboards.md).
 
 | Source ID | Source | Verification status |
 | --- | --- | --- |
@@ -421,7 +421,7 @@ dashboards.
 
 | Integration area | Interface and scope | Responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Subscription and resource groups for dashboards | Enterprise owner provides scopes | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold |
+| Landing zone | Subscription and resource groups for dashboards | Enterprise owner provides scopes | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides a runnable base network. Its optional inspection candidate remains policy-blocked. Service composition and effective paths need separate verification |
 | Identity | Groups and role assignments | Identity owner manages group lifecycle | See [platform identity and access](../security/platform-identity-access.md). Untested |
 | Networking | Portal URLs through proxies and firewalls | Network owner maintains the allow list | Untested |
 | Governance | Tags and optional policy assignment | Governance owner agrees effect and exceptions | No assignment evidence |
@@ -442,7 +442,7 @@ reveal. No threat model exists, so this table is preliminary.
 
 | Pattern and readiness | Design parts used | Requirement IDs | Gap |
 | --- | --- | --- | --- |
-| `management-dashboards-standard`: planned in the [pattern catalogue](../../pattern-catalogue.md), not written. See [management patterns](../../patterns/management/README.md) | None | PD-REQ-001 to 005 | Pattern document, component, parameters, tests and owner missing |
+| [Dashboard operating pattern](../../patterns/management/dashboards-standard.md), guidance | None | PD-REQ-001 to 005 | Operating pattern and procedure exist. No Terraform dashboard component or live persona test |
 
 ## Well-Architected Framework and evidence
 
@@ -499,7 +499,9 @@ dashboard the first time. Step 7 deletes it, which removes it for every user.
 
 ## Deployment and guardrails
 
-This repository implements no dashboard module, root, pattern or policy.
+This repository implements an [operating pattern](../../patterns/management/dashboards-standard.md)
+and [runbook](../../runbooks/portal-dashboards-operations.md), but no dashboard
+Terraform module, root or policy.
 
 The Azure Verified Modules
 [Terraform resource module index](https://azure.github.io/Azure-Verified-Modules/indexes/terraform/tf-resource-modules/)
@@ -510,13 +512,35 @@ engineering must check them before writing policy.
 
 | Requirement ID | Pattern and component | Deployment root | Inputs and version | Status and owner |
 | --- | --- | --- | --- | --- |
-| PD-REQ-001 to 004 | Pattern planned, not written. Candidate `avm-res-portal-dashboard` | None | Subscription, resource group, region, groups, definition | Not built. Engineering |
+| PD-REQ-001 to 004 | [Operating pattern](../../patterns/management/dashboards-standard.md). Candidate `avm-res-portal-dashboard` remains unevaluated | None | Subscription, resource group, region, groups, definition | Not built. Engineering |
 
 | Requirement and guardrail | Checkov | OPA and tests | Azure Policy and assignment | Coverage and owner |
 | --- | --- | --- | --- | --- |
 | PD-REQ-003, [GR-001](../../standards/all-resources/GR-001-network-isolation.md): optional Markdown storage account off public networks | None for this design | None for this design | None assigned here | Not verified. Security and network owners |
 | PD-REQ-003, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): no secrets in unprotected configuration | None | None | Built-in inline Markdown policy exists [PD-SRC-006]. Not assigned here. It does not detect secrets elsewhere | Partial at best. Security and policy owners |
 | PD-REQ-001, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): tags | None | None | Unverified | Tag coverage untested. Policy owner |
+
+## Current guardrail applicability
+
+PD-REQ-002–003 and PD-D2/D4 inherit PD-STD-001–002 and PD-STD-005 for audience, tile access and secret handling. PD-REQ-004 and PD-D3 inherit PD-STD-003 for versioned definitions. PD-REQ-005 and PD-D6 inherit PD-STD-004 for independent alerts.
+
+GR-004–012 apply to the service scope below, including its external dependencies.
+Trace PD-REQ-001–005 through the [portal-dashboards standard](../../standards/portal-dashboards.md) and the scoped operating assets identified above.
+The rows identify required outcomes, not completed tests or new policy enforcement.
+Use the [coverage register](../../standards/all-resources/coverage.yaml) to identify partial automated checks.
+The service owner must retain dated evidence for each applicable outcome. No blanket exemption is assumed.
+
+| Guardrail | Service outcome and trace | Evidence still required and owner |
+| --- | --- | --- |
+| [GR-004 Identity and authentication](../../standards/all-resources/GR-004-identity-and-authentication.md) | Verify signed-in viewers and independent tile-data identities. PD-REQ-001–005. | Allowed and denied identity tests. Identity and service owners. |
+| [GR-005 Least privilege](../../standards/all-resources/GR-005-least-privilege.md) | Separate dashboard edits from tile-data access. PD-REQ-001–005. | Effective grants and denied cross-scope actions. Identity and security owners. |
+| [GR-006 Secrets and keys](../../standards/all-resources/GR-006-secrets-and-keys.md) | Exclude secrets and sensitive inline notes or shared links. PD-REQ-001–005. | Secret exposure, rotation and recovery checks. Security and credential owners. |
+| [GR-007 Security logs](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Retain dashboard-change and data-access evidence where available. PD-REQ-001–005. | Event arrival, alert receipt and retention checks. Operations and security owners. |
+| [GR-008 Recovery](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Redeploy the saved definition and restore access separately. PD-REQ-001–005. | Measured restore or reconciliation results. Service and recovery owners. |
+| [GR-009 Secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Review tile compatibility and independent alert behaviour. PD-REQ-001–005. | Supported configuration and vulnerability review. Engineering and service owners. |
+| [GR-010 Approved locations](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Approve locations for definitions, Markdown content and linked telemetry. PD-REQ-001–005. | Approved location and data-flow record. Data and service owners. |
+| [GR-011 Release integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Review the dashboard definition and audience before publication. PD-REQ-001–005. | Reviewed revision, preview and rollback or forward-recovery evidence. Release and service owners. |
+| [GR-012 Drift and evidence](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Detect portal edits, stale tiles and changed inherited permissions. PD-REQ-001–005. | Readback comparison and disposition of stale evidence. Operations and governance owners. |
 
 ## Promotion gates and acceptance
 
@@ -543,8 +567,8 @@ Example gates, subject to owner agreement.
 
 | Item ID | Related IDs | Gap or risk | Owner | Validation and evidence | Status |
 | --- | --- | --- | --- | --- | --- |
-| PD-OPEN-001 | PD-REQ-001, 002 | Audiences, ownership, review cycle and tile data roles unknown. No requirements register | Operations owners | Agreed record | Open |
-| PD-OPEN-002 | PD-D3, PD-D4 | No component, state design or lifecycle controls. Built-in policy not assessed in a subscription | Engineering and policy owners | Module check, tests, assignment decision | Open |
+| PD-OPEN-001 | PD-REQ-001, 002 | Audiences, ownership, review cycle, tile data roles and acceptance of the [portal dashboards standard](../../standards/portal-dashboards.md) unknown | Operations owners | Agreed record | Open |
+| PD-OPEN-002 | PD-D3, PD-D4 | An operating pattern and procedure exist. A Terraform component, state design and performed lifecycle checks remain open. Built-in policy not assessed in a subscription | Engineering and policy owners | Module check, tests, assignment decision | Open |
 | PD-OPEN-003 | PD-D5 | Dashboards with Grafana status conflicts between sources. No explicit general availability statement found | Architecture owner | Evidence review | Open |
 | PD-OPEN-004 | PD-REQ-004 | Limits, resilience, charging and regional availability unchecked | Architecture and evidence-verifier | Source review | Open |
 | PD-OPEN-005 | PD-REQ-001 to 005 | Diagrams not rendered. Threat model absent | Architecture and security owners | Review record | Open |
@@ -553,24 +577,24 @@ Example gates, subject to owner agreement.
 ## Related artefacts and sources
 
 - Service guides, selection guides and ADRs for dashboards: none.
-- Resource standard for portal dashboards: none. The optional Markdown storage
+- Apply the [portal dashboard standard](../../standards/portal-dashboards.md) to PD-REQ-001–005. Rehearse the [procedure](../../runbooks/portal-dashboards-operations.md). The optional Markdown storage
   account follows the [Blob Storage standard](../../standards/blob-storage.md).
 - Guardrails: GR-001, GR-002 and GR-003.
 
 Microsoft Learn pages, checked 2026-12-08 (001 to 011 in a separate evidence
 pass). A date in brackets is the page's last update:
 
-- [PD-SRC-001] — [Create a dashboard](https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-dashboards) (2026-05-27)
-- [PD-SRC-002] — [Share dashboards with Azure RBAC](https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-dashboard-share-access) (2025-06-30)
-- [PD-SRC-003] — [Dashboard structure](https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-dashboards-structure) (2026-10-29)
-- [PD-SRC-004] — [Create dashboards programmatically](https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-dashboards-create-programmatically) (2026-10-29)
-- [PD-SRC-005] — [Markdown tile](https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-markdown-tile) (2025-06-30)
-- [PD-SRC-006] — [Built-in policy reference](https://learn.microsoft.com/en-us/azure/azure-portal/policy-reference) (2026-03-10)
-- [PD-SRC-007] — [Portal URLs to allow](https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-safelist-urls) (2026-02-03)
-- [PD-SRC-008] — [Visualisation best practices](https://learn.microsoft.com/en-us/azure/azure-monitor/visualize/best-practices-visualize) (2026-04-02)
-- [PD-SRC-009] — [Grafana in Azure Monitor](https://learn.microsoft.com/en-us/azure/azure-monitor/visualize/visualize-grafana-overview) (2026-04-02)
-- [PD-SRC-010] — [Log query dashboards](https://learn.microsoft.com/en-us/azure/azure-monitor/visualize/tutorial-logs-dashboards) (2026-04-02)
-- [PD-SRC-011] — [Analyse metrics](https://learn.microsoft.com/en-us/azure/azure-monitor/metrics/analyze-metrics) (2026-09-22)
-- [PD-SRC-012] — [Use Azure Monitor dashboards with Grafana](https://learn.microsoft.com/en-us/azure/azure-monitor/visualize/visualize-use-grafana-dashboards)
-- [PD-SRC-013] — [Azure Managed Grafana overview](https://learn.microsoft.com/en-us/azure/managed-grafana/overview)
-- [PD-SRC-014] — [Steps to assign an Azure role](https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments-steps)
+- PD-SRC-001: [Create a dashboard](https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-dashboards) (2026-05-27)
+- PD-SRC-002: [Share dashboards with Azure RBAC](https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-dashboard-share-access) (2025-06-30)
+- PD-SRC-003: [Dashboard structure](https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-dashboards-structure) (2026-10-29)
+- PD-SRC-004: [Create dashboards programmatically](https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-dashboards-create-programmatically) (2026-10-29)
+- PD-SRC-005: [Markdown tile](https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-markdown-tile) (2025-06-30)
+- PD-SRC-006: [Built-in policy reference](https://learn.microsoft.com/en-us/azure/azure-portal/policy-reference) (2026-03-10)
+- PD-SRC-007: [Portal URLs to allow](https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-safelist-urls) (2026-02-03)
+- PD-SRC-008: [Visualisation best practices](https://learn.microsoft.com/en-us/azure/azure-monitor/visualize/best-practices-visualize) (2026-04-02)
+- PD-SRC-009: [Grafana in Azure Monitor](https://learn.microsoft.com/en-us/azure/azure-monitor/visualize/visualize-grafana-overview) (2026-04-02)
+- PD-SRC-010: [Log query dashboards](https://learn.microsoft.com/en-us/azure/azure-monitor/visualize/tutorial-logs-dashboards) (2026-04-02)
+- PD-SRC-011: [Analyse metrics](https://learn.microsoft.com/en-us/azure/azure-monitor/metrics/analyze-metrics) (2026-09-22)
+- PD-SRC-012: [Use Azure Monitor dashboards with Grafana](https://learn.microsoft.com/en-us/azure/azure-monitor/visualize/visualize-use-grafana-dashboards)
+- PD-SRC-013: [Azure Managed Grafana overview](https://learn.microsoft.com/en-us/azure/managed-grafana/overview)
+- PD-SRC-014: [Steps to assign an Azure role](https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments-steps)

@@ -149,7 +149,7 @@ appetite and a shared machine-readable traceability model are unverified.
 | CSP-REQ-001–005, CSP-DEC-001–003 | This document v0.1. Local recommended traceability, not an automated model. Tested revision unverified. | CSP-SRC-001–012 and tables below. | Repository and security owners confirm source of truth and acceptance. |
 | ADR-0001 and catalogue | CSP-SRC-003. ADR Recommended, catalogue candidates only. | CSP-DEC-003 for relevant network dependencies. | Architecture and security owners. Specific posture decision and acceptance missing. |
 | GR-001–003 | CSP-SRC-002, revision unrecorded. | CSP-REQ-003, 005 and the lifecycle table below. | Security and policy owners verify scope and controls. |
-| Pattern, deployment and evidence | The [pattern catalogue](../../pattern-catalogue.md) lists `security-defender-standard` as planned, not written. The [security pattern index](../../patterns/security/README.md) has no posture or threat protection pattern. No [resource standard](../../standards/README.md) for Defender for Cloud, posture root or evidence. | CSP-REQ-001–005. | Engineering and security owners establish versions, tests and provenance. |
+| Pattern, deployment and evidence | The [Defender for Cloud standard](../../standards/defender-for-cloud.md) covers plan selection. The [Defender operating pattern](../../patterns/security/defender-standard.md) supplies guidance and [operator checks](../../runbooks/defender-for-cloud-operations.md). No Defender deployment root or live coverage evidence is established. | CSP-REQ-001–005. | Engineering and security owners establish versions, tests and provenance. |
 
 ## Platform architecture
 
@@ -203,13 +203,13 @@ Security operations routes findings to owners, who return remediation evidence. 
 | Posture and protection service | Candidate for CSP-REQ-001–002, 004–005. | Microsoft Defender for Cloud provides CSPM and workload protection (CSP-SRC-004). Assess each capability and plan independently. | Security platform owner. No deployment or coverage evidence. |
 | Inventory and governance | Scope and accountability, CSP-REQ-001, 004–005. | Resource inventory, policy scopes, exception register and ownership data. Assessment is not enforcement. | Governance and consumer owners. Inventory completeness unverified. |
 | Identity and protected paths | Management, signal and evidence access, CSP-REQ-003. | [Roles](#roles-and-access) with scoped authorisation, transport, storage and GR-001/002 where applicable. Service support (including network) and the agreed access model TBD. | Identity, security and network owners. Tests missing. |
-| Response and telemetry | Triage, remediation and recovery, CSP-REQ-002–005. | [Delivery options](#alert-and-finding-delivery), incident queue, retention, evidence exchange and consumer escalation. Interfaces and versions TBD. | Security operations and consumers. Runbooks missing. |
+| Response and telemetry | Triage, remediation and recovery, CSP-REQ-002–005. | [Delivery options](#alert-and-finding-delivery), incident queue, retention, evidence exchange and consumer escalation. Interfaces and versions TBD. | Security operations and consumers use the [operations runbook](../../runbooks/defender-for-cloud-operations.md). Delivery and response remain untested. |
 
 ### Enterprise integration
 
 | Area | Interface and dependency | Responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Hierarchy, enrolled scopes, inventory and access. | Governance provides scope. Security verifies coverage. Consumers identify owners. | [Landing-zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) only. |
+| Landing zone | Hierarchy, enrolled scopes, inventory and access. | Governance provides scope. Security verifies coverage. Consumers identify owners. | The [landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) runs a documented networking subset. It does not compose this service. |
 | Identity | Administration, investigation and service access. | Identity supplies grants. Security reviews. Consumers approve resource access. | Agreed access model and emergency procedure missing. |
 | Networking | Management and telemetry paths where relevant. | Network and security validate required flows. GR-001 applies to those paths, not as a blanket control on the posture service. | Path and feature support unverified. |
 | Governance | Control scope, exceptions and remediation authority. | Governance owns policy. Security triages. Resource owners remediate. | Assessment is not policy assignment. Operating agreement missing. |
@@ -408,8 +408,8 @@ recommendations.
 
 | Threat / risk ID | Requirements and controls | Mitigation and owner | Tests and evidence | Residual risk and disposition |
 | --- | --- | --- | --- | --- |
-| CSP-THR-001: unassessed resources or unsupported threats create blind spots | CSP-REQ-001–002. No specific posture guardrail. | Security and governance reconcile inventory, supported coverage and exclusions. | Inventory reconciliation and representative detection tests missing. | Unknown or unsupported threats remain. Risk owner and acceptance unverified. |
-| CSP-THR-002: privileged actor disables assessment or changes routing | CSP-REQ-003–004. No repository guardrail covers this threat. | Identity and security restrict privileges, alert on and audit changes, and review coverage drift. None is implemented. | Access, change and alert tests missing. | Privileged compromise remains. Acceptance unverified. |
+| CSP-THR-001: unassessed resources or unsupported threats create blind spots | CSP-REQ-001–002. GR-009 and GR-012. Coverage and effective assessment remain unverified. | Security and governance reconcile inventory, supported coverage and exclusions. | Inventory reconciliation and representative detection tests missing. | Unknown or unsupported threats remain. Risk owner and acceptance unverified. |
+| CSP-THR-002: privileged actor disables assessment or changes routing | CSP-REQ-003–004. GR-005, GR-007, GR-011 and GR-012 apply. Enforcement remains unverified. | Identity and security restrict privileges, alert on and audit changes, and review coverage drift. None is implemented. | Access, change and alert tests missing. | Privileged compromise remains. Acceptance unverified. |
 | CSP-THR-003: sensitive findings or evidence exposed | CSP-REQ-003–004; GR-002. | Security and privacy protect transport and storage, minimise data and restrict access. | Endpoint, access and retention tests missing. | Data exposure and provider dependencies remain. Acceptance unverified. |
 | CSP-THR-004: alert loss, overload or stalled remediation | CSP-REQ-002, 004–005. | Security operations assign triage, escalation, capacity and recovery ownership. | Delivery, surge and incident exercises missing. | Delayed detection and response remain. Acceptance unverified. |
 
@@ -417,7 +417,7 @@ recommendations.
 
 | Requirement | Pattern and readiness | Platform fit | Dependencies and gap |
 | --- | --- | --- | --- |
-| CSP-REQ-001–005 | `security-defender-standard` is planned in the [pattern catalogue](../../pattern-catalogue.md). The [security patterns](../../patterns/security/README.md) include no posture or threat protection pattern. | Platform defines coverage and response contracts. | Security and engineering owners define posture and protection patterns, variants, tests and controls. |
+| CSP-REQ-001–005 | [Defender operating pattern](../../patterns/security/defender-standard.md), guidance only. CSP-REQ-001–005 inherit CSP-STD-001–015 from the standard. | Platform defines coverage and response contracts. | Use the [operations runbook](../../runbooks/defender-for-cloud-operations.md). Verify selected plans, coverage, routing and response separately. |
 | CSP-REQ-003 | [Identity design](platform-identity-access.md) and [secrets design](secrets-key-management-platform.md) link to buildable components, partial controls and recorded component tests. | Potential access and credential dependencies. | Defender integration, permissions, actual coverage and response are not established by those tests. |
 
 ## Well-Architected Framework and evidence
@@ -471,7 +471,7 @@ Follow the [disable plans page](https://learn.microsoft.com/en-us/azure/defender
 
 | Requirement | Pattern and component | Root / entrypoint | Inputs, version and evidence |
 | --- | --- | --- | --- |
-| CSP-REQ-001–005 | No posture or protection pattern or golden component written. | [Landing-zone scaffold](../../../infra/terraform/environments/reference-landing-zone/README.md) is not runnable. No capability-specific root identified. | Scope, inventory, plan, identity, interfaces and versions unverified. Engineering and operations must agree protected state, backend, ownership, locking, backup and recovery. |
+| CSP-REQ-001–005 | [Defender operating guidance](../../patterns/security/defender-standard.md) and [runbook](../../runbooks/defender-for-cloud-operations.md). No deployment component. | The [landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) runs a documented networking subset. It does not compose this service. No Defender-specific root identified. | Scope, inventory, plan, identity, interfaces and versions unverified. Engineering and operations must agree protected state, backend, ownership, locking, backup and recovery. |
 
 Keep modules flat and independent, with cross-domain composition only in the
 reference landing zone. Avoid duplicate state ownership or local-state fallback.
@@ -487,6 +487,18 @@ No control tests, Azure assignment or enforcement are evidenced here. A file
 existing does not prove the control works. Command, result, date and tested
 revision are missing. Manual review does not replace the required control
 lifecycle.
+
+### Current guardrail applicability
+
+Apply the current [guardrail coverage register](../../standards/all-resources/coverage.yaml) alongside the original GR-001 to GR-003 mappings.
+Configuration checks do not prove assignment, effective access or operational outcomes.
+
+| Requirement and threat | Current guardrail and standard | Evidence still required |
+| --- | --- | --- |
+| CSP-REQ-003, CSP-THR-002 | [GR-005](../../standards/all-resources/GR-005-least-privilege.md) and [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md), CSP-STD-002/003/013 | Scoped roles, denied changes and approved suppression or disablement. |
+| CSP-REQ-002/004, CSP-THR-003/004 | [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), CSP-STD-004/005/008 | Protected records, alert delivery and responder exercise. |
+| CSP-REQ-001/002/005, CSP-THR-001/002 | [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) and [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md), CSP-STD-007/009/010/012 | Inventory, supported assessment coverage, drift and stale-evidence review. |
+| CSP-REQ-003/004 | [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) and [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Assess identity, export credentials, configuration recovery and evidence location for each selected integration. |
 
 ## Promotion gates and acceptance
 
@@ -532,15 +544,15 @@ links, diagrams, controls and Azure were not tested during authoring.
 | CSP-OPEN-001 | CSP-REQ-001–005 | Baseline, business source, eligible scope, criteria, SLO and ownership unknown. | Repository and security owner. | Confirm contract and dated acceptance. Review date TBD. | Open |
 | CSP-OPEN-002 | CSP-DEC-001 | Plan, resource and threat coverage, regional availability, prerequisites and feature behaviour unverified. | Security architect / evidence-verifier. | Check current primary sources and compare options. Independent verifier not available during authoring. | Open |
 | CSP-OPEN-003 | CSP-THR-001–004 | Threat model, detection tests, privacy and residual risk acceptance missing. | Security, privacy and operations owners. | Produce assessment, inventory reconciliation and incident exercises. | Open |
-| CSP-OPEN-004 | CSP-REQ-001–005 | Patterns, deployment, control lifecycle, response evidence and gate approvals missing. | Engineering, policy and operations owners. | Supply tested revision, results, assignments and separate acceptance. | Open |
-| CSP-OPEN-005 | CSP-REQ-001–005 | Separate diagram source file, render and visual review missing. | Diagram owner. | Produce views to repository standard after boundary decisions. | Open |
+| CSP-OPEN-004 | CSP-REQ-001–005 | Operating pattern and procedure exist. Deployment, control lifecycle, response evidence and gate approvals remain unverified. | Engineering, policy and operations owners. | Supply tested revision, results, assignments and separate acceptance. | Open |
+| CSP-OPEN-005 | CSP-REQ-001–005 | Editable logical source and deployment drawing exist above. Rendered and semantic inspection remain pending. | Diagram owner. | Inspect views against repository standard after boundary decisions. | Open |
 
 ## Related artefacts and sources
 
 - [Platform identity](platform-identity-access.md), [secrets and key management](secrets-key-management-platform.md), [network inspection](../networking/network-security-inspection-platform.md).
-- [Security patterns](../../patterns/security/README.md), [ADR catalogue](../../standards/decisions/README.md). No posture-specific pattern written or ADR accepted.
+- [Security patterns](../../patterns/security/README.md), [ADR catalogue](../../standards/decisions/README.md). The operating pattern exists. No accepted posture-specific ADR is identified.
 - [Microsoft Defender for Cloud introduction](https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction), CSP-SRC-004.
 - [Azure Well-Architected Framework pillars](https://learn.microsoft.com/en-us/azure/well-architected/pillars): framework reference, opened and checked 2026-12-08.
-- [CSP-SRC-005] — [Connect your Azure subscriptions to Defender for Cloud](https://learn.microsoft.com/en-us/azure/defender-for-cloud/connect-azure-subscription), checked 2026-12-08.
+- CSP-SRC-005: [Connect your Azure subscriptions to Defender for Cloud](https://learn.microsoft.com/en-us/azure/defender-for-cloud/connect-azure-subscription), checked 2026-12-08.
 - CSP-SRC-006 to CSP-SRC-012: see the [source table](#requirements-and-traceability).
 - Workload compositions consuming this platform: none identified.

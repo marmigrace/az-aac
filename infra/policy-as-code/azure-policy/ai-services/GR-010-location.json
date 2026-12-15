@@ -1,0 +1,31 @@
+{
+  "properties": {
+    "displayName": "GR-010 Audit cognitive account placement",
+    "description": "Check account location only. Review actual processing and storage paths separately.",
+    "mode": "All",
+    "metadata": {
+      "category": "Cognitive Services",
+      "guardrail": "GR-010",
+      "requirementIds": ["AIS-STD-005"],
+      "aliasStatus": "unverified"
+    },
+    "parameters": {
+      "allowedLocations": {
+        "type": "Array",
+        "metadata": {
+          "displayName": "Approved resource locations",
+          "strongType": "location"
+        }
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {"field": "type", "equals": "Microsoft.CognitiveServices/accounts"},
+          {"field": "location", "notIn": "[parameters('allowedLocations')]"}
+        ]
+      },
+      "then": {"effect": "Audit"}
+    }
+  }
+}

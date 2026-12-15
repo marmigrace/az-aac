@@ -1,0 +1,20 @@
+document: architecture/patterns/management/management-siterecovery-standard.md
+claims:
+  - id: C1
+    claim: "Zonal replication excludes VM-level and disk-level backup interoperability."
+    url: https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-how-to-enable-zone-to-zone-disaster-recovery
+    quote: "Disk and VM level backup and restore aren't supported."
+  - id: C2
+    claim: "The failover requires a separate resource group."
+    url: https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-how-to-enable-zone-to-zone-disaster-recovery
+    quote: "You must fail over to a different resource group."
+  - id: C3
+    claim: "Check host encryption before opening access."
+    url: https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-support-matrix
+    quote: "Encryption at host isn't enabled on test-failover or failover VMs."
+  - id: C4
+    claim: "Assess zone redundancy for the replication cache."
+    url: https://learn.microsoft.com/en-us/azure/reliability/reliability-site-recovery
+    quote: "configure the cache storage account to use zone-redundant storage"
+unverified:
+  - "Confirm approved topology, VM and kernel eligibility, backup alternative, cache compatibility and provider support before implementation."

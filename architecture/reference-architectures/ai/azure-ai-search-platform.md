@@ -11,7 +11,7 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance, not deployable |
+| Maturity | Guidance. Offline example only. Azure tests NOT RUN |
 | Version | 0.1 |
 | Domain | AI, with data, networking, security and management dependencies |
 | Owner | Platform service owner, unverified |
@@ -28,7 +28,10 @@ search and agentic retrieval. This document says Azure AI Search.
 
 Use this guidance if you will run a shared search platform for several data
 producers and applications. It is not a design for one retrieval-augmented
-generation (RAG) application. No deployable pattern or runbook exists yet.
+generation (RAG) application. The [Search pattern](../../patterns/ai/search-standard.md)
+covers a private Standard S1 service for push ingestion. Its
+[runbook](../../runbooks/ai-search.md) describes synthetic indexing, access and recovery checks.
+The application owner supplies the index schema, source records and query client.
 
 **Warning: know these before you build.**
 
@@ -60,12 +63,13 @@ recommended outline, not a tested runbook.
 1. Record the inputs above. It worked when each has a named owner and a value.
 2. Choose the pricing model and tier. It worked when the choice supports every
    private path and availability target you recorded.
-3. Create the service in the chosen region, with the GR-003 tags. It worked when
-   the service shows the approved tags.
-4. Add a private endpoint and private DNS, then disable public network access.
-   It worked when the service name resolves to a private address from a client
+3. For an approved trial, create the service with the GR-003 tags.
+   The S1 example disables public network access and API key authentication at creation.
+   Check the tags and both settings before connecting any clients.
+4. Ask the network owner to add a private endpoint and private DNS.
+   Verify that the service name resolves to a private address from the client
    network and a request from the public internet fails.
-5. Assign Microsoft Entra roles, then disable API keys. It worked when an
+5. Assign Microsoft Entra roles. It worked when an
    authorised identity succeeds, an unauthorised identity is denied, and a
    request with an API key is refused.
 6. Turn on a diagnostic setting and alerts. It worked when a test query appears
@@ -73,8 +77,8 @@ recommended outline, not a tested runbook.
 7. Create the index from definitions kept in version control, then load it. It
    worked when an authorised query returns the expected documents and a caller
    cannot see another consumer's documents.
-8. Delete a test index and rebuild it from source. It worked when the rebuild
-   finishes within the agreed RTO and the same queries succeed.
+8. Rebuild into a second test index from source. Keep the original available for rollback.
+   Check the elapsed time against the agreed RTO. Compare results and access denials before switching clients.
 
 ### Terms
 
@@ -139,7 +143,7 @@ Acceptance criteria and tests are missing unless stated.
 | SEA-SRC-001 | Public-safe programme request, 2026-12-08 | Scope supplied. Approval record and requirement version unverified |
 | SEA-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository source of truth, scope assessed below |
 | SEA-SRC-003 | [Azure AI Search overview](https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search) | Checked 2026-12-08. Classic search is generally available. Agentic retrieval is generally available with some capabilities in preview, and is region restricted. Support for the chosen features, region and versions remains unverified |
-| SEA-SRC-004 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), 2026-12-07, and [AI pattern index](../../patterns/ai/README.md) | ADR status is Recommended. AI patterns are not documented or deployable |
+| SEA-SRC-004 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), 2026-12-07, and [AI pattern index](../../patterns/ai/README.md) | ADR status is Recommended. See the [Search pattern](../../patterns/ai/search-standard.md) for the offline scope |
 | SEA-SRC-005 | [Reliability in Foundry IQ (Azure AI Search)](https://learn.microsoft.com/en-us/azure/reliability/reliability-foundry-iq), [FAQ](https://learn.microsoft.com/en-us/azure/search/search-faq-frequently-asked-questions) | Checked 2026-12-08: backup, index deletion, replicas, zones, regions and SLA |
 | SEA-SRC-006 | [Choose a pricing model and tier](https://learn.microsoft.com/en-us/azure/search/search-sku-tier) | Checked 2026-12-08: pricing models, tier changes and private access limits |
 | SEA-SRC-007 | [What is Foundry IQ?](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/what-is-foundry-iq) | Checked 2026-12-08: product name |
@@ -154,8 +158,8 @@ classic search or agentic retrieval (SEA-SRC-003).
 
 | Requirement ID and source | Acceptance | Design, decision and pattern | Validation and evidence |
 | --- | --- | --- | --- |
-| SEA-REQ-001: Define producer, index and query interfaces (001, 003) | Versions, eligibility and acceptance TBD | Contract, SEA-DEC-001. AI pattern missing | Consumer and data owner interface review missing |
-| SEA-REQ-002: Control network and source paths (001, 002) | GR-001 applies to connected networks. Approved flows TBD | SEA-DEC-002, SEA-DEC-004. Network pattern missing | DNS, positive/negative paths and source access tests missing |
+| SEA-REQ-001: Define producer, index and query interfaces (001, 003) | Versions, eligibility and acceptance TBD | Contract, SEA-DEC-001. [Push ingestion](../../patterns/ai/search-standard.md) | Consumer and data owner interface review missing |
+| SEA-REQ-002: Control network and source paths (001, 002) | GR-001 applies to connected networks. Approved flows TBD | SEA-DEC-002, SEA-DEC-004. [Private Link](../../patterns/networking/privatelink-standard.md) needs a Search endpoint and DNS | DNS, positive/negative paths and source access tests missing |
 | SEA-REQ-003: Protect indexed data, transport and access (002) | GR-002. Classification, TLS, keys and authorisation criteria TBD | SEA-DEC-002, security model | Access, encryption and data-isolation evidence missing |
 | SEA-REQ-004: Allocate cost metadata (002) | GR-003 keys. Approved values TBD | SEA-DEC-003, SEA-DEC-004 | Tag and cost reconciliation missing. FinOps owner |
 | SEA-REQ-005: Plan availability, index recovery and freshness (001) | SLO, RTO, RPO and freshness TBD | SEA-DEC-003, [index recovery and availability](#index-recovery-and-availability) | Recovery and re-index exercise missing. Operations and data owners |
@@ -163,11 +167,11 @@ classic search or agentic retrieval (SEA-SRC-003).
 
 Source suffixes refer to SEA-SRC IDs, and requirement suffixes below refer to
 SEA-REQ IDs. This version 0.1 is the source of its SEA-REQ and SEA-DEC IDs.
-Linked files are authoritative for their own IDs. The working-tree revision is
-unrecorded. No shared machine-readable traceability model or deployment/test
-evidence was identified. The repository owner is to confirm provenance and
-revision. Each requirement maps to a recommended decision above and to the
-missing pattern, deployment, control and test evidence below.
+Linked files are authoritative for their own IDs. The
+[requirement trace](../../../docs/architecture/connectivity-desktop-ai/requirements.md#ai-search)
+links the [Search standard](../../standards/ai-search.md) to configuration tests
+and operating procedures. Record the tested revision before accepting any lab evidence.
+Azure access, ingestion, load and recovery tests remain open.
 
 ## Platform architecture
 
@@ -438,7 +442,7 @@ recommendations.
 
 | Requirements | Pattern / readiness | Fit and gap |
 | --- | --- | --- |
-| 001–006 | [AI pattern index](../../patterns/ai/README.md): none documented or deployable | No Search golden component or verified variants. Platform and engineering owners must define and validate parameters and dependencies. |
+| 001–006 | [Search pattern](../../patterns/ai/search-standard.md) in the [AI pattern index](../../patterns/ai/README.md) | One Standard S1 service with a system identity. The data owner tests push ingestion and document access. Indexers, agentic retrieval and failover need separate designs. |
 | 002–003 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md): Recommended | Network design input, not a service pattern or proof of service-specific support. |
 
 ## Well-Architected Framework and evidence
@@ -473,7 +477,7 @@ residency. No independent review is claimed.
 
 | Activity | Platform responsibility, recommended | Consumer / dependency responsibility and gap |
 | --- | --- | --- |
-| Onboarding | Validate access, capacity and service prerequisites | The data owner supplies classification, source permissions and index contract. The consumer validates the query interface. Runbook missing |
+| Onboarding | Validate access, capacity and service prerequisites | The data owner supplies classification, source permissions and index contract. The consumer validates the query interface using the [access procedure](../../runbooks/ai-search.md#check-access) |
 | Operations | Monitor service, ingestion failures, capacity, cost and incidents | The data owner monitors quality and freshness. The consumer owns query behaviour. Targets and incident routing TBD |
 | Change and transition | Assess API, schema, index and dependency changes, and plan staged rollout | Data and consumer owners test compatibility, migration and rollback. Triggers and approvals TBD. Agree recovery when rollback is not possible |
 | Exceptions and deprecation | Record scope, reason, compensating controls, approver, expiry/review and notice | The risk owner explicitly accepts. Schedule and approvals missing |
@@ -496,20 +500,35 @@ setting that you create (SEA-SRC-011).
 
 | Requirements | Pattern / component | Entry point, inputs and evidence |
 | --- | --- | --- |
-| 001–006 | No documented Search pattern or component. The planned Azure OpenAI path in the register is not a Search implementation | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding only. No runnable root identified. State/backend, versions, inputs, tests and engineering owner TBD. Cross-domain composition belongs there, not in sibling modules. |
+| 001–006 | [Search service module](../../../infra/terraform/modules/ai/ai-search/README.md) | The [example](../../../infra/terraform/examples/ai-search/README.md) takes the service name, region, resource group, tags, replicas and partitions. Inspect the [module tests](../../../infra/terraform/modules/ai/ai-search/tests/baseline.tftest.hcl). The network owner supplies the endpoint and DNS. |
 
-GR-001, GR-002 and GR-003 are relevant. Existing ACR/VNet
-controls are not assumed to cover Search.
+Use a separate state key for the service. Keep cross-domain composition in the
+[reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md).
+The registry endpoint example cannot supply a Search endpoint.
+Use the [rebuild procedure](../../runbooks/ai-search.md#rebuild-an-index) to check
+the new index against the source data before switching clients.
 
 | Requirement / guardrail | Checkov | OPA and unit tests | Azure Policy / assignment | Coverage and owner |
 | --- | --- | --- | --- | --- |
-| 002 / [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Search-specific check not identified | Search-specific policy/test not identified | Definition and live assignment for this scope unverified | Manual flow and DNS review recommended. Partial or missing lifecycle coverage. Network and policy owners |
+| 002 / [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | [Public access check](../../../infra/policy-as-code/checkov/ai-search/checks/GR_001_aisearch_network.py) | [Rule](../../../infra/policy-as-code/opa/ai-search/GR_001.rego) and [tests](../../../infra/policy-as-code/opa/ai-search/GR_001_test.rego) | [Definition](../../../infra/policy-as-code/azure-policy/ai-search/GR-001-ai-search-public-access.json). Assignment unverified | Partial. Public access setting on the Search service only. Network owners verify endpoint approval, DNS and allowed and denied client paths. |
 | 003 / [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Search-specific check not identified | Search-specific policy/test not identified | Definition and assignment unverified | Encryption, TLS, identity and keys need evidence from the deployed service. Security and policy owners |
 | 004 / [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Search-specific check not identified | Search-specific policy/test not identified | Definition and assignment unverified | Taggability, values and allocation need verification. FinOps and policy owners |
 
-No control tests or live assignments were verified. Matching names do not prove
-coverage. Engineering and policy owners must establish controls, tests and scope
-through the repository owner.
+The [offline checks](../../../docs/architecture/connectivity-desktop-ai/validation.md)
+cover planned public access and policy structure. Policy owners must verify
+the Azure Policy alias, assignment and enforcement in the approved environment.
+Terraform checks the supplied tag values. Cost allocation still needs evidence.
+
+### Current guardrail applicability
+
+Apply the current [guardrail coverage register](../../standards/all-resources/coverage.yaml) and the [nine AI workload guardrails](../../standards/all-resources/ai-profile.md) alongside the original GR-001 to GR-003 mappings.
+Configuration checks do not prove assignment, effective access or operational outcomes.
+
+| Requirement and threat | Current guardrail and standard | Evidence still required |
+| --- | --- | --- |
+| SEA-REQ-003, SEA-T01 | [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), SEA-STD-004 | [GR-004 definition](../../../infra/policy-as-code/azure-policy/ai-search/GR-004-ai-search-local-auth.json), matching Checkov and OPA check disableLocalAuth. Effect is Audit. Aliases, assignment and enforcement are unverified. Prove key rejection and approved Entra access separately. |
+| SEA-REQ-003/005 | [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) and [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md), SEA-STD-003/005/008/009 | Verify index/document grants, log contents, source locations and timed rebuild. No document-permission proof follows from the auth flag. |
+| SEA-REQ-001/006 | [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) and [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md), SEA-STD-010–013 | Check supported API, approved changes and drift. [Source review](../../../docs/architecture/connectivity-desktop-ai/evidence-review.md) is bounded to the offline profile. |
 
 ## Promotion gates and acceptance
 
@@ -542,10 +561,10 @@ revision is unrecorded.
 | ID | Related IDs | Gap / action | Owner | Evidence / status |
 | --- | --- | --- | --- | --- |
 | SEA-OPEN-001 | 001–006, DEC-001–004 | Confirm programme approval record, scope, owners, service contract and targets | Programme and platform owners | Agreement and dated review TBD. Open |
-| SEA-OPEN-002 | 001–003, DEC-001–002, DEC-004 | Verify required classic search and agentic retrieval features, including preview status, by region and version. Review networking, identity, quotas, privacy and residency with primary sources and evidence-verifier | Platform and evidence verifier | Source report TBD. Open |
+| SEA-OPEN-002 | 001–003, DEC-001–002, DEC-004 | Verify required classic search and agentic retrieval features, including preview status, by region and version. Review networking, identity, quotas, privacy and residency with primary sources and evidence-verifier | Platform and evidence verifier | [Source review](../../../docs/architecture/connectivity-desktop-ai/evidence-review.md) covers the offline variant. Confirm regional support. Open |
 | SEA-OPEN-003 | 002–004, T01–T03 | Threat model, source trust, control implementation, tests and risk acceptance | Security, data, engineering and policy owners | Assessment and test evidence TBD. Open |
-| SEA-OPEN-004 | 005–006, DEC-003–004 | Agree freshness, source of truth, capacity, recovery (including regional loss), cost and deployment/state ownership | Service, data and engineering owners | Runbooks and exercises TBD. Open |
-| SEA-OPEN-005 | All | Produce and inspect diagram. Review sources, links and traceability revision | Architecture owner | Editable and rendered views and review TBD. Open |
+| SEA-OPEN-004 | 005–006, DEC-003–004 | Agree freshness, source of truth, capacity, recovery (including regional loss), cost and deployment/state ownership | Service, data and engineering owners | [Runbook](../../runbooks/ai-search.md) available. Owner agreement and exercises outstanding. Open |
+| SEA-OPEN-005 | All | Inspect existing logical and deployment views. Review sources, links and traceability revision | Architecture owner | Editable and rendered artefacts exist above. Semantic and rendered visual inspection remain pending. See the [bounded offline checkpoint](../../../docs/architecture/connectivity-desktop-ai/validation.md). Open |
 
 ## Related artefacts and sources
 

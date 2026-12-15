@@ -1,0 +1,6 @@
+document: architecture/runbooks/managed-lustre-operations.md
+claims:
+- id: C1
+  claim: A content export can miss file permission changes.
+  url: https://learn.microsoft.com/en-us/azure/azure-managed-lustre/export-data
+  quote: Files with metadata changes only aren't exported.

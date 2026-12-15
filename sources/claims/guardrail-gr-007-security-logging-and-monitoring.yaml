@@ -1,0 +1,10 @@
+document: architecture/standards/all-resources/GR-007-security-logging-and-monitoring.md
+claims:
+- id: C1
+  claim: Workspace retention supplies the default analytics period for Analytics tables.
+  url: https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure
+  quote: default retention period of Analytics tables in a Log Analytics workspace
+- id: C2
+  claim: LT-6 addresses retention of log data.
+  url: https://learn.microsoft.com/security/benchmark/azure/mcsb-logging-threat-detection
+  quote: 'LT-6: Configure log storage retention'

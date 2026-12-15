@@ -1,0 +1,50 @@
+# Candidate only. Azure NOT RUN. GET contracts checked 2026-12-13.
+# https://learn.microsoft.com/en-us/rest/api/backup/protection-policies/get?view=rest-backup-2025-02-01
+# One resource per mapping. This reads policy_id, not the protected item or vault.
+# Separately GET protected_item_id with api-version=2025-02-01. Compare properties.policyId
+# and properties.sourceResourceId with the private handoff. Require protectionState=Protected.
+# https://learn.microsoft.com/en-us/rest/api/backup/protected-items/get?view=rest-backup-2025-02-01
+standard: architecture/standards/backup.yaml
+resource_output: policy_id
+api_version: '2025-02-01'
+checks:
+  - requirement: BAK-STD-001
+    all:
+      - path: properties.backupManagementType
+        equals: AzureIaasVM
+      - path: properties.policyType
+        equals: V2
+  - requirement: BAK-STD-008
+    all:
+      - path: properties.schedulePolicy.schedulePolicyType
+        equals: SimpleSchedulePolicyV2
+      - path: properties.schedulePolicy.scheduleRunFrequency
+        equals: Daily
+      - path: properties.timeZone
+        equals: UTC
+  - requirement: BAK-STD-009
+    all:
+      - path: properties.instantRpRetentionRangeInDays
+        equals: 2
+      - path: properties.retentionPolicy.dailySchedule.retentionDuration.durationType
+        equals: Days
+notes:
+  BAK-STD-001: Enhanced VM policy only. Check vault, region, source compatibility and binding separately.
+  BAK-STD-008: Frequency and time zone only. Compare start time, actual recovery point ages and target.
+  BAK-STD-009: Snapshot period and daily unit only. Check retentionDuration.count against retention_days and inventory retained points.
+not_checked:
+  BAK-STD-002: Verify allowed and denied service, staging and restore paths.
+  BAK-STD-003: Test separation of privileged and restore permissions.
+  BAK-STD-004: Check independent Resource Guard ownership and denial of unauthorised actions.
+  BAK-STD-005: Inspect effective vault encryption and transport security.
+  BAK-STD-006: This candidate excludes customer-managed keys.
+  BAK-STD-007: Verify approved regional redundancy on the external vault before protection.
+  BAK-STD-010: Time the full isolated restore through user acceptance.
+  BAK-STD-011: Reconcile and exercise independent backups.
+  BAK-STD-012: Inspect protected item, completed job, latest vaulted point and failed or late job alerts.
+  BAK-STD-013: Inspect vault soft delete and duration.
+  BAK-STD-014: Verify required immutability on the vault.
+  BAK-STD-015: Review support matrix, membership and version inventory.
+  BAK-STD-016: Review the separate approval for irreversible locking.
+  BAK-STD-017: Verify approval before any reduction or disposal.
+  BAK-STD-018: Reconcile protection, staging and retention charges.

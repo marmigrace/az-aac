@@ -99,7 +99,7 @@ claims:
   - id: instant-auto
     claim: "Auto works without a deployment."
     url: https://learn.microsoft.com/azure/foundry/concepts/instant-models
-    quote: "works in every [model router region]"
+    quote: "Auto, which is model router without a deployment, works in every model router region, not only West US 3."
   - id: assistants
     claim: "Assistants API is retired."
     url: https://learn.microsoft.com/previous-versions/azure/foundry-classic/openai/how-to/assistant
@@ -177,9 +177,9 @@ claims:
     url: https://learn.microsoft.com/azure/foundry/guardrails/default-safety-policies
     quote: "Document attack detection is off by default and must be enabled."
   - id: safety-agent
-    claim: "Agent guardrail overrides model guardrail."
+    claim: "Prompt agent (without Microsoft Copilot harness) guardrail overrides model guardrail, while hosted agent guardrail applies at the agent boundary."
     url: https://learn.microsoft.com/azure/foundry/guardrails/how-to-create-guardrails
-    quote: "For agents, the agent's guardrail overrides the model's guardrail."
+    quote: "For prompt agents that don't use the Microsoft Copilot harness, the agent's guardrail overrides the model's guardrail. For hosted agents, the agent's guardrail applies at the agent boundary, and the model deployment's guardrail still applies to the model calls the agent makes."
   - id: safety-request
     claim: "A request header guardrail overrides the deployment guardrail."
     url: https://learn.microsoft.com/azure/foundry/guardrails/how-to-create-guardrails
@@ -204,3 +204,11 @@ claims:
     claim: "Monitoring costs sit outside the Foundry resource scope."
     url: https://learn.microsoft.com/azure/foundry/concepts/billing-concepts
     quote: "They don't appear when you scope cost analysis to your Foundry resource."
+  - id: data-privacy
+    claim: "Modified Abuse Monitoring for models made available on or after 1 November 2026 will stop on a future date to be announced."
+    url: https://learn.microsoft.com/azure/foundry/responsible-ai/openai/data-privacy
+    quote: "For models made available on or after November 1, 2026, Modified Abuse Monitoring will no longer be available, beginning on a future date to be announced."
+  - id: data-privacy-responses
+    claim: "The Responses API does not currently support bring-your-own-data storage for service-managed state."
+    url: https://learn.microsoft.com/azure/foundry/responsible-ai/openai/data-privacy
+    quote: "The Responses API doesn't currently support bring-your-own-data storage for this service-managed state."

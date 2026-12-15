@@ -1,0 +1,77 @@
+# Minimum evidence for release review. Check names describe outcomes to verify.
+# A missing feature requires evidence of its absence and the resulting boundary.
+version: 1
+platform:
+  GR-001:
+    minimum: verified_end_to_end
+    checks: [allowed_paths, unauthorised_paths_denied, name_resolution]
+  GR-002:
+    minimum: observed_in_azure
+    checks: [stored_data_protected, transport_protected, key_ownership]
+  GR-003:
+    minimum: observed_in_azure
+    checks: [cost_allocation, owner, environment, classification]
+  GR-004:
+    minimum: verified_end_to_end
+    checks: [approved_identity_works, unauthorised_authentication_denied]
+  GR-005:
+    minimum: verified_end_to_end
+    checks: [effective_permissions, privilege_boundary, excess_access_denied]
+  GR-006:
+    minimum: verified_end_to_end
+    checks: [no_exposed_credentials, custody, rotation_and_recovery]
+  GR-007:
+    minimum: verified_end_to_end
+    checks: [event_arrival, retention, protected_access, alert_delivery]
+  GR-008:
+    minimum: verified_end_to_end
+    checks: [protected_copy_or_rebuild_source, recovery_rehearsal, objectives_met]
+  GR-009:
+    minimum: observed_in_azure
+    checks: [supported_configuration, vulnerability_assessment, remediation_within_target]
+  GR-010:
+    minimum: observed_in_azure
+    checks: [classification, approved_storage, approved_processing, data_lifecycle]
+  GR-011:
+    minimum: passed_offline
+    checks: [authorised_change, verified_dependencies, exact_plan_evaluated]
+  GR-012:
+    minimum: verified_end_to_end
+    checks: [drift_detected, owner_notified, remediation_rechecked]
+ai:
+  AI-GR-001:
+    minimum: observed_in_azure
+    checks: [approved_model_version, approved_deployment_type, version_changes_controlled]
+    requirements: [FND-STD-010, FND-STD-011, AIS-STD-010]
+  AI-GR-002:
+    minimum: verified_end_to_end
+    checks: [sensitive_input_protected, sensitive_output_protected, diagnostic_redaction]
+    requirements: [AIG-STD-004, FND-STD-008, SEA-STD-006]
+  AI-GR-003:
+    minimum: observed_in_azure
+    checks: [inference_boundary, storage_boundary, tool_and_fallback_paths]
+    requirements: [FND-STD-005, AIS-STD-005, AIG-STD-005]
+  AI-GR-004:
+    minimum: verified_end_to_end
+    checks: [consumer_authorisation, limits_enforced, cost_reconciliation]
+    requirements: [AIG-STD-002, AIG-STD-011, AIG-STD-012, FND-STD-012]
+  AI-GR-005:
+    minimum: verified_end_to_end
+    checks: [safety_policy_effective, allowed_content, harmful_output_contained]
+    requirements: [FND-STD-009, FND-STD-011]
+  AI-GR-006:
+    minimum: verified_end_to_end
+    checks: [direct_injection_contained, indirect_injection_contained, no_unapproved_action]
+    requirements: [FND-STD-009, AIG-STD-008]
+  AI-GR-007:
+    minimum: verified_end_to_end
+    checks: [tool_permissions, destination_restrictions, consequential_actions_authorised]
+    requirements: [FND-STD-002, FND-STD-003, FND-STD-009]
+  AI-GR-008:
+    minimum: verified_end_to_end
+    checks: [authorised_results, forbidden_results_absent, revoked_access_denied]
+    requirements: [SEA-STD-003, SEA-STD-005]
+  AI-GR-009:
+    minimum: verified_end_to_end
+    checks: [evaluation_thresholds_met, release_approved, monitoring_operational, rollback_rehearsed]
+    requirements: [FND-STD-008, FND-STD-011, AIG-STD-010, SEA-STD-012, AIS-STD-011]

@@ -1,0 +1,6 @@
+document: architecture/runbooks/data-lake-storage-operations.md
+claims:
+- id: C1
+  claim: Blob versioning excludes storage accounts with a hierarchical namespace.
+  url: https://learn.microsoft.com/en-us/azure/storage/blobs/versioning-overview
+  quote: Storage accounts with a hierarchical namespace enabled for use with Azure Data Lake Storage aren't currently supported.

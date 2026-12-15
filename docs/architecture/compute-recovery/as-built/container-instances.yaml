@@ -1,0 +1,57 @@
+# Candidate only. Azure NOT RUN. GET contract checked 2026-12-13.
+# https://learn.microsoft.com/en-us/rest/api/container-instances/container-groups/get?view=rest-container-instances-2023-05-01
+# Resolve identity support and registry bypass approval before any Azure exercise.
+standard: architecture/standards/container-instances.yaml
+resource_output: id
+api_version: '2023-05-01'
+checks:
+  - requirement: ACI-STD-004
+    all:
+      - path: properties.ipAddress.type
+        equals: Private
+      - path: properties.ipAddress.ports
+        every:
+          all:
+            - path: port
+              equals: 443
+            - path: protocol
+              equals: TCP
+  - requirement: ACI-STD-005
+    path: identity.type
+    equals: UserAssigned
+  - requirement: ACI-STD-008
+    path: properties.restartPolicy
+    equals: Never
+  - requirement: ACI-STD-013
+    path: properties.osType
+    equals: Linux
+  - requirement: ACI-STD-015
+    path: properties.containers
+    every:
+      all:
+        - path: properties.resources.requests.cpu
+          equals: 1
+        - path: properties.resources.requests.memoryInGB
+          equals: 1.5
+  - requirement: ACI-STD-016
+    path: tags
+    keys_not_empty: [cost_centre, owner, environment, data_classification]
+notes:
+  ACI-STD-004: Private address and declared ports only. Verify no listening job and test denied ingress.
+  ACI-STD-005: Identity type only. Confirm exact assignment, allowed operations and denied access.
+  ACI-STD-008: Restart setting only. Verify successful termination, failed exit, retry safety and an actual restart.
+  ACI-STD-013: Group operating system only. Check architecture, regional compatibility and startup.
+  ACI-STD-015: Per-container requests only. Verify one container, peak use and completion time.
+  ACI-STD-016: Group keys only. Check whitespace, approved values and cost attribution.
+not_checked:
+  ACI-STD-001: Recreate and retrieve the last committed result externally.
+  ACI-STD-002: Compare subnetIds with the approved subnet and inspect its delegation and occupants.
+  ACI-STD-003: Check the external gateway association and egress source.
+  ACI-STD-006: Verify pull permissions, support, exception and a fresh private pull by digest.
+  ACI-STD-007: Test certificate validation and encrypted sessions from the job.
+  ACI-STD-009: One group cannot demonstrate zone survival.
+  ACI-STD-010: Exercise recreation and checkpoint recovery.
+  ACI-STD-011: Induce a failed start and verify the operator receives the alert.
+  ACI-STD-012: Reconcile the scan result with the exact approved digest.
+  ACI-STD-014: Compare the returned container image with the approved image output privately.
+  ACI-STD-017: Compare termination with the job schedule and charges.

@@ -1,0 +1,6 @@
+document: infra/terraform/examples/chaos-studio/README.md
+claims:
+- id: C1
+  claim: Azure lists deployment regions for Workspaces separately from regions containing targets.
+  url: https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-region-availability
+  quote: You can create Chaos Studio Workspaces in the following regions

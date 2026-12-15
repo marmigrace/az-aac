@@ -1,0 +1,6 @@
+document: architecture/runbooks/database-engines-on-vms-operations.md
+claims:
+- id: C1
+  claim: Network security groups can control traffic for SQL Server virtual machines.
+  url: https://learn.microsoft.com/en-us/azure/azure-sql/virtual-machines/windows/security-considerations-best-practices
+  quote: to filter network traffic to, and from, Azure resources on Azure Virtual Networks

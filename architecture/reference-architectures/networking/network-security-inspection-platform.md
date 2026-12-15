@@ -12,6 +12,9 @@ review_by: 2027-06-08
 This is guidance for a shared platform that filters and inspects network traffic
 in Azure. It is not deployable. The virtual network module can attach an
 existing route table. It creates neither the routes nor a firewall.
+The [inspection pattern](../../patterns/networking/firewall-standard.md)
+links separate NSG, route, firewall policy and firewall examples.
+The landing zone includes an optional inspection path. The plan policy blocks forwarding.
 
 Use it if your traffic crosses a trust boundary and an approved flow needs a
 network control or inspection. It is not for application authorisation, ingress
@@ -311,7 +314,7 @@ Alert thresholds and recipients are unverified.
 
 | Integration area | Interface, dependency and scope | Platform, enterprise and consumer responsibilities | Evidence or gap |
 | --- | --- | --- | --- |
-| Landing zone | Placement, region, quotas and protected state. | Enterprise supplies scope. Platform manages shared controls. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) creates networks and peerings. It can associate existing route tables. |
+| Landing zone | Placement, region, quotas and protected state. | Enterprise supplies scope. Platform manages shared controls. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) creates networks and peerings. The inspection option creates and associates two route tables and two network security groups. |
 | Identity | Management and emergency access. | Identity team supplies scoped roles. Platform reviews. Consumer owns workload identity. | Assignments and access tests missing. |
 | Networking | Route, DNS, hybrid, egress and private-service paths. | Network supplies path inventory. Consumers approve flows and validate clients. | Effective routes and bypass evidence missing. |
 | Governance | GR-001–003, policy scopes and exceptions. | Governance/security review controls. Consumers document impact. | Coverage and assignment unverified. |
@@ -411,16 +414,16 @@ acceptance was identified. The security owner is to lead one.
 
 ## Pattern selection
 
-No firewall, route integration or inspection pattern or resource standard exists.
-The catalogue lists
-[`networking-firewall-standard`](../../pattern-catalogue.md#networking-firewall-standard)
-as planned.
+The [inspection pattern](../../patterns/networking/firewall-standard.md)
+applies the [network security standard](../../standards/network-security-inspection.md)
+to traffic between spokes. The current hub controls reject forwarded traffic.
+The network and policy owners must resolve this before implementation.
 
 | Requirement ID | Pattern and readiness | Platform role and fit | Dependencies, parameters, variant or gap |
 | --- | --- | --- | --- |
 | NSI-REQ-001–002 | [VNet pattern](../../patterns/networking/virtual-network.md), buildable. [VNet standard](../../standards/virtual-network.md). | One VNet and its listed subnets only. Creates no rules, routes or inspection. | Address capacity, supplied security groups and external controls. |
 | NSI-REQ-001–002 | [Private Link pattern](../../patterns/networking/privatelink-standard.md), guidance. | The [Key Vault](../../../infra/terraform/modules/security/key-vault/main.tf) and [Event Hubs](../../../infra/terraform/modules/integration/event-hubs/main.tf) modules configure service-specific endpoints. | Neither module establishes an inspected path. Verify DNS, endpoint subnet policies, routes and return traffic. |
-| NSI-REQ-001–005 | No firewall, route integration or inspection pattern. [Security patterns](../../patterns/security/README.md) have none deployable. | Platform owns path and operating integration. | Engineering/security owners define component, variants, tests and lifecycle. |
+| NSI-REQ-001–005 | [Firewall and routing guidance](../../patterns/networking/firewall-standard.md). No deployable inspection root. | Platform owns path and operating integration. | Engineering/security owners define component, variants, tests and lifecycle. |
 
 ## Well-Architected Framework and evidence
 
@@ -435,7 +438,7 @@ covers all five pillars.
 | Reliability | NSI-REQ-004, NSI-DEC-004. | Shared failure domain. Failover and recovery are untested. | NSI-SRC-010, 011. |
 | Security | NSI-REQ-002–003, NSI-DEC-002–003. GR-001/002. | Inspect required paths without assuming decryption or universal coverage. | NSI-SRC-010. |
 | Cost Optimization | NSI-REQ-005, NSI-DEC-004. GR-003. | See the cost drivers below. Measure and allocate them. | NSI-SRC-009, 010. Prices not checked. |
-| Operational Excellence | NSI-REQ-004, NSI-DEC-004. | Rule review, alert triage and ownership require sustained operation. | NSI-SRC-010, 012. Runbooks missing. |
+| Operational Excellence | NSI-REQ-004, NSI-DEC-004. | Rule review, alert triage and ownership require sustained operation. | NSI-SRC-010, 012. The candidate operating runbook exists and is untested. |
 | Performance Efficiency | NSI-REQ-005, NSI-DEC-001. | Inspection may add latency and bottlenecks. IDPS in alert and deny mode can affect both. Benchmark actual flows. | NSI-SRC-009, 010. Region support unverified. |
 
 Cost drivers:
@@ -454,7 +457,7 @@ Cost drivers:
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Review flow, route, policy, telemetry and capacity requests. | Consumer supplies approved needs and representative test points. Security assesses risk. | Contract and onboarding runbook missing. |
+| Onboarding | Review flow, route, policy, telemetry and capacity requests. | Consumer supplies approved needs and representative test points. Security assesses risk. | Candidate operating runbook exists. Contract and onboarding rehearsal remain open. |
 | Operations | Monitor path health, rules, [alerts](#logging-and-alerts) and capacity. Coordinate incidents and recovery. | Consumers report impact. Security triages and approves policy. | Alerts, support hours and recovery exercises missing. |
 | Change and transition | Assess affected flows, policy versions, interfaces and dependencies. Stage changes and set rollback triggers. | Consumers test permitted and denied paths. Security reviews. | Compatibility, migration and rollback feasibility unverified. Stop and escalate if unsafe. |
 | Exceptions and deprecation | Track approval, expiry, notice and dependency inventory. | Risk owner accepts exceptions. Consumers migrate. | Approval, notice and support period missing. |
@@ -465,7 +468,7 @@ Cost drivers:
 | Requirement ID | Pattern and component | Deployment root | Inputs, dependencies and version | Validation evidence, status and owner |
 | --- | --- | --- | --- | --- |
 | NSI-REQ-001, 005 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md), network dependency only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md). | Existing resource group, approved address allocation and tags. Terraform 1.9 to below 2.0, AzAPI ~> 2.12 and AzureRM 4.11 to below 5.0 per root. | [Azure test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md) detected and fixed default outbound access drift. It did not test inspection. |
-| NSI-REQ-001–005 | Firewall, route, policy and telemetry integration components not established. | [Landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) builds the peered topology only. | Approved scope, flow matrix and protected backend. State owner, locking, backup and recovery TBD. | [Azure test](../../../infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md) built one hub, two spokes and four peerings. It did not test inspection. |
+| NSI-REQ-001–005 | [Four isolated examples](../../patterns/networking/firewall-standard.md#review-the-four-components-separately) cover filtering, routing, policy and firewall configuration. Integration and telemetry remain open. | [Landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) can bind two subnet pairs of security groups and routes to the firewall path. | Approved scope, flow matrix and protected backend. State owner, locking, backup and recovery TBD. | [Azure test](../../../infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md) built one hub, two spokes and four peerings. It did not test inspection. |
 
 The [module inputs](../../../infra/terraform/modules/networking/virtual-network/variables.tf)
 accept `route_table_id`, `nat_gateway_id` and `network_security_group_id`
@@ -478,8 +481,7 @@ subnet that can take one. It cannot attach a route table or NAT gateway, so its
 subnets get no outbound internet path from the root.
 
 The landing-zone root defaults [forwarded traffic](https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-manage-peering)
-(`peering_allow_forwarded_traffic`) to `false` in both directions. It applies
-one value to every spoke. The root can attach an existing route table with
+(`peering_allow_forwarded_traffic`) to `false` in both directions. The global switch affects every spoke. The inspection option requires the switch off and sets forwarding for its selected pair. The root can attach an existing route table with
 `route_table_id`, but it does not expose `nat_gateway_id`.
 
 The [forwarding rule](../../../infra/policy-as-code/opa/vnet/HUB_STD_007.rego)
@@ -501,6 +503,30 @@ resource ownership. Coordinate implementation with the repository owner.
 Passing the GR-001 checks does not mean flows are restricted. An NSG with only
 default rules passes them. File existence is not proof of equivalent coverage,
 successful end-to-end inspection, Azure assignment or enforcement.
+
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to network configuration, approved flows and dependency records. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Conditional on client or appliance images. Compute owners verify image provenance, support, patching and vulnerability findings. This profile does not create a guest image. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to network configuration, approved flows and dependency records. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
+
+## Current candidate delivery scope
+
+The current [pattern](../../patterns/networking/firewall-standard.md), [module](../../../infra/terraform/modules/networking/azure-firewall/README.md), [example](../../../infra/terraform/examples/azure-firewall/README.md) and [runbook](../../runbooks/network-security-inspection-operations.md) are scoped candidates. Optional inspection composes firewall policy, firewall, routes and security groups. HUB-STD-007 still rejects required forwarding, so this candidate is blocked. No live inspection or return path is proved.
+
+Follow the pattern requirement dispositions and numbered runbook checks. Keep unperformed client, denial, telemetry, performance and recovery checks open.
 
 ## Promotion gates and acceptance
 
@@ -549,7 +575,7 @@ confirm them.
 | NSI-REQ-002 | Limit ingress, egress and inter-segment flows (NSI-SRC-002). | GR-001 approved flows and exceptions. Actual matrix TBD. | NSI-DEC-002. Routing and rules. | Network/security: test permitted, denied, bypass and return paths. Missing. |
 | NSI-REQ-003 | Protect transport, management and retained data (NSI-SRC-002). | GR-002 approved transport and data protection. TLS baseline and exceptions TBD. | NSI-DEC-003. Endpoint and identity dependencies. | Security/consumer: test endpoints, access and telemetry protection. Missing. |
 | NSI-REQ-004 | Operate and recover inspection safely (NSI-SRC-001). | SLO, support, retention and recovery targets TBD. | NSI-DEC-004. Operating model. | Operations: failure, alert and restoration exercises missing. |
-| NSI-REQ-005 | Manage capacity, cost and attribution (NSI-SRC-001–002). | Traffic, headroom and budget TBD. GR-003 tags where supported. | NSI-DEC-004. No inspection pattern identified. | Network/FinOps: measure and reconcile allocation. Evidence missing. |
+| NSI-REQ-005 | Manage capacity, cost and attribution (NSI-SRC-001–002). | Traffic, headroom and budget TBD. GR-003 tags where supported. | NSI-DEC-004. The inspection pattern identifies shared costs and evidence needs. | Network/FinOps: measure and reconcile allocation. Evidence missing. |
 
 | Artefact or record and stable ID | Version or revision | Provenance and source of truth | Related IDs and links | Owner and verification |
 | --- | --- | --- | --- | --- |
@@ -564,15 +590,16 @@ confirm them.
 | --- | --- | --- | --- | --- | --- |
 | NSI-OPEN-001 | NSI-REQ-001, 004–005 | Contract, inspection scope, targets and accountable owners unknown. | Network/security/repository owners | Agree requirements and decision rights. Dated agreement missing. | Open |
 | NSI-OPEN-002 | NSI-DEC-001–003, GR-001–002 | Paths, product features for your flows, firewall failure behaviour, decryption, threat model and residual risk unverified. | Network/security/privacy owners | Review each path. Request `evidence-verifier` for uncertain product behaviour and retain assessment. | Open |
-| NSI-OPEN-003 | NSI-REQ-001–005, GR-001–003 | Inspection patterns, implementation, lifecycle controls and tests missing. | Engineering/policy owners via repository owner | Define contracts and record versioned results and coverage. | Open |
+| NSI-OPEN-003 | NSI-REQ-001–005, GR-001–003 | The inspection pattern is guidance. The implementation, lifecycle controls and tests remain open. | Engineering/policy owners via repository owner | Define contracts and record versioned results and coverage. | Open |
 | NSI-OPEN-004 | NSI-DEC-004 | Operations, recovery, cost allocation and independent reviews missing. | Operations/FinOps/architecture owners | Agree runbooks, evidence and promotion gates. | Open |
 
 ## Related artefacts and sources
 
 - [Networking selection guide](../../tech-select-guide/technology-selection-guide-networking.md),
-  [networking patterns](../../patterns/networking/README.md) and
-  [ADR catalogue](../../standards/decisions/README.md). An inspection-specific
-  [resource standard](../../standards/README.md) and pattern are gaps.
+  [networking patterns](../../patterns/networking/README.md),
+  [network security and inspection standard](../../standards/network-security-inspection.md),
+  [inspection pattern](../../patterns/networking/firewall-standard.md) and
+  [ADR catalogue](../../standards/decisions/README.md).
 - [Older workload design](hub-spoke-landing-zone.md) is not this platform
   design. Related platform designs are linked under boundaries.
 - Microsoft Learn: NSI-SRC-004 to 012 above. The

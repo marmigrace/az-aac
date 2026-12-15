@@ -1,0 +1,276 @@
+# Disk delete options can destroy retained data. Azure Disk Encryption retirement also affects restores from older backups.
+# Scope: Azure virtual machines with managed disks. Apply the scale set standard to group operations.
+# Proposed guidance. Source dates refer to the cited pages. See the companion claims for open questions.
+version: 2
+resource: Virtual Machines
+sources_checked: '2026-12-13'
+review_by: '2027-06-13'
+requirements:
+  - id: VM-STD-001
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+    topic: lifecycle
+    level: must
+    statement: Keep required managed disks when deleting the virtual machine (VM).
+    rationale: Deleting an attached disk with its VM can destroy retained data.
+    verify: Compare each attached disk deletion setting with its retention record. Confirm a retained test disk survives VM removal.
+    basis: our-choice
+    waf:
+      - RE:09
+    gap: No disk retention test exists.
+    source: https://learn.microsoft.com/en-us/azure/virtual-machines/delete
+    when: The disk holds data that must outlive the VM.
+    default:
+      value: Detach
+      input: retained_disk_delete_option
+      source: our-choice
+      note: Retain the disk until the data owner authorises disposal.
+  - id: VM-STD-002
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+    topic: encryption
+    level: must
+    statement: Move workloads off Azure Disk Encryption before 15 September 2028.
+    rationale: A reboot after retirement risks leaving encrypted disks inaccessible.
+    verify: Inventory active disks and backup recovery paths. Demonstrate a supported replacement can boot and read the restored data before cutover.
+    basis: our-choice
+    waf:
+      - SE:07
+      - RE:09
+    gap: No legacy encryption migration test exists.
+    source: https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-migrate
+    when: The estate includes Azure Disk Encryption workloads or their backups.
+  - id: VM-STD-003
+    set_by: infra/terraform/modules/compute/virtual-machines
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+      - infra/terraform/modules/compute/virtual-machines/tests/requirements.tftest.hcl
+      - infra/policy-as-code/opa/virtual-machines/VM_STD_003.rego
+      - infra/policy-as-code/opa/virtual-machines/VM_STD_003_test.rego
+    topic: encryption
+    level: must
+    statement: Enable encryption at host on eligible new VMs.
+    rationale: Disk caches and temporary storage can contain sensitive data.
+    verify: Verify size support and the active encryption setting. Plan replacement for machines that previously used Azure Disk Encryption.
+    basis: our-choice
+    waf:
+      - SE:07
+    gap: "The mock and scoped OPA check require host encryption in the plan. Check size support, encryption history and the active setting on the VM."
+    source: https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-host-based-encryption-portal
+    when: The selected security type and size support encryption at host.
+    default:
+      value: true
+      input: encryption_at_host
+      source: our-choice
+      note: Protect temporary storage and cached data.
+    exception: Record any GR-002 exception with affected data, compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
+  - id: VM-STD-004
+    set_by: infra/terraform/modules/compute/virtual-machines
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+      - infra/terraform/modules/compute/virtual-machines/tests/requirements.tftest.hcl
+    topic: network
+    level: must
+    statement: Block direct public administration of each VM.
+    rationale: Direct access exposes guest sign-in services to unnecessary traffic.
+    verify: Check effective network rules and address assignments. Verify the approved management route succeeds and a public connection fails.
+    basis: our-choice
+    waf:
+      - SE:06
+    gap: "Terraform rejects public addresses on the supplied interface. Inspect NAT associations, effective rules and both allowed and denied administration paths in Azure."
+    default:
+      value: false
+      input: public_admin_access
+      source: our-choice
+      note: Limit guest access to controlled administration paths.
+    exception: Record any GR-001 exception with compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
+  - id: VM-STD-005
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+    topic: network
+    level: must
+    statement: Route required outbound traffic through an explicit egress path.
+    rationale: An undefined route can interrupt patching or allow unintended destinations.
+    verify: Inspect effective routes and test both required update services and a denied destination.
+    basis: our-choice
+    waf:
+      - SE:06
+      - RE:02
+    gap: No VM egress test exists.
+  - id: VM-STD-006
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+      - infra/terraform/modules/compute/virtual-machines/tests/requirements.tftest.hcl
+    topic: identity
+    level: must
+    statement: Restrict guest administration to named privileged roles.
+    rationale: Uncontrolled local accounts make changes hard to attribute.
+    verify: Reconcile directory groups, local administrators and emergency accounts. Test that an ordinary user cannot elevate privileges.
+    basis: our-choice
+    waf:
+      - SE:05
+    gap: "The mock checks a named SSH user and disabled password authentication. The guest owner must review actual privileged roles, emergency accounts and escalation paths."
+  - id: VM-STD-007
+    set_by: infra/terraform/modules/compute/virtual-machines
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+      - infra/terraform/modules/compute/virtual-machines/tests/requirements.tftest.hcl
+    topic: identity
+    level: must
+    statement: Use a least-privilege managed identity for workload access.
+    rationale: A stored service password can leak through machine images.
+    verify: Check effective grants and confirm the workload reaches only its intended resource without stored credentials.
+    basis: our-choice
+    waf:
+      - SE:05
+      - SE:09
+    gap: "The module attaches a user-assigned identity. Verify effective grants through an allowed operation and an unrelated denied operation."
+    when: The target service supports managed identity authentication.
+  - id: VM-STD-008
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+    topic: resilience
+    level: must
+    statement: Spread redundant VMs across availability zones.
+    rationale: One zone failure can remove every copy of a service.
+    verify: 'Check placement and demonstrate the remaining instances meet [your: degraded service target] during a simulated outage.'
+    basis: our-choice
+    waf:
+      - RE:05
+      - RE:08
+    gap: No zone failure exercise exists.
+    when: Zone survival is required and supported by all critical dependencies.
+  - id: VM-STD-009
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+    topic: recovery
+    level: must
+    statement: Rehearse recovery of each distinct VM configuration.
+    rationale: A backup can succeed while a restored workload fails to start.
+    verify: Restore or rebuild in isolation and verify boot, service health, data consistency and recovery time.
+    basis: our-choice
+    waf:
+      - RE:09
+    gap: No VM recovery record exists.
+  - id: VM-STD-010
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+    topic: recovery
+    level: should
+    statement: Store persistent workload data on a separate data disk.
+    rationale: Rebuilding the operating system can overwrite colocated application state.
+    verify: Compare the application data paths with mounted disks and confirm they do not depend on the operating system disk.
+    basis: microsoft-recommends
+    waf:
+      - RE:09
+    gap: No disk layout check exists.
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-machines
+    when: The VM stores persistent workload data locally.
+  - id: VM-STD-011
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+    topic: monitoring
+    level: must
+    statement: Alert on loss of guest health telemetry.
+    rationale: A running VM can hide a failed guest agent or operating system.
+    verify: Interrupt a test heartbeat and confirm the operator receives the VM name and last healthy time.
+    basis: our-choice
+    waf:
+      - OE:07
+      - RE:10
+    gap: No heartbeat alert test exists.
+  - id: VM-STD-012
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+    topic: threat
+    level: must
+    statement: Enable Defender for Servers on supported VMs.
+    rationale: Guest changes can bypass control-plane monitoring.
+    verify: Verify effective plan coverage and recent protection status for each supported machine.
+    basis: microsoft-recommends
+    waf:
+      - SE:10
+    gap: No per-VM threat protection report exists.
+    source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-machines
+    when: Defender supports the machine configuration.
+    default:
+      value: true
+      input: defender_for_servers
+      source: our-choice
+      note: Detect guest changes outside the deployment process.
+  - id: VM-STD-013
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+    topic: change
+    level: must
+    statement: 'Patch the guest operating system within [your: patch deadline].'
+    rationale: A current base image does not protect long-running guests from later vulnerabilities.
+    verify: Compare guest update reports with the patch schedule, restart status and approved deferrals.
+    basis: our-choice
+    waf:
+      - OE:11
+      - SE:08
+    gap: No patch compliance report exists.
+  - id: VM-STD-014
+    set_by: infra/terraform/modules/compute/virtual-machines
+    checked_by: GR-009
+    proven_by:
+      - infra/policy-as-code/checkov/virtual-machines/checks/GR_009_vm_image.py
+      - infra/policy-as-code/opa/virtual-machines/GR_009.rego
+      - infra/policy-as-code/opa/virtual-machines/GR_009_test.rego
+      - infra/policy-as-code/azure-policy/virtual-machines/GR-009-approved-image.json
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+      - infra/terraform/modules/compute/virtual-machines/tests/requirements.tftest.hcl
+    topic: lifecycle
+    level: must
+    statement: Deploy a supported, versioned machine image.
+    rationale: An unknown image version can delay rollback or introduce unsupported software.
+    verify: Match the deployed version and size with the approved catalogue and support dates.
+    basis: our-choice
+    waf:
+      - OE:06
+      - SE:08
+    gap: "The mock checks a specific Ubuntu image version. Verify its provenance, support dates and regional availability before release. The OPA check recognises selected Linux VM version formats only. Reconcile all expected VM IDs and sizes with a dated approved image list and support dates. Hold empty, incomplete or unknown inventories. A numeric version alone is insufficient."
+  - id: VM-STD-015
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+    topic: cost
+    level: should
+    statement: Review VM size against peak demand before renewing capacity.
+    rationale: Idle compute can hide a disk or network limit.
+    verify: Compare peak processor, memory, disk and network demand with the selected size and its cost.
+    basis: our-choice
+    waf:
+      - CO:07
+      - PE:02
+    gap: No sizing review exists.
+  - id: VM-STD-016
+    set_by: infra/terraform/modules/compute/virtual-machines
+    proven_by:
+      - architecture/patterns/compute/compute-vm-standard.md
+      - architecture/runbooks/virtual-machines-operations.md
+      - infra/terraform/modules/compute/virtual-machines/tests/requirements.tftest.hcl
+    topic: cost
+    level: must
+    statement: Tag each eligible VM or attached resource at creation under GR-003.
+    rationale: Missing ownership obscures compute costs.
+    verify: Check cost_centre, owner, environment and data_classification against approved values. Map any untaggable costs to their owner.
+    basis: our-choice
+    waf:
+      - CO:03
+    gap: "The mock checks the VM tags. Verify approved values and tag coverage on each interface and disk, then reconcile charges."

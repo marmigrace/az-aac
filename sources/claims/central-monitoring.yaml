@@ -1,0 +1,26 @@
+document: architecture/patterns/management/central-monitoring.md
+claims:
+- id: C1
+  claim: An alert can invoke its configured action group.
+  url: https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-overview
+  quote: The alert initiates the associated action group and updates the state of the alert.
+- id: C2
+  claim: Configure diagnostic settings to collect resource logs.
+  url: https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings
+  quote: Create a diagnostic setting to collect resource logs.
+- id: C3
+  claim: Azure Monitor can use Private Link.
+  url: https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security
+  quote: Use Azure Private Link to connect networks to Azure Monitor
+- id: C4
+  claim: A daily cap can stop collection of billable logs.
+  url: https://learn.microsoft.com/azure/azure-monitor/logs/daily-cap
+  quote: stopping collection of billable log data for tables in the Analytics or Basic table plans
+- id: C5
+  claim: Analytics retention and long-term retention are distinct.
+  url: https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure
+  quote: A Log Analytics workspace retains data in two states
+- id: C6
+  claim: Many environments can use a single workspace.
+  url: https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design
+  quote: A single Log Analytics workspace might be sufficient for many environments

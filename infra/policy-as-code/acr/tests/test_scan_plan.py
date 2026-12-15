@@ -33,18 +33,33 @@ def nested_plan():
     return data, address
 
 
-def checkov_report(address=ADDRESS):
+IDS = {
+    "CKV_AAC_ACR_001": "GR-001",
+    "CKV_AAC_ACR_002": "GR-002",
+    "CKV_AAC_ACR_003": "GR-003",
+    "CKV_AAC_ACR_STD_004": "ACR-STD-004",
+    "CKV_AAC_ACR_STD_005": "ACR-STD-005",
+}
+
+
+def checkov_report(*addresses):
+    rows = [
+        {"resource": address, "check_id": check, "check_result": {"result": "PASSED"}}
+        for address in addresses or [ADDRESS] for check in IDS
+    ]
     return {
-        "summary": {"parsing_errors": 0},
-        "results": {
-            "passed_checks": [{"resource": address, "check_id": check} for check in scanner.CHECKS],
-            "failed_checks": [],
-            "skipped_checks": [],
-        },
+        "check_type": "terraform_plan",
+        "summary": {"parsing_errors": 0, "passed": len(rows), "failed": 0, "skipped": 0},
+        "results": {"parsing_errors": [], "passed_checks": rows, "failed_checks": [], "skipped_checks": []},
     }
 
 
-OPA_PASS = {"result": [{"expressions": [{"value": []}]}]}
+def opa_report(*addresses):
+    rows = [
+        {"address": address, "id": check, "passed": True}
+        for address in addresses or [ADDRESS] for check in IDS.values()
+    ]
+    return {"result": [{"expressions": [{"value": {"deny": [], "evaluations": rows}}]}]}
 
 
 class PlanValidationTest(unittest.TestCase):
@@ -58,11 +73,33 @@ class PlanValidationTest(unittest.TestCase):
 
         registry = "Microsoft.ContainerRegistry/registries@2025-04-01"
         for kind in ("azapi_resource", "azapi_update_resource"):
-            for values in ({"type": registry}, {"type": registry.lower()}, {}):
+            for values in ({"type": registry}, {"type": registry.lower()}, {}, {"type": " "}, {"type": "${var.type}"}):
                 with self.subTest(kind=kind, values=values), self.assertRaises(scanner.ScanError):
                     scanner.validate_plan(with_azapi(kind, values), [ADDRESS])
         scanner.validate_plan(with_azapi("azapi_resource", {
             "type": "Microsoft.ContainerRegistry/registries/replications@2025-04-01"}), [ADDRESS])
+
+    def test_azapi_registry_cannot_hide_in_changes_alongside_safe_registry(self):
+        registry = {"type": "Microsoft.ContainerRegistry/registries@2025-04-01"}
+        other = {"type": "Microsoft.KeyVault/vaults@2024-01-01"}
+        for action, before, after, unknown in [
+            ("create", None, registry, {}),
+            ("delete", registry, None, {}),
+            ("update", registry, other, {}),
+            ("create", None, other, {"type": True}),
+            ("create", None, {}, {}),
+            ("create", None, {"type": ""}, {}),
+        ]:
+            data = plan()
+            data["resource_changes"].append({
+                "address": "azapi_resource.other", "name": "other", "type": "azapi_resource",
+                "provider_name": "registry.terraform.io/azure/azapi", "mode": "managed",
+                "change": {"actions": [action], "before": before, "after": after, "after_unknown": unknown},
+            })
+            with self.subTest(action=action, after=after), self.assertRaises(scanner.ScanError):
+                scanner.validate_plan(data, [ADDRESS])
+        data["resource_changes"][-1]["change"]["after"] = other
+        scanner.validate_plan(data, [ADDRESS])
 
     def test_compliant_and_nested_instances(self):
         scanner.validate_plan(plan(), [ADDRESS])
@@ -160,6 +197,25 @@ class PlanValidationTest(unittest.TestCase):
         with self.assertRaises(scanner.ScanError):
             scanner.validate_plan(data, [address])
 
+    def test_each_policy_flag_is_explicit_known_boolean_in_both_views(self):
+        for field in ("public_network_access_enabled", "admin_enabled", "anonymous_pull_enabled"):
+            for case in ("missing", "unknown", "mismatch", "null", "integer", "string"):
+                data = plan()
+                values = data["planned_values"]["root_module"]["resources"][0]["values"]
+                change = data["resource_changes"][0]["change"]
+                after = change["after"]
+                if case == "missing":
+                    values.pop(field, None)
+                    after.pop(field, None)
+                elif case == "unknown":
+                    change["after_unknown"][field] = True
+                elif case == "mismatch":
+                    after[field] = True
+                else:
+                    after[field] = values[field] = {"integer": 0, "string": "false", "null": None}[case]
+                with self.subTest(field=field, case=case), self.assertRaises(scanner.ScanError):
+                    scanner.validate_plan(data, [ADDRESS])
+
     def test_bad_acr_changes_rejected(self):
         changes = [
             ("actions", ["delete"]),
@@ -251,13 +307,65 @@ class ScannerTest(unittest.TestCase):
                 scan.assert_not_called()
 
     def test_both_engines_must_pass(self):
-        with patch.object(scanner, "run_tool", side_effect=[checkov_report(), OPA_PASS]) as run:
+        with patch.object(scanner, "run_tool", side_effect=[checkov_report(), opa_report()]) as run:
             scanner.scan(Path("plan.json"), [ADDRESS], "checkov", "opa")
             self.assertEqual(run.call_count, 2)
+
+    def test_exact_evidence_per_target_from_each_engine(self):
+        addresses = [ADDRESS, "azurerm_container_registry.second"]
+        with patch.object(scanner, "run_tool", side_effect=[checkov_report(*addresses), opa_report(*addresses)]) as run:
+            scanner.scan(Path("plan.json"), addresses, "checkov", "opa")
+            self.assertIn(",".join(sorted(IDS)), run.call_args_list[0].args[0])
+            self.assertEqual(run.call_args_list[1].args[0][-1], "data.acr.guardrails.decision")
+        for engine in ("opa", "checkov"):
+            for case in ("missing", "duplicate", "wrong_id", "other_address", "failed", "error"):
+                checkov = checkov_report(*addresses)
+                opa = opa_report(*addresses)
+                if engine == "opa":
+                    rows = opa["result"][0]["expressions"][0]["value"]["evaluations"]
+                    if case == "failed":
+                        rows[-1]["passed"] = 1
+                    if case == "error":
+                        opa["errors"] = [{"message": "partial evaluation"}]
+                else:
+                    rows = checkov["results"]["passed_checks"]
+                    if case == "failed":
+                        rows[-1]["check_result"]["result"] = "FAILED"
+                    if case == "error":
+                        checkov["summary"]["skipped"] = 1
+                if case == "missing":
+                    rows.pop()
+                if case == "duplicate":
+                    rows[-1] = rows[-2]
+                if case == "wrong_id":
+                    rows[-1]["id" if engine == "opa" else "check_id"] = "unrelated"
+                if case == "other_address":
+                    rows[-1]["address" if engine == "opa" else "resource"] = ADDRESS
+                with self.subTest(engine=engine, case=case), patch.object(scanner, "run_tool", side_effect=[checkov, opa]):
+                    with self.assertRaises(scanner.ScanError):
+                        scanner.scan(Path("plan.json"), addresses, "checkov", "opa")
+
+    def test_opa_requires_one_complete_decision_even_with_no_denials(self):
+        result = opa_report()["result"][0]
+        expression = result["expressions"][0]
+        denied = opa_report()
+        denied["result"][0]["expressions"][0]["value"]["deny"] = ["GR-001 failure"]
+        for report in (
+            {"result": [{"expressions": [{"value": []}]}]},
+            {"result": [result, result]},
+            {"result": [{"expressions": [expression, expression]}]},
+            {"result": [{"expressions": [{"value": {"deny": [], "evaluations": []}}]}]},
+            denied,
+        ):
+            with self.subTest(report=report), patch.object(scanner, "run_tool", side_effect=[checkov_report(), report]):
+                with self.assertRaises(scanner.ScanError):
+                    scanner.scan(Path("plan.json"), [ADDRESS], "checkov", "opa")
 
     def test_empty_missing_skipped_or_failed_checkov_rejected(self):
         reports = [
             {},
+            {**checkov_report(), "check_type": "terraform"},
+            {**checkov_report(), "results": {**checkov_report()["results"], "parsing_errors": ["missing file"]}},
             {**checkov_report(), "results": {"passed_checks": [], "failed_checks": [], "skipped_checks": []}},
             {**checkov_report(), "results": {**checkov_report()["results"], "skipped_checks": [{}]}},
             {**checkov_report(), "results": {**checkov_report()["results"], "failed_checks": [{}]}},

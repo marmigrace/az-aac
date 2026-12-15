@@ -30,6 +30,20 @@ def load_yaml(path):
     return yaml.load(path.read_text(encoding="utf-8"), Loader=_Loader)
 
 
+class UniqueLoader(_Loader):
+    """Reject duplicate keys before PyYAML can silently discard a decision."""
+
+    def construct_mapping(self, node, deep=False):
+        result = super().construct_mapping(node, deep)
+        if len(node.value) != len(result):
+            raise ValueError(f"duplicate YAML key near line {node.start_mark.line + 1}")
+        return result
+
+
+def load_unique_yaml(path):
+    return yaml.load(path.read_text(encoding="utf-8"), Loader=UniqueLoader)
+
+
 def schema_errors(data, schema_name, label):
     schema = yaml.safe_load((ROOT / "schemas" / schema_name).read_text())
     validator = jsonschema.Draft202012Validator(

@@ -1,0 +1,6 @@
+document: infra/terraform/modules/networking/bastion/README.md
+claims:
+- id: C1
+  claim: A private-only host needs Premium.
+  url: https://learn.microsoft.com/en-us/azure/bastion/private-only-deployment
+  quote: requires the Premium SKU Tier.

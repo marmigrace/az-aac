@@ -1,0 +1,10 @@
+document: infra/terraform/modules/management/chaos-studio/README.md
+claims:
+- id: C1
+  claim: The 2026-11-01 API supports creating or updating a Chaos Studio Workspace.
+  url: https://learn.microsoft.com/en-us/rest/api/chaosstudio/workspaces/create-or-update?view=rest-chaosstudio-2026-11-01
+  quote: 'API Version: 2026-11-01 Create or update a Workspace resource.'
+- id: C2
+  claim: Azure lists deployment regions for Workspaces separately from regions containing targets.
+  url: https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-region-availability
+  quote: You can create Chaos Studio Workspaces in the following regions

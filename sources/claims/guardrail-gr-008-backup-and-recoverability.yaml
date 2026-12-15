@@ -1,0 +1,14 @@
+document: architecture/standards/all-resources/GR-008-backup-and-recoverability.md
+claims:
+- id: C1
+  claim: Enhanced backup policies allow a daily schedule.
+  url: https://learn.microsoft.com/azure/backup/backup-azure-vms-enhanced-policy
+  quote: select the frequency as Hourly, Daily, or Weekly
+- id: C2
+  claim: The backup policy schema includes a second version of the simple schedule.
+  url: https://learn.microsoft.com/azure/templates/microsoft.recoveryservices/vaults/backuppolicies
+  quote: SimpleSchedulePolicyV2
+- id: C3
+  claim: BR-4 calls for recovery testing.
+  url: https://learn.microsoft.com/security/benchmark/azure/mcsb-backup-recovery
+  quote: 'BR-4: Regularly test backup'

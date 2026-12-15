@@ -1,0 +1,88 @@
+# Proposed guidance in draft PR. Scope: Shared Azure portal dashboard resources. Personal dashboards, underlying telemetry stores, workbooks and Grafana are outside scope.
+# Data loss and irreversible choices: Redeployment can overwrite dashboard definitions. Keep recoverable shared definitions and avoid using dashboards as the only copy of evidence.
+# sources_checked records sampled reading only, not completed G1 review.
+# No source approval or acceptance is implied.
+version: 2
+resource: "Portal dashboards"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+not_applicable:
+  network: "Dashboard access is through the Azure portal and the underlying services. No independent dashboard network boundary is specified here."
+  encryption: "Protection of queried data belongs to its source service. The dashboard definition must not contain secrets."
+  resilience: "Dashboard definitions are recoverable configuration. Availability and redundancy of underlying telemetry services belong to their standards."
+
+requirements:
+  - id: PD-STD-001
+    topic: "identity"
+    level: "must"
+    statement: "Grant shared dashboard read and edit access to separate approved groups."
+    rationale: "Unrestricted editors can alter operational views."
+    verify: "Inspect resource and inherited roles and test editor and reader access."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    source: "https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-dashboards"
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: PD-STD-002
+    topic: "identity"
+    level: "must"
+    statement: "Check underlying telemetry access independently of dashboard permissions."
+    rationale: "Dashboard sharing does not establish entitlement to every data source."
+    verify: "Test allowed and denied access to each protected data source."
+    basis: "our-choice"
+    waf: ["SE:05","SE:11"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: PD-STD-003
+    topic: "recovery"
+    level: "must"
+    statement: "Retain shared dashboard definitions in version control."
+    rationale: "Accidental changes or deletion can remove operational views."
+    verify: "Inspect source definition and successful redeployment to a test scope."
+    basis: "our-choice"
+    waf: ["RE:09","OE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: PD-STD-004
+    topic: "monitoring"
+    level: "must"
+    statement: "Configure independent alerts for critical conditions shown on dashboards."
+    rationale: "A dashboard is not a reliable substitute for alert delivery."
+    verify: "Inspect linked alert rules and tested notification delivery."
+    basis: "our-choice"
+    waf: ["OE:07","RE:10"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: PD-STD-005
+    topic: "threat"
+    level: "must"
+    statement: "Keep secrets and sensitive operational details out of dashboard tiles."
+    rationale: "Dashboard content may be visible to a wider audience than underlying data."
+    verify: "Inspect tile content, embedded links and approved data classification."
+    basis: "our-choice"
+    waf: ["SE:03","SE:09"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: PD-STD-006
+    topic: "lifecycle"
+    level: "must"
+    statement: "Assign each shared dashboard an accountable owner with a review schedule."
+    rationale: "Stale dashboards can mislead operators."
+    verify: "Inspect ownership records and periodic review of queries and links."
+    basis: "our-choice"
+    waf: ["OE:02"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: PD-STD-007
+    topic: "change"
+    level: "must"
+    statement: "Test dashboard definition changes against the intended data sources."
+    rationale: "Incorrect queries can conceal failures or distort operational decisions."
+    verify: "Inspect reviewed definition and representative query results."
+    basis: "our-choice"
+    waf: ["OE:11"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: PD-STD-008
+    topic: "cost"
+    level: "should"
+    statement: "Review dashboard query demand and dependent telemetry charges."
+    rationale: "Frequent or expensive queries can increase underlying service costs."
+    verify: "Inspect query usage where available and dependent cost records."
+    basis: "our-choice"
+    waf: ["CO:07","PE:04"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."

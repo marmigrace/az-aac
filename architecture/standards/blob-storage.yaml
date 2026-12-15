@@ -95,10 +95,16 @@ requirements:
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
     waf: ["SE:05", "SE:08"]
     set_by: infra/terraform/modules/data/blob-storage
+    checked_by: GR-004
     proven_by:
+      - infra/policy-as-code/checkov/blob-storage/checks/GR_004_blob_storage_shared_key_and_public_read.py
+      - infra/policy-as-code/opa/blob-storage/GR_004.rego
+      - infra/policy-as-code/opa/blob-storage/GR_004_test.rego
+      - infra/policy-as-code/checkov/blob-storage/tests/test_blob_storage.py
+      - infra/policy-as-code/azure-policy/blob-storage/GR-004-blob-storage-shared-key-and-public-read.json
       - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
     gap: >-
-      Nothing checks it. Disabling Shared Key also disables service and account shared access
+      GR-004 checks `shared_access_key_enabled` in Checkov, OPA and Azure Policy (plan checks and a definition; none is shown as assigned or run in Azure). It does not check `default_to_oauth_authentication`. Disabling Shared Key also disables service and account shared access
       signatures, and some Azure services that use Shared Key then stop working.
 
   - id: BLOB-STD-013
@@ -111,9 +117,15 @@ requirements:
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-blob-storage
     waf: ["SE:05", "SE:08"]
     set_by: infra/terraform/modules/data/blob-storage
+    checked_by: GR-004
     proven_by:
+      - infra/policy-as-code/checkov/blob-storage/checks/GR_004_blob_storage_shared_key_and_public_read.py
+      - infra/policy-as-code/opa/blob-storage/GR_004.rego
+      - infra/policy-as-code/opa/blob-storage/GR_004_test.rego
+      - infra/policy-as-code/checkov/blob-storage/tests/test_blob_storage.py
+      - infra/policy-as-code/azure-policy/blob-storage/GR-004-blob-storage-shared-key-and-public-read.json
       - infra/terraform/modules/data/blob-storage/tests/baseline.tftest.hcl
-    gap: Nothing checks it.
+    gap: GR-004 checks `allow_nested_items_to_be_public` in Checkov, OPA and Azure Policy (plan checks and a definition; none is shown as assigned or run in Azure).
 
   - id: BLOB-STD-009
     topic: identity

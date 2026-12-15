@@ -106,7 +106,7 @@ resource removal.
 | Backlog item | Related IDs | Owner |
 | --- | --- | --- |
 | Design for the replacement monitoring capability | DW-OPEN-002 | Database platform owner, TBD |
-| Remove this document once no watchers remain | DW-OPEN-001 | Architecture owner, TBD |
+| Mark this document historical after offboarding and retain its evidence | DW-OPEN-001 | Architecture owner, TBD |
 
 ### Platform service contract
 
@@ -120,14 +120,14 @@ resource removal.
 ## Requirements and traceability
 
 These requirements apply to this design only. They are not approved enterprise
-obligations. No requirements register exists for Database watcher.
+obligations. The [Database watcher standard](../../standards/database-watcher.md) defines migration-only requirements. Adoption of new watchers remains excluded.
 
 | Source ID | Source | Verification status |
 | --- | --- | --- |
 | DW-SRC-000 | Request to author a migration and offboarding design | Not a versioned record. Business requirements unverified |
 | DW-SRC-001 to 008 | Microsoft Learn pages listed at the end | Checked 2026-12-08. Not tested in Azure |
 | DW-SRC-009 | Microsoft Tech Community blog, **not Microsoft Learn** | Read on 2026-12-08. Treat wording as paraphrase except where quoted |
-| DW-SRC-010, 011 | Microsoft Learn pages used for procedures | Read on 2026-12-08. Not yet in the source register |
+| DW-SRC-010, 011 | Microsoft Learn pages used for procedures | Read on 2026-12-08. Registered as candidates only, unapproved |
 
 | Requirement ID | Platform requirement and source | Target or acceptance criteria | Design and decision | Validation and evidence |
 | --- | --- | --- | --- | --- |
@@ -612,13 +612,9 @@ table is preliminary.
 
 ## Patterns
 
-No Database watcher pattern is written, and none is recommended for a retiring
-service. The [pattern catalogue](../../pattern-catalogue.md) lists
-`management-databasewatcher-standard` as planned.
-
-| Pattern and readiness | Design parts used | Requirement IDs | Gap |
-| --- | --- | --- | --- |
-| [Management patterns](../../patterns/management/README.md): none for Database watcher | None | DW-REQ-001 to 004 | Replacement pattern not designed |
+The [migration-only pattern](../../patterns/management/databasewatcher-standard.md) and [operating procedure](../../runbooks/database-watcher-operations.md) cover existing watchers.
+They are guidance with no Azure rehearsal. They do not permit new deployment.
+The replacement monitoring architecture remains a separate decision.
 
 ## Well-Architected Framework and evidence
 
@@ -638,10 +634,25 @@ Well-Architected service guide was listed for Database watcher on 2026-12-08.
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
 | Onboarding | None for watcher. Onboard to the replacement. | Database owners name required signals | Replacement contract missing |
-| Operations | Check data freshness and alerts until cutover | Database owners report missing data | Runbook missing |
+| Operations | Check data freshness and alerts until cutover | Database owners report missing data | [Migration runbook](../../runbooks/database-watcher-operations.md), untested |
 | Change and transition | Run the sequence above. Keep the watcher until acceptance | Database owners accept the replacement | No rollback after watcher deletion: it cannot be recreated |
 | Exceptions and deprecation | Track every watcher against 30 April 2027 | Owners accept any signal gap | Schedule missing |
 | Offboarding | Steps 6 to 9 | Authorise data disposal and access removal | Evidence missing |
+
+### Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for current controls and gaps.
+The earlier GR-001 to GR-003 rows describe only part of the baseline.
+
+| Guardrails | Service scope and verification owner |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Security and identity owners verify watcher and replacement identities, data readers and credentials. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Operations and data owners verify cutover alerts, exported history recovery and export destinations. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md), [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Engineering and operations verify retirement baseline, authorised cutover and collector drift. |
+
+These obligations do not prove automated coverage or live enforcement.
+Record unsupported service-plane controls and compensating measures before adoption.
+No non-applicability decision or exception is approved here.
 
 ## Deployment and guardrails
 
@@ -655,7 +666,7 @@ through that tooling's state, so engineering should check for it.
 
 | Requirement ID | Pattern and component | Deployment root | Inputs and version | Status and owner |
 | --- | --- | --- | --- | --- |
-| DW-REQ-001 to 004 | None | None | Inventory and retention decision | Not built. Platform owner |
+| DW-REQ-001 to 004 | [Migration operating pattern](../../patterns/management/databasewatcher-standard.md) and [runbook](../../runbooks/database-watcher-operations.md) (no Terraform component) | None | Inventory and retention decision | Operating guidance only, no automation. Platform owner |
 
 | Requirement and guardrail | Checkov | OPA and tests | Azure Policy and assignment | Coverage and owner |
 | --- | --- | --- | --- | --- |
@@ -702,26 +713,26 @@ Example gates, subject to owner agreement.
 - Review date is 31 March 2027, before retirement. After all watchers are
   retired, mark this design as historical migration guidance and retain its
   evidence and decisions. Do not treat the retired service as an adoption option.
-- Standards: no Database watcher standard exists. The
+- Standards: the [Database watcher standard](../../standards/database-watcher.md) covers retirement and migration. The
   [Azure SQL standard](../../standards/azure-sql.md) covers the monitored
   databases.
-- Service patterns: none written. See [Patterns](#patterns).
+- Service patterns: [migration operating pattern](../../patterns/management/databasewatcher-standard.md). See [Patterns](#patterns).
 - Selection guides and ADRs for Database watcher: none.
 
 Sources. DW-SRC-001 to 009 were checked 2026-12-08 in a separate evidence pass.
 DW-SRC-010 and 011 were only read while editing. The date in brackets is the
 page's last update or publication date:
 
-- [DW-SRC-001] — [Database watcher overview](https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-overview) (2026-10-28)
-- [DW-SRC-002] — [Manage database watcher](https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-manage) (2026-10-21)
-- [DW-SRC-003] — [Database watcher FAQ](https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-faq) (2025-09-29, older than the retirement notice)
-- [DW-SRC-004] — [Database watcher alerts](https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-alerts) (2026-01-09)
-- [DW-SRC-005] — [Database Hub overview](https://learn.microsoft.com/en-us/fabric/database/hub/overview) (2026-11-17)
-- [DW-SRC-006] — [Add SQL to Database Hub](https://learn.microsoft.com/en-us/fabric/database/hub/add-sql) (2026-11-10)
-- [DW-SRC-007] — [Performance monitoring telemetry](https://learn.microsoft.com/en-us/fabric/database/hub/microsoft-sql-query-performance-monitoring-telemetry) (2026-11-10)
-- [DW-SRC-008] — [Monitor SQL in Database Hub](https://learn.microsoft.com/en-us/fabric/database/hub/monitor-sql) (2026-11-18)
-- [DW-SRC-009] — **Not Microsoft Learn:** Microsoft Tech Community blog,
+- DW-SRC-001: [Database watcher overview](https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-overview) (2026-10-28)
+- DW-SRC-002: [Manage database watcher](https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-manage) (2026-10-21)
+- DW-SRC-003: [Database watcher FAQ](https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-faq) (2025-09-29, older than the retirement notice)
+- DW-SRC-004: [Database watcher alerts](https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-alerts) (2026-01-09)
+- DW-SRC-005: [Database Hub overview](https://learn.microsoft.com/en-us/fabric/database/hub/overview) (2026-11-17)
+- DW-SRC-006: [Add SQL to Database Hub](https://learn.microsoft.com/en-us/fabric/database/hub/add-sql) (2026-11-10)
+- DW-SRC-007: [Performance monitoring telemetry](https://learn.microsoft.com/en-us/fabric/database/hub/microsoft-sql-query-performance-monitoring-telemetry) (2026-11-10)
+- DW-SRC-008: [Monitor SQL in Database Hub](https://learn.microsoft.com/en-us/fabric/database/hub/monitor-sql) (2026-11-18)
+- DW-SRC-009: **Not Microsoft Learn:** Microsoft Tech Community blog,
   [Database watcher is retiring](https://techcommunity.microsoft.com/blog/azuresqlblog/database-watcher-for-azure-sql-is-retiring-simplify-your-monitoring-with-databas/4567864)
-  (published 2026-10-26; gives the announcement date as 27 October 2026)
-- [DW-SRC-010] — [Database watcher data collection and datasets](https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-data) (page date not recorded, read as search excerpts)
-- [DW-SRC-011] — [Kusto data export](https://learn.microsoft.com/en-us/kusto/management/data-export/?view=azure-data-explorer) (page date not recorded)
+  (published 2026-10-26, gives the announcement date as 27 October 2026)
+- DW-SRC-010: [Database watcher data collection and datasets](https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-data) (page date not recorded, read as search excerpts)
+- DW-SRC-011: [Kusto data export](https://learn.microsoft.com/en-us/kusto/management/data-export/?view=azure-data-explorer) (page date not recorded)

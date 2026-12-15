@@ -1,0 +1,12 @@
+document: architecture/runbooks/site-recovery-operations.md
+claims:
+  - id: C1
+    claim: "A commit removes the choice of recovery points."
+    url: https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-failover-failback
+    quote: "Commit deletes all the available recovery points for the VM"
+  - id: C2
+    claim: "Clean up test resources separately."
+    url: https://learn.microsoft.com/en-us/azure/site-recovery/azure-to-azure-tutorial-dr-drill
+    quote: "In the Essentials page, select Cleanup test failover."
+unverified:
+  - "No variant has approval. Validate every zonal procedure independently, including reverse replication and return."

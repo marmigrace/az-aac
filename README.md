@@ -9,15 +9,45 @@
 [![Docs lint](https://github.com/marmigrace/az-aac/actions/workflows/docs-lint.yml/badge.svg)](https://github.com/marmigrace/az-aac/actions/workflows/docs-lint.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-**Azure Architecture as Code helps architects and platform engineers trace a design decision to the code and tests that put it into practice.**
+**Azure Architecture as Code (AAC) helps teams turn design decisions into code, checks and operating procedures.**
 
-**Status:** Active. [Coverage](COVERAGE.md) lists the guidance, modules, controls and recorded Azure tests available for each service.
+**Status:** Active. [Coverage](COVERAGE.md) shows which services have guidance, Terraform, policy checks and recorded Azure tests.
 
-A team decides that Event Hubs clients must use Microsoft Entra ID. Months later, someone turns local authentication back on. Which decision did that break?
+The **[resource standard](architecture/standards/README.md)** records what a service must do, which defaults to use and what evidence to look for.
+Architects, engineers and operators use the same requirement ID to trace a decision from the design to the running service.
 
-In the [recorded Azure test](infra/tests/azure/event-hubs/evidence-2026-12-11.md#drift-check-result), Terraform detected one change. The check against the live namespace named the requirement, `EH-STD-004`. After the fix, both checks passed.
+Teams review the standard in Git alongside the code and tests. When a requirement changes, reviewers can see which patterns, checks and runbooks need another look.
 
-- [Follow the requirement](#follow-one-requirement-through-the-chain) from the standard to the test.
+Microsoft guidance and the Azure Well-Architected Framework (WAF) inform the reference architecture.
+Architecture decision records (ADRs) explain the trade-offs behind specific choices. The standard turns those choices into requirements.
+
+```mermaid
+flowchart TD
+    accTitle: How a resource standard connects design to operations
+    accDescr: Guidance and design decisions inform the standard. Terraform and policy checks follow it in parallel. Their test evidence guides operators using the runbook.
+    Guidance["`Microsoft guidance
+and the WAF`"] --> Design["`Reference architecture
+and ADRs`"]
+    Design --> Standard["`**Resource standard**
+Requirements
+Defaults
+Evidence`"]
+    Standard --> Build["Patterns and Terraform"]
+    Standard --> Policy["Policy as code"]
+    Build --> Evidence["`Validation and
+test evidence`"]
+    Policy --> Evidence
+    Evidence --> Operate["Operational runbooks"]
+    style Standard stroke-width:3px
+```
+
+A pattern shows how to meet the standard for one configuration. Where a module exists, Terraform builds that configuration.
+Policy as code checks selected requirements against the code or a deployment plan.
+
+The test results show which settings passed. Operators use the runbook to check the service after a change or recovery.
+Your team still needs to verify the complete design in its own environment.
+
+- [Follow one Event Hubs requirement](#follow-one-requirement-through-the-chain) from Microsoft guidance to the checks after a rebuild.
 - [Check a hub-spoke design offline](#usage) without an Azure subscription.
 - [Start with your role](docs/architecture/why-architecture-as-code.md#start-by-role) to design, build or review a service.
 
@@ -26,6 +56,10 @@ In the [recorded Azure test](infra/tests/azure/event-hubs/evidence-2026-12-11.md
 ## Table of Contents
 
 - [Overview](#overview)
+  - [How the pieces fit together](#how-the-pieces-fit-together)
+  - [Follow one requirement](#follow-one-requirement-through-the-chain)
+  - [What an Azure test does](#what-an-azure-test-does)
+  - [How a service matures](#how-a-service-matures)
 - [Prerequisites](#prerequisites)
 - [Install](#install)
 - [Usage](#usage)
@@ -37,11 +71,12 @@ In the [recorded Azure test](infra/tests/azure/event-hubs/evidence-2026-12-11.md
 
 ## Overview
 
-Architecture as Code keeps design decisions, constraints and relationships in version control. A reviewer can see what changed, why it matters and which checks cover it.
+The Event Hubs standard requires clients to use Microsoft Entra ID unless they have an approved exception.
+In a [recorded Azure test](infra/tests/azure/event-hubs/evidence-2026-12-11.md#drift-check-result), the tester turned local authentication back on for an Event Hubs namespace.
 
-Infrastructure as Code describes what to deploy. Here, Terraform implements a design choice. Policy as Code tests selected rules against a plan or resource. A person decides whether the design fits the workload and whether to accept an exception.
+Terraform reported one changed setting. The check against the deployed namespace identified the broken rule, `EH-STD-004`. After the repair, both checks passed.
 
-Follow one Event Hubs requirement from the design to the deployed namespace.
+The diagram shows how a single requirement connects those two checks.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/overview-dark.drawio.svg">
@@ -50,15 +85,20 @@ Follow one Event Hubs requirement from the design to the deployed namespace.
 
 *Figure 1. The requirement ID tells the reviewer which rule failed. [Coverage](COVERAGE.md) shows which services have code and recorded tests.*
 
-[Download the editable draw.io diagrams](docs/diagrams/readme-figures.drawio) to work with all seven figures in one file.
+[Download the editable draw.io diagrams](docs/diagrams/readme-figures.drawio) for the seven numbered figures.
 
 <!-- coverage-summary:start -->
 | Resources mapped | Reference architectures | Patterns | Terraform modules | Resource standards | Runbooks | Tested in Azure |
 | :--------------: | :---------------------: | :------: | :---------------: | :----------------: | :------: | :-------------: |
-|        74        |            74           |    15    |         11        |         15         |    10    |        9        |
+|        74        |            74           |    75    |         61        |         74         |    74    |        9        |
 
-<sub>Counts as of 12 December 2026, generated from [Coverage](COVERAGE.md) by `python scripts/check_resource_coverage.py --write`. Present does not mean complete, reviewed or approved. Only the Tested in Azure column comes from a recorded Azure test run.</sub>
+<sub>Counts as of 13 December 2026, generated from [Coverage](COVERAGE.md) by `python scripts/check_resource_coverage.py --write`. Present does not mean complete, reviewed or approved. Only the Tested in Azure column comes from a recorded Azure test run.</sub>
 <!-- coverage-summary:end -->
+
+The [network handover](docs/architecture/network-foundations/README.md)
+links six offline examples for inspection and private registry access.
+The hub still blocks forwarding. Neither end-to-end path has Azure evidence. Use the [delivery briefs](docs/architecture/pattern-delivery/README.md)
+to prepare related patterns and modules in parallel.
 
 <a href="COVERAGE.md">
   <picture>
@@ -67,47 +107,15 @@ Follow one Event Hubs requirement from the design to the deployed namespace.
   </picture>
 </a>
 
-New here? Read [How the pieces fit together](#how-the-pieces-fit-together),
-then [Start here](START-HERE.md). [Coverage](COVERAGE.md) shows what exists for
-each Azure resource.
-
-- A [resource standard](architecture/standards/README.md) says what a resource
-  must have.
-- A [reference architecture](architecture/reference-architectures/README.md)
-  explains how the platform works.
-- A [pattern](architecture/pattern-catalogue.md) is one configuration to build,
-  with Terraform where it exists.
-- A [decision record](architecture/standards/decisions/README.md) explains why a debatable
-  choice was made.
-
-A standard is the minimum. A pattern adds design choices to it, so one resource
-can have several patterns.
-[How they fit together](START-HERE.md#how-standards-and-patterns-fit-together).
-A script finds missing lines, but not yet in every pattern.
-
-Principles:
-
-- Use Terraform. Prefer pinned Azure Verified Modules (often `azapi`). Use
-  `azurerm` for resources written here.
-- Keep modules flat and grouped by Azure technical domain. Compose modules
-  across domains only in the reference landing zone.
-- Keep architecture guardrails traceable to checks that run before deployment
-  and to runtime Azure Policy.
-- Write in plain Australian English and verify Azure product claims against
-  primary Microsoft Learn documentation.
-
-Each [resource standard](architecture/standards/README.md) line says what sets
-and checks it, or that nothing does. It may also link the test or runbook behind it. `architecture/standards/all-resources/coverage.yaml` states what
-each automated control does and does not check. `sources_checked` in a document's
-front matter is the date its cited sources were checked. It is not approval.
-
-Examples have not been verified end to
-end and are not a substitute for service-specific design, security review,
-operational readiness or validation in your own Azure environment.
+[Start here](START-HERE.md) to choose a service. Read its [reference architecture](architecture/reference-architectures/README.md) for the options and the [resource standard](architecture/standards/README.md) for the minimum requirements.
+Your organisation assesses the design, reviews security and operational readiness, and approves any exceptions. The examples have not been verified end to end.
 
 ### How the pieces fit together
 
-Start with the decision you need to make. A reference architecture explains the options. The resource standard gives each requirement an ID that other files can cite.
+One standard can support several [patterns](architecture/pattern-catalogue.md). Each pattern adds choices such as tier, size and availability zones.
+The [inheritance check](scripts/check_pattern_standards.py) compares the pattern with its standard. The service owner still needs to verify the deployed settings.
+
+Shared guardrails apply across services. The diagram shows where they meet the requirements for an individual service.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/how-the-pieces-fit-together-dark.drawio.svg">
@@ -121,7 +129,7 @@ The following terms appear in the code and test results.
 | Term | Meaning |
 | --- | --- |
 | Requirement | One numbered line in a resource standard, such as `EH-STD-004`. It is a **must** or a **should** |
-| Guardrail | A rule that applies to every resource, such as `GR-002` |
+| Guardrail | A rule that teams assess across resources, such as `GR-002` |
 | Checkov and Open Policy Agent (OPA) | Tools that check code or a Terraform plan for rule violations before deployment |
 | Azure Policy | Your organisation [assigns a policy](https://learn.microsoft.com/azure/governance/policy/concepts/assignment-structure) at a scope. Depending on the effect, it can audit resources or [deny a create or update request](https://learn.microsoft.com/azure/governance/policy/concepts/effect-deny) |
 | As-built check | A script that reads a deployed resource back from Azure and compares it with the standard |
@@ -130,18 +138,19 @@ The following terms appear in the code and test results.
 
 | Piece | Question it answers | Where it lives |
 | --- | --- | --- |
-| Source register | Which Microsoft pages do we rely on? | [`sources/`](sources/README.md) |
+| Source register | Which Microsoft Learn pages support the design? | [`sources/`](sources/README.md) |
 | [Reference architecture](architecture/reference-architectures/README.md) | What should we use, and why? What is hard to undo? | `architecture/reference-architectures/` |
 | [Decision record](architecture/standards/decisions/README.md) | Why did we pick one option where the choice was debatable? | `architecture/standards/decisions/` |
-| [Resource standard](architecture/standards/README.md) | What must this resource have? | `architecture/standards/<service>.yaml`, with a generated `.md` page |
-| Guardrail | Which rules apply to every resource? | `architecture/standards/all-resources/GR-xxx.md` |
+| [Resource standard](architecture/standards/README.md) | Which requirements, defaults and exceptions apply? | `architecture/standards/<service>.yaml`, with a generated `.md` page |
+| [Guardrail](architecture/standards/README.md#for-every-resource) | Which shared rules apply and what do their checks cover? | [Control coverage](architecture/standards/all-resources/coverage.yaml) |
 | [Pattern](architecture/pattern-catalogue.md) | Which exact configuration do I build, and how does it treat each requirement? | `architecture/patterns/` |
 | Terraform module | What builds it, and which test proves each setting? | `infra/terraform/modules/<domain>/<service>/` |
-| Policy checks | Does a plan or a deployed resource break a rule? | `infra/policy-as-code/` |
+| [Policy as code](infra/policy-as-code/README.md) | Which settings can we check in code, in a plan or in Azure? | `infra/policy-as-code/` |
+| [Azure test](infra/tests/azure/README.md) | Which deployed settings did this run check, and what passed? | `infra/tests/azure/<service>/` |
 | [Runbook](architecture/runbooks/README.md) | How does an operator change it, check it and recover it? | `architecture/runbooks/<service>.md` |
-| [Azure test](infra/tests/azure/README.md) | Does it work in real Azure, and does it match the design? | `infra/tests/azure/<service>/` |
 
-Four things to know.
+Each requirement can name the code that sets it, the check that tests it and the evidence or runbook to consult.
+Use the [guardrail register](architecture/standards/all-resources/coverage.yaml) to find gaps in automation. A document's `sources_checked` date records a source review. Only a person can approve a source.
 
 - A reference architecture is advice for people. No script checks it against a
   deployed resource. It states data loss and one-way choices before the design
@@ -150,23 +159,28 @@ Four things to know.
   Not followed, with a reason. It can be stricter than the standard, never
   looser. [Start here](START-HERE.md#how-standards-and-patterns-fit-together)
   explains each word.
-- A module builds one service. Modules never call each other. Only the
+- Keep Terraform modules flat and grouped by technical domain. Prefer pinned Azure Verified Modules, which often use `azapi`. Use `azurerm` for resources written here.
+  Only the
   [reference landing zone](infra/terraform/environments/reference-landing-zone/README.md)
-  composes them.
+  composes repository modules across domains. Modules never call sibling modules.
 - Where no code exists yet, a runbook says so and the step is done by hand with
   a change record.
 
 ### Follow one requirement through the chain
 
-The [Event Hubs standard](architecture/standards/event-hubs.yaml) gives this rule a stable ID, `EH-STD-004`. Disable shared access signature (SAS) authentication so clients use Microsoft Entra ID. A client that cannot use Entra ID needs an approved exception.
+Should Event Hubs clients be able to connect with a shared key? Follow `EH-STD-004` to see how the team answers that question and checks the result.
 
 | Question | Where to check | What to look for |
 | --- | --- | --- |
+| What does Microsoft recommend? | [Microsoft Learn](https://learn.microsoft.com/en-us/azure/event-hubs/authenticate-shared-access-signature) | Use Microsoft Entra credentials where possible. |
+| What did the architects propose? | [Event Hubs reference architecture](architecture/reference-architectures/integration/azure-event-hubs-streaming-platform.md#technical-design-and-decisions) | `EH-DEC-002` recommends narrowly scoped Entra roles and records the need to handle clients that only support shared keys. |
+| What does this project require? | [Event Hubs standard](architecture/standards/event-hubs.yaml) | Under `EH-STD-004`, disable shared access signature (SAS) authentication. A client that cannot use Entra ID needs an approved exception. |
 | Which configuration follows the rule? | [Private Event Hubs pattern](architecture/patterns/integration/private-event-hubs.md) | The pattern inherits the requirement. The module has no switch to allow SAS. |
 | What will Terraform configure? | [Module](infra/terraform/modules/integration/event-hubs/main.tf) and [module test](infra/terraform/modules/integration/event-hubs/tests/baseline.tftest.hcl) | `local_authentication_enabled = false`. The test is `EH_STD_004_sas_off`. |
-| What would a plan check reject? | [Open Policy Agent rule GR-002](infra/policy-as-code/opa/event-hubs/GR_002.rego) | The plan must explicitly disable local authentication. |
+| What would a plan check reject? | [Open Policy Agent rule GR-004](infra/policy-as-code/opa/event-hubs/GR_004.rego) | The plan must disable local authentication. The [older GR-002 rule](infra/policy-as-code/opa/event-hubs/GR_002.rego) checks the same flag alongside transport encryption. Count it once under GR-004. |
 | What is running? | [Deployed resource check](infra/tests/azure/event-hubs/as-built.yaml) | Azure reports the inverse setting. `properties.disableLocalAuth` must be `true`. |
-| What happened when the setting changed? | [Drift test](infra/tests/azure/event-hubs/evidence-2026-12-11.md#drift-check-result) | The check failed on this ID and passed after the fix. |
+| What happened when the setting changed? | [Drift test](infra/tests/azure/event-hubs/evidence-2026-12-11.md#drift-check-result) | The check identified `EH-STD-004` and passed after the repair. |
+| What happens after a rebuild? | [Event Hubs runbook](architecture/runbooks/event-hubs.md#deleted-namespace) | Check for unexpected SAS rules. Test that authorised clients can send and receive events and that unauthorised requests fail. |
 
 Compare the two settings below. Terraform names what it enables. Azure names what it disables.
 
@@ -175,7 +189,7 @@ Compare the two settings below. Terraform names what it enables. Azure names wha
   <img src="./docs/diagrams/follow-one-requirement-through-the-chain-light.drawio.svg" width="100%" alt="EH-STD-004 disables local authentication. Terraform sets local_authentication_enabled to false. Azure reports properties.disableLocalAuth as true. The recorded test detected drift and passed after repair.">
 </picture>
 
-*Figure 3. The [recorded drift test](infra/tests/azure/event-hubs/evidence-2026-12-11.md#drift-check-result) covered one namespace. It did not test an [Azure Policy assignment](infra/policy-as-code/azure-policy/event-hubs/GR-002-event-hubs-tls.json) or client traffic.*
+*Figure 3. The [recorded drift test](infra/tests/azure/event-hubs/evidence-2026-12-11.md#drift-check-result) verified detection and repair on one namespace on 11 December 2026. It did not test an [Azure Policy assignment](infra/policy-as-code/azure-policy/event-hubs/GR-004-event-hubs-local-auth.json), client traffic or the recovery procedure.*
 
 Where traceability checks apply, a wording change flags the affected pattern, module or runbook for independent review.
 
@@ -186,8 +200,8 @@ Run `python scripts/check.py` to run the offline checks together.
 
 | Check | What it compares |
 | --- | --- |
-| `scripts/check_pattern_standards.py` | Each pattern records every requirement of its standard. It flags a missing line and a reworded one. It cannot tell that "Inherited" is true, and some patterns are not checked yet |
-| `scripts/check_traceability.py` | A requirement a module sets has a test named after it that reads the planned value. Other requirements are cited in the runbook or pattern. Some modules are not enforced yet |
+| `scripts/check_pattern_standards.py` | Each pattern records every requirement of its standard. It flags a missing line and a reworded one. It cannot establish that an inherited setting works in Azure |
+| `scripts/check_traceability.py` | A requirement a module sets has a test named after it that reads the planned value. Other requirements are cited in the runbook or pattern. The [DNS component](infra/terraform/modules/networking/private-dns-zone/README.md) checks a prerequisite. Client resolution still needs a live test |
 | `scripts/check_guardrail_coverage.py` | Each module states, for each guardrail, whether controls exist. Where it says some do, the Checkov check, the OPA policy with tests and the Azure Policy definition must exist and match the guardrail ID |
 | `scripts/check_as_built.py` | A deployed resource against its standard, one pass or fail per requirement. It is not part of the offline checks. The Azure test runs it |
 
@@ -343,8 +357,8 @@ Open the [synthetic evidence table](overlay/synthetic/generated/evidence.md) and
 ### Try a Terraform example
 
 Pick a service in [Coverage](COVERAGE.md), then read its reference architecture
-and pattern. Check the [resource standard](architecture/standards/README.md),
-where one is written. To try a Terraform example without touching Azure:
+and pattern. Check its [resource standard](architecture/standards/README.md). To
+try a Terraform example without touching Azure:
 
 ```sh
 cd infra/terraform/examples/key-vault
@@ -359,8 +373,13 @@ terraform test
   reference architectures, [patterns](architecture/patterns/README.md), ADRs, selection guidance,
   registers, guardrails, runbooks and
   [diagrams](architecture/diagrams/README.md).
-- `docs/`: [authoring standards](docs/standards/authoring-standards.md) and
-  editable draw.io diagrams.
+- `docs/`: [authoring standards](docs/standards/authoring-standards.md),
+  repository [decision records](docs/adr/README.md), architecture review records
+  and editable draw.io diagrams.
+- `overlay/`: organisation-specific inputs and the synthetic offline example
+  ([overlay guide](overlay/README.md)).
+- `sources/`: [source register](sources/README.md), source notes and claim
+  files linked to primary Microsoft Learn pages.
 - `infra/terraform/`: modules by domain, examples and the reference landing
   zone.
 - `infra/policy-as-code/`: Checkov, OPA and Azure Policy controls.
@@ -372,11 +391,15 @@ terraform test
 
 ## Testing
 
+Run `python3 scripts/check.py` to execute the offline repository suite together,
+or run individual checks as needed:
+
 ```sh
-python scripts/validate_docs.py
-python scripts/check_links.py
-python scripts/check_readme.py
-python -m pytest -q scripts/tests infra/policy-as-code
+python3 scripts/check.py
+python3 scripts/validate_docs.py
+python3 scripts/check_links.py
+python3 scripts/check_readme.py
+python3 -m pytest -q scripts/tests infra/policy-as-code
 ```
 
 [CLAUDE.md](CLAUDE.md) lists every validation command. `tflint` and `conftest`

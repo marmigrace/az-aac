@@ -68,7 +68,8 @@ capability with traceable artefact release, independent of any deployment
 | --- | --- | --- |
 | Reusable private registry with clear consumer boundaries | SRC-001 | Reference design assumption |
 | Network isolation | SRC-002, GR-001 | Repository guardrail |
-| Encryption and identity control | SRC-002, GR-002 | Repository guardrail |
+| Encryption and TLS | SRC-002, GR-002 | Repository guardrail |
+| Admin account and anonymous pull | SRC-004, [ACR-STD-004 and ACR-STD-005](../../standards/container-registry.md) | Registry standard |
 | Cost metadata | SRC-002, GR-003 | Repository guardrail |
 | Traceable artefact release | SRC-001, SRC-003 | ADR-0002 (architecture decision record) is Recommended |
 | Operability and recorded evidence gaps | SRC-001 | Reference design assumption |
@@ -267,9 +268,9 @@ will hold results require owner agreement.
 | --- | --- | --- |
 | Design requirements ACR-REQ-001–022 | This design, 0.1. SRC-001–004 above | Criteria and owner agreement TBD. The [resource standard](../../standards/container-registry.md) lists ACR-REQ-002, 004, 008, 009 and 020 as the former IDs of ACR-STD musts. It lists the other IDs under Also required, as this repository's own requirements, not Microsoft recommendations |
 | ADR-0002 | Dated 2026-12-07. The [ADR record](../../standards/decisions/0002-immutable-container-promotion-acr.md) is authoritative | ACR-REQ-005, 010, 013–016, 021, DEC-002. Recommended |
-| Pattern and module | Pattern 0.5. [Module source](../../../infra/terraform/modules/containers/container-registry/main.tf), working tree revision TBD | ACR-REQ-001, 004, 008–009, 020. Actual deployment unverified |
-| Guardrails and controls | [Control notes](../../../infra/policy-as-code/ACR.md), working tree revision TBD | ACR-REQ-004, 008–009. Partial checks, see the [pattern mapping](../../patterns/containers/private-acr.md#guardrail-lifecycle-mapping) |
-| Test evidence | [Pattern test report](../../patterns/containers/private-acr.md#tests-and-validation), 2026-12-08. Engineering and requester reports. Tested revision and artefacts missing | Local tests are not cloud, integration or operational evidence |
+| Pattern and module | Pattern 0.5. [Module source](../../../infra/terraform/modules/containers/container-registry/main.tf), standalone registry tested at commit `013890e` | ACR-REQ-001, 004, 008–009, 020. Standalone registry verified in the [11 December Azure test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md). Private connectivity and end-to-end release unverified |
+| Guardrails and controls | [Control notes](../../../infra/policy-as-code/ACR.md), working tree revision TBD | ACR-REQ-004, 008–009, 020. Partial checks, see the [pattern mapping](../../patterns/containers/private-acr.md#guardrail-lifecycle-mapping) |
+| Test evidence | [Pattern test report](../../patterns/containers/private-acr.md#tests-and-validation) (2026-12-08 local reports), [11 December Azure test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md) and [12 December diagnostics exercise](../../../infra/tests/azure/container-registry/evidence-2026-12-12-diagnostics.md) (stopped before login) | Local tests and standalone registry runs do not establish private client integration, log delivery or operational evidence |
 
 ## Diagrams
 
@@ -426,7 +427,7 @@ deployed baseline. Regional topology and target state are unverified.
 
 | Decision ID | Requirement IDs | Choice, rationale and trade-off | Status and evidence | Owner |
 | --- | --- | --- | --- | --- |
-| DEC-001 | ACR-REQ-001–004, 006–009, 011–014, 017–020, 022 | Recommend one Premium registry with private client paths and public access disabled separately. Operational dependencies remain external. Premium and networking add cost and complexity. | Recommended. [Pattern](../../patterns/containers/private-acr.md), module source only. No approval or Azure validation. | TBD |
+| DEC-001 | ACR-REQ-001–004, 006–009, 011–014, 017–020, 022 | Recommend one Premium registry with private client paths and public access disabled separately. Operational dependencies remain external. Premium and networking add cost and complexity. | Recommended. [Pattern](../../patterns/containers/private-acr.md). Standalone registry tested on 11 December 2026. No approval or end-to-end Azure validation. | TBD |
 | DEC-002 | ACR-REQ-005, 010, 015–016, 021 | Prefer a recorded digest and provenance, verify any copy, and pull by digest where supported. Tags alone are insufficient. | [ADR-0002](../../standards/decisions/0002-immutable-container-promotion-acr.md) **Recommended**, not approved or implemented. | TBD |
 
 ### Alternatives and variants
@@ -845,7 +846,7 @@ this, and nothing checks it. The operations owner must define the rest. The
 
 | Area | Dependency and responsibilities | Evidence or gap |
 | --- | --- | --- |
-| Landing zone | Operator provides existing resource group, approved placement and subscription. Platform and enterprise ownership TBD. | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold, not composition. |
+| Landing zone | Operator provides existing resource group, approved placement and subscription. Platform and enterprise ownership TBD. | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides base networking and does not compose the registry. |
 | Identity | Identity owner supplies identities and roles. Consumers use their assigned identities. | Role mode, assignments and tests unverified. |
 | Networking | Network owner supplies private endpoint, approval, routing and DNS. Consumers validate their paths. | Reachability and DNS unverified. |
 | Governance | Governance owner reviews tags, policy scope, assignment and exceptions. | No assignment or evaluated effect evidenced. |
@@ -874,7 +875,7 @@ TBD.
 
 | Threat / risk ID | Requirements and controls | Recommended mitigation | Evidence and residual risk |
 | --- | --- | --- | --- |
-| ACR-RISK-001: unauthorised network access or outage | ACR-REQ-002, 008, 012, GR-001 | Private paths, disabled public access and identity checks | Source setting only. DNS, routes and denied paths untested. Misrouting or outage remains. Acceptance TBD. |
+| ACR-RISK-001: unauthorised network access or outage | ACR-REQ-002, 008, 012, GR-001 | Private paths, disabled public access and identity checks | Standalone registry setting tested. DNS, routes and denied paths untested. Misrouting or outage remains. Acceptance TBD. |
 | ACR-RISK-002: credential misuse or insecure transport | ACR-REQ-003, 009, 013–014, 020, GR-002 | Separate least-privilege identities, encryption and approved TLS | Admin check is partial. Roles, encryption and TLS unverified. Repository tokens are not checked. Compromise or non-compliance remains. Acceptance TBD. |
 | ACR-RISK-003: tampered or lost artefact, or deleted registry | ACR-REQ-005–006, 010, 015–018, 021, ADR-0002, ACR-STD-006–007 | Record provenance and digest, verify copy, controlled locks and recovery. Put a `CanNotDelete` lock on the registry and collect resource logs | No pipeline, image lock, registry lock, resource log or recovery test. Digest does not prove trustworthy origin. Locks are reversible. Acceptance TBD. |
 | ACR-RISK-004: unsupported import workaround | ACR-REQ-002, 015 | Assess authorised bypass or controlled copy before adoption | Neither assessed nor tested. Bypass expands trusted access. Acceptance TBD. |
@@ -884,7 +885,7 @@ TBD.
 
 | Pattern and readiness | Design parts used | Requirement IDs | Dependencies and gap |
 | --- | --- | --- | --- |
-| [Private ACR](../../patterns/containers/private-acr.md), buildable | [Tiers](#tiers-and-capacity), [networking](#networking) and [private baseline](#effects-of-the-private-baseline), [identity](#identity-and-access), [encryption](#promotion-and-encryption-assessment) | Inherits ACR-REQ-001, 004, 008, 009, 020. Marks 002, 003, 005–007, 010–019, 021 and 022 not applicable to the component ([inheritance table](../../patterns/containers/private-acr.md#requirement-inheritance)) | Endpoint, DNS, identity, policy and monitoring external. CMK unsupported. |
+| [Private ACR](../../patterns/containers/private-acr.md), buildable | [Tiers](#tiers-and-capacity), [networking](#networking) and [private baseline](#effects-of-the-private-baseline), [identity](#identity-and-access), [encryption](#promotion-and-encryption-assessment) | Module-set fields and external obligations are separated in the current inheritance table. Release, recovery, identity, transport and retention obligations remain inherited where applicable ([inheritance table](../../patterns/containers/private-acr.md#requirement-inheritance)) | Endpoint, DNS, identity, policy and monitoring external. CMK unsupported. |
 | No release or recovery pattern identified | [Release and artefact protection](#release-and-artefact-protection), [recovery](#recovery) | ACR-REQ-005–006, 010, 015–018, 021 | External processes needed. No verified promotion, recovery or platform operating design. Owner TBD. |
 
 A buildable pattern is not verified in Azure and is not an end-to-end deployable platform.
@@ -934,24 +935,46 @@ deletion. Test and approve safeguards before change.
 | Requirement IDs | Pattern and component | Root or entrypoint | Inputs, dependencies and evidence |
 | --- | --- | --- | --- |
 | ACR-REQ-001, 004, 008–009, 020 | [Pattern](../../patterns/containers/private-acr.md), [module](../../../infra/terraform/modules/containers/container-registry/README.md) | [Single-service root](../../../infra/terraform/examples/container-registry/README.md) | Versions, inputs, state and saved-plan limits are in the [pattern entrypoint](../../patterns/containers/private-acr.md#deployment-entrypoint). |
-| ACR-REQ-002–003, 005–007, 010–019, 021–022 | External network, identity, release and operations | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) scaffold only | Cross-domain composition, dependencies, state responsibilities and integration validation missing. Owner TBD. |
+| ACR-REQ-002–003, 005–007, 010–019, 021–022 | External network, identity, release and operations | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides base networking only for this design | Cross-domain composition, dependencies, state responsibilities and integration validation missing. Owner TBD. |
 
 The [pattern](../../patterns/containers/private-acr.md#guardrail-lifecycle-mapping)
 owns the lifecycle mapping, mandatory plan scanner and known policy issues,
-including the unanswered GR-002 finding. Its
+including the unanswered finding on the legacy GR-002 admin definition. Its
 [test report](../../patterns/containers/private-acr.md#tests-and-validation)
 records reported local results. Local unit and mock tests do not prove Azure
 behaviour. The separate Azure test did not prove runtime policy assignment or client access.
 
-Checkov and Open Policy Agent (OPA) are the two engines that check a Terraform
-plan.
+The plan scanner requires five results per registry from each engine, Checkov and Open Policy Agent (OPA).
+Both engines retain the legacy admin check alongside ACR-STD-004. Count the setting once.
+The Azure Policy definitions for ACR-STD-004 and ACR-STD-005 are Audit-only.
+The repository assigns neither definition.
 
 | Requirement and guardrail | Platform-level coverage gap | Owner |
 | --- | --- | --- |
 | ACR-REQ-002, 008, 012, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Checks cover public access only. No endpoint, approval, DNS, routes or flow testing. | Network and policy owners TBD |
-| ACR-REQ-003, 009, 013, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Checks cover the admin account only. TLS, encryption and CMK not checked. Role assignments (ACR-REQ-014) and anonymous pull (ACR-REQ-020) have no policy check. | Policy owner TBD |
+| ACR-REQ-003, 013, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | No registry check covers TLS, encryption or CMK. The legacy GR-002 result covers only the admin account. | Policy owner TBD |
+| ACR-STD-004 (formerly ACR-REQ-009) | `CKV_AAC_ACR_STD_004` and OPA check that the admin account is disabled. Role assignments (ACR-REQ-014) remain unchecked. | Policy owner TBD |
+| ACR-STD-005 (formerly ACR-REQ-020) | `CKV_AAC_ACR_STD_005` and OPA check that anonymous pull is disabled. Test unauthenticated pulls separately from a connected client. | Policy owner TBD |
 | ACR-REQ-004, 011, 022, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Four required keys. Approved or sensitive values and other resources are not checked. | Governance and policy owners TBD |
 | All three guardrails, registries declared with `azapi` or other tools | Checkov and OPA do not match them, so such a plan can pass both with no registry check. The [plan scanner](../../../infra/policy-as-code/ACR.md) is required. It rejects `azapi_resource` and `azapi_update_resource` registries. | Policy owner TBD |
+
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to images, release records and runtime configuration. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Applies to container images. Release owners compare approved digests, scans and runtime support before rollout. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to images, release records and runtime configuration. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
 
 ## Promotion gates and acceptance
 
@@ -991,7 +1014,7 @@ A fail-closed workflow stops when it cannot verify something.
 | ACR-OPEN-004 | ACR-REQ-005, 010, 015–016, 021, ADR-0002 | Decide and test release/copy path and digest handling. No bypass approval assumed. | TBD, release and security roles | Decision and test missing. Open. |
 | ACR-OPEN-005 | ACR-REQ-006–007, 017–019 | Establish SLO, RTO, RPO, monitoring, recovery, load and cost targets and exercise them. | TBD, operations and consumer roles | Runbook untested and test evidence missing. Open. |
 | ACR-OPEN-006 | All | Verify remaining product claims, TLS minimum, regional availability, limits and private endpoint lifecycle for the intended context. | TBD | Independent evidence-verifier review checked the specified claims on 2026-12-08. Conflicting lifecycle sources and target environment unverified. Open. |
-| ACR-OPEN-007 | All | Render and review the logical and deployment diagrams. Complete formal threat assessment, promotion reviews and versioned evidence. | TBD | Diagram source exists, not rendered or reviewed. No approval or tested deployment. Open. |
+| ACR-OPEN-007 | All | Render and review the logical and deployment diagrams. Complete formal threat assessment, promotion reviews and versioned evidence. | TBD | Diagram source exists, not rendered or reviewed. No approval or end-to-end deployment test. Open. |
 | ACR-OPEN-008 | ACR-REQ-004, 008–009, 020 | Establish independently verified inventory and a fail-closed saved-plan provenance and backend workflow. Coordinate with engineering. | TBD | Scanner and backend hook do not verify embedded backend or plan provenance. Open. |
 | ACR-OPEN-009 | ACR-REQ-001–022 | Decide consumer eligibility and repository isolation, interface/client versions, support and escalation channels, service targets and measurement windows. Agree criteria and gate decision rights. | Recommended container platform and operations owners, repository owner to coordinate | Contract and reviewer agreements missing. Open. |
 | ACR-OPEN-010 | ACR-REQ-002–006, 010–018, 021–022 | Agree dependency hand-offs and accountable owners for network, identity, state, policy, release, monitoring and recovery, including offboarding and disposal authority. | Recommended platform owner with enterprise and consumer owners | Accepted hand-off records missing and runbook untested. Open. |

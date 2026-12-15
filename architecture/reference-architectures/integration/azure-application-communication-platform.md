@@ -113,7 +113,7 @@ data classification, traffic, client compatibility and recovery needs.
 | CM-S01 | App communication selection guide above, working tree. Covers scope, alternatives and feature/owner checks. It does not approve any exception. |
 | CM-S02 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md). Conditional repository controls. |
 | CM-S03 | [SignalR Service overview](https://learn.microsoft.com/en-us/azure/azure-signalr/signalr-overview), [service modes](https://learn.microsoft.com/en-us/azure/azure-signalr/concept-service-mode), [Notification Hubs overview](https://learn.microsoft.com/en-us/azure/notification-hubs/notification-hubs-push-notification-overview), [Web PubSub overview](https://learn.microsoft.com/en-us/azure/azure-web-pubsub/overview). Opened 2026-12-08. Configuration-specific behaviour, release status unless stated here, and client compatibility remain **unverified**. |
-| CM-S04 | [Integration patterns](../../patterns/integration/README.md) and [pattern catalogue](../../pattern-catalogue.md). The catalogue lists `integration-appcommunication-standard` as planned, with no pattern document. None deployable. Working-tree revisions unrecorded. |
+| CM-S04 | [Integration patterns](../../patterns/integration/README.md) and [pattern catalogue](../../pattern-catalogue.md). The [operating-only SignalR profile](../../patterns/integration/appcommunication-standard.md) is documented. No Terraform deployment is supplied. Working-tree revisions unrecorded. |
 | CM-S05 | [Migrate from GCM to FCM v1](https://learn.microsoft.com/en-us/azure/notification-hubs/notification-hubs-gcm-to-fcm). Opened 2026-12-08. Legacy FCM API retirement and Standard tier telemetry. |
 | CM-S06 | Reliability of [SignalR Service](https://learn.microsoft.com/en-us/azure/reliability/reliability-signalr), [Web PubSub](https://learn.microsoft.com/en-us/azure/reliability/reliability-web-pubsub) and [Notification Hubs](https://learn.microsoft.com/en-us/azure/reliability/reliability-notification-hubs), the [SignalR FAQ](https://learn.microsoft.com/en-us/azure/azure-signalr/signalr-resource-faq) and [upstream endpoints](https://learn.microsoft.com/en-us/azure/azure-signalr/concept-upstream). Opened 2026-12-08. Source approval pending. |
 | CM-S07 | Access and network pages: [SignalR Entra ID and roles](https://learn.microsoft.com/en-us/azure/azure-signalr/signalr-concept-authorize-azure-active-directory), [SignalR private endpoints](https://learn.microsoft.com/en-us/azure/azure-signalr/howto-private-endpoints), [Web PubSub Entra ID and roles](https://learn.microsoft.com/en-us/azure/azure-web-pubsub/concept-azure-ad-authorization), [Web PubSub disable local authentication](https://learn.microsoft.com/en-us/azure/azure-web-pubsub/howto-disable-local-auth), [Web PubSub managed identity](https://learn.microsoft.com/en-us/azure/azure-web-pubsub/howto-use-managed-identity), [Web PubSub client protocols](https://learn.microsoft.com/en-us/azure/azure-web-pubsub/concept-client-protocols), [Notification Hubs security](https://learn.microsoft.com/en-us/azure/notification-hubs/notification-hubs-push-notification-security), [Notification Hubs Private Link (preview)](https://learn.microsoft.com/en-us/azure/notification-hubs/private-link), [Notification Hubs security baseline](https://learn.microsoft.com/security/benchmark/azure/baselines/notification-hubs-security-baseline). Read 2026-12-08, some as search extracts. Source approval pending. |
@@ -276,7 +276,7 @@ subject to protocol, security, delivery and operating review. The guide names no
 non-Azure service candidate. Assess an architecture decision record (ADR) for
 consequential provider, isolation and delivery choices. The
 [decision records](../../standards/decisions/README.md) hold no service-specific
-ADR, and no integration pattern for these services is written.
+ADR, and the [SignalR operating profile](../../patterns/integration/appcommunication-standard.md) is guidance without a Terraform deployment.
 
 ### Enterprise integration and security
 
@@ -389,17 +389,17 @@ None of these has been run. Each needs a named test owner and dated evidence.
 - Offboard clients, registrations, credentials and retained data only with owner
   authorisation.
 
-Support hours, runbooks and agreements are missing.
+The [operating runbook](../../runbooks/application-communication-operations.md) is untested. Support hours and agreements remain open.
 
 ### Traceability and guardrails
 
-CM-R01 to CM-R05: no pattern for these services is written and none is
-deployable (CM-S04). No service-specific components, deployment roots, versions,
+CM-R01 to CM-R05: the [SignalR operating profile](../../patterns/integration/appcommunication-standard.md) exists as guidance (CM-S04).
+It supplies no Terraform deployment. Notification Hubs and Web PubSub remain separate review candidates. No service-specific components, deployment roots, versions,
 backend owners or test results are identified. The
 [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
-is scaffolding. Engineering to confirm implementation and evidence.
+provides base networking and leaves this service to the adopter. Engineering to confirm implementation and evidence.
 
-No [resource standard](../../standards/README.md) is written for these services.
+Apply the [Application communication standard](../../standards/application-communication.md) for the selected service.
 The rules for all resources still apply. The repository has no Checkov, OPA,
 unit test or Azure Policy files for SignalR Service, Notification Hubs or Web
 PubSub. Live policy assignment is unverified.
@@ -409,6 +409,21 @@ PubSub. Live policy assignment is unverified.
 | CM-R02 / GR-001 | Document client, management and provider paths. Private access depends on support. | Network and policy owners test paths and exceptions |
 | CM-R02 / GR-002 | TLS, data protection and identity or approved credential fallback | Security and policy owners test each interface |
 | CM-R04 and CM-R05 / GR-003 | Tags where supported and cost attribution otherwise | FinOps and policy owners validate |
+
+### Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for current controls and gaps.
+The earlier GR-001 to GR-003 rows describe only part of the baseline.
+
+| Guardrails | Service scope and verification owner |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Security and identity owners verify client and backend identities, audience permissions and PNS credentials. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Operations and data owners verify delivery alerts, application-state recovery and registration copies. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md), [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Engineering and operations verify client support, reviewed provider changes and configuration drift. |
+
+These obligations do not prove automated coverage or live enforcement.
+Record unsupported service-plane controls and compensating measures before adoption.
+No non-applicability decision or exception is approved here.
 
 ## Promotion gates and open items
 

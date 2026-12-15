@@ -1,0 +1,38 @@
+# Proposed isolated mapping. Azure tests NOT RUN. Never pass captured requests or policy bodies to the evidence writer.
+standard: architecture/standards/edge-traffic-management.yaml
+resource_output: id
+api_version: '2022-04-01'
+checks:
+- requirement: EDGE-STD-008
+  path: properties.monitorConfig.protocol
+  equals: HTTPS
+- requirement: EDGE-STD-008
+  path: properties.monitorConfig.port
+  equals: 443
+- requirement: EDGE-STD-008
+  path: properties.monitorConfig.intervalInSeconds
+  equals: 30
+- requirement: EDGE-STD-008
+  path: properties.monitorConfig.timeoutInSeconds
+  equals: 10
+- requirement: EDGE-STD-008
+  path: properties.monitorConfig.toleratedNumberOfFailures
+  equals: 3
+notes:
+  EDGE-STD-008: Monitor settings only. Compare the chosen probe path, status range and both site responses separately.
+not_checked:
+  EDGE-STD-001: Record protocol, proxy or DNS selection and origin controls.
+  EDGE-STD-002: Inspect origin filtering against documented Front Door backend and required platform traffic. Test denial of unapproved direct
+    traffic.
+  EDGE-STD-003: Test authorised and different profile requests through origin restrictions.
+  EDGE-STD-004: Record tier, origin type, region, approval and reachability tests.
+  EDGE-STD-005: Review profile, DNS, certificate and origin permissions.
+  EDGE-STD-006: Check protocol, certificate trust and origin identity on each leg.
+  EDGE-STD-007: Record ownership, renewal and a tested expiry alert.
+  EDGE-STD-009: Record client recovery, cached DNS behaviour and healthy endpoint selection.
+  EDGE-STD-010: Verify supported logs and alerts at the monitored destination.
+  EDGE-STD-011: Test safe malicious-pattern fixtures and valid requests.
+  EDGE-STD-012: Confirm caching is disabled and separate test identities cannot retrieve each other's data.
+  EDGE-STD-013: Inspect selected tier and migration plans for legacy profiles.
+  EDGE-STD-014: Record reviewed diff, rollback plan and fresh origin and client tests.
+  EDGE-STD-015: Reconcile measured traffic, origin load and required features with the estimate.

@@ -1,0 +1,25 @@
+document: architecture/standards/vm-image-builder.md
+claims:
+  - id: VMIB-C01
+    claim: The staging resource group requires narrowly scoped access.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/image-builder-best-practices
+    quote: You must consider this resource group as sensitive and restrict access to only required principals.
+  - id: VMIB-C02
+    claim: Do not put credentials in inline commands.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/image-builder-best-practices
+    quote: do not specify any password or other login credentials
+  - id: VMIB-C03
+    claim: A build virtual machine uses a subnet separate from the build container.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/linux/image-builder-networking
+    quote: the build VM must be placed on a separate subnet.
+  - id: VMIB-C04
+    claim: Microsoft recommends Azure Compute Gallery for production.
+    url: https://learn.microsoft.com/en-us/azure/reliability/reliability-vm-image-builder
+    quote: For production scenarios, use Azure Compute Gallery.
+  - id: VMIB-C05
+    claim: Builds have no zone resilience guarantee.
+    url: https://learn.microsoft.com/en-us/azure/reliability/reliability-vm-image-builder
+    quote: VM Image Builder doesn't support availability zones and doesn't provide a zone-resilience guarantee
+unverified:
+  - Confirm support for the chosen source image, security type, isolation topology and target locations.
+  - Review the exposure of temporary build identities and the compatibility of private artefact downloads.

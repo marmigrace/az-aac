@@ -1,0 +1,991 @@
+# Integration record for issue 210. Shared YAML files are authoritative. Do not replay this change list.
+architecture/resource-coverage.yaml:
+  Hybrid connectivity (incl. ExpressRoute):
+    patterns:
+    - architecture/patterns/networking/hybrid-standard.md
+    module: infra/terraform/modules/networking/hybrid-connectivity
+    runbook: architecture/runbooks/hybrid-connectivity.md
+  Edge traffic management:
+    patterns:
+    - architecture/patterns/networking/edge-global.md
+    module: infra/terraform/modules/networking/edge-traffic-management
+    runbook: architecture/runbooks/edge-traffic-management.md
+  Virtual Desktop:
+    patterns:
+    - architecture/patterns/compute/virtualdesktop-standard.md
+    module: infra/terraform/modules/compute/virtual-desktop
+    runbook: architecture/runbooks/virtual-desktop.md
+  Microsoft Foundry:
+    patterns:
+    - architecture/patterns/ai/foundry-standard.md
+    module: infra/terraform/modules/ai/microsoft-foundry
+    runbook: architecture/runbooks/microsoft-foundry.md
+  AI Search:
+    patterns:
+    - architecture/patterns/ai/search-standard.md
+    module: infra/terraform/modules/ai/ai-search
+    runbook: architecture/runbooks/ai-search.md
+  AI gateway:
+    patterns:
+    - architecture/patterns/ai/gateway-standard.md
+    module: infra/terraform/modules/ai/ai-gateway
+    runbook: architecture/runbooks/ai-gateway.md
+architecture/pattern-catalogue.yaml:
+  networking-hybrid-standard:
+    pattern_doc: architecture/patterns/networking/hybrid-standard.md
+    terraform_root: infra/terraform/examples/hybrid-connectivity
+    maturity: guidance
+    you_supply:
+    - gateway_subnet_id
+    - location
+    - name
+    - public_ip_ids
+    - resource_group_name
+    - subscription_id
+    - tags
+    need: To prepare a redundant VPN gateway for one site
+    context: An active-active VPN gateway on a supplied hub subnet with two public addresses.
+    problem: Provides the Azure gateway boundary for a separately authorised site connection.
+    apply_when: The hub and site owners agree both paths, capacity and failover responsibilities.
+    do_not_apply_when: A managed WAN hub, a circuit or a complete connection is required.
+    needs:
+    - networking-hubspoke-standard
+    notes: The example creates no peer, tunnel, connection, route or ExpressRoute circuit. Confirm both paths separately.
+  networking-edge-global:
+    pattern_doc: architecture/patterns/networking/edge-global.md
+    terraform_root: infra/terraform/examples/edge-traffic-management
+    maturity: guidance
+    you_supply:
+    - endpoints
+    - name
+    - probe_path
+    - resource_group_name
+    - subscription_id
+    - tags
+    need: To direct DNS clients to a primary or standby site
+    context: A Traffic Manager priority profile selects between two owner-approved public HTTPS sites.
+    problem: Redirects new DNS lookups when a health probe fails. Clients connect directly to the selected site.
+    apply_when: Both sites can enforce their own access, certificate and cache controls.
+    do_not_apply_when: A reverse proxy, origin isolation or inline inspection is required.
+    needs: []
+    notes: The profile can generate probes before any DNS cutover. Allow for cached answers and test degraded sites.
+  compute-virtualdesktop-standard:
+    pattern_doc: architecture/patterns/compute/virtualdesktop-standard.md
+    terraform_root: infra/terraform/examples/virtual-desktop
+    maturity: guidance
+    you_supply:
+    - host_subnet_id
+    - location
+    - max_sessions
+    - name
+    - required_sessions
+    - resource_group_name
+    - session_host_ids
+    - subscription_id
+    - tags
+    need: To prepare pooled virtual desktops
+    context: A private pool, workspace, desktop group and association for supplied session hosts.
+    problem: Separates desktop control-plane ownership from the host image, network, profiles and identity.
+    apply_when: The host owner supplies compatible virtual machines and capacity during one host outage.
+    do_not_apply_when: Personal desktops, RemoteApp or automated host provisioning are required.
+    needs:
+    - compute-vm-standard
+    - networking-privatelink-standard
+    notes: Host registration, private endpoints, discovery, user access and profile recovery need separate evidence.
+  ai-foundry-standard:
+    pattern_doc: architecture/patterns/ai/foundry-standard.md
+    terraform_root: infra/terraform/examples/microsoft-foundry
+    maturity: guidance
+    you_supply:
+    - location
+    - model
+    - name
+    - project_name
+    - resource_group_name
+    - subscription_id
+    - tags
+    need: To prepare a Foundry account and project
+    context: A private AIServices account with a project and separate system identities.
+    problem: Separates project setup from chargeable model deployment.
+    apply_when: The owner can verify private access, role inheritance and the processing boundary.
+    do_not_apply_when: An agent, a legacy hub or a provisioned deployment is required.
+    needs:
+    - networking-privatelink-standard
+    notes: Leave model unset unless separately approved. Check instant access, geography, version support, quota and safety before inference.
+  ai-search-standard:
+    pattern_doc: architecture/patterns/ai/search-standard.md
+    terraform_root: infra/terraform/examples/ai-search
+    maturity: guidance
+    you_supply:
+    - location
+    - name
+    - partitions
+    - replicas
+    - resource_group_name
+    - subscription_id
+    - tags
+    need: To run a private search service for direct indexing
+    context: A Standard S1 service with managed identity, public access disabled and client key authentication off.
+    problem: Separates search capacity from producer and consumer access to indexes.
+    apply_when: The producer can rebuild the index from retained data and use push ingestion.
+    do_not_apply_when: The design needs a managed indexer, agentic retrieval or a different service tier.
+    needs:
+    - networking-privatelink-standard
+    notes: Supply private access and grants separately. Test allowed results, denials and a rebuild with synthetic records.
+  ai-gateway-standard:
+    pattern_doc: architecture/patterns/ai/gateway-standard.md
+    terraform_root: infra/terraform/examples/ai-gateway
+    maturity: guidance
+    you_supply:
+    - api_management_id
+    - api_name
+    - api_version
+    - audience
+    - backend_host
+    - calls_per_day
+    - calls_per_minute
+    - client_id
+    - deployment_name
+    - subscription_id
+    - tenant_id
+    need: To control access to one model through an existing API
+    context: An API-level policy for one isolated POST operation on an existing internal API Management service.
+    problem: Authenticates one client, limits calls and routes to one approved deployment with managed identity.
+    apply_when: The owner can isolate the API and check inherited behaviour and diagnostic settings.
+    do_not_apply_when: An existing API policy must be retained, several clients share the operation or token spend needs a hard cap.
+    needs:
+    - integration-apim-standard
+    notes: Supply the parent service ID, API and model endpoint. The policy creates none of them. Check direct model denial and logging separately.
+architecture/standards/all-resources/coverage.yaml:
+  ai/ai-search:
+    GR-001:
+      status: partial
+      checks: Explicitly disabled public network access for Azure AI Search (azurerm_search_service).
+      gaps: Private endpoint creation, DNS, trusted service bypass, egress, reachability and AzAPI changes. Azure alias and assignment unverified.
+      checkov: infra/policy-as-code/checkov/ai-search/checks/GR_001_aisearch_network.py
+      opa: infra/policy-as-code/opa/ai-search/GR_001.rego
+      opa_test: infra/policy-as-code/opa/ai-search/GR_001_test.rego
+      azure_policy: infra/policy-as-code/azure-policy/ai-search/GR-001-ai-search-public-access.json
+    GR-002:
+      status: none
+      gaps: No service-specific encryption, key or TLS guardrail checks.
+    GR-003:
+      status: none
+      gaps: Terraform validates tag inputs. No service-specific Checkov, OPA or Azure Policy controls check cost allocation.
+  ai/microsoft-foundry:
+    GR-001:
+      status: partial
+      checks: Explicitly disabled public network access for Foundry AIServices account (azurerm_cognitive_account). Plans with unresolved account kind fail.
+      gaps: Private endpoint creation, DNS, trusted service bypass, egress, reachability and AzAPI changes. Azure alias and assignment unverified. Azure rule targets explicit AIServices kind only.
+      checkov: infra/policy-as-code/checkov/microsoft-foundry/checks/GR_001_foundry_network.py
+      opa: infra/policy-as-code/opa/microsoft-foundry/GR_001.rego
+      opa_test: infra/policy-as-code/opa/microsoft-foundry/GR_001_test.rego
+      azure_policy: infra/policy-as-code/azure-policy/microsoft-foundry/GR-001-microsoft-foundry-public-access.json
+    GR-002:
+      status: none
+      gaps: No service-specific encryption, key or TLS guardrail checks.
+    GR-003:
+      status: none
+      gaps: Terraform validates tag inputs. No service-specific Checkov, OPA or Azure Policy controls check cost allocation.
+  networking/hybrid-connectivity:
+    GR-001:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Subnet isolation, traffic rules, IP attributes and all active peer paths.
+    GR-002:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Negotiated encryption, key handling and rotation are external.
+    GR-003:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Gateway tag values, IP allocation and provider charges.
+  networking/edge-traffic-management:
+    GR-001:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Direct access, endpoint ownership and target-origin protection.
+    GR-002:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Probe settings cannot prove client certificate or transport validation.
+    GR-003:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Profile tags, endpoint attribution and external site costs.
+  compute/virtual-desktop:
+    GR-001:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Pool and workspace settings, endpoint approval and VM connectivity.
+    GR-002:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Host disks, profile encryption and session transport.
+    GR-003:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Pool, workspace and group tags, host and licence allocation.
+  ai/ai-gateway:
+    GR-001:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. APIM ingress, private backend access and direct consumer denial.
+    GR-002:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. Effective policy inheritance, TLS, identity and logging.
+    GR-003:
+      status: none
+      gaps: No matching Checkov, OPA or Azure Policy check. No tags on the policy. Reconcile parent costs by API and consumer.
+standards:
+  architecture/standards/hybrid-connectivity.yaml:
+    HYC-STD-001:
+      proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
+    HYC-STD-002:
+      proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
+    HYC-STD-003:
+      proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
+    HYC-STD-004:
+      proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
+    HYC-STD-005:
+      proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
+    HYC-STD-006:
+      proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
+    HYC-STD-007:
+      proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
+    HYC-STD-008:
+      proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
+      - infra/terraform/modules/networking/hybrid-connectivity/tests/baseline.tftest.hcl
+      set_by: infra/terraform/modules/networking/hybrid-connectivity
+    HYC-STD-009:
+      proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
+    HYC-STD-010:
+      proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
+    HYC-STD-011:
+      proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
+    HYC-STD-012:
+      proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
+    HYC-STD-013:
+      proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
+    HYC-STD-014:
+      proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
+    HYC-STD-015:
+      proven_by:
+      - architecture/patterns/networking/hybrid-standard.md
+      - architecture/runbooks/hybrid-connectivity.md
+  architecture/standards/edge-traffic-management.yaml:
+    EDGE-STD-001:
+      proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
+    EDGE-STD-002:
+      proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
+    EDGE-STD-003:
+      proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
+    EDGE-STD-004:
+      proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
+    EDGE-STD-005:
+      proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
+    EDGE-STD-006:
+      proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
+    EDGE-STD-007:
+      proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
+    EDGE-STD-008:
+      proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
+      - infra/terraform/modules/networking/edge-traffic-management/tests/baseline.tftest.hcl
+      set_by: infra/terraform/modules/networking/edge-traffic-management
+    EDGE-STD-009:
+      proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
+    EDGE-STD-010:
+      proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
+    EDGE-STD-011:
+      proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
+    EDGE-STD-012:
+      proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
+    EDGE-STD-013:
+      proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
+    EDGE-STD-014:
+      proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
+    EDGE-STD-015:
+      proven_by:
+      - architecture/patterns/networking/edge-global.md
+      - architecture/runbooks/edge-traffic-management.md
+  architecture/standards/virtual-desktop.yaml:
+    AVD-STD-001:
+      proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
+    AVD-STD-002:
+      proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
+    AVD-STD-003:
+      proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
+    AVD-STD-004:
+      proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
+    AVD-STD-005:
+      proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
+    AVD-STD-006:
+      proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
+      - infra/terraform/modules/compute/virtual-desktop/tests/baseline.tftest.hcl
+      set_by: infra/terraform/modules/compute/virtual-desktop
+    AVD-STD-007:
+      proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
+    AVD-STD-008:
+      proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
+    AVD-STD-009:
+      proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
+    AVD-STD-010:
+      proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
+    AVD-STD-011:
+      proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
+    AVD-STD-012:
+      proven_by:
+      - architecture/patterns/compute/virtualdesktop-standard.md
+      - architecture/runbooks/virtual-desktop.md
+  architecture/standards/microsoft-foundry.yaml:
+    FND-STD-001:
+      proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
+      - infra/terraform/modules/ai/microsoft-foundry/tests/baseline.tftest.hcl
+      - infra/policy-as-code/checkov/microsoft-foundry/checks/GR_001_foundry_network.py
+      - infra/policy-as-code/opa/microsoft-foundry/GR_001.rego
+      - infra/policy-as-code/opa/microsoft-foundry/GR_001_test.rego
+      - infra/policy-as-code/azure-policy/microsoft-foundry/GR-001-microsoft-foundry-public-access.json
+      set_by: infra/terraform/modules/ai/microsoft-foundry
+      checked_by: GR-001
+    FND-STD-002:
+      proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
+    FND-STD-003:
+      proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
+    FND-STD-004:
+      proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
+      - infra/terraform/modules/ai/microsoft-foundry/tests/baseline.tftest.hcl
+      set_by: infra/terraform/modules/ai/microsoft-foundry
+    FND-STD-005:
+      proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
+    FND-STD-006:
+      proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
+      - infra/terraform/modules/ai/microsoft-foundry/tests/baseline.tftest.hcl
+      set_by: infra/terraform/modules/ai/microsoft-foundry
+    FND-STD-007:
+      proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
+    FND-STD-008:
+      proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
+    FND-STD-009:
+      proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
+    FND-STD-010:
+      proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
+      - infra/terraform/modules/ai/microsoft-foundry/tests/baseline.tftest.hcl
+      set_by: infra/terraform/modules/ai/microsoft-foundry
+    FND-STD-011:
+      proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
+      - infra/terraform/modules/ai/microsoft-foundry/tests/baseline.tftest.hcl
+    FND-STD-012:
+      proven_by:
+      - architecture/patterns/ai/foundry-standard.md
+      - architecture/runbooks/microsoft-foundry.md
+      - infra/terraform/modules/ai/microsoft-foundry/tests/baseline.tftest.hcl
+  architecture/standards/ai-search.yaml:
+    SEA-STD-001:
+      proven_by:
+      - architecture/patterns/ai/search-standard.md
+      - architecture/runbooks/ai-search.md
+      - infra/terraform/modules/ai/ai-search/tests/baseline.tftest.hcl
+      - infra/policy-as-code/checkov/ai-search/checks/GR_001_aisearch_network.py
+      - infra/policy-as-code/opa/ai-search/GR_001.rego
+      - infra/policy-as-code/opa/ai-search/GR_001_test.rego
+      - infra/policy-as-code/azure-policy/ai-search/GR-001-ai-search-public-access.json
+      set_by: infra/terraform/modules/ai/ai-search
+      checked_by: GR-001
+    SEA-STD-002:
+      proven_by:
+      - architecture/patterns/ai/search-standard.md
+      - architecture/runbooks/ai-search.md
+    SEA-STD-003:
+      proven_by:
+      - architecture/patterns/ai/search-standard.md
+      - architecture/runbooks/ai-search.md
+      - infra/terraform/modules/ai/ai-search/tests/baseline.tftest.hcl
+      set_by: infra/terraform/modules/ai/ai-search
+    SEA-STD-004:
+      proven_by:
+      - architecture/patterns/ai/search-standard.md
+      - architecture/runbooks/ai-search.md
+      - infra/terraform/modules/ai/ai-search/tests/baseline.tftest.hcl
+      set_by: infra/terraform/modules/ai/ai-search
+    SEA-STD-005:
+      proven_by:
+      - architecture/patterns/ai/search-standard.md
+      - architecture/runbooks/ai-search.md
+    SEA-STD-006:
+      proven_by:
+      - architecture/patterns/ai/search-standard.md
+      - architecture/runbooks/ai-search.md
+    SEA-STD-007:
+      proven_by:
+      - architecture/patterns/ai/search-standard.md
+      - architecture/runbooks/ai-search.md
+      - infra/terraform/modules/ai/ai-search/tests/baseline.tftest.hcl
+      set_by: infra/terraform/modules/ai/ai-search
+    SEA-STD-008:
+      proven_by:
+      - architecture/patterns/ai/search-standard.md
+      - architecture/runbooks/ai-search.md
+    SEA-STD-009:
+      proven_by:
+      - architecture/patterns/ai/search-standard.md
+      - architecture/runbooks/ai-search.md
+    SEA-STD-010:
+      proven_by:
+      - architecture/patterns/ai/search-standard.md
+      - architecture/runbooks/ai-search.md
+    SEA-STD-011:
+      proven_by:
+      - architecture/patterns/ai/search-standard.md
+      - architecture/runbooks/ai-search.md
+    SEA-STD-012:
+      proven_by:
+      - architecture/patterns/ai/search-standard.md
+      - architecture/runbooks/ai-search.md
+    SEA-STD-013:
+      proven_by:
+      - architecture/patterns/ai/search-standard.md
+      - architecture/runbooks/ai-search.md
+  architecture/standards/ai-gateway.yaml:
+    AIG-STD-001:
+      proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
+    AIG-STD-002:
+      proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
+      - infra/terraform/modules/ai/ai-gateway/tests/baseline.tftest.hcl
+      - infra/terraform/modules/ai/ai-gateway/tests/check_policy.py
+      set_by: infra/terraform/modules/ai/ai-gateway
+    AIG-STD-003:
+      proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
+      - infra/terraform/modules/ai/ai-gateway/tests/baseline.tftest.hcl
+      - infra/terraform/modules/ai/ai-gateway/tests/check_policy.py
+      set_by: infra/terraform/modules/ai/ai-gateway
+    AIG-STD-004:
+      proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
+      - infra/terraform/modules/ai/ai-gateway/tests/baseline.tftest.hcl
+      - infra/terraform/modules/ai/ai-gateway/tests/check_policy.py
+      set_by: infra/terraform/modules/ai/ai-gateway
+    AIG-STD-005:
+      proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
+      - infra/terraform/modules/ai/ai-gateway/tests/baseline.tftest.hcl
+      - infra/terraform/modules/ai/ai-gateway/tests/check_policy.py
+      set_by: infra/terraform/modules/ai/ai-gateway
+    AIG-STD-006:
+      proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
+    AIG-STD-007:
+      proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
+      - infra/terraform/modules/ai/ai-gateway/tests/baseline.tftest.hcl
+      - infra/terraform/modules/ai/ai-gateway/tests/check_policy.py
+    AIG-STD-008:
+      proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
+      - infra/terraform/modules/ai/ai-gateway/tests/check_policy.py
+    AIG-STD-009:
+      proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
+    AIG-STD-010:
+      proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
+    AIG-STD-011:
+      proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
+      - infra/terraform/modules/ai/ai-gateway/tests/baseline.tftest.hcl
+      - infra/terraform/modules/ai/ai-gateway/tests/check_policy.py
+      set_by: infra/terraform/modules/ai/ai-gateway
+    AIG-STD-012:
+      proven_by:
+      - architecture/patterns/ai/gateway-standard.md
+      - architecture/runbooks/ai-gateway.md
+sources/registry.yaml:
+  https://learn.microsoft.com/azure/foundry/how-to/create-resource-template:
+    action: add candidate
+    cited_in:
+    - architecture/patterns/ai/foundry-standard.md
+    - sources/claims/foundry-standard.yaml
+  https://learn.microsoft.com/azure/foundry/concepts/instant-models:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/ai/foundry-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/foundry-standard.yaml
+  https://learn.microsoft.com/azure/foundry/foundry-models/concepts/deployment-types:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/ai/foundry-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/foundry-standard.yaml
+  https://learn.microsoft.com/azure/foundry/concepts/authentication-authorization-foundry:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/ai/foundry-standard.md
+    - sources/claims/foundry-standard.yaml
+  https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/cognitive_account:
+    action: add candidate
+    cited_in:
+    - architecture/patterns/ai/foundry-standard.md
+    - infra/terraform/modules/ai/microsoft-foundry/README.md
+  https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/cognitive_account_project:
+    action: add candidate
+    cited_in:
+    - architecture/patterns/ai/foundry-standard.md
+    - infra/terraform/modules/ai/microsoft-foundry/README.md
+  https://learn.microsoft.com/azure/ai-services/recover-purge-resources:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/ai/foundry-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/foundry-standard.yaml
+  https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/cognitive_deployment:
+    action: add candidate
+    cited_in:
+    - architecture/patterns/ai/foundry-standard.md
+    - infra/terraform/modules/ai/microsoft-foundry/README.md
+  https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirements:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/ai/foundry-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/foundry-standard.yaml
+  https://learn.microsoft.com/azure/foundry/how-to/configure-private-link:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/ai/foundry-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/foundry-standard.yaml
+  https://learn.microsoft.com/azure/foundry/guardrails/how-to-create-guardrails:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/ai/foundry-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/foundry-standard.yaml
+  https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/api_management_api_policy:
+    action: add candidate
+    cited_in:
+    - architecture/patterns/ai/gateway-standard.md
+    - infra/terraform/modules/ai/ai-gateway/README.md
+  https://learn.microsoft.com/azure/api-management/emit-metric-policy:
+    action: add candidate
+    cited_in:
+    - architecture/patterns/ai/gateway-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/gateway-standard.yaml
+  https://learn.microsoft.com/azure/api-management/api-management-howto-policies:
+    action: add candidate
+    cited_in:
+    - architecture/patterns/ai/gateway-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/gateway-standard.yaml
+  https://learn.microsoft.com/azure/api-management/set-backend-service-policy:
+    action: add candidate
+    cited_in:
+    - architecture/patterns/ai/gateway-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/gateway-standard.yaml
+  https://learn.microsoft.com/azure/api-management/authentication-managed-identity-policy:
+    action: add candidate
+    cited_in:
+    - architecture/patterns/ai/gateway-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/gateway-standard.yaml
+  https://learn.microsoft.com/azure/api-management/validate-azure-ad-token-policy:
+    action: add candidate
+    cited_in:
+    - architecture/patterns/ai/gateway-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/gateway-standard.yaml
+  https://learn.microsoft.com/azure/api-management/rate-limit-by-key-policy:
+    action: add candidate
+    cited_in:
+    - architecture/patterns/ai/gateway-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/gateway-standard.yaml
+  https://learn.microsoft.com/azure/api-management/quota-by-key-policy:
+    action: add candidate
+    cited_in:
+    - architecture/patterns/ai/gateway-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/gateway-standard.yaml
+  https://learn.microsoft.com/azure/reliability/reliability-foundry-iq:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/ai/search-standard.md
+    - sources/claims/search-standard.yaml
+  https://learn.microsoft.com/azure/search/search-sku-manage-costs:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/ai/search-standard.md
+    - sources/claims/search-standard.yaml
+  https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/search_service:
+    action: add candidate
+    cited_in:
+    - architecture/patterns/ai/search-standard.md
+    - infra/terraform/modules/ai/ai-search/README.md
+  https://learn.microsoft.com/azure/search/service-create-private-endpoint:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/ai/search-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/search-standard.yaml
+  https://learn.microsoft.com/azure/search/search-limits-quotas-capacity:
+    action: add candidate
+    cited_in:
+    - architecture/patterns/ai/search-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/search-standard.yaml
+  https://learn.microsoft.com/azure/search/search-security-enable-roles:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/ai/search-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/search-standard.yaml
+  https://learn.microsoft.com/azure/search/search-security-rbac:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/ai/search-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/search-standard.yaml
+  https://learn.microsoft.com/azure/virtual-desktop/service-architecture-resilience:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/compute/virtualdesktop-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/virtualdesktop-standard.yaml
+  https://learn.microsoft.com/azure/virtual-desktop/deploy-azure-virtual-desktop:
+    action: add candidate
+    cited_in:
+    - architecture/patterns/compute/virtualdesktop-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/virtualdesktop-standard.yaml
+  https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/virtual_desktop_host_pool:
+    action: add candidate
+    cited_in:
+    - architecture/patterns/compute/virtualdesktop-standard.md
+    - infra/terraform/modules/compute/virtual-desktop/README.md
+  https://learn.microsoft.com/azure/virtual-desktop/private-link-overview:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/compute/virtualdesktop-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/virtualdesktop-standard.yaml
+  https://learn.microsoft.com/azure/virtual-desktop/security-recommendations:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/compute/virtualdesktop-standard.md
+    - sources/claims/virtualdesktop-standard.yaml
+  https://learn.microsoft.com/azure/virtual-desktop/drain-mode:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/compute/virtualdesktop-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/virtualdesktop-standard.yaml
+  https://learn.microsoft.com/azure/traffic-manager/traffic-manager-routing-methods:
+    action: add candidate
+    cited_in:
+    - architecture/patterns/networking/edge-global.md
+    - sources/claims/edge-global.yaml
+  https://learn.microsoft.com/azure/traffic-manager/traffic-manager-how-it-works:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/networking/edge-global.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/edge-global.yaml
+    - sources/claims/evidence-review.yaml
+  https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/traffic_manager_profile:
+    action: add candidate
+    cited_in:
+    - architecture/patterns/networking/edge-global.md
+    - infra/terraform/modules/networking/edge-traffic-management/README.md
+  https://learn.microsoft.com/azure/traffic-manager/traffic-manager-monitoring:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/networking/edge-global.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/edge-global.yaml
+    - sources/claims/evidence-review.yaml
+  https://learn.microsoft.com/azure/vpn-gateway/about-gateway-skus:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/networking/hybrid-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/hybrid-standard.yaml
+  https://learn.microsoft.com/azure/expressroute/expressroute-about-encryption:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/networking/hybrid-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/hybrid-standard.yaml
+  https://learn.microsoft.com/azure/vpn-gateway/about-active-active-gateways:
+    action: add candidate
+    cited_in:
+    - architecture/patterns/networking/hybrid-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/hybrid-standard.yaml
+  https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/networking/hybrid-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/hybrid-standard.yaml
+  https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/virtual_network_gateway:
+    action: add candidate
+    cited_in:
+    - architecture/patterns/networking/hybrid-standard.md
+    - infra/terraform/modules/networking/hybrid-connectivity/README.md
+  https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-highlyavailable:
+    action: extend cited_in
+    cited_in:
+    - architecture/patterns/networking/hybrid-standard.md
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+    - sources/claims/hybrid-standard.yaml
+  https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs:
+    action: add candidate
+    cited_in:
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+  https://learn.microsoft.com/azure/vpn-gateway/create-routebased-vpn-gateway-portal:
+    action: add candidate
+    cited_in:
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+  https://learn.microsoft.com/azure/reliability/reliability-virtual-network-gateway:
+    action: add candidate
+    cited_in:
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+  https://learn.microsoft.com/azure/traffic-manager/traffic-manager-faqs:
+    action: extend cited_in
+    cited_in:
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+  https://learn.microsoft.com/azure/virtual-desktop/private-link-setup:
+    action: add candidate
+    cited_in:
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+  https://learn.microsoft.com/azure/private-link/private-endpoint-dns:
+    action: extend cited_in
+    cited_in:
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+  https://learn.microsoft.com/azure/foundry/how-to/create-projects:
+    action: add candidate
+    cited_in:
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+  https://learn.microsoft.com/azure/templates/microsoft.cognitiveservices/accounts/projects:
+    action: add candidate
+    cited_in:
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+  https://learn.microsoft.com/azure/foundry/concepts/rbac-foundry:
+    action: extend cited_in
+    cited_in:
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+  https://learn.microsoft.com/azure/foundry/responsible-ai/openai/data-privacy:
+    action: extend cited_in
+    cited_in:
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+  https://learn.microsoft.com/azure/foundry/foundry-models/quotas-limits:
+    action: extend cited_in
+    cited_in:
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+  https://learn.microsoft.com/azure/search/search-capacity-planning:
+    action: add candidate
+    cited_in:
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+  https://learn.microsoft.com/azure/search/search-howto-reindex:
+    action: add candidate
+    cited_in:
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+  https://learn.microsoft.com/azure/api-management/genai-gateway-capabilities:
+    action: extend cited_in
+    cited_in:
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+  https://learn.microsoft.com/azure/api-management/api-management-using-with-internal-vnet:
+    action: add candidate
+    cited_in:
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+  https://learn.microsoft.com/entra/identity-platform/optional-claims-reference:
+    action: add candidate
+    cited_in:
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+  https://learn.microsoft.com/entra/identity-platform/howto-add-app-roles-in-apps:
+    action: add candidate
+    cited_in:
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+  https://learn.microsoft.com/azure/api-management/rewrite-uri-policy:
+    action: add candidate
+    cited_in:
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+  https://learn.microsoft.com/azure/api-management/api-management-howto-api-inspector:
+    action: add candidate
+    cited_in:
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+  https://learn.microsoft.com/azure/foundry/openai/api-version-lifecycle:
+    action: add candidate
+    cited_in:
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+  https://learn.microsoft.com/azure/api-management/monitor-api-management:
+    action: add candidate
+    cited_in:
+    - docs/architecture/connectivity-desktop-ai/evidence-review.md
+    - sources/claims/evidence-review.yaml
+  https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/virtual_desktop_workspace:
+    action: add candidate
+    cited_in:
+    - infra/terraform/modules/compute/virtual-desktop/README.md
+  https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/virtual_desktop_application_group:
+    action: add candidate
+    cited_in:
+    - infra/terraform/modules/compute/virtual-desktop/README.md
+  ? https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/virtual_desktop_workspace_application_group_association
+  : action: add candidate
+    cited_in:
+    - infra/terraform/modules/compute/virtual-desktop/README.md
+  https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/traffic_manager_external_endpoint:
+    action: add candidate
+    cited_in:
+    - infra/terraform/modules/networking/edge-traffic-management/README.md

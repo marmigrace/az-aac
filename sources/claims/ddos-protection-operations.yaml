@@ -1,0 +1,6 @@
+document: architecture/runbooks/ddos-protection-operations.md
+claims:
+- id: C1
+  claim: Both paid tiers include layer 3/4 automatic mitigation.
+  url: https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-sku-comparison
+  quote: L3/L4 Automatic attack mitigation

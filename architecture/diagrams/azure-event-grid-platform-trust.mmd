@@ -1,0 +1,31 @@
+flowchart TB
+  accTitle: Event Grid delivery and operator boundaries
+  accDescr: Alternative Basic push and namespace queue pull examples. Publishers, push endpoints, pull consumers and replay identities are distinct. Dead-letter storage is conditional and separately protected.
+  pub["External: publisher identity"]
+  subgraph basic["Example variant: Basic push"]
+    topic["Basic topic and subscription"]
+  end
+  subgraph namespace["Example variant: namespace pull"]
+    queue["Namespace topic and queue subscription"]
+  end
+  handler["External: push handler endpoint"]
+  consumer["External: pull consumer identity"]
+  store["External: protected Blob dead-letter storage"]
+  replay["External: replay identity"]
+  ops["External: platform operator"]
+  monitor["External: monitoring owner"]
+  pub -->|"Authorised publication to chosen variant"| topic
+  pub -->|"Authorised publication to chosen variant"| queue
+  topic -->|"Push over approved delivery path"| handler
+  consumer -->|"Receive, acknowledge, release or reject"| queue
+  topic -->|"Undeliverable events if configured"| store
+  queue -->|"Expired or rejected events if configured"| store
+  replay -->|"Read authorised retained events"| store
+  replay -->|"Republish reviewed events to chosen variant"| topic
+  replay -->|"Republish reviewed events to chosen variant"| queue
+  ops -.->|"Manage routes and permissions"| topic
+  ops -.->|"Manage routes and permissions"| queue
+  ops -.->|"Manage replay permissions"| store
+  topic -.->|"Delivery and security signals"| monitor
+  queue -.->|"Delivery and security signals"| monitor
+  store -.->|"Write failures and retention"| monitor

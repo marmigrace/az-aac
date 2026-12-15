@@ -1,0 +1,6 @@
+document: infra/terraform/modules/networking/ddos-protection/README.md
+claims:
+- id: C1
+  claim: The attack status metric indicates reported attacks.
+  url: https://learn.microsoft.com/en-us/azure/ddos-protection/alerts
+  quote: Use this indicator to detect reported attack activity

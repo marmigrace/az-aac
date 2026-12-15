@@ -327,7 +327,7 @@ claims:
   - id: C81
     claim: "Recommended minimum resources."
     url: https://learn.microsoft.com/sql/sql-server/azure-arc/overview
-    quote: "Cores : 2 cores minimum Memory : 512 MB of RAM available"
+    quote: "Cores: 2 cores minimum Memory: 512 MB of RAM available"
   - id: C82
     claim: "Settings table shows least privilege Disabled."
     url: https://learn.microsoft.com/sql/sql-server/azure-arc/overview

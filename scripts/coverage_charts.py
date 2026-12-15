@@ -25,7 +25,7 @@ LAYERS = (
     ("Reference architecture", "Reference", "architecture", lambda c: c[1] == "✓", False),
     ("Pattern", "Pattern", "", lambda c: c[2] != "–", False),
     ("Resource standard", "Resource", "standard", lambda c: c[6] != "–", False),
-    ("Terraform module", "Terraform", "module", lambda c: c[3] != "–", False),
+    ("Terraform implementation", "Terraform", "code", lambda c: c[3] != "–", False),
     ("Policy checks", "Policy", "checks", lambda c: c[5] != "–", False),
     ("Runbook", "Runbook", "", lambda c: c[8] != "–", False),
     ("Tested in Azure", "Tested", "in Azure", lambda c: c[10] != "–", True),
@@ -34,6 +34,8 @@ LAYERS = (
 STATUSES = (
     ("no reference architecture", "No reference architecture", "panel", "stroke"),
     ("reference architecture only", "Reference architecture only", "step", "stroke"),
+    ("pattern guidance, no dedicated module", "Guidance only", "step", "muted"),
+    ("supporting component only, no service proof", "Component only", "panel", "accent"),
     ("built, not tested in Azure", "Built, not tested in Azure", "accent_fill", "accent"),
     ("tested in Azure", "Tested in Azure", "ok_fill", "ok"),
 )
@@ -147,11 +149,14 @@ def summary_svg(cells, statuses, mode="light"):
     y += 70
     lx = 48
     for label, fill, edge, n in counted:
+        text = f"{label}: {n}"
+        if lx + 28 + 9 * len(text) > WIDTH - 48:
+            y += 32
+            lx = 48
         body.append(
             f'<rect x="{lx}" y="{y - 14}" width="18" height="18" rx="4" fill="{getattr(pal, fill)}" '
             f'stroke="{getattr(pal, edge)}" stroke-width="1.5"/>'
         )
-        text = f"{label}: {n}"
         body.append(t(lx + 28, y, text, 15, pal.ink))
         lx += 28 + 9 * len(text) + 28
     return frame(pal, y + 40, "Coverage by layer", summary_description(cells, statuses), body)

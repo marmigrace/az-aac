@@ -1,0 +1,10 @@
+document: architecture/standards/all-resources/GR-010-data-protection-and-approved-locations.md
+claims:
+- id: C1
+  claim: Azure Policy accepts a list of permitted locations.
+  url: https://learn.microsoft.com/azure/governance/policy/samples/pattern-fields
+  quote: define allowed regions that meet your organization's geo-location requirements
+- id: C2
+  claim: DP-1 covers identifying and classifying sensitive data.
+  url: https://learn.microsoft.com/security/benchmark/azure/mcsb-data-protection
+  quote: 'DP-1: Discover, classify, and label sensitive data'

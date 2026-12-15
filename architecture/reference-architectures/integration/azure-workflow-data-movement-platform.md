@@ -95,7 +95,7 @@ Then work through these steps. The roles are recommendations.
 | WD-S01 | The integration selection guide above, working tree. Gives use cases and validation checks, not approved service targets |
 | WD-S02 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md) network isolation, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) encryption and TLS (Transport Layer Security), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) cost tags. Repository guardrails that apply where the service supports them |
 | WD-S03 | Microsoft Learn: [Logic Apps hosting comparison](https://learn.microsoft.com/en-us/azure/logic-apps/single-tenant-overview-compare), [Data Factory introduction](https://learn.microsoft.com/en-us/azure/data-factory/introduction), [integration runtime](https://learn.microsoft.com/en-us/azure/data-factory/concepts-integration-runtime) and the pages linked below. Statements attributed to Microsoft are quoted in the facts file. Behaviour, prerequisites and feature support for your configuration remain **unverified** |
-| WD-S04 | [Integration patterns](../../patterns/integration/README.md) and the [pattern catalogue](../../pattern-catalogue.md). `integration-workflow-standard` is planned, with no pattern document or Terraform. Working-tree revisions not recorded |
+| WD-S04 | [Integration patterns](../../patterns/integration/README.md) and the [pattern catalogue](../../pattern-catalogue.md). The [workflow operating pattern](../../patterns/integration/workflow-standard.md) and [procedure](../../runbooks/workflow-data-movement-operations.md) cover one stateful built-in Logic Apps connector. No Terraform component exists. Data Factory is excluded from that procedure. Working-tree revisions not recorded |
 
 | ID | Need and source | Response, and what is still missing |
 | --- | --- | --- |
@@ -222,7 +222,7 @@ yet.
 Other alternatives are workload compute for custom integration, or a separately
 assessed data processing system for transformation. Review the choice with
 system owners. Do not assume one product can replace another. No
-service-specific architecture decision record (ADR) or pattern document exists.
+service-specific architecture decision record (ADR) exists. The [operating pattern](../../patterns/integration/workflow-standard.md) has narrower Logic Apps scope.
 Assess an ADR for major runtime, isolation and recovery choices.
 
 ### Platform recovery (WD-D05)
@@ -353,7 +353,7 @@ certification. No test below has been run.
 | Reliability (WD-R03, WD-D03, WD-D05) | Exercise a connector outage, retry and compensation. Endpoint failures can outlast a workflow | Exercise source or destination failure and partial-load reconciliation. The runtime is a dependency |
 | Security (WD-R02, WD-D02) | Test denied callers, trigger and connector access, secret rotation and outbound paths | Test runtime and store permissions, network paths and data protection. Service support unverified |
 | Cost Optimization (WD-R04, WD-D04) | Forecast the costs below. Isolation can raise cost, and failing triggers can drive scaling charges | Forecast the costs below against pipeline demand and load windows |
-| Operational Excellence (WD-R05, WD-D03) | Alert on failed runs and triggers, and coordinate connector owners. Runbooks missing | Monitor pipeline failures, freshness and runtime health. Escalation and retention not yet set |
+| Operational Excellence (WD-R05, WD-D03) | Alert on failed runs and triggers, and coordinate connector owners. Rehearse the linked Logic Apps procedure. Data Factory procedures remain open | Monitor pipeline failures, freshness and runtime health. Escalation and retention not yet set |
 | Performance Efficiency (WD-R04, WD-D04) | Load-test action concurrency and downstream throttling | Test throughput, runtime placement and store limits against the load window |
 
 Cost drivers to estimate. Prices are **unverified**.
@@ -412,7 +412,8 @@ Run history is not a long-term record:
 **Offboarding.** Remove schedules, access, connections and retained records only
 after the owner authorises it. Export records you must keep first.
 
-Runbooks, support hours and hand-offs are missing.
+The [Logic Apps procedure](../../runbooks/workflow-data-movement-operations.md) covers duplicate submission and backend reconciliation.
+Data Factory procedures, support hours, hand-offs and performed recovery remain open.
 
 ### Acceptance checks
 
@@ -430,15 +431,34 @@ values are for the adopting organisation to set.
 ### Guardrail coverage
 
 No Checkov check, OPA (Open Policy Agent) policy, unit test or Azure Policy
-definition in this repository covers Logic Apps or Data Factory. No
-[resource standard](../../standards/README.md) is written for them.
+definition in this repository covers Logic Apps or Data Factory. The [workflow and data movement standard](../../standards/workflow-data-movement.md) defines requirements for both service families.
 
 | Trace | Pattern, implementation and validation |
 | --- | --- |
-| WD-R01 to WD-R05 | WD-S04: no pattern document, none deployable. No Logic Apps Standard or Data Factory deployment root, component version, state or backend owner, or test result identified. The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold. Engineering to confirm implementation and evidence |
+| WD-R01 to WD-R05 | WD-S04: an operating pattern exists for a stateful built-in Logic Apps connector, with no standalone deployment. No Logic Apps Standard or Data Factory deployment root, component version, state or backend owner, or test result identified. The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides a runnable base network. Its optional inspection candidate remains policy-blocked. Service composition and effective paths need separate verification. Engineering to confirm implementation and evidence |
 | WD-R02, GR-001 | Apply the network default in WD-D02. No automated control exists. Network and policy owners test the paths and DNS |
 | WD-R02, GR-002 | Encryption, TLS, and identity or an approved fallback for each connector and store. No automated control exists. Security and policy owners test each path |
 | WD-R04, WD-R05, GR-003 | Tag where supported, and record another cost attribution method where not. No automated control exists. FinOps and policy owners verify |
+
+## Current guardrail applicability
+
+GR-004–012 apply to the service scope below, including its external dependencies.
+Trace WD-R01–R05 through the [workflow-data-movement standard](../../standards/workflow-data-movement.md) and the scoped operating assets identified above.
+The rows identify required outcomes, not completed tests or new policy enforcement.
+Use the [coverage register](../../standards/all-resources/coverage.yaml) to identify partial automated checks.
+The service owner must retain dated evidence for each applicable outcome. No blanket exemption is assumed.
+
+| Guardrail | Service outcome and trace | Evidence still required and owner |
+| --- | --- | --- |
+| [GR-004 Identity and authentication](../../standards/all-resources/GR-004-identity-and-authentication.md) | Verify each trigger, connector and runtime identity. WD-R01–R05. | Allowed and denied identity tests. Identity and service owners. |
+| [GR-005 Least privilege](../../standards/all-resources/GR-005-least-privilege.md) | Separate definition edits from source and destination privileges. WD-R01–R05. | Effective grants and denied cross-scope actions. Identity and security owners. |
+| [GR-006 Secrets and keys](../../standards/all-resources/GR-006-secrets-and-keys.md) | Protect trigger URLs, connection secrets and sensitive run history. WD-R01–R05. | Secret exposure, rotation and recovery checks. Security and credential owners. |
+| [GR-007 Security logs](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Verify failed-run, trigger, runtime and freshness alerts. WD-R01–R05. | Event arrival, alert receipt and retention checks. Operations and security owners. |
+| [GR-008 Recovery](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Reconcile partial loads and duplicate effects before restarting. WD-R01–R05. | Measured restore or reconciliation results. Service and recovery owners. |
+| [GR-009 Secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Review connector support and runtime host patching. WD-R01–R05. | Supported configuration and vulnerability review. Engineering and service owners. |
+| [GR-010 Approved locations](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Approve workflow state, runtime, transferred data and log locations. WD-R01–R05. | Approved location and data-flow record. Data and service owners. |
+| [GR-011 Release integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Review exact definitions, trigger state and operation-specific retries. WD-R01–R05. | Reviewed revision, preview and rollback or forward-recovery evidence. Release and service owners. |
+| [GR-012 Drift and evidence](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Detect changed connections, stalled loads and unsupported runtimes. WD-R01–R05. | Readback comparison and disposition of stale evidence. Operations and governance owners. |
 
 ## Promotion gates and open items
 

@@ -166,7 +166,7 @@ These points can lose data, block access, add cost or be hard to reverse.
   agreement term ([P SKU migration][psku]). An expired, unmigrated capacity is
   throttled from day 31. From day 91 all operations are rejected. Data is
   retained but inaccessible until workspaces move to an F SKU or the capacity is
-  deleted ([P SKU migration][psku]).
+  deleted ([P SKU migration][psku]). Follow the [workspace migration procedure](https://learn.microsoft.com/power-bi/support/premium-migration-how-to) when moving from Power BI Premium to Fabric.
 
 ## Requirements and traceability
 
@@ -181,7 +181,7 @@ enterprise obligations.
 | FB-REQ-003 | Recover data and artefacts from deletion and region loss (S-REQ-003). | FB-D3 | RPO, RTO and restore exercise. No evidence. |
 | FB-REQ-004 | Size capacity and attribute cost (S-REQ-004, GR-003). | FB-D4 | Load profile and allocation. No evidence. |
 | FB-REQ-005 | Operate, monitor and manage consumer lifecycle (S-REQ-005). | FB-D4, FB-D5 | Runbooks and alerts. No evidence. |
-| FB-REQ-006 | Trace implementation and controls before promotion (S-REQ-006). | [Deployment](#deployment-and-guardrails) | None exists. |
+| FB-REQ-006 | Trace implementation and controls before promotion (S-REQ-006). | [Deployment](#deployment-and-guardrails) | Candidate operating pattern (`fabric-standard.md`), resource standard (`fabric.yaml`) and runbook (`fabric-operations.md`) exist (untested). No Terraform module or automated controls exist (`deployable: false`). |
 
 FB-D records below are local recommendations, not architecture decision records
 (ADRs).
@@ -303,8 +303,8 @@ network work.
 
 **Outbound protection is all or nothing for a workspace.** Admins cannot enable
 it while the workspace holds an unsupported item, and cannot add one afterwards.
-Power BI items other than semantic models and interactive reports are
-unsupported ([outbound protection][oap]). Check the supported item list during
+Power BI items other than semantic models, interactive reports and paginated
+reports are unsupported ([outbound protection][oap]). Check the supported item list during
 workspace design, and put unsupported items in a separate workspace. That
 workspace has no outbound protection, so record the gap. Outbound protection
 also blocks Git integration until an admin allows it ([CI/CD security][cicd-sec]).
@@ -385,7 +385,7 @@ signals allow.
 | Warehouse | System restore points every eight hours while active and capacity is not paused. Eight-hour RPO ([warehouse restore][wh-restore]). Data history 30 days by default, 1 to 120 days ([data retention][wh-retention]). | Take a restore point before risky changes. |
 | SQL database | [Point-in-time restore](https://learn.microsoft.com/fabric/database/sql/restore) creates a new database in the same workspace. The [backup window][sql-backup] defaults to seven days and supports up to 35. Backups stay in one region. | Keep the source database live until restore completes. Deleting it cancels the restore. Validate the recovered data and redirect clients to the new database. |
 | Recovered items | Shared item permissions are not restored. A Git sync can re-create a soft-deleted item without its data ([retention and recovery][retention]). | Recover from the recycle bin before syncing. Share again. |
-| Definitions and code | Git integration captures item definitions, not data ([Git capture][git-data]). It ignores [unsupported items][git], and some supported items are in preview. Lakehouse tables and files are not versioned in Git ([lakehouse Git][lh-git]). | Commit often. Protect data separately. |
+| Definitions and code | Git integration covers [supported items][git]. Unsupported items are ignored and cannot be committed or updated. Some supported items are in preview. Lakehouse tables and files are not versioned in Git ([lakehouse Git][lh-git]). | Commit often. Protect data separately. |
 
 ### Regional recovery
 
@@ -483,14 +483,9 @@ formal threat model and risk acceptance are missing.
 
 ## Pattern selection
 
-No Fabric pattern is documented or deployable. The
-[pattern catalogue](../../pattern-catalogue.md) lists `data-fabric-standard` as
-planned. There is no Fabric resource standard in
-[standards](../../standards/README.md). The guardrails below still apply.
-
-| Requirements | Pattern and readiness | Fit and gap |
-| --- | --- | --- |
-| FB-REQ-001–006 | [Data patterns](../../patterns/data/README.md): none documented or deployable for Fabric. | Engineering and architecture owners define one after the exception is decided. |
+The [Fabric operating pattern](../../patterns/data/fabric-standard.md), [standard](../../standards/fabric.md) and [runbook](../../runbooks/fabric-operations.md) exist as guidance.
+The pattern is an operating design, not a Terraform deployment.
+Its checks require owner evidence before the exception candidate can be adopted.
 
 ## Well-Architected Framework and evidence
 
@@ -503,7 +498,7 @@ is the Azure Well-Architected Framework.
 | Reliability | FB-REQ-003, FB-D3 | Cross-region replication can still lose data. Its price, RPO, RTO and service level agreement (SLA) are unverified. |
 | Security | FB-REQ-002, FB-D2/D6/D7/D8 | Stronger network isolation and sharing limits remove some features. Tests missing. |
 | Cost Optimization | FB-REQ-004, FB-D4 | Pausing may reduce compute spend but rejects OneLake transactions. Prices unverified. |
-| Operational Excellence | FB-REQ-005/006, FB-D5 | Export logs, alert on capacity events and track runtimes. Runbooks missing. |
+| Operational Excellence | FB-REQ-005/006, FB-D5 | Export logs, alert on capacity events and track runtimes. The [runbook](../../runbooks/fabric-operations.md) is untested. |
 | Performance Efficiency | FB-REQ-004, FB-D4 | Benchmark workload mix and throttling on a chosen size. |
 
 ## Operating model and consumer lifecycle
@@ -517,6 +512,21 @@ Roles are recommended, not accepted.
 | Change and migrate | Stage changes through Git and test environments. | Test compatibility. Move data separately. | No migration or rollback plan. |
 | Exceptions | Record the Fabric exception, scope, risk, controls, approver and expiry. | Risk owner accepts. | No approval evidenced. |
 | Offboarding | Export or dispose of data before removing items, workspace or capacity. | Data owner authorises deletion. | Procedure unverified. |
+
+### Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for current controls and gaps.
+The earlier GR-001 to GR-003 rows describe only part of the baseline.
+
+| Guardrails | Service scope and verification owner |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Security and identity owners verify tenant and workspace identities, sharing grants and connection secrets. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Operations and data owners verify audit events, item-specific recovery and OneLake copies. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md), [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Engineering and operations verify item support, reviewed tenant changes and settings drift. |
+
+These obligations do not prove automated coverage or live enforcement.
+Record unsupported service-plane controls and compensating measures before adoption.
+No non-applicability decision or exception is approved here.
 
 ## Deployment and guardrails
 
@@ -623,7 +633,6 @@ Statements marked unverified have not been checked.
 [dev]: https://learn.microsoft.com/fabric/admin/service-admin-portal-developer
 [federated]: https://learn.microsoft.com/azure/architecture/guide/fabric/fabric-secure-federated-access
 [git]: https://learn.microsoft.com/fabric/cicd/git-integration/intro-to-git-integration
-[git-data]: https://learn.microsoft.com/power-bi/support/premium-migration-how-to
 [identity]: https://learn.microsoft.com/fabric/security/workspace-identity
 [item]: https://learn.microsoft.com/fabric/admin/item-recovery
 [lh-git]: https://learn.microsoft.com/fabric/data-engineering/lakehouse-git-deployment-pipelines

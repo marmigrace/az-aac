@@ -252,6 +252,13 @@ def render_two(standard, known):
         "Generated from the YAML file beside this page by "
         "`python scripts/check_resource_standards.py --write`. Do not edit by hand.",
         "",
+        *(
+            line
+            for row in rows
+            if "adoption_stop" in row
+            for line in (f"**Stop · {row['id']}** {row['adoption_stop']}", "")
+        ),
+        *([f"**Scope** {standard['scope']}", ""] if standard.get("scope") else []),
         f"What to meet if you provision {name}.",
         "",
         "- **Level** is the MoSCoW Must or Should. To deviate from a Must you need an exception "
@@ -320,6 +327,19 @@ def render_two(standard, known):
     return "\n".join(lines) + "\n"
 
 
+def plan_checks(must):
+    """Version 1 reserves checked_by for global guardrails. Identify paired local rules by ID."""
+    if must["checked_by"]:
+        return must["checked_by"]
+    stem = must["id"].replace("-", "_")
+    proofs = must.get("proven_by", [])
+    for path in proofs:
+        match = re.fullmatch(rf"infra/policy-as-code/checkov/([^/]+)/{stem}\.py", path)
+        if match and f"infra/policy-as-code/opa/{match[1]}/{stem}.rego" in proofs:
+            return "Checkov and OPA (plan)"
+    return "Not checked"
+
+
 def render(standard, known=()):
     if standard.get("version") == 2:
         return render_two(standard, known)
@@ -350,10 +370,10 @@ def render(standard, known=()):
         old = ", ".join(must.get("replaces", []))
         cells = [
             f"{must['id']} (was {old})" if old else must["id"],
-            must["must"],
+            must["must"] + ("<br>**Evidence limits** " + cell(must["gap"]) if must.get("gap") else ""),
             must.get("unless") or "No exception",
             link(must["set_by"]) if must["set_by"] else "You set it",
-            must["checked_by"] or "Not checked",
+            plan_checks(must),
             f"[Microsoft]({must['source']})",
         ]
         if proven:
@@ -546,7 +566,7 @@ def index(standards, resources):
         "- A [reference architecture](../reference-architectures/README.md) explains how the "
         "platform works.",
         "- A [pattern](../pattern-catalogue.md) is one configuration of a service. It should "
-        "meet the standard. Nothing checks that yet.",
+        "record how it handles each requirement. The checker verifies the list, not the outcome.",
         "- A [decision record](decisions/README.md) explains why, for a choice worth debating.",
         "",
         "Some pages also list what is **Also advised by Microsoft**, and this repository's "
@@ -560,12 +580,13 @@ def index(standards, resources):
         "",
         "## For every resource",
         "",
-        "Meet these whatever you provision. Policy code checks parts of them. See "
-        "[what is and is not checked](all-resources/coverage.yaml).",
+        "Assess all twelve guardrails for each workload. Check the [coverage register](all-resources/coverage.yaml) "
+        "for the scope of each policy and apply the [evidence rules](all-resources/verification.md) before release.",
         "",
-        "- [GR-001](all-resources/GR-001-network-isolation.md): keep it off the public internet.",
-        "- [GR-002](all-resources/GR-002-encryption-and-tls.md): encrypt it and use secure TLS.",
-        "- [GR-003](all-resources/GR-003-mandatory-finops-tags.md): tag it for cost and ownership.",
+        *[f"- [{path.stem[:6]}](all-resources/{path.name}) {path.stem[7:].replace('-', ' ')}"
+          for path in sorted((ROOT / FOLDER / "all-resources").glob("GR-*.md"))],
+        "",
+        "For AI workloads also apply the [nine AI guardrails](all-resources/ai-profile.md).",
         "",
         "## Per resource",
         "",
@@ -581,7 +602,7 @@ def index(standards, resources):
                 levels = [line["level"] for line in standard["requirements"]]
                 counts = [(levels.count(level), level) for level in ("must", "should")]
             else:
-                counts = [(len(standard["musts"]), "must")]
+                counts = [(len(standard["musts"]) + len(standard.get("also_required", [])), "must")]
             text = ", ".join(f"{n} {word}{'' if n == 1 else 's'}" for n, word in counts if n)
             cell = f"[{text}]({slug}.md)"
         else:

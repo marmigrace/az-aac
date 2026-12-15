@@ -15,7 +15,7 @@ review_by: 2027-06-08
 | Version | 0.5 |
 | Domain | Containers |
 | Owner | Container platform owner; Terraform and policy engineering owners to confirm |
-| Last reviewed | 2026-12-08; reported local tests reviewed, Azure and end-to-end validation outstanding |
+| Last reviewed | 2026-12-08 (11–12 December 2026 Azure test evidence linked). Standalone registry component tested in Azure, end-to-end private pull, diagnostics and release validation outstanding |
 
 ## Purpose and selection
 
@@ -29,7 +29,8 @@ helps assess alternatives. Platform facts about ACR are in the
 | Requirement and source | Recommended decision | Trade-off / verification |
 | --- | --- | --- |
 | Private access and disabled public access, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Premium registry; private endpoint and DNS supplied externally; disable public access separately | Test all client paths. See [platform networking](../../reference-architectures/containers/azure-container-registry-platform.md#networking). |
-| Encryption and identity, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Rely on service-managed encryption; disable the admin account; use encrypted transport and least-privilege identities supplied externally | CMK is unsupported by this module and the minimum TLS version is unverified. See [encryption](../../reference-architectures/containers/azure-container-registry-platform.md#promotion-and-encryption-assessment) and [identity](../../reference-architectures/containers/azure-container-registry-platform.md#identity-and-access). |
+| Encryption and TLS, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Use service-managed encryption and encrypted transport | This module does not support CMK. The minimum TLS version is unverified. See [encryption](../../reference-architectures/containers/azure-container-registry-platform.md#promotion-and-encryption-assessment). |
+| Registry access, [ACR-STD-004 and ACR-STD-005](../../standards/container-registry.md) | Disable the admin account and anonymous pull. Use least-privilege identities supplied externally. | Verify [identity and access](../../reference-architectures/containers/azure-container-registry-platform.md#identity-and-access) separately. |
 | Cost metadata, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Require its four exact tag keys on the registry | Operators supply approved, non-sensitive values and verify cost attribution. |
 | Artifact traceability, [ADR-0002](../../standards/decisions/0002-immutable-container-promotion-acr.md) **Recommended** | External release process records and verifies a digest; deploy by digest where supported | Digest alone does not establish provenance or safety; neither promotion nor immutability is implemented by this component. |
 
@@ -111,7 +112,9 @@ flowchart LR
 ```
 
 Legend: "In source" and a thick border mean the item exists in repository
-code; "External" means someone else must provide it. Nothing is deployed.
+code. "External" means someone else must provide it. No persistent registry or
+private client path is deployed. The 11 December Azure test created and removed
+one standalone registry.
 
 Text description: an operator supplies inputs to the single-service root,
 which calls the module. The module defines one registry and returns its ID and
@@ -141,10 +144,10 @@ customer-managed keys, networking, DNS, role assignments, pipelines or runtime.
 
 | Field | Contract / evidence |
 | --- | --- |
-| Implementation status | Module and root exist; Azure and end-to-end verification are outstanding |
+| Implementation status | The kit tested one registry. Private pulls and end-to-end release verification remain open. |
 | Terraform component | [Module and interface](../../../infra/terraform/modules/containers/container-registry/README.md); [resource configuration](../../../infra/terraform/modules/containers/container-registry/main.tf) |
-| Version or revision | Repository working tree; final revision and test evidence TBD |
-| Baseline in source | One Premium ACR; public network access, admin and anonymous pull disabled; trusted-services bypass `None`; GR-003 tags supplied as input. Deployed configuration has not been verified. |
+| Version or revision | Standalone registry tested at commit `013890e` (11 December 2026); end-to-end revision and evidence TBD |
+| Baseline in source | One Premium ACR; public network access, admin and anonymous pull disabled; trusted-services bypass `None`; GR-003 tags supplied as input. Check the tested revision and scope below. |
 
 ### Deployment entrypoint
 
@@ -192,8 +195,10 @@ saved-plan provenance workflow remains a gap; see the
 
 Module outputs are `id`, `name` and `login_server`; the root exposes
 `registry_id` and `login_server`. External networking and identity owners
-consume the ID as appropriate. These outputs and configuration have not been
-verified against an actual deployment.
+consume the ID as appropriate. The
+[11 December Azure test](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md)
+verified these outputs and the standalone registry settings, while private
+endpoint integration and client pulls remain unverified.
 
 ## Implementation variants
 
@@ -209,7 +214,7 @@ verified against an actual deployment.
 | Domain | Consideration, trade-off or gap |
 | --- | --- |
 | Reliability | One registry, no replication or recovery configuration. Recovery targets are TBD. |
-| Security | Fixed settings reduce exposure but are only part of GR-001 and GR-002. An unanswered Azure Policy finding is recorded below. |
+| Security | Fixed settings reduce exposure. The registry checks cover part of GR-001 but leave encryption and TLS untested. An unanswered Azure Policy finding is recorded below. |
 | Cost Optimization | Premium and private networking incur cost; validate budget. |
 | Operational Excellence | Define registry monitoring, audit review, retention, recovery and incident ownership before use. |
 | Performance Efficiency | Validate pull capacity; demand and thresholds are TBD. |
@@ -220,45 +225,48 @@ verified against an actual deployment.
 
 ## Requirement inheritance
 
-IDs are those of the [resource standard](../../standards/container-registry.md): an
-`also_required` line, or the old ID a must replaced. "Inherited" means the
-component or pattern carries it, not that it is met or verified.
-No exception is recorded.
+The [standard](../../standards/container-registry.md) lists current IDs and
+their earlier aliases. The component covers one registry. External owners
+carry the remaining obligations through the [runbook](../../runbooks/acr.md).
+Inherited requirements still need evidence. No exception is recorded.
 
-Inherited with no further note: ACR-REQ-004, ACR-REQ-008, ACR-REQ-009, ACR-REQ-020.
-
-| ID | Disposition | Reason |
+| ID | Disposition | Owner and evidence needed |
 | --- | --- | --- |
-| ACR-REQ-001 | Inherited | Component level only. The pattern defines inputs, outputs, external dependencies and their owners; the platform service contract stays with the reference architecture. |
-| ACR-REQ-002 | Not applicable | Outside the component. Private endpoint and routes are handled by the platform and network owner. The component only sets the Premium tier and outputs the registry ID. |
-| ACR-REQ-003 | Not applicable | Handled by the platform. The component configures no customer-managed key and relies on service default encryption. |
-| ACR-REQ-005 | Not applicable | Outside the component. Digest and provenance records belong to the release process. |
-| ACR-REQ-006 | Not applicable | Handled by the platform. Recovery objectives are an owner agreement. |
-| ACR-REQ-007 | Not applicable | Handled by the platform. The component fixes the Premium tier but does not size or measure the registry. |
-| ACR-REQ-010 | Not applicable | Outside the component. No lock configuration exists; locking is a platform and release operation. |
-| ACR-REQ-011 | Not applicable | Outside the component. The module accepts any non-blank value; the tag catalogue is handled by governance. |
-| ACR-REQ-012 | Not applicable | Outside the component. Private DNS is handled by the platform and network owner. |
-| ACR-REQ-013 | Not applicable | Handled by the platform. The component configures no TLS setting. |
-| ACR-REQ-014 | Not applicable | Handled by the platform. The component configures no identities or role assignments. |
-| ACR-REQ-015 | Not applicable | Outside the component. Copy verification belongs to the release process. |
-| ACR-REQ-016 | Not applicable | Outside the component. Deployment by digest belongs to the release process and runtime. |
-| ACR-REQ-017 | Not applicable | Handled by the platform. The component has no retention configuration. |
-| ACR-REQ-018 | Not applicable | Handled by the platform. The component has no replication or recovery configuration. |
-| ACR-REQ-019 | Not applicable | Handled by the platform. The component does not budget the registry. |
-| ACR-REQ-021 | Not applicable | Outside the component. Lock, purge and retention authority is a platform and release operation. |
-| ACR-REQ-022 | Not applicable | Outside the component. Cost reconciliation is handled by governance. |
+| ACR-STD-001 | Inherited | The module fixes the tier to Premium. Verify the planned and actual SKU. |
+| ACR-STD-002 | Inherited | The network and registry owners provide the approved private endpoint separately. Check its connection and pull a known digest through it. |
+| ACR-STD-003 | Inherited | The module disables public network access. Verify the live setting and test refusal from an external client. |
+| ACR-STD-004 | Inherited | The module disables the administrator account. Check the actual setting and look for dependent build jobs before migration. |
+| ACR-STD-005 | Inherited | The module disables anonymous pull. Verify the setting and a denied unauthenticated pull from a connected private client. |
+| ACR-STD-006 | Inherited | The monitoring owner routes registry logs to Log Analytics and correlates a real login and repository event. The previous diagnostic attempt left this open. |
+| ACR-STD-007 | Inherited | The registry owner verifies an Azure CanNotDelete lock. Terraform prevent_destroy alone leaves this obligation open. |
+| ACR-STD-008 | Inherited | The module requires four nonblank resource tags. Inspect the plan and the actual tag set. |
+| ACR-STD-009 | Inherited | The security owner sets the severity threshold. The build owner demonstrates the Defender for Cloud CLI image scan and a blocked release above the threshold. |
+| ACR-REQ-001 | Inherited | The platform owner publishes inputs, outputs, identity, network dependencies and support contacts for consumers. |
+| ACR-REQ-003 | Inherited | The security owner checks service encryption at rest against the agreed baseline and records any required key ownership. |
+| ACR-REQ-005 | Inherited | The release owner links the immutable digest to the source revision, builder and provenance evidence. |
+| ACR-REQ-006 | Inherited | Service and workload owners agree acceptable content loss and time to restore usable pulls. |
+| ACR-REQ-007 | Inherited | Measure concurrent pulls, latency and throttling against expected release and scale-out demand. The SKU alone cannot demonstrate capacity. |
+| ACR-REQ-010 | Inherited | Release engineering verifies both tag and manifest protections on approved content. Track registry resource locks separately. |
+| ACR-REQ-011 | Inherited | The governance owner checks resource tag values against the approved catalogue. |
+| ACR-REQ-012 | Inherited | The DNS owner checks the registry and data names from each build, release and runtime network against the expected private addresses. |
+| ACR-REQ-013 | Inherited | Client owners verify the negotiated connection, certificate chain and hostname against the transport baseline. |
+| ACR-REQ-014 | Inherited | Identity owners test intended and prohibited operations for each build, release and runtime identity at its actual repository scope. |
+| ACR-REQ-015 | Inherited | Release engineering compares the target digest to the approved source after every copy. Stop promotion on a mismatch. |
+| ACR-REQ-016 | Inherited | Workload owners verify the deployed reference uses the approved digest where supported. Record any platform limitation. |
+| ACR-REQ-017 | Inherited | The service owner reconciles purge rules and inventory with the approved retention period, including rollback content. |
+| ACR-REQ-018 | Inherited | The recovery owner rehearses restoration in isolation and times a verified pull. Retain the source throughout. |
+| ACR-REQ-019 | Inherited | The cost owner compares planned and actual registry, storage, transfer, endpoint and monitoring charges with the approved budget. |
+| ACR-REQ-021 | Inherited | The service owner publishes the authority to lock, unlock, purge and change retention. Reconcile that authority with effective permissions. |
+| ACR-REQ-022 | Inherited | The cost owner reconciles resource tags with actual cost reporting and investigates unmatched charges. |
 
 ## Guardrail lifecycle mapping
 
-The [ACR control notes](../../../infra/policy-as-code/ACR.md) document partial,
-ACR-only checks, not complete guardrail implementations. Local test reports
-are recorded below; Azure Policy definitions exist but are not assigned,
-deployed, schema-validated or
-evaluated in Azure. Each definition
-offers Audit, Deny or Disabled, defaulting to Audit; the actual assignment,
-scope and effect are unknown.
+The [ACR control notes](../../../infra/policy-as-code/ACR.md) describe the limits of the registry checks.
+The three original Azure Policy definitions offer Audit, Deny or Disabled and default to Audit.
+The ACR-STD-004 and ACR-STD-005 definitions are Audit-only.
+The repository assigns none of them. Their scope and effect in Azure remain unverified.
 
-An independent read-only security review reported that the custom
+An independent read-only security review reported that the legacy
 [GR-002 definition](../../../infra/policy-as-code/azure-policy/acr/GR-002-acr-admin.json)
 uses `notEquals false` for `adminUserEnabled`. With a Deny effect, this may
 deny a request that omits the admin property, even if an Azure default would
@@ -272,7 +280,10 @@ resolve the finding.
 | Requirement | Checkov | OPA and unit tests | Azure Policy definition, assignment and effect | Gap and owner |
 | --- | --- | --- | --- | --- |
 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md): public access off; controlled private paths and DNS | [CKV_AAC_ACR_001](../../../infra/policy-as-code/checkov/acr/GR_001_acr_public_access.py): public access only | [GR-001](../../../infra/policy-as-code/opa/acr/GR_001.rego), [tests](../../../infra/policy-as-code/opa/acr/acr_test.rego): public access only | [Definition](../../../infra/policy-as-code/azure-policy/acr/GR-001-acr-public-access.json); no assignment or evaluated effect | Network/policy owners: endpoint, approval, DNS, routing and flows are not checked. |
-| [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): encryption, approved TLS and identity | [CKV_AAC_ACR_002](../../../infra/policy-as-code/checkov/acr/GR_002_acr_admin.py): admin disabled only | [GR-002](../../../infra/policy-as-code/opa/acr/GR_002.rego), [tests](../../../infra/policy-as-code/opa/acr/acr_test.rego): admin disabled only | [Definition](../../../infra/policy-as-code/azure-policy/acr/GR-002-acr-admin.json); no assignment or evaluated effect | Security/policy owners: TLS, encryption, CMK, managed identities and roles are not checked. |
+| [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), encryption and TLS | None | None | None for encryption or TLS | Security and policy owners must verify encryption, CMK requirements and TLS. |
+| [ACR-STD-004](../../standards/container-registry.md), admin account disabled | [CKV_AAC_ACR_STD_004](../../../infra/policy-as-code/checkov/acr/ACR_STD_004.py) | [ACR-STD-004](../../../infra/policy-as-code/opa/acr/ACR_STD_004.rego), [tests](../../../infra/policy-as-code/opa/acr/ACR_STD_004_test.rego) | [Admin account](../../../infra/policy-as-code/azure-policy-requirements/acr/ACR-STD-004-admin.json) | Security and platform owners must verify managed identities, roles and effective access separately. |
+| ACR-STD-004, legacy admin check | [CKV_AAC_ACR_002](../../../infra/policy-as-code/checkov/acr/GR_002_acr_admin.py) | [GR-002](../../../infra/policy-as-code/opa/acr/GR_002.rego), [tests](../../../infra/policy-as-code/opa/acr/acr_test.rego) | [Legacy admin account](../../../infra/policy-as-code/azure-policy/acr/GR-002-acr-admin.json) | Policy owners retain both checks during migration. Count the admin setting once. |
+| [ACR-STD-005](../../standards/container-registry.md), anonymous pull disabled | [CKV_AAC_ACR_STD_005](../../../infra/policy-as-code/checkov/acr/ACR_STD_005.py) | [ACR-STD-005](../../../infra/policy-as-code/opa/acr/ACR_STD_005.rego), [tests](../../../infra/policy-as-code/opa/acr/ACR_STD_005_test.rego) | [Anonymous pull](../../../infra/policy-as-code/azure-policy-requirements/acr/ACR-STD-005-anonymous-pull.json) | Platform owners must test an unauthenticated pull from a connected client. |
 | [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): required meaningful tags | [CKV_AAC_ACR_003](../../../infra/policy-as-code/checkov/acr/GR_003_acr_tags.py): four keys, non-blank values | [GR-003](../../../infra/policy-as-code/opa/acr/GR_003.rego), [tests](../../../infra/policy-as-code/opa/acr/acr_test.rego): four keys, non-blank values | [Definition](../../../infra/policy-as-code/azure-policy/acr/GR-003-acr-tags.json): missing and empty comparisons; no assignment or evaluated effect | Governance/policy owners: Azure whitespace behaviour, approved or sensitive values and other resources are not verified; verify actual tags and cost allocation. |
 
 The module, Checkov and OPA source checks reject whitespace-only required
@@ -297,8 +308,9 @@ policy-relevant values before running both engines on the same private
 snapshot. It accepts only format 1.2 with `complete: true` and
 `errored: false`; targeted, deferred, errored, ACR deletion-only and unknown
 or inconsistent ACR policy fields are rejected. No-op plans are supported.
-It requires all three Checkov checks for every expected ACR with no skipped
-or failed checks and no OPA denials. Missing tools or unexpected results fail.
+For every expected registry, the scanner requires five results from Checkov and five from OPA.
+Both engines check the admin setting twice during migration.
+Skipped or failed checks, OPA denials, missing tools or unexpected results fail the scan.
 Protect plan content and use trusted executables from an appropriately
 initialised working directory. See [ACR control notes](../../../infra/policy-as-code/ACR.md)
 for commands and limitations.
@@ -316,11 +328,11 @@ review and expiry in accordance with each guardrail.
 
 ## Tests and validation
 
-Latest local results reported on 2026-12-08; they were not rerun by this author:
+The following historical results from 8 December 2026 predate the five checks per engine.
 
 | Check | Tag engineer report | Requester independent rerun |
 | --- | --- | --- |
-| Scanner unit tests | 16 passed | 16 passed on the current working tree using `python3 -m unittest discover -s infra/policy-as-code/acr/tests -v` |
+| Scanner unit tests | 16 passed | 16 passed on that working tree using `python3 -m unittest discover -s infra/policy-as-code/acr/tests -v` |
 | Checkov tests | 3 passed; whitespace fixture failed as expected | 3/3 Python unit tests passed using `python -m unittest discover -s infra/policy-as-code/checkov/tests -v` in a temporary virtual environment |
 | OPA tests | 11 passed | 11/11 passed using `opa test infra/policy-as-code/opa/acr -v` with a temporary OPA binary |
 | Terraform mock tests | 8 passed | Not reported |
@@ -331,25 +343,31 @@ passing. The requester reported independent reruns of scanner 14/14 and
 backend-guard 8/8 passing. These are not the latest tag test
 results.
 
-The requester reported these independent reruns on the current working tree;
-the temporary tools are not retained. No commit or tested revision was
+The 8 December report described local reruns on the working tree.
+The temporary tools are not retained. No commit or tested revision was
 provided for them; the engineer's commands and tested revision, and retained
 artefacts, remain outstanding. The scanner tests and mocks do not establish
-that a real saved plan, backend or Azure resource was checked. No Azure backend
-initialisation, deployment, policy assignment or cloud evaluation occurred;
-the security review finding and integration validation remain unresolved.
+that a real saved plan, backend or Azure resource was checked. Those reruns did not test the Azure backend, a deployment or assigned policies.
+The security review finding and integration validation remain unresolved.
+
+The [11 December kit](../../../infra/tests/azure/container-registry/evidence-2026-12-11.md)
+verified a single registry. The [12 December diagnostics exercise](../../../infra/tests/azure/container-registry/evidence-2026-12-12-diagnostics.md)
+stopped before login. It supplied no evidence of private pulls or log delivery.
 
 | Requirement | Required positive and negative validation | Owner |
 | --- | --- | --- |
 | Registry contract | Review reported mock results; inspect plan and deployed resource for one Premium registry, public access, admin and anonymous pull disabled and bypass `None`; test invalid inputs. | Terraform engineer |
 | GR-001 | Resolve registry and data endpoints and reach the registry from approved client networks; verify public and unapproved paths are denied. | Network/platform owners |
-| GR-002 | Verify deployed encryption and approved TLS across actual paths, intended identity access and denial of unauthorised access; minimum TLS behaviour remains unverified. | Security/platform owners |
+| GR-002 | Verify deployed encryption and approved TLS across actual paths. Minimum TLS behaviour remains unverified. | Security/platform owners |
+| ACR-STD-004 and ACR-STD-005 | Verify intended identity access and denial of unauthorised access, including anonymous pulls. | Security/platform owners |
 | GR-003 | Verify four effective tags and approved values; test missing, empty and whitespace-only values in Azure Policy and reconcile cost reporting. | Governance and policy owners |
 | Lifecycle controls | Test each Checkov check, OPA policy and unit test, and Azure Policy definition, assignment and effect against compliant and non-compliant cases. | Policy engineer |
 | Release integration | Assess and approve any import bypass or test an alternative; record source and destination digests, reject mismatch, and demonstrate runtime pull by approved digest. Test authorisation and failure handling. | Build/release, security and workload owners |
 
 ## Operations
 
+Use the [private access checks](../../../docs/architecture/network-foundations/private-connectivity-checks.md)
+for endpoint approval, private pulls and correlated login events.
 Define registry monitoring, audit review, retention, recovery and incident
 ownership before use. Test lock and unlock authority and cleanup effects
 before relying on image locks; see
@@ -369,7 +387,7 @@ after review.
 - No CMK support. Assess any CMK requirement before registry creation.
 - No minimum TLS version is set or verified.
 - Guardrail checks are partial and no Azure Policy is assigned.
-- The GR-002 policy finding is unanswered.
+- The legacy GR-002 admin policy finding is unanswered.
 - The module sets `prevent_destroy`, so `terraform destroy` fails for the
   registry. This does not stop deletion outside Terraform, or after the module
   block is removed. The module has no delete lock input, and image locks do not

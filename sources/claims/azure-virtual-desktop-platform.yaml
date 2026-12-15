@@ -71,11 +71,11 @@ claims:
   - id: C16
     claim: "Entra joined FSLogix is documented as needing hybrid identities."
     url: https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites
-    quote: "and your user accounts must be [hybrid identities]"
+    quote: "and your user accounts must be hybrid identities"
   - id: C17
     claim: "Microsoft Entra Domain Services hosts cannot use Intune."
     url: https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites
-    quote: "you can't manage them using [Intune]"
+    quote: "you can't manage them using Intune"
   - id: C18
     claim: "Some VM and disk options are unsupported for session hosts."
     url: https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites
@@ -83,7 +83,7 @@ claims:
   - id: C19
     claim: "Scale sets and Arm64 are among the unsupported options."
     url: https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites
-    quote: "Virtual Machine Scale Sets](/en-us/azure/virtual-machine-scale-sets/overview). Arm64-based Azure VMs."
+    quote: "Virtual Machine Scale Sets. Arm64-based Azure VMs."
   - id: C20
     claim: "Latency to the host pool region should be under 150 ms."
     url: https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites
@@ -223,7 +223,7 @@ claims:
   - id: C52
     claim: "Per-user MFA must be disabled for Entra joined hosts."
     url: https://learn.microsoft.com/en-us/azure/virtual-desktop/set-up-mfa
-    quote: "you must [disable the legacy per-user multifactor authentication sign-in method]"
+    quote: "you must disable the legacy per-user multifactor authentication sign-in method"
   - id: C53
     claim: "Device redirection should be restricted as required."
     url: https://learn.microsoft.com/en-us/azure/virtual-desktop/security-recommendations
@@ -256,3 +256,7 @@ claims:
     claim: "The Well-Architected Framework pillars frame workload design."
     url: https://learn.microsoft.com/en-us/azure/well-architected/pillars
     quote: "The Azure Well-Architected Framework pillars drive architectural excellence at the fundamental level of a workload."
+  - id: C65
+    claim: "Direct Stream Shortpath attempts UDP after TCP reverse connect and falls back to TCP if UDP fails."
+    url: https://learn.microsoft.com/azure/virtual-desktop/rdp-shortpath
+    quote: "By default, Direct Stream (DS) begins a TCP-based reverse connect transport, then tries to establish a remote session using UDP. If the UDP connection succeeds the TCP connection drops, otherwise the TCP connection is used as a fallback connection mechanism."

@@ -1,0 +1,71 @@
+document: architecture/standards/azure-monitor.md
+claims:
+- id: C1
+  claim: The Log Analytics agent retired in August 2024.
+  url: https://learn.microsoft.com/azure/azure-monitor/agents/azure-monitor-agent-migration
+  quote: Log Analytics agent was retired on August 31, 2024
+- id: C2
+  claim: Legacy agent upload can stop without further notice after 2 March 2026.
+  url: https://learn.microsoft.com/azure/azure-monitor/agents/azure-monitor-agent-migration
+  quote: After March 2, 2026, data upload from the Log Analytics agent can stop at any time
+- id: C3
+  claim: The portal allows an action group test after creation or update.
+  url: https://learn.microsoft.com/azure/azure-monitor/alerts/action-groups
+  quote: When you create or update an action group in the Azure portal, you can test the action group.
+- id: C4
+  claim: A log search alert can evaluate the count of returned rows.
+  url: https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-log-alert-rule
+  quote: "Table rows: You can use the number of returned rows to work with events"
+- id: C5
+  claim: An alert can invoke its configured action group.
+  url: https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-overview
+  quote: The alert initiates the associated action group and updates the state of the alert.
+- id: C6
+  claim: Configure diagnostic settings to collect resource logs.
+  url: https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings
+  quote: Create a diagnostic setting to collect resource logs.
+- id: C7
+  claim: Network-restricted storage and Event Hubs destinations need the trusted-services bypass.
+  url: https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings
+  quote: allow trusted Microsoft services to bypass the firewall for Storage accounts and Event Hubs
+- id: C8
+  claim: Ingestion is typically the largest Azure Monitor cost.
+  url: https://learn.microsoft.com/azure/azure-monitor/fundamentals/cost-usage
+  quote: Log data ingestion is the largest component of Azure Monitor charges for most customers.
+- id: C9
+  claim: Monitoring Reader and Monitoring Contributor differ in write access.
+  url: https://learn.microsoft.com/azure/azure-monitor/fundamentals/roles-permissions-security
+  quote: Monitoring Reader and Monitoring Contributor for read and write permissions, respectively
+- id: C10
+  claim: For Storage and Event Hubs, a diagnostic setting also needs ListKeys at the destination.
+  url: https://learn.microsoft.com/azure/azure-monitor/fundamentals/roles-permissions-security
+  quote: requires the ListKeys permission on the target resource
+- id: C11
+  claim: Resource-specific collection creates separate tables by log category.
+  url: https://learn.microsoft.com/azure/azure-monitor/logs/resource-logs
+  quote: individual tables in the selected workspace are created for each log category selected in the diagnostic setting
+- id: C12
+  claim: Many environments can use a single workspace.
+  url: https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design
+  quote: A single Log Analytics workspace might be sufficient for many environments
+- id: C13
+  claim: Workspace replication excludes earlier ingestion.
+  url: https://learn.microsoft.com/azure/azure-monitor/logs/workspace-replication
+  quote: Logs you ingest to the workspace before you enable workspace replication aren't copied over.
+- id: C14
+  claim: Auxiliary tables are excluded from workspace replication.
+  url: https://learn.microsoft.com/azure/azure-monitor/logs/workspace-replication
+  quote: doesn't replicate data in tables with the Auxiliary log plan
+- id: C15
+  claim: "The diagnostics extension retired in March 2026."
+  url: https://learn.microsoft.com/azure/azure-monitor/agents/diagnostics-extension-overview
+  quote: "Azure Diagnostics extension was retired on March 31, 2026"
+- id: C16
+  claim: "Support for the legacy collector API ended in September 2026."
+  url: https://learn.microsoft.com/azure/azure-monitor/logs/custom-logs-migrate
+  quote: "Support ended for the legacy Data Collector API September 14, 2026"
+unverified:
+- AZMON-STD-001 needs correction for network-restricted Storage and Event Hubs. Their trusted-services bypass requirement does not apply to every destination.
+- AZMON-STD-006 and 007 require evidence of each selected category reaching its intended table. The AKS audit result does not prove registry sign-in delivery.
+- For AZMON-STD-011, test missing and silent sources. A log search example does not prove alert delivery. For AZMON-STD-018, verify that senders have migrated.
+- Workspace replication alone does not prove the availability of alert rules, action groups or responders. End-to-end recovery and routing tests remain open.

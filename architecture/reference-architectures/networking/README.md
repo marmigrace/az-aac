@@ -33,5 +33,7 @@ end to end.
 The following is an older workload-oriented design, not a platform RA. It has
 not been migrated to the platform reference design.
 
-- [Azure landing zone with hub-and-spoke networking](hub-spoke-landing-zone.md)
-  — planned and not deployed.
+- [Azure landing zone with hub-and-spoke networking](hub-spoke-landing-zone.md):
+  standalone Virtual Network and base hub-spoke peering components passed Azure
+  tests on 11 December 2026, while the full workload landing zone is not
+  deployed.

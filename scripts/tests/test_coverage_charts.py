@@ -69,3 +69,12 @@ def test_warm_appears_only_in_the_stripe():
 
     svg = domain_svg([("Data", CELLS[0])], "light")
     assert svg.count(TOKENS["light"]["warm"]) == 1
+
+
+def test_all_registered_programme_topics_have_a_chart_segment():
+    from check_resource_coverage import REGISTER, ROOT, load_yaml, status
+    from coverage_charts import status_counts
+
+    topics = [r for r in load_yaml(ROOT / REGISTER)["resources"] if r["programme"]]
+    counts = status_counts([status(r, r.get("azure_proof")) for r in topics])
+    assert sum(count for _, _, _, count in counts) == len(topics)

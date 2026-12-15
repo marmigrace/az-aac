@@ -1,0 +1,6 @@
+document: architecture/runbooks/oracle-database-at-azure-operations.md
+claims:
+- id: C1
+  claim: An OCI tenancy is required.
+  url: https://learn.microsoft.com/en-us/azure/oracle/oracle-db/database-overview
+  quote: the service requires that customers have an OCI tenancy

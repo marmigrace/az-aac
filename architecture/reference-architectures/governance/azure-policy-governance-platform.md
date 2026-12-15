@@ -11,11 +11,11 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance; not deployable |
+| Maturity | Guidance, not deployable |
 | Version | 0.1 |
-| Domain | Governance; security, identity, networking and management dependencies |
+| Domain | Governance (security, identity, networking and management dependencies) |
 | Owner | Policy platform owner, unassigned |
-| Last reviewed | Repository context 2026-12-08; no independent review |
+| Last reviewed | Repository context 2026-12-08, no independent review |
 
 ## Business need and platform outcome
 
@@ -242,7 +242,7 @@ assignment evaluates only resources at subscription or resource group level.
 | Assignment managed identity | Azure identity that makes changes for `modify` and `deployIfNotExists` assignments, POL-REQ-002. | Needed only for those effects (POL-SRC-007). Identity owner to agree roles. |
 | Identity, telemetry and deployment | External dependencies, POL-REQ-002 to POL-REQ-004. | Access, monitoring, protected state and change tooling. Enterprise owners and compatibility TBD. |
 
-No [resource standard](../../standards/README.md) is written for Azure Policy.
+Use the [Azure Policy resource standard](../../standards/azure-policy.md) for the operating candidate.
 
 ### Enterprise integration
 
@@ -422,7 +422,7 @@ About exemptions (POL-SRC-006):
   resources contribute to reported compliance without being evaluated normally.
   Report exempt, compliant, non-compliant, unknown and not applicable separately.
 - The `assignmentScopeValidation` property normally checks that an exemption
-  is within the assignment scope. `DoNotValidate` permits a destination-scope
+  is within the assignment scope. `DoNotValidate` is a preview option for a destination-scope
   exemption before a subscription move. Use it only for a reviewed move,
   with the specific assignment and definition references, expiry, compensating
   controls and a post-move removal or renewal decision (POL-SRC-006).
@@ -485,10 +485,7 @@ Recommended:
 
 ## Pattern selection
 
-The [pattern catalogue](../../pattern-catalogue.md) lists
-`governance-policy-standard` as planned, with no pattern document or Terraform
-root. The [governance pattern index](../../patterns/governance/README.md) has no
-documented or deployable patterns. POL-REQ-001 to POL-REQ-005 therefore have no
+The [audit-only pattern](../../patterns/governance/policy-standard.md) exists as operating guidance. It supplies no Terraform root. POL-REQ-001 to POL-REQ-005 still need a
 selected golden (approved, reusable) component. The `policy-guardrails` module is
 planned (POL-SRC-002). Engineering must define scope, inputs, tests and
 compatibility before use.
@@ -507,10 +504,10 @@ is a framework reference. It was opened and checked 2026-12-08.
 | Reliability | POL-REQ-003, POL-DEC-003 | Recoverable configuration reduces change risk. Recovery sequence and targets untested. |
 | Security | POL-REQ-002, POL-REQ-005, POL-DEC-002, POL-DEC-005, POL-DEC-006 | Separation reduces privilege exposure but increases access administration. Threat review missing. |
 | Cost Optimization | POL-REQ-004, POL-DEC-004 | Shared governance reduces duplicated effort. Cost drivers below are not estimated. |
-| Operational Excellence | POL-REQ-001, POL-REQ-003, POL-REQ-005, POL-DEC-001, POL-DEC-003, POL-DEC-005 | Staged changes reduce disruption but delay broad coverage. Runbooks and ownership missing. |
+| Operational Excellence | POL-REQ-001, POL-REQ-003, POL-REQ-005, POL-DEC-001, POL-DEC-003, POL-DEC-005 | Staged changes reduce disruption but delay broad coverage. Candidate runbook exists. Rehearsal and adopted ownership remain open. |
 | Performance Efficiency | POL-REQ-004, POL-DEC-004 | Documented limits are below. Evaluation time at your scale needs measuring. |
 
-No Azure Policy resource standard is written yet
+The [Azure Policy standard](../../standards/azure-policy.md) exists
 ([standards index](../../standards/README.md)).
 
 **Limits** (POL-SRC-004). Recheck them before design sign-off.
@@ -539,7 +536,7 @@ No Azure Policy resource standard is written yet
 
 | Activity | Recommended platform responsibility | Consumer or dependency responsibility and gap |
 | --- | --- | --- |
-| Onboarding | Inventory scope and controls, agree access and test representative resources. | Scope owner supplies inventory and contacts. Acceptance and runbook missing. |
+| Onboarding | Inventory scope and controls, agree access and test representative resources. | Scope owner supplies inventory and contacts. Candidate runbook exists. Acceptance and rehearsal remain open. |
 | Operations | Review results, failed changes, drift, capacity and incident routing. | Scope owner investigates and remediates. Telemetry, support and escalation targets missing. |
 | Change and recovery | Assess effect and scope impact. Version changes, test staged rollout and rollback. Preserve prior configuration and assignment inventory. | Consumers test impact. Operations verify restore and communicate. Some effects or remediation may make lasting changes that need separate recovery. Procedures unverified. |
 | Exceptions and deprecation | Record scope, rationale, risk, compensating controls, owner, approval evidence and review or expiry. Notify and plan replacement before retirement. | Risk owner approves. Consumers migrate. Authority, notice period and evidence missing. No exception is approved here. |
@@ -549,7 +546,7 @@ No Azure Policy resource standard is written yet
 
 No runnable governance root was identified. The
 [landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md)
-is a scaffold, not deployable. POL-SRC-002 lists a planned flat
+builds the documented network composition. It supplies no Policy governance deployment. POL-SRC-002 lists a planned flat
 `policy-guardrails` module. It is not an entrypoint. Cross-domain composition
 belongs in the landing zone. Provider versions, inputs, state and backend
 ownership, dependency ordering and migration are unverified. The engineering
@@ -610,6 +607,49 @@ tests were run for this design. Revision, command, date and result evidence are
 missing. Engineering owns pre-deployment implementation and tests. The policy
 owner owns definition and environment-specific assignment evidence.
 
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to hierarchy, assignments and evidence exports. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Conditional on client or appliance images. Compute owners verify image provenance, support, patching and vulnerability findings. This profile does not create a guest image. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to hierarchy, assignments and evidence exports. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
+
+## Current operating candidate
+
+Use the [resource standard](../../standards/azure-policy.md), [operating pattern](../../patterns/governance/policy-standard.md) and [runbook](../../runbooks/azure-policy-operations.md).
+These are guidance, with untested operator checks. They create no standalone Terraform deployment.
+The profile evaluates one versioned definition through an audit-only pilot assignment. Enforcement and remediation require separate review.
+
+`assignmentScopeValidation: DoNotValidate` is a preview destination-move option in the linked source.
+Confirm the current supported API and client before choosing it. No production support or executed move is implied.
+If support or the exemption cannot be verified, pause the move. Agree another supported destination-policy procedure with the policy owner.
+Retain narrow assignment references, expiry, compensating controls and the post-move removal or renewal check.
+
+## Outcome links to canonical requirements
+
+These relationships preserve the wider platform outcomes. The [canonical standard](../../standards/azure-policy.yaml) remains the source of control wording.
+
+| Outcome | Related POL-STD controls | Evidence owner and remaining check |
+| --- | --- | --- |
+| POL-REQ-001 | 004, 008, 009 | Policy owner verifies inventory, aliases and representative audit results. |
+| POL-REQ-002 | 001, 002, 003 | Security owner checks effective grants and evidence protection. Remediation identities remain conditional. |
+| POL-REQ-003 | 004, 005, 006, 009, 010 | Operations owner rehearses recovery and impact tests. The audit pilot supplies no remediation proof. |
+| POL-REQ-004 | 011 | FinOps and policy owners test evaluation scale and costs of changed resources. |
+| POL-REQ-005 | 006, 007, 008, 009, 010 | Policy owner reconciles scope, expiry, versions and approved remediation records. |
+
+Numbered runbook checks define observations to collect. They are not completed environment evidence.
+
 ## Promotion gates and acceptance
 
 Gates are recommended, subject to repository owner agreement. No acceptance is
@@ -653,7 +693,7 @@ approval or independent review.
 | Source ID | Source and provenance | Status |
 | --- | --- | --- |
 | POL-SRC-001 | [Program](../../../COVERAGE.md) and task request | Program agreed for delivery 2026-12-08. The request is not a versioned requirements record. |
-| POL-SRC-002 | [Governance patterns](../../patterns/governance/README.md) | Planned module paths. No governance pattern. |
+| POL-SRC-002 | [Governance patterns](../../patterns/governance/README.md) | An audit-only operating pattern exists. No deployment root is supplied. |
 | POL-SRC-003 | [Guardrails GR-001, GR-002 and GR-003](../../standards/all-resources/) | Repository requirements. Service and resource applicability must be assessed. |
 | POL-SRC-004 | [Azure Policy overview](https://learn.microsoft.com/en-us/azure/governance/policy/overview) | Read 2026-12-08: objects, effects, access, evaluation, deny inheritance, updates and limits. |
 | POL-SRC-005 | [Azure Blueprints overview](https://learn.microsoft.com/en-us/azure/governance/blueprints/overview) | Checked 2026-12-08 for the retirement date. |
@@ -675,7 +715,7 @@ approval or independent review.
 | Record | Version, provenance and source of truth | Related IDs and owner action |
 | --- | --- | --- |
 | POL-REQ-001 to POL-REQ-005 and POL-DEC-001 to POL-DEC-006 | This design v0.1. Enterprise authority and the master record are unverified. | Policy owner to agree criteria and decision rights. |
-| Pattern and component | POL-SRC-002. Planned `policy-guardrails` path, no pattern. | All requirements. Engineering to identify version and implementation. |
+| Pattern and component | POL-SRC-002. Audit-only operating pattern exists. No `policy-guardrails` deployment root. | All requirements. Engineering to identify version and implementation. |
 | GR-001 to GR-003 and control files | POL-SRC-003 and [control inventory](../../../infra/policy-as-code/README.md). Working-tree revision unverified. | POL-REQ-002, POL-REQ-004, POL-REQ-005. Policy owner to verify applicability and coverage. |
 | Deployment, tests and evidence | No policy platform deployment root, tested revision or results identified. | All requirements. Engineering and operations to supply evidence. |
 
@@ -689,6 +729,6 @@ Sources and records are in the [appendix](#appendix-sources-and-records). See
 also the [pattern index](../../patterns/README.md). The
 [technology selection guides](../../tech-select-guide/README.md) contain no
 identified Policy-specific guide. Workload compositions are not identified, and
-no Azure Policy resource standard is written yet
+the [Azure Policy standard](../../standards/azure-policy.md) exists
 ([standards index](../../standards/README.md)). No Azure operations or
 independent review are claimed.

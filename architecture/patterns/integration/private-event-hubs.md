@@ -8,9 +8,12 @@ review_by: 2027-06-08
 # Private event streaming with Azure Event Hubs
 
 Buildable, version 0.5, 2026-12-09. Owner role: platform owner (recommended, not
-appointed). An earlier module version was test deployed and torn down on
-2026-12-09. The current version has not been deployed. Buildable means the
-Terraform, tests and partial controls exist. It does not mean proven in Azure.
+appointed). The test kit passed an Azure component run on 2026-12-11
+([evidence](../../../infra/tests/azure/event-hubs/evidence-2026-12-11.md), commit
+`b7f4148`, torn down after test), while private client traffic and the
+[12 December diagnostics exercise](../../../infra/tests/azure/event-hubs/evidence-2026-12-12-diagnostics.md)
+remain open. Buildable means the Terraform, tests and partial controls exist.
+It does not mean proven end to end in Azure.
 
 ## Use this pattern?
 
@@ -79,7 +82,7 @@ holds the validation rules.
 | `partition_count` and `message_retention_days`, per hub | Standard: 1 to 32 partitions and 1 to 7 days. Premium: 1 to 100 partitions and 1 to 90 days | Workload owner. The data owner approves any retention reduction |
 | `consumer_groups`, per hub | Optional. One per independent consumer application, 1 to 50 of the same characters. Not `$Default` | Workload owner |
 | `private_endpoint_subnet_id`, `private_dns_zone_id` | IDs of an existing subnet in `location` and an existing `privatelink.servicebus.windows.net` zone (the Azure public cloud name) | Network owner |
-| `lock` | Default: a `CanNotDelete` lock on the namespace (EH-STD-009). `lock = null` fails the EH-STD-009 policy rule, and no recorded-exception route exists yet (see [Gaps and limits](#gaps-and-limits)). Lifting the lock to remove a namespace is a temporary manual action by the person you name as who may lift it. It is not an EH-STD-009 exception. On an existing deployment, the first plan after upgrading adds the lock and replaces nothing. The lock depends on the namespace, so `terraform destroy` removes the lock first and the lock does not block it (inferred from the dependency, the test run will confirm). Only a delete by Azure CLI or portal is refused. Only the EH-STD-011 policy check on a saved plan stops a Terraform destroy or replacement. See the [module README](../../../infra/terraform/modules/integration/event-hubs/README.md#the-lock) | Platform owner |
+| `lock` | Default: a `CanNotDelete` lock on the namespace (EH-STD-009). `lock = null` fails the EH-STD-009 policy rule, and no recorded-exception route exists yet (see [Gaps and limits](#gaps-and-limits)). Lifting the lock to remove a namespace is a temporary manual action by the person you name as who may lift it. It is not an EH-STD-009 exception. On an existing deployment, the first plan after upgrading adds the lock and replaces nothing. As confirmed in the 11 December test run, the lock can refuse `terraform destroy` part way through with `ScopeLocked`, so teardown lifts the lock out-of-band before Terraform destroys the remaining resources. Only the EH-STD-011 policy check on a saved plan stops a Terraform destroy or replacement before apply. See the [module README](../../../infra/terraform/modules/integration/event-hubs/README.md#the-lock) | Platform owner |
 | `maximum_throughput_units` | Default null. A value turns on auto-inflate, which raises TUs automatically. Standard only, from `capacity` to 20 (Azure limit 40) | Platform owner |
 | `trusted_service_access_enabled` | Default false. True only with an approved exception (EH-STD-003) | Identity and security owner |
 | `enable_telemetry` | Default false. Azure Verified Module usage telemetry | Platform owner |
@@ -178,8 +181,13 @@ This pattern assumes one region and clients that can use Microsoft Entra ID.
 
 ## Build it
 
-These steps are untested. No commands are supplied for backend setup, role
-assignments, diagnostics or alerts.
+Steps 1 to 3 were exercised in the
+[11 December Azure component test](../../../infra/tests/azure/event-hubs/evidence-2026-12-11.md).
+Steps 4 to 8 (zone readback, data roles, diagnostics, alerts and private client
+traffic) remain untested, and the
+[12 December diagnostics exercise](../../../infra/tests/azure/event-hubs/evidence-2026-12-12-diagnostics.md)
+was blocked without a private client. No commands are supplied for backend
+setup, role assignments, diagnostics or alerts.
 
 1. **Prepare.** Agree the inputs and decisions. Check
    [quotas](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-quotas),
@@ -291,7 +299,8 @@ EH-STD-008.
 | EH-STD-011 | Inherited | A policy rule rejects a plan that deletes or replaces the namespace or an event hub. The reason is a repository position. No Microsoft page says whether deleted events can be recovered. Event Hubs is [not a database, and Capture is the archive](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-features). The data owner's approval is your input, recorded as the [policy page](../../../infra/policy-as-code/EventHubs.md#requirement-controls) describes. |
 
 The [coverage register](../../standards/all-resources/coverage.yaml), entry
-`integration/event-hubs`, records the partial GR-001 to GR-003 controls.
+`integration/event-hubs`, records the partial GR-001 to GR-004 controls
+(including GR-004 local authentication disabled, `EH-STD-004`).
 
 ## Run it
 

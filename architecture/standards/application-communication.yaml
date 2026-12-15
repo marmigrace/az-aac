@@ -1,0 +1,298 @@
+version: 2
+resource: Application communication
+sources_checked: '2026-12-13'
+review_by: '2027-06-13'
+requirements:
+- id: ACOM-STD-001
+  topic: recovery
+  level: must
+  statement: Rehearse restoring device registrations or installations independently of namespace metadata.
+  rationale: Metadata recovery alone can leave every device unreachable.
+  verify: Restore a test population or repeat registration, then confirm intended devices receive the next test message.
+  basis: our-choice
+  waf:
+  - RE:09
+  source: https://learn.microsoft.com/en-us/azure/reliability/reliability-notification-hubs
+  when: The workload uses Notification Hubs.
+  gap: No Application communication recovery exercise is recorded.
+- id: ACOM-STD-002
+  topic: lifecycle
+  level: must
+  statement: Record architecture approval for an alternative communication service before adoption.
+  rationale: Different delivery and access models change the support boundary.
+  verify: Check the approved exception names the service, scope, risks, controls, approver and review date.
+  basis: our-choice
+  waf:
+  - OE:02
+  when: The workload selects Web PubSub or Notification Hubs under the application communication selection guide.
+  gap: No Application communication lifecycle check is recorded.
+- id: ACOM-STD-003
+  topic: lifecycle
+  level: must
+  statement: Choose Default or Serverless mode for a new SignalR application.
+  rationale: An incompatible mode can reject the application server connection.
+  verify: Check the mode matches the application design and exercise a real client negotiation.
+  basis: microsoft-recommends
+  waf:
+  - PE:03
+  source: https://learn.microsoft.com/en-us/azure/azure-signalr/concept-service-mode
+  when: A new SignalR Service instance is created.
+  gap: No Application communication lifecycle check is recorded.
+- id: ACOM-STD-004
+  topic: network
+  level: must
+  statement: Use private endpoints for supported internal service paths.
+  rationale: An unintended public route can expose the messaging service.
+  verify: Verify private name resolution and client connectivity from the approved network.
+  basis: our-choice
+  waf:
+  - SE:06
+  when: The selected service and tier support the required private path.
+  exception: A GR-001 exception names the reason, compensating controls, approver and expiry or review date.
+  default:
+    value: true
+    input: use_private_endpoint
+    source: our-choice
+    note: Restrict internal access to approved networks.
+  gap: No Application communication network test is recorded.
+- id: ACOM-STD-005
+  topic: network
+  level: must
+  statement: Disable public network access wherever the selected service supports it.
+  rationale: A private endpoint alone may leave the public path open.
+  verify: Verify public access is off and a connection from outside the private boundary fails.
+  basis: our-choice
+  waf:
+  - SE:06
+  when: The selected service offers this setting.
+  exception: A GR-001 exception names the reason, compensating controls, approver and expiry or review date.
+  default:
+    value: Disabled
+    input: public_network_access
+    source: our-choice
+    note: Reduce exposure to unauthorised clients.
+  gap: No Application communication network test is recorded.
+- id: ACOM-STD-006
+  topic: network
+  level: must
+  statement: Record the approved network exception for a path that cannot stay private.
+  rationale: A preview option may be unavailable in the target environment.
+  verify: Inspect the route, compensating controls, accountable approver and review date for each unavoidable public path.
+  basis: our-choice
+  waf:
+  - SE:06
+  source: https://learn.microsoft.com/en-us/azure/notification-hubs/private-link
+  when: An internet client requires access or the required private path is unavailable.
+  gap: No Application communication network test is recorded.
+- id: ACOM-STD-007
+  topic: identity
+  level: must
+  statement: Authenticate the user before issuing a protected channel token or registering their device.
+  rationale: A forged identity can subscribe to another user's private messages.
+  verify: Try a different user's group or tag and verify the backend denies access before creating membership.
+  basis: our-choice
+  waf:
+  - SE:05
+  when: The channel targets an identifiable user or restricted group.
+  gap: No Application communication access test is recorded.
+- id: ACOM-STD-008
+  topic: identity
+  level: must
+  statement: Keep Notification Hubs send and management credentials out of client software.
+  rationale: An extracted credential could send unauthorised notifications.
+  verify: Inspect client packages and verify a client cannot send messages or administer the hub.
+  basis: our-choice
+  waf:
+  - SE:05
+  source: https://learn.microsoft.com/en-us/azure/notification-hubs/notification-hubs-push-notification-security
+  when: The workload uses Notification Hubs.
+  gap: No Application communication access test is recorded.
+- id: ACOM-STD-009
+  topic: identity
+  level: must
+  statement: Disable SignalR local authentication after dependent clients have migrated.
+  rationale: Disabling local authentication permanently deletes current keys.
+  verify: Test Entra access first and confirm the old key fails after cutover.
+  basis: our-choice
+  waf:
+  - SE:05
+  source: https://learn.microsoft.com/en-us/azure/azure-signalr/signalr-concept-authorize-azure-active-directory
+  when: SignalR clients and servers support the chosen identity path.
+  default:
+    value: false
+    input: signalr_local_auth
+    source: our-choice
+    note: Avoid reusable service credentials.
+  gap: No Application communication access test is recorded.
+- id: ACOM-STD-010
+  topic: identity
+  level: must
+  statement: Disable Web PubSub local authentication after securing the handler path.
+  rationale: Switching off local authentication deletes current keys.
+  verify: Test identity-based access first and confirm the old key fails after cutover.
+  basis: our-choice
+  waf:
+  - SE:05
+  source: https://learn.microsoft.com/en-us/azure/azure-web-pubsub/howto-disable-local-auth
+  when: Web PubSub integrations support identity-based access.
+  default:
+    value: false
+    input: pubsub_local_auth
+    source: our-choice
+    note: Avoid reusable service credentials.
+  gap: No Application communication access test is recorded.
+- id: ACOM-STD-011
+  topic: identity
+  level: must
+  statement: Check the managed identity token on every Web PubSub handler request.
+  rationale: A token for another audience could let an unrelated service trigger the handler.
+  verify: Verify the configured audience and reject expired, incorrectly signed or wrong-audience tokens.
+  basis: our-choice
+  waf:
+  - SE:05
+  source: https://learn.microsoft.com/en-us/azure/azure-web-pubsub/howto-use-managed-identity
+  when: Web PubSub invokes an application event handler with managed identity.
+  gap: No Application communication access test is recorded.
+- id: ACOM-STD-012
+  topic: encryption
+  level: must
+  statement: Require encrypted transport on each application messaging path.
+  rationale: Interception can expose client tokens and message contents.
+  verify: Confirm secure web or socket connections reject invalid certificates and plaintext traffic.
+  basis: our-choice
+  waf:
+  - SE:07
+  gap: No Application communication encryption check is recorded.
+- id: ACOM-STD-013
+  topic: resilience
+  level: must
+  statement: Require automatic reconnection for SignalR clients and any deployed hub servers.
+  rationale: A dropped connection can interrupt all live updates to an affected client.
+  verify: Drop each connection in turn and verify authorised updates resume without manual action.
+  basis: microsoft-recommends
+  waf:
+  - RE:07
+  source: https://learn.microsoft.com/en-us/azure/reliability/reliability-signalr
+  when: The workload uses SignalR Service.
+  gap: No Application communication resilience test is recorded.
+- id: ACOM-STD-014
+  topic: resilience
+  level: must
+  statement: Test Web PubSub state reconciliation after a connection drops.
+  rationale: A new connection can leave clients showing stale state.
+  verify: Interrupt delivery, change a record and verify the reconnected client matches the authoritative version.
+  basis: our-choice
+  waf:
+  - RE:07
+  source: https://learn.microsoft.com/en-us/azure/reliability/reliability-web-pubsub
+  when: The workload uses Web PubSub for state updates.
+  gap: No Application communication resilience test is recorded.
+- id: ACOM-STD-015
+  topic: recovery
+  level: must
+  statement: Rehearse rebuilding the selected service from its approved definition.
+  rationale: An incomplete rebuild can leave applications unable to reconnect.
+  verify: 'Restore endpoint configuration, access and dependencies in isolation and confirm a test delivery meets [your: recovery target].'
+  basis: our-choice
+  waf:
+  - RE:09
+  gap: No Application communication recovery exercise is recorded.
+- id: ACOM-STD-016
+  topic: monitoring
+  level: must
+  statement: Monitor end-to-end delivery separately from service acceptance.
+  rationale: A successful handoff may still leave a device without an update.
+  verify: Trace a synthetic message to the intended client and verify an alert fires if delivery stalls.
+  basis: our-choice
+  waf:
+  - OE:07
+  - RE:10
+  gap: No Application communication alert test is recorded.
+- id: ACOM-STD-017
+  topic: threat
+  level: must
+  statement: Alert on unusual increases in rejected client authorisations.
+  rationale: A burst of failures may signal misuse of registration or channel permissions.
+  verify: Test denied connections and confirm the responder receives the service and failure reason without exposing tokens.
+  basis: our-choice
+  waf:
+  - SE:10
+  gap: No Application communication threat detection test is recorded.
+- id: ACOM-STD-018
+  topic: change
+  level: must
+  statement: Test client compatibility before changing the message contract.
+  rationale: Older clients may silently discard a changed payload.
+  verify: Send each supported client version a candidate message and compare its result with the expected behaviour.
+  basis: our-choice
+  waf:
+  - OE:11
+  gap: No Application communication release check is recorded.
+- id: ACOM-STD-019
+  topic: resilience
+  level: must
+  statement: Test peak connection or notification demand against the selected tier.
+  rationale: A reconnect surge or mass notification can exceed available capacity.
+  verify: 'Compare observed throttling and latency at [your: peak demand] with the approved limits.'
+  basis: our-choice
+  waf:
+  - PE:06
+  - RE:06
+  gap: No Application communication resilience test is recorded.
+- id: ACOM-STD-020
+  topic: cost
+  level: must
+  statement: Apply the four GR-003 tags to every taggable resource at creation.
+  rationale: Missing tags leave shared charges unallocated.
+  verify: Check cost_centre, owner, environment and data_classification against the approved values on each resource.
+  basis: our-choice
+  waf:
+  - CO:03
+  when: The resource supports tags.
+  gap: No Application communication cost check is recorded.
+- id: ACOM-STD-021
+  topic: identity
+  level: must
+  statement: Restrict Notification Hubs device registration to the application backend for protected audiences.
+  rationale: A client with Listen access can register for any tag.
+  verify: Confirm the backend derives tags from the authenticated identity and direct client registration fails.
+  basis: our-choice
+  waf:
+  - SE:05
+  when: An audience tag identifies a user or restricts access to notifications.
+  gap: No restricted registration test is recorded.
+  source: https://learn.microsoft.com/en-us/azure/notification-hubs/notification-hubs-push-notification-security
+- id: ACOM-STD-022
+  topic: identity
+  level: must
+  statement: Use a managed identity for Web PubSub callbacks before disabling local authentication.
+  rationale: Disabling local authentication removes the upstream request signature.
+  verify: Confirm each event handler receives a token issued to its own audience and rejects an unsigned request without a valid token.
+  basis: our-choice
+  waf:
+  - SE:05
+  when: Web PubSub calls an application event handler.
+  gap: No callback identity test is recorded.
+  source: https://learn.microsoft.com/en-us/azure/azure-web-pubsub/howto-disable-local-auth
+- id: ACOM-STD-023
+  topic: identity
+  level: must
+  statement: Limit Web PubSub client permissions to approved groups.
+  rationale: Broad permissions can disclose messages to another audience.
+  verify: Check an authorised operation succeeds and an attempt to join or send to another group fails.
+  basis: our-choice
+  waf:
+  - SE:05
+  when: Web PubSub uses restricted groups.
+  gap: No cross-group denial test is recorded.
+- id: ACOM-STD-024
+  topic: cost
+  level: should
+  statement: Review messaging costs against peak connections and deliveries per message.
+  rationale: A single broadcast can drive traffic to many clients.
+  verify: Compare connection peaks, recipients per message and push volume as applicable with the chosen service tier and actual charges.
+  basis: our-choice
+  waf:
+  - CO:03
+  - CO:07
+  gap: No comparison of measured usage with service costs is recorded.

@@ -1,0 +1,6 @@
+document: architecture/runbooks/app-configuration-operations.md
+claims:
+- id: C1
+  claim: The soft-delete period cannot be changed after creation.
+  url: https://learn.microsoft.com/en-us/azure/azure-app-configuration/concept-soft-delete
+  quote: You can set this value only when you create the store

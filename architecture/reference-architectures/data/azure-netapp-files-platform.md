@@ -15,6 +15,12 @@ more than a general file share gives: see [Applicability](#applicability).
 2. Make [decisions NF-D1 to NF-D9](#variants-and-key-decisions).
 3. Follow the [first deployment](#first-deployment) steps.
 
+## Terraform coverage
+
+The [module](../../../infra/terraform/modules/data/netapp-files/README.md) and [example](../../../infra/terraform/examples/netapp-files/README.md) include an optional `volume_profile` input. Create an account and pool first. After the directory owner prepares Kerberos, add NFSv4.1 volumes, restricted exports and daily vaulted backups. Check subnet delegation, mount permissions and a restore before use.
+
+The profile covers one configuration. The service owner still needs to verify the deployed controls and recovery steps.
+
 ## Document information
 
 | Field | Value |
@@ -102,8 +108,8 @@ Not designed. Priority and dates are TBD. None is a commitment.
 
 | Backlog item | Related IDs | Owner |
 | --- | --- | --- |
-| Terraform component, deployment root and controls | NF-OPEN-002 | Engineering role, TBD |
-| Requirements register entry | NF-OPEN-003 | Architecture role, TBD |
+| Policy controls and remaining volume profiles (candidate account/pool module exists) | NF-OPEN-002 | Engineering role, TBD |
+| Targets and owner assignments (standard and resource-coverage entries exist) | NF-OPEN-003 | Architecture role, TBD |
 | Threat model | NF-REQ-002, NF-OPEN-004 | Security role, TBD |
 | Failover and restore exercises | NF-REQ-003, NF-OPEN-005 | Operations role, TBD |
 | Assess elastic and zone-redundant service level, cool access, object API, ransomware protection and Microsoft Entra Kerberos (preview) | NF-OPEN-006 | Architecture role, TBD |
@@ -121,8 +127,7 @@ Not designed. Priority and dates are TBD. None is a commitment.
 
 These are design-scoped requirements, not approved enterprise obligations. Each
 refines the [shared baseline](selection-platform-common.md) requirement shown.
-No requirement register exists for this design. Requirements for a resource belong in its
-[resource standard](../../standards/README.md) once one is written.
+Use the [NetApp Files standard](../../standards/netapp-files.md) for the provisioning requirements.
 
 | Source ID | Source | Verification status |
 | --- | --- | --- |
@@ -139,7 +144,7 @@ No requirement register exists for this design. Requirements for a resource belo
 | NF-REQ-003 | Recover after deletion, corruption, zone or region loss (S-REQ-003) | RPO, RTO and retention TBD | NF-D3, D5 | Restore exercise missing |
 | NF-REQ-004 | Meet capacity and performance needs and attribute cost (S-REQ-004, NF-SRC-004) | Workload profile and GR-003 values TBD | NF-D4, D8 | Load test missing |
 | NF-REQ-005 | Detect capacity, throttling and protection failures (S-REQ-005) | Thresholds and response times TBD | NF-D7 | Alert test missing |
-| NF-REQ-006 | Trace implementation and controls before promotion (S-REQ-006) | Component, controls and tests at a recorded revision | [Deployment](#deployment-and-guardrails) | None exists |
+| NF-REQ-006 | Trace implementation and controls before promotion (S-REQ-006) | Component, controls and tests at a recorded revision | [Deployment](#deployment-and-guardrails) | Candidate component exists. Live verification remains open |
 
 ## Diagrams
 
@@ -553,7 +558,7 @@ documented (**Recommended** content):
 | Rotation | Rekey on the NetApp account to a different key in the same vault [CMK]. Automatic key version rotation is unverified |
 | Availability | Vault in the account's region [CMKT]. Each replication region configures its own key [CMK] |
 | Alerts | Key disabled, near expiry or deleted. Vault permission, network or private endpoint changed |
-| Recovery | A runbook that restores the key or vault and raises the Microsoft support ticket. None exists |
+| Recovery | The volume procedure does not cover key or vault recovery. The key owner must document and rehearse restoration and the Microsoft support request. |
 
 ### Protection and recovery
 
@@ -746,7 +751,7 @@ transferred between regions is metered [COST], [REL]. Prices were not checked.
 
 | Building block or service | Platform role and requirement IDs | Interface or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| Account, pools and volumes | File service. NF-REQ-001, 004 | NFS, SMB, management API | Platform owner. No component |
+| Account, pools and volumes | File service. NF-REQ-001, 004 | NFS, SMB, management API | Platform owner. Profile unverified |
 | Delegated subnet and routes | Client path. NF-REQ-002 | Virtual network | Network owner. Unverified |
 | Active Directory, LDAP, DNS | Authentication and mapping. NF-REQ-001, 002 | AD connection | Directory owner. Unverified |
 | Snapshots, backup, replication | Recovery. NF-REQ-003 | Policies and vault | Platform and data owners. Unverified |
@@ -795,7 +800,7 @@ What each NF-T2 control covers:
 | [Virtual network](../../patterns/networking/virtual-network.md) | [Network](#network) | NF-REQ-002 | Confirm subnet delegation support |
 | [Private Key Vault](../../patterns/security/private-key-vault.md) | [Encryption](#encryption) | NF-REQ-002 | Only with customer keys. Trusted-services bypass needed |
 | [Central monitoring](../../patterns/management/central-monitoring.md) | [Monitoring](#monitoring-and-alerts) | NF-REQ-005 | NetApp alerts not mapped |
-| No NetApp Files pattern is written. `data-netappfiles-standard` is planned in the [pattern catalogue](../../pattern-catalogue.md) | Pools, volumes, protection | NF-REQ-001 to 006 | Engineering owner to define |
+| [Candidate pattern](../../patterns/data/netappfiles-standard.md), guidance | Account and Premium pool, with optional NFSv4.1 volume profile | NF-REQ-001 to 006 | Candidate module, example and mock tests exist. Directory setup, policy controls and Azure proof remain open |
 
 ## Well-Architected Framework and evidence
 
@@ -825,7 +830,7 @@ volumes [WAF].
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Check quota and address space. Create volume, policies, protection and alerts | Supply workload profile and identity mapping. Test mounts | No runbook |
+| Onboarding | Check quota and address space. Create volume, policies, protection and alerts | Supply workload profile and identity mapping. Test mounts | [Candidate runbook](../../runbooks/netapp-files-operations.md), untested |
 | Operations | Watch capacity, throttling and protection. Test replicas from snapshots [REL] | Report application impact. Verify restored data | Thresholds TBD |
 | Change and transition | Treat directory connection changes as disruptive | Test client behaviour and cutover | No migration plan |
 | Exceptions and deprecation | Review protocol exceptions and Basic network feature volumes | Accept risk through the accountable authority | None approved |
@@ -833,13 +838,45 @@ volumes [WAF].
 
 ## Deployment and guardrails
 
-This repository has no NetApp Files module, pattern or deployment root.
+The candidate [pattern](../../patterns/data/netappfiles-standard.md), [module](../../../infra/terraform/modules/data/netapp-files/README.md), [example](../../../infra/terraform/examples/netapp-files/README.md) and [runbook](../../runbooks/netapp-files-operations.md) exist. Their scope is described below.
 
 | Requirement and guardrail | Checkov, OPA and Azure Policy coverage | Gap and owner |
 | --- | --- | --- |
 | NF-REQ-002, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | None for NetApp Files | Delegated subnet rules and export policy checks. Network and policy owners |
 | NF-REQ-002, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | None for NetApp Files | Protocol and encryption checks. Security and policy owners |
 | NF-REQ-004, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | None for NetApp Files | Tag values and controls. Governance owner |
+
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to disk, volume and recovery copies. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Conditional on client or appliance images. Compute owners verify image provenance, support, patching and vulnerability findings. This profile does not create a guest image. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to disk, volume and recovery copies. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
+
+## Current candidate delivery scope
+
+The current [pattern](../../patterns/data/netappfiles-standard.md), [module](../../../infra/terraform/modules/data/netapp-files/README.md), [example](../../../infra/terraform/examples/netapp-files/README.md) and [runbook](../../runbooks/netapp-files-operations.md) are scoped candidates. They create an account and Premium pool, and optionally add second-phase NFSv4.1 Kerberos privacy volumes with restricted exports and daily vaulted backups. Directory preparation and restored-file checks remain external.
+
+The named `ANF_STD_007_privacy` assertion checks planned configuration. It does not establish effective access or recovery in Azure.
+
+Follow the pattern requirement dispositions and numbered runbook checks. Keep unperformed client, denial, telemetry, performance and recovery checks open.
+
+| Profile | Implementation boundary |
+| --- | --- |
+| Base | The linked module creates only its stated service resources. |
+| Optional | Follow the example for any optional profile. Reassess its dependencies and plan separately. |
+| Environment | Operators verify the full consumer path and recovery outcome. No new Azure evidence is claimed. |
 
 ## Promotion gates and acceptance
 
@@ -873,8 +910,8 @@ Recommended gates, not an agreed governance model.
 | Item ID | Related IDs | Gap or risk | Owner | Status |
 | --- | --- | --- | --- | --- |
 | NF-OPEN-001 | NF-REQ-001 to 003, NF-D1 to D3 | Protocol, permission and recovery behaviour sourced but not tested | Network, identity and data owners | Open |
-| NF-OPEN-002 | NF-REQ-006 | No deployment component or policy coverage | Engineering owner | Open |
-| NF-OPEN-003 | NF-REQ-001 to 006 | Targets, owners and register entry missing | Architecture and repository owners | Open |
+| NF-OPEN-002 | NF-REQ-006 | Candidate component exists. Policy and live outcomes remain partial | Engineering owner | Open |
+| NF-OPEN-003 | NF-REQ-001 to 006 | Targets and named owners missing (service standard and resource-coverage entries exist) | Architecture and repository owners | Open |
 | NF-OPEN-004 | NF-T1 to T4 | Threat model pending, exceptions or risk acceptance | Security owner | Open |
 | NF-OPEN-005 | NF-REQ-003 | No restore or failover exercise | Operations owner | Open |
 | NF-OPEN-006 | NF-D4 | Elastic service level, newer features and Microsoft Entra Kerberos (preview, prerequisites not assessed) not assessed. Page conflicts unresolved | Architecture and evidence-verifier roles | Open |
@@ -887,70 +924,70 @@ list), SLA, prices and Terraform provider support were not checked.
 
 - Reference architectures: [Azure Files](azure-files-platform.md),
   [shared baseline](selection-platform-common.md).
-- Patterns: [virtual network](../../patterns/networking/virtual-network.md),
+- Patterns: [NetApp Files](../../patterns/data/netappfiles-standard.md),
+  [virtual network](../../patterns/networking/virtual-network.md),
   [private Key Vault](../../patterns/security/private-key-vault.md),
   [central monitoring](../../patterns/management/central-monitoring.md).
 - Standards for dependencies:
   [virtual network](../../standards/virtual-network.md),
-  [Key Vault](../../standards/key-vault.md). No NetApp Files resource standard
-  exists.
+  [Key Vault](../../standards/key-vault.md) and [NetApp Files](../../standards/netapp-files.md).
 - Selection guide:
   [storage](../../tech-select-guide/technology-selection-guide-storage.md).
-- Guardrails: GR-001, GR-002 and GR-003 above.
+- Guardrails: GR-001 to GR-012 above and in the [coverage register](../../standards/all-resources/coverage.yaml).
 - Service guide: none identified in this repository.
 
 Microsoft Learn sources, read 2026-12-08. The check is not recorded in a claims
 file:
 
-- [INTRO] — [Introduction](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-introduction)
-- [SL] — [Service levels](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-service-levels)
-- [LIM] — [Resource limits](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-resource-limits)
-- [NET] — [Network topologies](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-network-topologies)
-- [SUB] — [Delegate a subnet](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-delegate-subnet)
-- [HIER] — [Storage hierarchy](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-understand-storage-hierarchy)
-- [POOL] — [Create a capacity pool](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-set-up-capacity-pool)
-- [NEW] — [What's new](https://learn.microsoft.com/en-us/azure/azure-netapp-files/whats-new)
-- [BKUP] — [Backup introduction](https://learn.microsoft.com/en-us/azure/azure-netapp-files/backup-introduction)
-- [BKREQ] — [Backup requirements](https://learn.microsoft.com/en-us/azure/azure-netapp-files/backup-requirements-considerations)
-- [BKCFG] — [Configure policy-based backups](https://learn.microsoft.com/en-us/azure/azure-netapp-files/backup-configure-policy-based)
-- [BKDEL] — [Delete backups](https://learn.microsoft.com/en-us/azure/azure-netapp-files/backup-delete)
-- [RBK] — [Restore a backup to a new volume](https://learn.microsoft.com/en-us/azure/azure-netapp-files/backup-restore-new-volume)
-- [SNAP] — [Snapshots introduction](https://learn.microsoft.com/en-us/azure/azure-netapp-files/snapshots-introduction)
-- [REVERT] — [Revert a volume](https://learn.microsoft.com/en-us/azure/azure-netapp-files/snapshots-revert-volume)
-- [SFR] — [Restore a single file from backup](https://learn.microsoft.com/en-us/azure/azure-netapp-files/restore-single-file-backup)
-- [REG] — [Register the NetApp resource provider](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-register)
-- [ACC] — [Create a NetApp account](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-create-netapp-account)
-- [CREATEV] — [Create a volume](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-create-volumes)
-- [DEL] — [Delete a volume](https://learn.microsoft.com/en-us/azure/azure-netapp-files/volume-delete)
-- [REPL] — [Replication requirements](https://learn.microsoft.com/en-us/azure/azure-netapp-files/replication-requirements)
-- [DR] — [Manage disaster recovery](https://learn.microsoft.com/en-us/azure/azure-netapp-files/cross-region-replication-manage-disaster-recovery)
-- [DRT] — [Test disaster recovery](https://learn.microsoft.com/en-us/azure/azure-netapp-files/test-disaster-recovery)
-- [AZ] — [Availability zone volume placement](https://learn.microsoft.com/en-us/azure/azure-netapp-files/manage-availability-zone-volume-placement)
-- [ENCR] — [Data encryption](https://learn.microsoft.com/en-us/azure/azure-netapp-files/understand-data-encryption)
-- [DENC] — [Double encryption at rest](https://learn.microsoft.com/en-us/azure/azure-netapp-files/double-encryption-at-rest)
-- [CMK] — [Customer-managed keys](https://learn.microsoft.com/en-us/azure/azure-netapp-files/configure-customer-managed-keys)
-- [CMKT] — [Troubleshoot customer-managed keys](https://learn.microsoft.com/en-us/azure/azure-netapp-files/troubleshoot-customer-managed-keys)
-- [KRB] — [Kerberos encryption](https://learn.microsoft.com/en-us/azure/azure-netapp-files/configure-kerberos-encryption)
-- [AD] — [Active Directory connections](https://learn.microsoft.com/en-us/azure/azure-netapp-files/create-active-directory-connections)
-- [ADS] — [Active Directory site design](https://learn.microsoft.com/en-us/azure/azure-netapp-files/understand-guidelines-active-directory-domain-service-site)
-- [AES] — [Understand AES](https://learn.microsoft.com/en-us/azure/azure-netapp-files/understand-advanced-encryption-standard)
-- [ENTRA] — [Microsoft Entra Kerberos (preview)](https://learn.microsoft.com/en-us/azure/azure-netapp-files/understand-entra-id)
-- [DUAL] — [Dual-protocol permission behaviours](https://learn.microsoft.com/en-us/azure/azure-netapp-files/dual-protocol-permission-behaviors)
-- [EXP] — [Configure an export policy](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-configure-export-policy)
-- [PERM] — [NAS share permissions](https://learn.microsoft.com/en-us/azure/azure-netapp-files/network-attached-storage-permissions)
-- [PROTO] — [NAS protocols](https://learn.microsoft.com/en-us/azure/azure-netapp-files/network-attached-storage-protocols)
-- [COOL] — [Cool access](https://learn.microsoft.com/en-us/azure/azure-netapp-files/cool-access-introduction)
-- [METR] — [Metrics](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-metrics)
-- [MONI] — [Monitor Azure NetApp Files](https://learn.microsoft.com/en-us/azure/azure-netapp-files/monitor-azure-netapp-files)
-- [FAL] — [File access logs](https://learn.microsoft.com/en-us/azure/azure-netapp-files/manage-file-access-logs)
-- [COST] — [Cost model](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-cost-model)
-- [REL] — [Reliability in Azure NetApp Files](https://learn.microsoft.com/en-us/azure/reliability/reliability-netapp-files)
-- [WAF] — [Well-Architected service guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-netapp-files)
-- [NSG] — [Network security groups](https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview)
-- [TAGS] — [Azure service tags](https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview)
-- [PEER] — [Update a peered address space](https://learn.microsoft.com/en-us/azure/virtual-network/update-virtual-network-peering-address-space)
-- [LOCK] — [Lock Azure resources](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources)
-- [ROLES] — [Azure permissions for storage](https://learn.microsoft.com/en-us/azure/role-based-access-control/permissions/storage)
+- INTRO: [Introduction](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-introduction)
+- SL: [Service levels](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-service-levels)
+- LIM: [Resource limits](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-resource-limits)
+- NET: [Network topologies](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-network-topologies)
+- SUB: [Delegate a subnet](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-delegate-subnet)
+- HIER: [Storage hierarchy](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-understand-storage-hierarchy)
+- POOL: [Create a capacity pool](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-set-up-capacity-pool)
+- NEW: [What's new](https://learn.microsoft.com/en-us/azure/azure-netapp-files/whats-new)
+- BKUP: [Backup introduction](https://learn.microsoft.com/en-us/azure/azure-netapp-files/backup-introduction)
+- BKREQ: [Backup requirements](https://learn.microsoft.com/en-us/azure/azure-netapp-files/backup-requirements-considerations)
+- BKCFG: [Configure policy-based backups](https://learn.microsoft.com/en-us/azure/azure-netapp-files/backup-configure-policy-based)
+- BKDEL: [Delete backups](https://learn.microsoft.com/en-us/azure/azure-netapp-files/backup-delete)
+- RBK: [Restore a backup to a new volume](https://learn.microsoft.com/en-us/azure/azure-netapp-files/backup-restore-new-volume)
+- SNAP: [Snapshots introduction](https://learn.microsoft.com/en-us/azure/azure-netapp-files/snapshots-introduction)
+- REVERT: [Revert a volume](https://learn.microsoft.com/en-us/azure/azure-netapp-files/snapshots-revert-volume)
+- SFR: [Restore a single file from backup](https://learn.microsoft.com/en-us/azure/azure-netapp-files/restore-single-file-backup)
+- REG: [Register the NetApp resource provider](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-register)
+- ACC: [Create a NetApp account](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-create-netapp-account)
+- CREATEV: [Create a volume](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-create-volumes)
+- DEL: [Delete a volume](https://learn.microsoft.com/en-us/azure/azure-netapp-files/volume-delete)
+- REPL: [Replication requirements](https://learn.microsoft.com/en-us/azure/azure-netapp-files/replication-requirements)
+- DR: [Manage disaster recovery](https://learn.microsoft.com/en-us/azure/azure-netapp-files/cross-region-replication-manage-disaster-recovery)
+- DRT: [Test disaster recovery](https://learn.microsoft.com/en-us/azure/azure-netapp-files/test-disaster-recovery)
+- AZ: [Availability zone volume placement](https://learn.microsoft.com/en-us/azure/azure-netapp-files/manage-availability-zone-volume-placement)
+- ENCR: [Data encryption](https://learn.microsoft.com/en-us/azure/azure-netapp-files/understand-data-encryption)
+- DENC: [Double encryption at rest](https://learn.microsoft.com/en-us/azure/azure-netapp-files/double-encryption-at-rest)
+- CMK: [Customer-managed keys](https://learn.microsoft.com/en-us/azure/azure-netapp-files/configure-customer-managed-keys)
+- CMKT: [Troubleshoot customer-managed keys](https://learn.microsoft.com/en-us/azure/azure-netapp-files/troubleshoot-customer-managed-keys)
+- KRB: [Kerberos encryption](https://learn.microsoft.com/en-us/azure/azure-netapp-files/configure-kerberos-encryption)
+- AD: [Active Directory connections](https://learn.microsoft.com/en-us/azure/azure-netapp-files/create-active-directory-connections)
+- ADS: [Active Directory site design](https://learn.microsoft.com/en-us/azure/azure-netapp-files/understand-guidelines-active-directory-domain-service-site)
+- AES: [Understand AES](https://learn.microsoft.com/en-us/azure/azure-netapp-files/understand-advanced-encryption-standard)
+- ENTRA: [Microsoft Entra Kerberos (preview)](https://learn.microsoft.com/en-us/azure/azure-netapp-files/understand-entra-id)
+- DUAL: [Dual-protocol permission behaviours](https://learn.microsoft.com/en-us/azure/azure-netapp-files/dual-protocol-permission-behaviors)
+- EXP: [Configure an export policy](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-configure-export-policy)
+- PERM: [NAS share permissions](https://learn.microsoft.com/en-us/azure/azure-netapp-files/network-attached-storage-permissions)
+- PROTO: [NAS protocols](https://learn.microsoft.com/en-us/azure/azure-netapp-files/network-attached-storage-protocols)
+- COOL: [Cool access](https://learn.microsoft.com/en-us/azure/azure-netapp-files/cool-access-introduction)
+- METR: [Metrics](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-metrics)
+- MONI: [Monitor Azure NetApp Files](https://learn.microsoft.com/en-us/azure/azure-netapp-files/monitor-azure-netapp-files)
+- FAL: [File access logs](https://learn.microsoft.com/en-us/azure/azure-netapp-files/manage-file-access-logs)
+- COST: [Cost model](https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-cost-model)
+- REL: [Reliability in Azure NetApp Files](https://learn.microsoft.com/en-us/azure/reliability/reliability-netapp-files)
+- WAF: [Well-Architected service guide](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-netapp-files)
+- NSG: [Network security groups](https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview)
+- TAGS: [Azure service tags](https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview)
+- PEER: [Update a peered address space](https://learn.microsoft.com/en-us/azure/virtual-network/update-virtual-network-peering-address-space)
+- LOCK: [Lock Azure resources](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources)
+- ROLES: [Azure permissions for storage](https://learn.microsoft.com/en-us/azure/role-based-access-control/permissions/storage)
 
 [INTRO]: https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-introduction
 [SL]: https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-service-levels

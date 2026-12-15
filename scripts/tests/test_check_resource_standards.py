@@ -324,6 +324,54 @@ class DefaultTests(unittest.TestCase):
 
 
 class ResourceStandardTests(unittest.TestCase):
+    def test_index_counts_additional_obligations_but_not_aliases_or_advice(self):
+        from check_resource_standards import index
+
+        data = standard(replaces=["KV-REQ-005"])
+        data["also_required"] = [{"id": "KV-REQ-007"}]
+        data["microsoft"] = microsoft()
+        self.assertIn("[2 musts](vault.md)", index({"vault": data}, RESOURCES))
+
+    def test_adoption_stops_are_visible_before_the_first_table(self):
+        from check_resource_standards import render
+        from repo_docs import ROOT, load_yaml
+
+        for slug, identifier, limit in [
+            ("data-lake-storage", "ADLS-STD-009", "BLOB-STD-010"),
+            ("container-instances", "ACI-STD-006", "GR-001"),
+            ("hub-spoke-platform", "HUB-STD-020", "UDP"),
+            ("log-analytics", "LAW-STD-019", "historical"),
+        ]:
+            data = load_yaml(ROOT / "architecture/standards" / (slug + ".yaml"))
+            intro = render(data).split("## ", 1)[0]
+            self.assertIn(identifier, intro)
+            self.assertIn(limit, intro)
+            self.assertIn("**Stop", intro)
+
+    def test_blocked_profiles_match_the_implemented_dependencies(self):
+        from repo_docs import ROOT, load_yaml
+
+        def row(slug, identifier):
+            data = load_yaml(ROOT / "architecture/standards" / (slug + ".yaml"))
+            rows = data["requirements"] if data["version"] == 2 else data["musts"]
+            return next(r for r in rows if r["id"] == identifier)
+
+        blob = row("blob-storage", "BLOB-STD-010")
+        self.assertIn("versioning", blob["must"])
+        self.assertNotIn("unless", blob)
+        lake = row("data-lake-storage", "ADLS-STD-009")
+        self.assertIn("permissions", lake["adoption_stop"])
+        self.assertIn("recovery", lake["verify"])
+        pull = row("container-instances", "ACI-STD-006")
+        self.assertIn("fresh digest pull", pull["adoption_stop"])
+        self.assertIn("unauthorised", pull["adoption_stop"])
+        modules = ROOT / "infra/terraform/modules"
+        storage = (modules / "data/data-lake-storage/main.tf").read_text(encoding="utf-8")
+        registry = (modules / "containers/container-registry/main.tf").read_text(encoding="utf-8")
+        self.assertRegex(storage, r"(?m)^ +is_hns_enabled\s*= true$")
+        self.assertRegex(storage, r"(?m)^ +versioning_enabled\s*= false$")
+        self.assertRegex(registry, r'(?m)^ +network_rule_bypass_option\s*= "None"$')
+
     def test_microsoft_advice_follows_the_musts(self):
         from check_resource_standards import render
 
@@ -445,6 +493,34 @@ class ResourceStandardTests(unittest.TestCase):
         bare = render(standard())
         self.assertIn("| KV-STD-001 | Turn on purge protection. | No exception "
                       "| You set it | Not checked |", bare)
+
+    def test_v1_identifies_paired_requirement_checks_without_a_global_guardrail(self):
+        from check_resource_standards import render
+
+        checkov = "infra/policy-as-code/checkov/acr/ACR_STD_004.py"
+        opa = "infra/policy-as-code/opa/acr/ACR_STD_004.rego"
+
+        def page(proofs, guardrail=None):
+            return render(standard("Container Registry", id="ACR-STD-004", checked_by=guardrail,
+                                   must="Keep the admin account disabled.", proven_by=proofs))
+
+        self.assertIn("| Checkov and OPA (plan) |", page([checkov, opa]))
+        self.assertIn("| GR-001 |", page([checkov, opa], "GR-001"))
+        for wrong in (opa.replace("004", "005"), opa.replace("acr/", "other/"),
+                      opa.replace(".rego", "_test.rego")):
+            self.assertNotIn("| Checkov and OPA (plan) |", page([checkov, wrong]))
+
+    def test_acr_identity_requirements_have_their_own_plan_checks(self):
+        from check_resource_standards import ROOT, load_yaml, render
+
+        data = load_yaml(ROOT / "architecture/standards/container-registry.yaml")
+        rows = {row["id"]: row for row in data["musts"]}
+        self.assertEqual(rows["ACR-STD-003"]["checked_by"], "GR-001")
+        for key in ("ACR-STD-004", "ACR-STD-005"):
+            self.assertIsNone(rows[key]["checked_by"])
+            line = next(s for s in render(data).splitlines() if s.startswith(f"| {key} "))
+            self.assertIn("| Checkov and OPA (plan) |", line)
+            self.assertNotIn("GR-002", line)
 
     def test_a_must_shows_what_proves_it(self):
         from check_resource_standards import render

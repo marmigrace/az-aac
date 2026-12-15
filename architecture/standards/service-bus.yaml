@@ -39,14 +39,9 @@ musts:
   unless: An approved exception covers a client that cannot use Entra ID, and each shared access policy it uses covers one queue or topic with only Send or Listen rights.
   source: https://learn.microsoft.com/en-us/azure/service-bus-messaging/disable-local-authentication
   set_by: infra/terraform/modules/integration/service-bus
-  checked_by: GR-002
-  proven_by:
-    - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
-    - infra/policy-as-code/checkov/service-bus/checks/GR_002_service_bus_tls.py
-    - infra/policy-as-code/checkov/service-bus/tests/test_service_bus.py
-    - infra/policy-as-code/opa/service-bus/GR_002.rego
-    - infra/policy-as-code/opa/service-bus/GR_002_test.rego
-    - infra/policy-as-code/azure-policy/service-bus/GR-002-service-bus-tls.json
+  checked_by: GR-004
+  proven_by: ["infra/policy-as-code/checkov/service-bus/checks/GR_004_service_bus_local_auth.py", "infra/policy-as-code/opa/service-bus/GR_004.rego", "infra/policy-as-code/opa/service-bus/GR_004_test.rego", "infra/policy-as-code/azure-policy/service-bus/GR-004-service-bus-local-auth.json", "infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl", "infra/policy-as-code/checkov/service-bus/tests/test_service_bus.py"]
+  gap: "Use GR-004 for local authentication and GR-002 for transport. Check a successful Entra connection and a rejected shared access signature separately."
 - id: SB-STD-005
   waf: ["SE:05"]
   must: Give applications only the Data Sender or Data Receiver role, not Data Owner, at namespace scope or narrower (our limit), on the queue, topic or subscription where possible.
@@ -102,6 +97,8 @@ musts:
   checked_by: null
   proven_by:
     - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+    - infra/policy-as-code/opa/service-bus/SB_STD_010.rego
+    - infra/policy-as-code/opa/service-bus/SB_STD_010_test.rego
 - id: SB-STD-011
   waf: ["CO:03", "SE:03"]
   must: Tag the namespace and its private endpoint with non-blank cost_centre, owner, environment and data_classification (repository rule, GR-003).
@@ -124,6 +121,7 @@ musts:
   checked_by: null
   proven_by:
     - infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl
+  gap: "Read back effective idle deletion settings on every queue, topic and subscription. The mock queue sentinel and null topic or subscription inputs cannot prove deployed behaviour. Message lifetime is a separate control."
 microsoft:
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-service-bus
   sources_checked: '2026-12-08'
@@ -370,8 +368,7 @@ microsoft:
     answer: you-do-it
     evidence:
     - architecture/patterns/integration/servicebus-standard.md
-    note: The pattern advises leaving auto-delete on idle off to avoid message loss. Unused entity cleanup
-      and forwarding are not covered.
+    note: "Check auto-delete on idle separately on every queue, topic and subscription. A namespace lock cannot stop idle deletion. Record the accepted loss for each temporary entity under SB-STD-012. Cleanup of unused entities and forwarding remain open."
   - id: SB-MS-028
     pillar: security
     section: checklist

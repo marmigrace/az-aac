@@ -1,12 +1,19 @@
 # AI patterns
 
-Scope: managed AI service capabilities. No patterns are documented or
-deployable here yet.
+Choose how to process documents, retrieve content or govern access to a deployed model.
 
-`infra/terraform/modules/ai/azure-openai/` is a planned component path
-that does not exist. Assess
-[GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) and
-[GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md), plus workload
-guardrails. Document model and region availability assumptions, data handling,
-access and operational dependencies; verify service behaviour before use.
-See the [pattern index](../README.md).
+| Pattern | When to use it | Terraform | Runbook |
+| --- | --- | --- | --- |
+| [Microsoft Foundry](foundry-standard.md) | Prepare a private account and project. Approve model access, deployment and budgets separately. | [Example](../../../infra/terraform/examples/microsoft-foundry/README.md) | [Runbook](../../runbooks/microsoft-foundry.md) |
+| [AI gateway](gateway-standard.md) | Apply a policy to an isolated API with one operation. Test inherited controls and log redaction. | [Example](../../../infra/terraform/examples/ai-gateway/README.md) | [Runbook](../../runbooks/ai-gateway.md) |
+| [AI Search](search-standard.md) | Build a private service. Supply grants and demonstrate an index rebuild from trusted records. | [Example](../../../infra/terraform/examples/ai-search/README.md) | [Runbook](../../runbooks/ai-search.md) |
+| [Document Intelligence](services-standard.md) | Use a restricted account. Supply private access and verify extraction with approved sample documents. | [Example](../../../infra/terraform/examples/ai-services/README.md) | [Runbook](../../runbooks/ai-services-operations.md) |
+
+For the original Foundry, Search and gateway examples, review the [deployment handover](../../../docs/architecture/connectivity-desktop-ai/claude-handover.md).
+
+Review [all twelve platform guardrails](../../standards/README.md#for-every-resource)
+and the [nine AI workload guardrails](../../standards/all-resources/ai-profile.md),
+including [GR-001](../../standards/all-resources/GR-001-network-isolation.md),
+[GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) and
+[GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md).
+Check the [pattern index](../README.md) for maturity and the [coverage register](../../standards/all-resources/coverage.yaml) for policy gaps.

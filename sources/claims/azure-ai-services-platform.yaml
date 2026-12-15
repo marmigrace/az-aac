@@ -379,7 +379,7 @@ claims:
   - id: C95
     claim: "Image Analysis 4.0 retires on 25 September 2028."
     url: https://learn.microsoft.com/azure/ai-services/computer-vision/overview-image-analysis
-    quote: "The Image Analysis 4.0 service in Azure Vision in Foundry Tools is deprecated and will be retired on September 25, 2028, after which calls made to the service will fail."
+    quote: "Image Analysis Version 3.2 and Version 4.0 is deprecated and will shut down on September 25, 2028. After that date, calls to the service will fail across public cloud, sovereign clouds, and container offerings."
   - id: C96
     claim: "Autoscale is listed for paid tiers of named services."
     url: https://learn.microsoft.com/azure/ai-services/autoscale
@@ -411,11 +411,11 @@ claims:
   - id: C103
     claim: "Cognitive Services Language Owner actions include listing keys."
     url: https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/ai-machine-learning
-    quote: "Has access to all Read, Test, Write, Deploy and Delete functions under Language portal Learn more Actions Description Microsoft.CognitiveServices /*/read Microsoft.CognitiveServices /accounts/listkeys/action List keys"
+    quote: "Has access to all Read, Test, Write, Deploy and Delete functions under Language portal Learn more Actions Description Microsoft.CognitiveServices/*/read Microsoft.CognitiveServices/accounts/listkeys/action List keys"
   - id: C104
     claim: "Foundry User actions include listing keys."
     url: https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/ai-machine-learning
-    quote: "data actions for an Foundry project. Learn more Actions Description Microsoft.Authorization /*/read Read roles and role assignments Microsoft.CognitiveServices /*/read Microsoft.CognitiveServices /accounts/listkeys/action List keys"
+    quote: "data actions for an Foundry project. Learn more Actions Description Microsoft.Authorization/*/read Read roles and role assignments Microsoft.CognitiveServices/*/read Microsoft.CognitiveServices/accounts/listkeys/action List keys"
   - id: C105
     claim: "Cognitive Services Speech User calls speech APIs."
     url: https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/ai-machine-learning

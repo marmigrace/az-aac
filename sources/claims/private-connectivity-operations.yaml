@@ -1,0 +1,6 @@
+document: architecture/runbooks/private-connectivity-operations.md
+claims:
+- id: C1
+  claim: Private endpoints do not necessarily restrict public access.
+  url: https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview
+  quote: don't necessarily restrict public network access to it

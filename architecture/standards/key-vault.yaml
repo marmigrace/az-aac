@@ -35,8 +35,12 @@ musts:
     must: "Authorise access with Azure role-based access control, not access policies."
     source: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
     set_by: infra/terraform/modules/security/key-vault
-    checked_by: null
+    checked_by: GR-005
     proven_by:
+      - infra/policy-as-code/checkov/key-vault/checks/GR_005_key_vault_rbac.py
+      - infra/policy-as-code/opa/key-vault/GR_005.rego
+      - infra/policy-as-code/opa/key-vault/GR_005_test.rego
+      - infra/policy-as-code/azure-policy/key-vault/GR-005-key-vault-rbac.json
       - infra/policy-as-code/opa/tests/test_key_vault_planned_vault.py
       - infra/terraform/modules/security/key-vault/tests/baseline.tftest.hcl
       - scripts/tests/test_secure_module_settings.py
@@ -48,12 +52,10 @@ musts:
     unless: "The vault is a throwaway test vault, decided before creation."
     source: https://learn.microsoft.com/en-us/azure/key-vault/general/secure-key-vault
     set_by: infra/terraform/modules/security/key-vault
-    checked_by: null
-    proven_by:
-      - infra/policy-as-code/opa/tests/test_key_vault_planned_vault.py
-      - infra/terraform/modules/security/key-vault/tests/baseline.tftest.hcl
-      - architecture/runbooks/key-vault.md
+    checked_by: GR-006
+    proven_by: ["infra/policy-as-code/checkov/key-vault/checks/GR_006_key_vault_purge_protection.py", "infra/policy-as-code/opa/key-vault/GR_006.rego", "infra/policy-as-code/opa/key-vault/GR_006_test.rego", "infra/policy-as-code/azure-policy/key-vault/GR-006-key-vault-purge-protection.json", "infra/policy-as-code/opa/tests/test_key_vault_planned_vault.py", "infra/terraform/modules/security/key-vault/tests/baseline.tftest.hcl", "architecture/runbooks/key-vault.md", "architecture/standards/all-resources/GR-006-secrets-and-keys.md"]
     replaces: [KV-REQ-004]
+    gap: "Apply GR-006 to the disposable test exception. Record the owner, scope, safeguards, expiry and disposal evidence. The plan rule still denies disabled protection. Do not claim an exception as a pass."
   - id: KV-STD-006
     waf: ["OE:07", "SE:10"]
     must: "Alert on access failures and deletions in the audit logs, and send them to a monitored destination (KV-STD-011 sets the log delivery)."
@@ -77,15 +79,17 @@ musts:
     source: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
     set_by: null
     checked_by: null
+    gap: "The example requests CanNotDelete by default. The reusable module accepts a null lock. Before release, match the planned lock parent to the vault ID and inspect the level. Stop for a missing or unresolved binding. A vault lock does not protect individual secret versions."
+    proven_by: ["architecture/runbooks/key-vault.md", "infra/terraform/examples/key-vault/tests/baseline.tftest.hcl"]
   - id: KV-STD-009
     waf: ["RE:09"]
     must: "Set soft-delete retention before creation, 90 days unless your organisation chooses less. It cannot be changed later."
     source: https://learn.microsoft.com/en-us/azure/key-vault/general/soft-delete-overview
-    set_by: null
+    set_by: "infra/terraform/modules/security/key-vault"
     checked_by: null
-    proven_by:
-      - architecture/runbooks/key-vault.md
+    proven_by: ["architecture/runbooks/key-vault.md", "infra/policy-as-code/opa/tests/test_key_vault_planned_vault.py"]
     replaces: [KV-REQ-005]
+    gap: "The module passes soft_delete_retention_days to the vault and validates 7 to 90 days. Its default is 90. Check the approved value before creation and read it back afterwards. Input validation alone does not prove the Azure setting."
   - id: KV-STD-010
     waf: ["SE:10"]
     must: "Turn on Microsoft Defender for Key Vault."

@@ -57,9 +57,7 @@ production.
 4. Engineering: in `infra/terraform/examples/kubernetes-service`, run
    `terraform init -backend=false`, `terraform validate` and `terraform test`.
    Done when all pass. The tests use mock providers and do not contact Azure.
-5. Engineering: stop here until deployment is authorised. The repository has no
-   documented deployment steps. Define them, configure an approved remote
-   backend, and never commit state, plans or real IDs.
+5. Engineering: stop here until deployment is authorised. Follow the [draft build procedure](../../patterns/containers/private-aks.md#build-it). Its operational steps and exact permissions remain untested. Configure an approved remote backend and never commit state, plans or real IDs.
 6. Platform and dependency owners: after apply, complete the "after apply"
    rows. Then run the
    [checks](#check-the-cluster-after-deployment).
@@ -232,7 +230,7 @@ consumption.
 | AKS-REQ-004 | Apply cost metadata to taggable resources, SRC-002. | Required tags present and cost reconciles to an owner. Input: tag values and allocation. | AKS-DEC-004 and GR-003 cost tags. | Not run. Governance owner. |
 | AKS-REQ-005 | Recoverable service and operations, SRC-001. | A recovery exercise meets the targets. Input: SLO, RTO, RPO and retention. | AKS-DEC-005 and the operating model. | Not run. Operations owner. |
 | AKS-REQ-006 | Capacity, performance and cost management, SRC-001. | Load test passes within budget. Input: demand and budget. | AKS-DEC-005 and the Well-Architected assessment. | Not run. Platform owner. |
-| AKS-REQ-007 | Controlled image consumption, SRC-001 and SRC-003. | The deployed digest matches the approved record. Input: release criteria. | AKS-DEC-006 and the external [private ACR pattern](../../patterns/containers/private-acr.md), buildable, not verified in Azure. | Not run. Release and platform owners. |
+| AKS-REQ-007 | Controlled image consumption, SRC-001 and SRC-003. | The deployed digest matches the approved record. Input: release criteria. | AKS-DEC-006 and the external [private ACR pattern](../../patterns/containers/private-acr.md), buildable (standalone registry tested in Azure, private pulls unverified). | Not run. Release and platform owners. |
 
 | Record | Version, provenance and source of truth | Trace and verification |
 | --- | --- | --- |
@@ -245,7 +243,7 @@ consumption.
 
 ### Topology and flows
 
-The [private AKS pattern](../../patterns/containers/private-aks.md#logical-diagram) shows one implementation of this platform. Its logical view separates the kubelet’s private registry path from the operator’s path to the Kubernetes API. The platform’s deployment layout depends on the chosen region, network and identities.
+The [private AKS pattern](../../patterns/containers/private-aks.md#logical-diagram) shows one implementation of this platform. Its logical view separates the kubelet's private registry path from the operator's path to the Kubernetes API. The platform's deployment layout depends on the chosen region, network and identities.
 
 Recommended logical flows, not deployed paths:
 
@@ -307,7 +305,7 @@ clusters that use NGINX.
 
 | Area | Dependency and recommended responsibility | Evidence or gap |
 | --- | --- | --- |
-| Landing zone | Enterprise supplies placement and shared services. Platform checks quotas and regional compatibility. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding only. |
+| Landing zone | Enterprise supplies placement and shared services. Platform checks quotas and regional compatibility. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides base networking and leaves this service to the adopter. |
 | Identity | Identity owner supplies identities and access lifecycle. Consumers request only required access. | Roles, federation, credentials and access review unverified. |
 | Networking | Network owner designs allowed paths, DNS, routing, segmentation and egress. Platform and consumers validate. | Day-0 (before creation) API and data paths undecided. ADR-0001 Recommended. |
 | Governance | Governance owner agrees scopes, tags, exceptions and policies. Platform supplies inventory. | Assignment, exceptions and effect unverified. |
@@ -410,7 +408,7 @@ a completed review.
 | Requirements | Pattern / readiness | Fit and gap |
 | --- | --- | --- |
 | 001 to 006 | [Private AKS](../../patterns/containers/private-aks.md), Standard test kit run recorded. AKS Standard mode, as built by the [module](../../../infra/terraform/modules/containers/kubernetes-service/README.md). | Deviates from the Automatic starting point. Platform owner to accept it or assess Automatic. No deployment readiness. |
-| 002 to 004 | [Virtual Network](../../patterns/networking/virtual-network.md), buildable, not verified in Azure. | Assess only if you need a virtual network. It does not establish routing, DNS or isolation. Network owner must confirm integration. |
+| 002 to 004 | [Virtual Network](../../patterns/networking/virtual-network.md), buildable, component exercised in the [virtual network component test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md). | Assess only if you need a virtual network. It does not establish routing, DNS or isolation. Network owner must confirm integration. |
 | 007, 002, 003 | [Private ACR](../../patterns/containers/private-acr.md), module available. | Optional external registry, not part of the AKS code. Endpoint, DNS, identity and release inputs stay external. Review its fixed import bypass and customer-managed key (CMK) limitations. |
 
 ## Well-Architected Framework and evidence
@@ -498,7 +496,7 @@ ownership are unverified, and engineering must define and test them.
 
 Cross-domain composition belongs only in the
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md),
-currently a scaffold. The external
+currently limited to base networking and optional network candidates. The external
 [ACR root](../../../infra/terraform/examples/container-registry/README.md) is
 registry-only, not an AKS entrypoint. The registry operator is responsible for
 its protected state and dependencies.
@@ -514,7 +512,7 @@ before you apply to a running cluster.
 | Requirements | Pattern / component / entrypoint | Inputs, evidence and owner |
 | --- | --- | --- |
 | 001 to 006 | [Private AKS pattern](../../patterns/containers/private-aks.md), buildable. AKS Standard mode module and single-service root. | Operator supplies region, network, outbound path, identity, administrator groups, VM sizes and tags. Mode decision and protected backend TBD. Engineering owner. |
-| 002 to 004 | Optional VNet pattern, buildable, not verified in Azure. | Address management and external network dependencies TBD. Network and engineering owners check control notes before use. |
+| 002 to 004 | Optional VNet pattern, buildable. See the [virtual network component test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md). | Address management and external network dependencies TBD. Network and engineering owners check control notes before use. |
 | 007 | Optional private ACR pattern, buildable, and the registry-only root above. | Existing resource group, name, location and tags. Network and identity external. Local reports are in the pattern, tested revision missing. No runtime integration evidence. |
 
 AKS guardrail coverage is partial. The
@@ -533,6 +531,24 @@ The checks do not match `azurerm_kubernetes_cluster`, its node pools or
 `azapi_resource_action`, so those pass unchecked. Checkov can pass a plan with
 unknown inline node pools, while OPA fails it. No live Azure Policy assignment
 or enforcement is evidenced.
+
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to images, release records and runtime configuration. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Applies to container images. Release owners compare approved digests, scans and runtime support before rollout. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to images, release records and runtime configuration. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
 
 ## Promotion gates and acceptance
 

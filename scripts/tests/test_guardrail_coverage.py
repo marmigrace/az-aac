@@ -77,3 +77,72 @@ def test_each_module_has_its_own_service_folder():
     assert module.folder_errors(borrowed) == ["b/database: acr controls belong to a/registry"]
     mixed = {"a/registry": {"GR-001": controls("acr"), "GR-002": controls("pg")}}
     assert module.folder_errors(mixed) == ["a/registry: controls span acr, pg"]
+
+
+def test_registry_retains_legacy_admin_files_without_encryption_credit():
+    coverage = module.load_yaml(module.ROOT / module.REGISTER)
+    legacy = coverage["services"]["containers/container-registry"]["GR-002"]
+    assert legacy["status"] == "none"
+    assert "checks" not in legacy
+    assert "ACR-STD-004" in legacy["gaps"]
+    assert all((module.ROOT / legacy[engine]).is_file() for engine in module.CONTROLS)
+    assert module.control_errors("GR-002", legacy) == []
+
+
+def test_each_guardrail_needs_an_actual_implementation_and_a_unique_document():
+    entries = {"a/b": {"GR-004": {"status": "none"}}}
+    assert module.inventory_errors(entries, ["a/b"], ["GR-004"], ["GR-004"])
+    entries["a/b"]["GR-004"]["status"] = "partial"
+    assert not module.inventory_errors(entries, ["a/b"], ["GR-004"], ["GR-004"])
+    assert module.inventory_errors(entries, ["a/b"], ["GR-004", "GR-004"], ["GR-004"])
+    assert module.inventory_errors(entries, ["a/b"], [], ["GR-004"])
+    assert module.inventory_errors(entries, [], ["GR-004"], ["GR-004"])
+
+
+def test_assessment_register_binds_ai_to_existing_standard_ids():
+    from check_guardrail_evidence import profile
+    ai = profile()["ai"]
+    assert not module.ai_errors(ai)
+    changed = dict(ai)
+    changed["AI-GR-001"] = {"requirements": ["FND-STD-999"]}
+    assert module.ai_errors(changed)
+
+
+def test_control_matrix_has_no_implicit_credit_for_gaps():
+    from check_resource_coverage import row_cells
+    from repo_docs import schema_errors
+    for status in ("none", "not_assessed", "not_implemented", "not_applicable"):
+        entry = {"status": status, "scope": "workload", "gaps": "Owner review."}
+        data = {"version": 2, "services": {"a/b": {"GR-004": entry}}}
+        assert not schema_errors(data, "guardrail-coverage.schema.json", "test")
+        cells = row_cells({"module": "infra/terraform/modules/a/b", "name": "Example"}, data, module.ROOT)
+        assert cells[5] == "–"
+        entry["status"] = "partial"
+        assert schema_errors(data, "guardrail-coverage.schema.json", "test")
+
+
+def test_false_or_incomplete_policy_coverage_fails():
+    from repo_docs import schema_errors
+    for status in ("implemented", "not_applicable"):
+        entry = {"status": status, "gaps": " ", "scope": "resource"}
+        data = {"version": 2, "services": {"a/b": {"GR-004": entry}}}
+        assert schema_errors(data, "guardrail-coverage.schema.json", "test")
+
+
+def test_each_module_contributes_once_per_guardrail_in_coverage_table():
+    from check_resource_coverage import guardrail_lines
+    services = {f"a/{i}": {"GR-004": {"status": status}}
+                for i, status in enumerate(("partial", "implemented", "not_assessed", "none"))}
+    services["a/extra"] = {}
+    assert "| GR-004 | 1 | 1 | 3 |" in guardrail_lines({"services": services})
+
+
+def test_the_assessment_requires_all_canonical_ids():
+    from check_guardrail_evidence import profile
+    from repo_docs import schema_errors
+    p = profile()
+    assert set(p["platform"]) == {f"GR-{n:03d}" for n in range(1, 13)}
+    assert set(p["ai"]) == {f"AI-GR-{n:03d}" for n in range(1, 10)}
+    ai = dict(p["ai"])
+    ai["AI-GR-001\n"] = ai.pop("AI-GR-009")
+    assert schema_errors({**p, "ai": ai}, "guardrail-assessment.schema.json", "assessment")

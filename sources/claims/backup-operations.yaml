@@ -1,0 +1,16 @@
+document: architecture/runbooks/backup-operations.md
+claims:
+  - id: C1
+    claim: "Managed disk recovery has several scoped permissions."
+    url: https://learn.microsoft.com/en-us/azure/backup/backup-rbac-rs-vault
+    quote: "Restore managed disks from VM backup Backup Operator Recovery Services vault"
+  - id: C2
+    claim: "A lock can prevent cleanup."
+    url: https://learn.microsoft.com/en-us/azure/backup/backup-azure-troubleshoot-vm-backup-fails-snapshot-timeout
+    quote: "lock on the recovery point resource group preventing automatic cleanup"
+  - id: C3
+    claim: "Choose disk recovery into a separate target."
+    url: https://learn.microsoft.com/en-us/azure/backup/backup-azure-arm-restore-vms
+    quote: "Restore Type, select Restore disks."
+unverified:
+  - "Rehearse managed disk recovery, isolated guest boot and workload acceptance with separate authority."

@@ -11,7 +11,7 @@ review_by: 2027-06-08
 
 | Field | Value |
 | --- | --- |
-| Maturity | Guidance, not deployable |
+| Maturity | Guidance. Offline example only. Azure tests NOT RUN |
 | Version | 0.2 |
 | Domain | AI. Depends on identity, networking, data, security and management |
 | Owner | Platform service owner, unverified |
@@ -20,7 +20,9 @@ review_by: 2027-06-08
 This is a design for a shared Microsoft Foundry platform that several teams can
 use for AI models and agents. Use it if you run, or plan to run, that platform.
 It is not an application design or a retrieval-augmented generation (RAG)
-solution. Nothing here is approved, built or tested in Azure.
+solution. The [Foundry pattern](../../patterns/ai/foundry-standard.md) covers
+an account and a project. Model deployment needs an explicit choice.
+The example creates no agents or tools. Azure approval and testing remain open.
 
 Product statements link to Microsoft Learn. Quoted extracts are in the
 [claims file](../../../sources/claims/microsoft-foundry-platform.yaml).
@@ -64,8 +66,11 @@ role. Use a non-production subscription and synthetic data until step 7.
 | 6 | Deploy one allowed model with a version well away from retirement. Turn on diagnostic logs | Platform owner | A Microsoft Entra ID call succeeds. The log shows token counts, and the caller where available. The caller can be empty (allow up to two hours) |
 | 7 | Close the [open items](#open-items) and pass the [promotion gates](#promotion-gates-and-acceptance) | All owners | Evidence is recorded for each gate |
 
-There is no Terraform or runbook for these steps yet. Agree any contact and
-escalation route before step 7.
+Run the [offline example checks](../../../infra/terraform/examples/microsoft-foundry/README.md)
+before seeking approval for step 4. The [runbook](../../runbooks/microsoft-foundry.md)
+covers isolation, model controls and recovery. The example leaves the model unset.
+Confirm instant access separately. Step 6 needs approval for the model, region,
+quota, safety policy and budget. Agree support and escalation before step 7.
 
 ## Business need and platform outcome
 
@@ -116,26 +121,26 @@ and capability. Targets and acceptance evidence are missing unless stated.
 | FND-SRC-001 | Public-safe scope request for this design, 2026-12-08 | Scope supplied. Approval record and requirements version unverified |
 | FND-SRC-002 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md), [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Repository source of truth. Applicability assessed below |
 | FND-SRC-003 | [Microsoft Foundry overview](https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry) | Checked during authoring 2026-12-08: models, agents and project management. Not an independent review |
-| FND-SRC-004 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), dated 2026-12-07. [AI pattern index](../../patterns/ai/README.md) | The architecture decision record (ADR) is Recommended, not accepted. AI patterns are not documented or deployable |
+| FND-SRC-004 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), dated 2026-12-07. [AI pattern index](../../patterns/ai/README.md) | The architecture decision record (ADR) is Recommended, not accepted. See the [Foundry pattern](../../patterns/ai/foundry-standard.md) for the offline scope |
 | FND-SRC-005 | [Model deployment types](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types) | Checked 2026-12-08: processing location by deployment type, and restriction with Azure Policy |
 | FND-SRC-006 | [Model retirements](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements) | Checked 2026-12-08: retired model errors and upgrades at retirement |
 | FND-SRC-007 | [Provisioned throughput](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/provisioned-throughput) and [recover or purge deleted resources](https://learn.microsoft.com/en-us/azure/ai-services/recover-purge-resources) | Checked 2026-12-08: provisioned billing while deployed and after resource deletion |
 
 | Requirement and source | Acceptance | Design, decision and pattern | Validation and evidence |
 | --- | --- | --- | --- |
-| FND-REQ-001: Define model, agent and project consumer interfaces (FND-SRC-001, FND-SRC-003) | Interface and eligibility agreement TBD | Contract, FND-DEC-001, FND-DEC-004. AI pattern missing | Consumer compatibility review. No evidence |
-| FND-REQ-002: Control network flows (FND-SRC-001, FND-SRC-002) | GR-001 applies. Flow and exception approval TBD | FND-DEC-002. Network pattern missing | Network owner: DNS, reachability and denial tests not run |
-| FND-REQ-003: Protect data, transport and access (FND-SRC-002) | GR-002. Classification, TLS and key criteria TBD | FND-DEC-002, FND-DEC-005, FND-DEC-006, security model. Pattern missing | Security owner: access, encryption and transport verification missing |
-| FND-REQ-004: Allocate cost metadata (FND-SRC-002) | GR-003 keys. Values TBD | FND-DEC-003, FND-DEC-007. Pattern missing | FinOps owner: effective tags and cost reconciliation missing |
-| FND-REQ-005: Plan availability and recovery (FND-SRC-001) | Service level objective, recovery time objective (RTO), recovery point objective (RPO) and retention TBD | FND-DEC-003. Recovery design missing | Operations owner: dependency failure and recovery exercise missing |
+| FND-REQ-001: Define model, agent and project consumer interfaces (FND-SRC-001, FND-SRC-003) | Interface and eligibility agreement TBD | Contract, FND-DEC-001, FND-DEC-004. [Account and project](../../patterns/ai/foundry-standard.md). Agents remain separate | Consumer compatibility review. No evidence |
+| FND-REQ-002: Control network flows (FND-SRC-001, FND-SRC-002) | GR-001 applies. Flow and exception approval TBD | FND-DEC-002. [Private Link](../../patterns/networking/privatelink-standard.md) needs Foundry endpoints and DNS | Network owner: DNS, reachability and denial tests not run |
+| FND-REQ-003: Protect data, transport and access (FND-SRC-002) | GR-002. Classification, TLS and key criteria TBD | FND-DEC-002, FND-DEC-005, FND-DEC-006, security model. [Isolation checks](../../runbooks/microsoft-foundry.md#check-isolation) | Security owner: access, encryption and transport verification missing |
+| FND-REQ-004: Allocate cost metadata (FND-SRC-002) | GR-003 keys. Values TBD | FND-DEC-003, FND-DEC-007. [Account and project tags](../../../infra/terraform/modules/ai/microsoft-foundry/README.md) | FinOps owner: effective tags and cost reconciliation missing |
+| FND-REQ-005: Plan availability and recovery (FND-SRC-001) | Service level objective, recovery time objective (RTO), recovery point objective (RPO) and retention TBD | FND-DEC-003. [Rollback procedure](../../runbooks/microsoft-foundry.md#rollback). Full recovery design open | Operations owner: dependency failure and recovery exercise missing |
 | FND-REQ-006: Govern capacity, performance and operations (FND-SRC-001) | Quota, budget and performance criteria TBD | FND-DEC-003, FND-DEC-007, operating model | Service owner: capacity, incident and load evidence missing |
 
 This document is the source of its FND-REQ and FND-DEC identifiers. The cited
-repository files are authoritative for their own IDs. The working-tree
-revision is not recorded. No shared machine-readable traceability model or
-deployment or test evidence was found. The repository owner must confirm
-provenance and revision. Each requirement maps to a recommended decision. Its
-pattern, deployment, control and test evidence are all missing.
+repository files are authoritative for their own IDs. The
+[requirement trace](../../../docs/architecture/connectivity-desktop-ai/requirements.md#microsoft-foundry)
+links the [Foundry standard](../../standards/microsoft-foundry.md) to configuration
+tests and operating procedures. Record the tested revision with the trial evidence.
+Azure access, model behaviour, safety and recovery tests remain open.
 
 ## Data loss, irreversible choices and retirement
 
@@ -158,9 +163,9 @@ Read this before the design detail.
 - **Outbound networking is fixed at creation.** You cannot add or change agent
   virtual network injection later.
   [You must redeploy Foundry](https://learn.microsoft.com/azure/foundry/how-to/configure-private-link).
-- **A destroy or replace plan might purge.** Whether your infrastructure tool
-  purges on destroy is unverified (FND-OPEN-006). Have a second person review
-  such plans.
+- **A destroy or replace plan might purge.** The [example provider](../../../infra/terraform/examples/microsoft-foundry/providers.tf)
+  disables immediate purge on destroy. Check every other root separately.
+  Have a second person review the plan and verify retention in the approved trial (FND-OPEN-006).
 - **The Assistants API is retired.** Microsoft documents it as
   [retired](https://learn.microsoft.com/en-us/previous-versions/azure/foundry-classic/openai/how-to/assistant),
   without a date on that page. Move existing workloads to Foundry Agent Service
@@ -371,11 +376,11 @@ Agent Service keeps state. Choose where
 | [Customer-managed keys](https://learn.microsoft.com/azure/foundry/agents/faq) | Not supported | Supported |
 
 Pick standard setup when you need to own the data, change retention or use your
-own keys. You then pay for, secure and recover those resources. It needs a
-Cosmos DB total throughput limit of
-[at least 3000 RU/s](https://learn.microsoft.com/azure/foundry/agents/concepts/standard-agent-setup)
-(request units per second). For multiple projects, multiply this by the number of
-projects. Backup, recovery, file retention and offboarding of
+own keys. You then pay for, secure and recover those resources. The [standard setup page](https://learn.microsoft.com/azure/foundry/agents/concepts/standard-agent-setup) has conflicting capacity descriptions.
+It states at least 3000 RU/s, then five baseline containers requiring 1000 RU/s each, and elsewhere describes three Cosmos DB containers.
+RU/s means request units per second. Classic, current and hosted state layouts differ.
+Before sizing or budgeting, verify the selected template, schema, generated containers and multi-project capacity with current authoritative guidance.
+Do not substitute a 5000 RU/s floor or multiply a published floor without that verification. Backup, recovery, file retention and offboarding of
 agent state are not designed. Do not offer the agent variant until they are
 (FND-OPEN-008).
 
@@ -462,9 +467,10 @@ Foundry Models apply
 [default safety policies](https://learn.microsoft.com/azure/foundry/guardrails/default-safety-policies)
 to all models except transcription models. Document attack detection is off by
 default. Approval requirements vary by control. Decide who may create, assign
-and change guardrails. An
-[agent's guardrail overrides the model's guardrail](https://learn.microsoft.com/azure/foundry/guardrails/how-to-create-guardrails),
-so control agent changes too. A caller can also name a custom guardrail for one
+and change guardrails. [Guardrail precedence depends on agent type](https://learn.microsoft.com/azure/foundry/guardrails/how-to-create-guardrails).
+For prompt agents without the Microsoft Copilot harness, the agent guardrail overrides the model guardrail.
+For hosted agents, the agent guardrail applies at the agent boundary. The model deployment guardrail still applies to its model calls.
+Verify composition for the selected agent and harness. Control agent changes too. A caller can also name a custom guardrail for one
 request with the `x-policy-id` header. It overrides the deployment's guardrail
 for that call. This is not available for image input, where the default
 guardrail is used. How to stop or restrict this override is not designed
@@ -529,7 +535,7 @@ below are recommendations, not verified mitigation.
 
 | Requirements | Pattern and readiness | Fit and gap |
 | --- | --- | --- |
-| FND-REQ-001 to FND-REQ-006 | [AI pattern index](../../patterns/ai/README.md): none documented or deployable | No golden Foundry component or verified variants. Platform and engineering owners define and validate dependencies and parameters |
+| FND-REQ-001 to FND-REQ-006 | [Account and project](../../patterns/ai/foundry-standard.md) in the [AI pattern index](../../patterns/ai/README.md) | The optional Standard model deployment belongs to the account. Platform and engineering owners verify quota, safety and access. Agent state and tools remain outside this pattern. |
 | FND-REQ-002, FND-REQ-003 | [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md): Recommended | Network design input, not a service pattern. Private access and DNS support need testing |
 
 ## Well-Architected Framework and evidence
@@ -580,8 +586,8 @@ the Foundry resource.
 
 | Activity | Platform responsibility (recommended) | Consumer or dependency responsibility and gap |
 | --- | --- | --- |
-| Onboarding | Check prerequisites, access, capacity and contract | Classify inputs, request roles, test the supported interface. Agreement and runbook missing |
-| Operations | Monitor availability, quota, cost, abuse and dependencies. Route incidents and recovery | The consumer owns application safety and incidents. The monitoring owner supplies signals. Targets and runbooks TBD |
+| Onboarding | Check prerequisites, access, capacity and contract | Classify inputs, request roles, test the supported interface. Use the [runbook](../../runbooks/microsoft-foundry.md). Agreement remains open |
+| Operations | Monitor availability, quota, cost, abuse and dependencies. Route incidents and recovery | The consumer owns application safety and incidents. The monitoring owner supplies signals. Agree targets and rehearse the [inference checks](../../runbooks/microsoft-foundry.md#control-inference) |
 | Change and transition | Assess model, API and dependency changes and retirement dates. Communicate and plan staged rollout | The consumer tests compatibility. Migration, rollback triggers and approvals TBD. If rollback is not possible, agree the recovery path first |
 | Exceptions and deprecation | Record scope, risk, compensating controls, approver, review or expiry date and notice | The risk owner accepts explicitly. Schedule and approval evidence missing |
 | Offboarding a consumer | Follow the first procedure below | The consumer and data owner decide retention, export and disposal. Evidence missing |
@@ -617,20 +623,33 @@ recovery limits for its accounts.
 
 | Requirements | Pattern or component | Entry point, inputs and evidence |
 | --- | --- | --- |
-| FND-REQ-001 to FND-REQ-006 | No documented Foundry pattern or component. An Azure OpenAI module path is **planned** and does not exist; it is not a Foundry platform implementation | The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding only. No runnable root found. State and backend, versions, inputs, tests and engineering owner TBD. Cross-domain composition belongs there, not in sibling modules |
+| FND-REQ-001 to FND-REQ-006 | [Foundry module](../../../infra/terraform/modules/ai/microsoft-foundry/README.md) | The [example](../../../infra/terraform/examples/microsoft-foundry/README.md) takes the account and project names, region, group, tags and optional model settings. Review the [mock plans](../../../infra/terraform/modules/ai/microsoft-foundry/tests/baseline.tftest.hcl). The owners supply network access, role grants and approved model policy. |
 
-GR-001, GR-002 and GR-003 are relevant. This mapping covers only
-this platform. Existing ACR and VNet checks are not assumed to cover Foundry.
+Use a separate state key for the account. Cross-domain composition belongs in the
+[reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md).
+The registry endpoint example cannot supply Foundry endpoints.
 
 | Requirement and guardrail | Checkov | OPA and unit tests | Azure Policy and assignment | Coverage and owner |
 | --- | --- | --- | --- | --- |
-| FND-REQ-002, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | No Foundry check found | No Foundry policy or test found | Definition and live assignment unverified | Missing or partial. Review flows and DNS by hand. Network and policy owners |
+| FND-REQ-002, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | [Public access check](../../../infra/policy-as-code/checkov/microsoft-foundry/checks/GR_001_foundry_network.py) | [Rule](../../../infra/policy-as-code/opa/microsoft-foundry/GR_001.rego) and [tests](../../../infra/policy-as-code/opa/microsoft-foundry/GR_001_test.rego) | [Definition](../../../infra/policy-as-code/azure-policy/microsoft-foundry/GR-001-microsoft-foundry-public-access.json). Assignment unverified | Partial. Public access setting on the `AIServices` account only. Network owners verify endpoint approval, DNS and allowed and denied client paths. |
 | FND-REQ-003, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | No Foundry check found | No Foundry policy or test found | Definition and assignment unverified | Encryption, TLS, identity and keys need service evidence. Security and policy owners |
 | FND-REQ-004, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | No Foundry check found | No Foundry policy or test found | Definition and assignment unverified | Taggability, values and allocation need verification. FinOps and policy owners |
 
-No control tests or live assignments were verified. Matching names would not
-prove equal coverage. Engineering and policy owners must set up controls, tests
-and scope through the repository owner.
+The [offline checks](../../../docs/architecture/connectivity-desktop-ai/validation.md)
+cover planned public access and policy structure. Policy owners must verify
+the Azure Policy alias, assignment and enforcement in the approved environment.
+Terraform checks the supplied tag values. Cost allocation still needs evidence.
+
+### Current guardrail applicability
+
+Apply the current [guardrail coverage register](../../standards/all-resources/coverage.yaml) and the [nine AI workload guardrails](../../standards/all-resources/ai-profile.md) alongside the original GR-001 to GR-003 mappings.
+Configuration checks do not prove assignment, effective access or operational outcomes.
+
+| Requirement and threat | Current guardrail and standard | Evidence still required |
+| --- | --- | --- |
+| FND-REQ-003, FND-T01 | [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), FND-STD-004 | [GR-004 definition](../../../infra/policy-as-code/azure-policy/microsoft-foundry/GR-004-microsoft-foundry-local-auth.json), matching Checkov and OPA check disableLocalAuth for AIServices accounts only. Audit effect, aliases and assignment remain unverified. Prove key rejection after propagation and effective grants separately. |
+| FND-REQ-002/003, FND-T01/02/03 | [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md), [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) and [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md), FND-STD-002–005/008/009 | Verify narrow caller roles, protected state, content-bearing logs, tool destinations and approved processing. FormRecognizer and other kinds are outside this GR-004 match. |
+| FND-REQ-005/006, FND-T04 | [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) and [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md), FND-STD-007/010/011 | Verify supported models, state recovery, exact approved changes and drift. Agent state and request-override adoption blocks remain open. |
 
 ## Promotion gates and acceptance
 
@@ -658,11 +677,11 @@ Approval, deployability and deployment are three different things.
 | ID | Related | Gap and action | Owner | Evidence and status |
 | --- | --- | --- | --- | --- |
 | FND-OPEN-001 | All requirements. FND-DEC-001 to FND-DEC-003 | Confirm scope, approval record, owners, contract and targets | Programme and platform owners | Agreement and dated review TBD. Open |
-| FND-OPEN-002 | FND-REQ-001 to FND-REQ-003. FND-DEC-001, FND-DEC-002 | Verify features, network, identity, keyless support, region and version, privacy, residency and quotas with primary sources | Platform owner and evidence verifier | Source report TBD. Open |
+| FND-OPEN-002 | FND-REQ-001 to FND-REQ-003. FND-DEC-001, FND-DEC-002 | Verify features, network, identity, keyless support, region and version, privacy, residency and quotas with primary sources | Platform owner and evidence verifier | [Source review](../../../docs/architecture/connectivity-desktop-ai/evidence-review.md) covers the offline variant. Confirm selected features. Open |
 | FND-OPEN-003 | FND-REQ-002 to FND-REQ-004. FND-T01 to FND-T03 | Threat model, safety, guardrail implementation, tests and risk acceptance | Security, engineering and policy owners | Assessment and test evidence TBD. Open |
-| FND-OPEN-004 | FND-REQ-005, FND-REQ-006. FND-DEC-003, FND-DEC-007 | Confirm capacity, operations, recovery, cost and deployment and state ownership | Service and engineering owners | Runbooks and exercises TBD. Open |
-| FND-OPEN-005 | All | Produce and inspect the diagram. Review sources, links and traceability revision | Architecture owner | Editable and rendered views and review TBD. Open |
-| FND-OPEN-006 | FND-REQ-005 | Check whether the infrastructure provider or module purges on destroy | Engineering owner | Open |
+| FND-OPEN-004 | FND-REQ-005, FND-REQ-006. FND-DEC-003, FND-DEC-007 | Confirm capacity, operations, recovery, cost and deployment and state ownership | Service and engineering owners | [Runbook](../../runbooks/microsoft-foundry.md) available. Owner agreement and exercises outstanding. Open |
+| FND-OPEN-005 | All | Inspect the existing logical and deployment diagrams. Review sources, links and traceability revision | Architecture owner | Editable and rendered views exist above. Semantic and rendered visual inspection remain pending. Open |
+| FND-OPEN-006 | FND-REQ-005 | Verify retention after an authorised deletion and check purge settings in every root | Engineering owner | Open |
 | FND-OPEN-007 | FND-DEC-005 | Check the instant access policy definition, and whether it or the account setting stops Auto | Data and governance owners | Open |
 | FND-OPEN-008 | FND-REQ-003, FND-REQ-005 | Design agent state backup, recovery, retention, offboarding and cost. Check which setup private networking requires | Platform, data and network owners | Blocks the agent variant. Open |
 | FND-OPEN-009 | FND-DEC-002 | Choose and test a model caller role that cannot list keys | Identity owner | Open |

@@ -15,6 +15,7 @@ creates `azurerm` resources. The controls match `azurerm_eventhub_namespace`
 | GR-001 (`CKV_AAC_EH_001`) | Public network access is explicitly disabled on the namespace and in its network rules. [While it is not, OPA also requires the default action `Deny`](#default-action). | Private endpoint existence and approval, private DNS, trusted-services bypass, IP and virtual network rules, routing, outbound paths and reachability. |
 | GR-002 (`CKV_AAC_EH_002`) | Minimum TLS version is 1.2 or higher. Local (SAS) authentication is explicitly disabled. No shared access authorization rule is declared. | Encryption at rest, customer-managed keys, cipher suites, client TLS behaviour, role assignments and managed identity use by clients. |
 | GR-003 (`CKV_AAC_EH_003`) | Four required tags on the namespace and on its private endpoint. | Approved values, sensitive content, other resources and cost allocation. |
+| GR-004 (`CKV_AAC_EH_004`) | Local authentication is disabled on the namespace. Count the flag once alongside GR-002. | Effective client permissions and key rejection. |
 
 Event hubs and consumer groups have no checked setting.
 
@@ -45,7 +46,7 @@ comment or in `metadata.requirementIds`.
 
 | Control | Requirement | Checked | Not checked |
 | --- | --- | --- | --- |
-| `EH_STD_009.rego` | EH-STD-009 | Each planned namespace has a `CanNotDelete` management lock in the same module, or a lock whose known scope is the namespace ID. | Which resource a lock in the same module points at when the plan cannot tell. Locks made outside Terraform. The module tests cannot read the lock, so `opa/tests/test_event_hubs_lock_plan.py` proves this control on a hand-built plan shaped like the module's plan. |
+| `EH_STD_009.rego` | EH-STD-009 | A known namespace ID must match the known scope of a CanNotDelete lock. An unresolved creation plan is denied, even in the same module. | External locks, AzAPI resources and empty target sets provide no proof. Recheck a resolved plan. The tests use synthetic input. |
 | `EH_STD_011.rego` | EH-STD-011 | The plan does not delete or replace `azurerm_eventhub_namespace` or `azurerm_eventhub`. | Consumer groups, and removals made outside Terraform. |
 
 To allow an approved removal, pass a data file. Each entry gives the exact

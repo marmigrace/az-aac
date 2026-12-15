@@ -32,8 +32,7 @@ In it:
 Use it if several networks need the same shared services and a team can run
 them. The [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md)
 creates one hub, spokes, their listed subnets and both directions of each
-peering in one subscription and region. It creates no routes, firewall or
-gateway. [Start here](#start-here) gives the order of work.
+peering in one subscription and region. The base profile creates no routes, firewall or gateway. Optional inspection and private-connectivity candidates add selected resources. [Start here](#start-here) gives the order of work.
 
 The [programme](../../../COVERAGE.md) requests a reusable hub-and-spoke platform
 capability. The intended outcome is a shared connectivity contract for
@@ -97,7 +96,7 @@ These are generic roles. Your organisation appoints the people.
    workloads out until the approved, denied and bypass tests pass.
 
 **Check the peering settings before choosing a path.** The root applies the
-same forwarding and gateway options to every spoke. Its Open Policy Agent
+base forwarding and gateway options to spokes. Optional inspection selects forwarding for its named spokes. Its Open Policy Agent
 (OPA) checks require [network access](../../../infra/policy-as-code/opa/vnet/HUB_STD_002.rego)
 and reject [forwarded traffic](../../../infra/policy-as-code/opa/vnet/HUB_STD_007.rego)
 and [gateway transit or remote gateways](../../../infra/policy-as-code/opa/vnet/HUB_STD_008.rego).
@@ -260,7 +259,7 @@ applies to the hub and every spoke.
 | Identity | Management and operational access | Identity team supplies access; platform and consumers review roles. | Assignments and tests unverified. |
 | Networking | Address plan, DNS, paths and external connections | Network team reserves space and shared paths; consumers approve flows. | Route, DNS and reachability evidence missing. |
 | Governance | GR-001–003, policy scopes and exceptions | Governance and security owners review; consumers document needs. | Control coverage and assignments incomplete. |
-| Monitoring | Signals, retention, alerting and incidents | Operations supplies monitoring; consumers supply escalation and impact. | Service levels and runbooks TBD. |
+| Monitoring | Signals, retention, alerting and incidents | Operations supplies monitoring; consumers supply escalation and impact. | Service levels TBD. Untested [VNet](../../runbooks/virtual-network.md) and [hub-spoke](../../runbooks/hub-spoke-platform.md) runbooks exist. |
 
 ## Technical design and decisions
 
@@ -322,14 +321,14 @@ on any perimeter VNet. The security owner decides this from risk and cost.
 ## Pattern selection
 
 The [pattern catalogue](../../pattern-catalogue.md) lists the
-[hub-and-spoke pattern](../../patterns/networking/hub-spoke-platform.md) as guidance. The Azure run covered part of the pattern.
-It lists the firewall, hybrid and NAT Gateway patterns as planned, not written.
+[hub-and-spoke pattern](../../patterns/networking/hub-spoke-platform.md) as buildable. The historical Azure report covers part of the pattern, subject to the provenance limit below.
+Firewall, hybrid and NAT Gateway candidate patterns exist. Their scope and Azure verification remain limited.
 
 | Requirement ID | Pattern and readiness | Platform role and fit | Dependencies, parameters, variant or gap |
 | --- | --- | --- | --- |
 | HSN-REQ-001–003 | [VNet golden component](../../patterns/networking/virtual-network.md), buildable. | One VNet and its listed subnets, not a hub-spoke deployment. | IPv4 address space, tags, existing resource group and supplied security groups; peering, routes and rules external. |
-| HSN-REQ-001–002 | [Private Link pattern](../../patterns/networking/privatelink-standard.md), guidance only. | Private access to Azure services with private DNS. | The hub-spoke test did not exercise this pattern. It has no module or policy controls. |
-| HSN-REQ-002, 004 | [`networking-hubspoke-standard`](../../patterns/networking/hub-spoke-platform.md): guidance. The reference landing zone root composes its VNets and peerings. Its [test kit](../../../infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md) passed one Azure test run on 2026-12-11 (plan, policy checks, apply, as-built checks and one drift fix). It sent no traffic and built no route table, firewall or DNS design. `networking-firewall-standard`, `networking-natgateway-standard` and the hybrid pattern: planned. | Platform owns path and recovery integration. | Network/engineering owners must define contracts, controls and tests. |
+| HSN-REQ-001–002 | [Private Link pattern](../../patterns/networking/privatelink-standard.md), guidance only. | Private access to Azure services with private DNS. | The hub-spoke test did not exercise this pattern. Endpoint and DNS candidates exist. Integrated policy and Azure path evidence remain incomplete. |
+| HSN-REQ-002, 004 | [`networking-hubspoke-standard`](../../patterns/networking/hub-spoke-platform.md): buildable. The reference landing zone root composes its VNets and peerings. Its [test kit](../../../infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md) passed one Azure test run on 2026-12-11 (plan, policy checks, apply, as-built checks and one drift fix). It sent no traffic and built no route table, firewall or DNS design. Firewall, NAT Gateway and hybrid candidates exist. See their current pattern contracts. | Platform owns path and recovery integration. | Network/engineering owners must define contracts, controls and tests. |
 | HSN-REQ-005 | No shared capacity or cost pattern identified. [Central monitoring](../../patterns/management/central-monitoring.md) covers shared logs and alerts. | Platform measures and allocates shared usage. | FinOps and operations owners to agree measures and evidence. |
 
 ## Well-Architected Framework and evidence
@@ -382,8 +381,7 @@ retention and who may read the logs.
 ### Failure and recovery
 
 These effects follow from the design and are not tested. Recovery needs a
-recorded configuration to redeploy from. Only the VNet and subnets have code
-here, so keep code and protected state for everything else.
+recorded configuration to redeploy from. Code covers the base networks and peerings plus scoped optional candidates. Keep protected state and recovery records for every dependency.
 
 | Failure | Likely effect | Recovery |
 | --- | --- | --- |
@@ -407,8 +405,8 @@ Check these limits and capacities against your design before use. See
 
 | Requirement ID | Pattern and component | Deployment root | Inputs, dependencies and version | Validation evidence, status and owner |
 | --- | --- | --- | --- | --- |
-| HSN-REQ-001, 003 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md); one VNet and its listed subnets only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md). The root cannot attach a route table or NAT gateway, so call the module directly for either. | Existing resource group, IPv4 allocation, region, tags, authorised identity and protected backend; Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root; tested revision unverified. | [VNet test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md) detected and corrected default outbound access drift. No path test. |
-| HSN-REQ-002, 004–005 | Hub, spokes and peerings. Routes, rules, monitoring and recovery remain external. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) calls the VNet module and creates the peerings. | Operators must agree state ownership, locking, backup, no local-state fallback and no duplicate resource management. | HUB-STD-002, 007 and 008 checked in Azure. Engineering and operations still need to test traffic and recovery. |
+| HSN-REQ-001, 003 | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md); one VNet and its listed subnets only. | [Single-service root](../../../infra/terraform/examples/virtual-network/README.md). The root cannot attach a route table or NAT gateway, so call the module directly for either. | Existing resource group, IPv4 allocation, region, tags, authorised identity and protected backend; Terraform 1.9+, AzAPI 2.x and AzureRM 4.x per root; component tested at commit `b7f4148`. | [VNet test](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md) detected and corrected default outbound access drift. No path test. |
+| HSN-REQ-002, 004–005 | Base hub, spokes and peerings, with optional inspection and private connectivity. Monitoring and recovery remain external. | [Reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) calls the VNet module and creates the peerings. | Operators must agree state ownership, locking, backup, no local-state fallback and no duplicate resource management. | The historical report records selected HUB-STD-002, 007 and 008 observations, subject to the harness provenance limit below. Engineering and operations still need to test traffic and recovery. |
 
 Cross-domain composition belongs only in the reference landing zone. Modules
 remain flat and do not call siblings. Coordinate implementation and policy
@@ -436,6 +434,38 @@ machines in the spokes. Open new connections after a rule change.
 | Denied connection | Use a known listening service from a prohibited source, including hub to spoke. | Match the refusal to the intended rule. A timeout alone is inconclusive. |
 | Bypass attempt | Try a direct path that should go through inspection, such as spoke to spoke or direct internet. | No direct connection succeeds. Correlate each permitted test with its inspection log and both route tables. |
 | Name resolution | Resolve each required name from a test client. | The designed address. |
+
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to network configuration, approved flows and dependency records. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Conditional on client or appliance images. Compute owners verify image provenance, support, patching and vulnerability findings. This profile does not create a guest image. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to network configuration, approved flows and dependency records. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
+
+## Current composition and historical evidence
+
+The [landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) has a base peering profile and optional inspection and registry private-connectivity candidates.
+The [hub-spoke pattern](../../patterns/networking/hub-spoke-platform.md) is buildable, with an untested operating procedure.
+The optional inspection path selects forwarding for its named spokes. [HUB-STD-007](../../../infra/policy-as-code/opa/vnet/HUB_STD_007.rego) still rejects forwarding.
+Stop on that denial. Neither an exception reference nor a mock test resolves it.
+Private connectivity composes selected endpoint and DNS resources, not a generic resolver or proof of consumer access.
+Use the [foundation model](../../models/hub-spoke-foundation.yaml) for its recorded topology and requirement links.
+
+The historical 11 December report is a reported observation, not a reproduction result at this revision.
+Its recorded `3e43832` tree lacks the hub-spoke test-kit path. The pattern records this provenance limit.
+Preserve that report, and obtain a reproducible harness revision and scoped results before relying on it as current completion evidence.
+No traffic, inspection, gateway or recovery result is added here.
 
 ## Promotion gates and acceptance
 
@@ -467,11 +497,11 @@ verification.
 | Item ID | Related requirement, decision or guardrail ID | Gap or risk | Owner | Validation and evidence | Status |
 | --- | --- | --- | --- | --- | --- |
 | HSN-OPEN-001 | HSN-REQ-001–005, HSN-DEC-001 | Ownership, contract, flow requirements and targets not agreed. | Network and repository owners | Review with consumers; dated agreement TBD. | Open |
-| HSN-OPEN-002 | HSN-DEC-001–002 | ADR Recommended, not Accepted; no tested revision recorded for the buildable VNet pattern. | Architecture and engineering owners | Review the ADR and record a tested revision; approval TBD. | Open |
+| HSN-OPEN-002 | HSN-DEC-001–002 | ADR Recommended, not Accepted; VNet component tested at commit `b7f4148`, end-to-end traffic revision still open. | Architecture and engineering owners | Review the ADR and record an end-to-end tested revision; approval TBD. | Open |
 | HSN-OPEN-003 | HSN-REQ-002–003, GR-001–003 | Partial controls; no live assignment or integrated flow evidence. | Policy and security owners | Test lifecycle and approved/denied flows after authorisation; evidence TBD. | Open |
 | HSN-OPEN-004 | HSN-REQ-004–005 | Recovery, monitoring, capacity and cost ownership unverified. | Operations and FinOps owners | Set targets and exercise restoration; evidence TBD. | Open |
 | HSN-OPEN-005 | HSN-SRC-004 | Regional limits and environment behaviour remain unverified. | Evidence verifier/network owner | Check sources, regional limits and behaviour before use; date TBD. | Open |
-| HSN-OPEN-006 | HSN-REQ-001–005 | No shared machine-readable traceability model identified. | Repository owner | Confirm the source of truth. | Open |
+| HSN-OPEN-006 | HSN-REQ-001–005 | The foundation model exists. Integrated consumer and current harness evidence remain incomplete. | Repository owner | Confirm the source of truth. | Open |
 
 ## Related artefacts and sources
 

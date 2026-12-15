@@ -1,0 +1,32 @@
+{
+  "properties": {
+    "displayName": "GR-005 Require the Key Vault data plane to use Azure role-based access control",
+    "description": "Audit vaults without Azure role-based access control on the data plane. Review effective permissions and privileged access separately.",
+    "mode": "All",
+    "metadata": {
+      "category": "Key Vault",
+      "guardrail": "GR-005",
+      "requirementIds": [
+        "KV-STD-004"
+      ],
+      "aliasStatus": "Unverified in Azure. No assignment or enforcement tested."
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.KeyVault/vaults"
+          },
+          {
+            "field": "Microsoft.KeyVault/vaults/enableRbacAuthorization",
+            "notEquals": true
+          }
+        ]
+      },
+      "then": {
+        "effect": "Audit"
+      }
+    }
+  }
+}

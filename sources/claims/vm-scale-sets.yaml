@@ -1,0 +1,29 @@
+document: architecture/standards/vm-scale-sets.md
+claims:
+  - id: VMSS-C01
+    claim: Orchestration mode is immutable.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes
+    quote: cannot be changed or updated later.
+  - id: VMSS-C02
+    claim: Microsoft recommends Flexible orchestration.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes
+    quote: Flexible Orchestration is the recommended orchestration mode when deploying scale sets in Azure.
+  - id: VMSS-C03
+    claim: Automatic repairs use replacement by default.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-automatic-instance-repairs
+    quote: The default repair action is Replace
+  - id: VMSS-C04
+    claim: Microsoft advises rolling upgrades for workloads that need a minimum number of available instances.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-upgrade-policy
+    quote: Rolling upgrade policy mode is best suited for production workloads that require a set number of instances always be available.
+  - id: VMSS-C05
+    claim: Defender for Servers has limited coverage in Uniform mode.
+    url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/supported-machines-endpoint-solutions-clouds-servers
+    quote: Scale Sets with Uniform Orchestration have partial feature coverage.
+  - id: VMSS-C06
+    claim: Previous Azure Disk Encryption use blocks host encryption on existing scale sets.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/disks-enable-host-based-encryption-portal
+    quote: Can't be enabled on virtual machines (VMs) or virtual machine scale sets that currently or ever had Azure Disk Encryption enabled.
+unverified:
+  - Check feature support by orchestration mode, especially upgrades, health signals, guest patching and threat coverage.
+  - Validate scale limits and zone capacity in the chosen region.

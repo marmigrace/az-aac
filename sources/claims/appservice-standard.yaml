@@ -1,0 +1,10 @@
+document: architecture/patterns/compute/appservice-standard.md
+claims:
+- id: C1
+  claim: The service guide recommends threat protection for App Service.
+  url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/app-service-web-apps
+  quote: Enable Microsoft Defender for Cloud for App Service
+- id: C2
+  claim: Slots require separate private endpoints.
+  url: https://learn.microsoft.com/en-us/azure/app-service/overview-private-endpoint
+  quote: You can't share a private endpoint between slots.

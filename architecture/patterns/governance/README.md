@@ -1,15 +1,17 @@
 # Governance patterns
 
-Scope: policy assignment and resource governance. No patterns are documented
-or deployable here yet.
+Identify the scope owner and review inherited effects before changing a subscription or assignment.
 
-Candidate components are the planned paths
-`infra/terraform/modules/governance/policy-guardrails/` and
-`infra/terraform/modules/governance/cost-management-export/`, which do not
-exist. Assess
-[GR-001](../../standards/all-resources/GR-001-network-isolation.md),
-[GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) and
-[GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md), plus workload
-guardrails. Document assignment scope, ownership, exceptions and cost
-allocation dependencies without assuming that policy controls exist. See the
-[pattern index](../README.md).
+| Pattern | When to use it | Terraform | Runbook |
+| --- | --- | --- | --- |
+| [Cost Management](costmanagement-standard.md) | Reconcile a budget with its monthly export. Name the owner of unexplained differences. | Design only | [Runbook](../../runbooks/cost-management-operations.md) |
+| [Management groups and subscriptions](managementgroups-standard.md) | Compare inherited policies and access before and after a proposed subscription move. | Design only | [Runbook](../../runbooks/management-groups-subscriptions-operations.md) |
+| [Azure Policy](policy-standard.md) | Pilot an audit assignment in a bounded scope. Obtain separate approval before enforcement or remediation. | Design only | [Runbook](../../runbooks/azure-policy-operations.md) |
+
+These are operating procedures. Record the previous scope, inherited access and rollback owner before any change.
+
+Review [all twelve platform guardrails](../../standards/README.md#for-every-resource),
+including [network isolation](../../standards/all-resources/GR-001-network-isolation.md),
+[encryption](../../standards/all-resources/GR-002-encryption-and-tls.md) and
+[cost allocation](../../standards/all-resources/GR-003-mandatory-finops-tags.md).
+Check the [pattern index](../README.md) for maturity and the [coverage register](../../standards/all-resources/coverage.yaml) for policy gaps.

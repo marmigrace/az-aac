@@ -2,12 +2,11 @@
 # Shape: schemas/pattern-catalogue.schema.json.
 # name is <domain>-<service>-<variant> and is never reused.
 # maturity planned: on the menu, pattern not written yet (pattern_doc: null).
-# terraform_root: null means design only. A root means code exists, not that it
+# A null root can have separate component examples. A root means code exists, not that it
 # is verified or ready for production. No entry is verified end to end in Azure,
 # and costs are not estimated.
 # needs lists entries that can supply an input, such as a subnet.
-# Every Terraform root also needs a subscription, a name, a location, the
-# required tags and an existing resource group.
+# Each root documents its required inputs. Global DNS zones take no location.
 version: 1
 patterns:
   - name: networking-vnet-standard
@@ -177,7 +176,7 @@ patterns:
     need: To route events to subscribers
     reference_architecture: architecture/reference-architectures/integration/azure-event-grid-platform.md
     pattern_doc: architecture/patterns/integration/event-grid-event-distribution.md
-    terraform_root: null
+    terraform_root: infra/terraform/examples/event-grid
     maturity: guidance
     context: >-
       Event routing between publishers and subscribers. Event formats and
@@ -192,10 +191,11 @@ patterns:
       Order matters, you need a replayable stream, or push delivery must stay on
       private addresses.
     needs: []
-    you_supply: []
-    notes: >-
-      Choose push or pull delivery first, because it decides the network design.
-      Dead-lettering is off by default.
+    you_supply:
+      - topic_name
+      - capacity
+      - retention_days
+    notes: "The root provisions a Standard namespace and topic. Provide private access, a queue subscription, authorisation and a recovery path before testing delivery."
     sources:
       - https://learn.microsoft.com/azure/event-grid/choose-right-tier
       - https://learn.microsoft.com/azure/event-grid/delivery-and-retry
@@ -205,6 +205,9 @@ patterns:
     reference_architecture: architecture/reference-architectures/management/azure-monitor-platform.md
     pattern_doc: architecture/patterns/management/central-monitoring.md
     terraform_root: null
+    component_roots:
+      - infra/terraform/examples/diagnostic-setting
+      - infra/terraform/examples/log-analytics-workspace
     maturity: guidance
     context: The shared log and alert store that teams send telemetry to.
     problem: Gives one place to query logs and route alerts.
@@ -215,16 +218,17 @@ patterns:
       Data must not share a boundary, you are designing a security monitoring
       system, or you only need long-term archive.
     needs: []
-    you_supply: []
-    notes: >-
-      Resource logs are not collected until you set a diagnostic setting.
-      Private access is not decided.
+    you_supply:
+      - Key Vault resource ID
+      - Workspace resource ID
+      - Alert owner
+    notes: "The two roots are independent. The diagnostic example routes Key Vault AuditEvent to an existing workspace. Alerting and private access remain separate decisions."
     sources:
       - https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design
 
   - name: management-loganalytics-private
     need: To store logs where only private networks can reach them
-    reference_architecture: architecture/reference-architectures/management/azure-monitor-platform.md
+    reference_architecture: architecture/reference-architectures/management/log-analytics-workspace-platform.md
     pattern_doc: architecture/patterns/management/private-log-analytics-workspace.md
     terraform_root: infra/terraform/examples/log-analytics-workspace
     maturity: buildable
@@ -249,9 +253,9 @@ patterns:
       - Retention
       - Reader groups
     notes: >-
-      Terraform, mock tests and partial policy controls exist. Nothing has run
-      in Azure, and some product statements are unverified. A permanent delete
-      or shorter retention removes data for good.
+      The 11 December 2026 Azure component test checked the workspace lock and local
+      authentication drift. It did not test private ingestion, query access or alerts.
+      A permanent delete or shorter retention removes data for good.
     sources:
       - https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-security
       - https://learn.microsoft.com/azure/azure-monitor/logs/delete-workspace
@@ -260,37 +264,46 @@ patterns:
     need: To share connectivity services across separately managed networks
     reference_architecture: architecture/reference-architectures/networking/hub-spoke-platform.md
     pattern_doc: architecture/patterns/networking/hub-spoke-platform.md
-    terraform_root: null
-    maturity: guidance
-    context: A shared regional hub with consumer spokes, forming the platform's connectivity layer.
-    problem: It gives separately managed networks a shared connectivity contract. It does not
-      promise connectivity or design workloads.
-    apply_when: Multiple networks need shared services and a team can operate the shared dependency.
-    do_not_apply_when: Sharing is not needed, where isolated or independent networks may be simpler.
+    terraform_root: infra/terraform/environments/reference-landing-zone
+    maturity: buildable
+    context: One hub and one or more spokes in the same subscription and region.
+    problem: The network team builds both sides of each hub peering for separately managed spokes.
+    apply_when: Several networks need shared services and one team can operate the hub.
+    do_not_apply_when: Use isolated networks if nothing is shared. Choose a separate design for
+      multiple subscriptions or regions, a managed hub, forwarding or gateway transit.
     needs: []
-    you_supply: []
-    notes: The hub adds a shared failure and capacity risk, and peering a hub does not automatically
-      give transitive connectivity. Reserve non-overlapping address space, including growth.
+    you_supply:
+      - Existing resource groups, names, tags and non-overlapping IPv4 ranges
+      - Network and spoke owners, operator access and protected Terraform state
+      - Approved flows, subnet security groups, rules and any route tables
+      - Logging, alerts, test clients, recovery targets and a cost allocation rule
+    notes: The root creates networks and peerings together. It cannot stage logging before peering.
+      Keep workloads out until checks pass. The limited Azure test sent no traffic.
+      Shared services, DNS, inspection and workload connectivity need separate work.
     sources:
     - https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke
     - https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview
 
   - name: networking-firewall-standard
-    need: To control and inspect traffic across network boundaries
+    need: To inspect traffic between two workload spokes
     reference_architecture: architecture/reference-architectures/networking/network-security-inspection-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/networking/firewall-standard.md
     terraform_root: null
-    maturity: planned
+    component_roots:
+    - infra/terraform/examples/network-security-group
+    - infra/terraform/examples/route-table
+    - infra/terraform/examples/firewall-policy
+    - infra/terraform/examples/azure-firewall
+    maturity: guidance
     context: Shared network controls and inspection between platform and consumer trust boundaries.
-    problem: It provides an interface for controlled network paths, policy and operational evidence.
+    problem: It defines forward and return routes, subnet rules, firewall checks and ownership.
     apply_when: Traffic crosses boundaries and approved flows require network controls or inspection.
     do_not_apply_when: Central inspection is not required and the owner agrees to a local rule
       or direct path. It does not replace application, identity or endpoint security.
-    needs: []
-    you_supply: []
-    notes: NSG flow logs retire on 30 September 2027 and existing resources are then deleted,
-      so use virtual network flow logs. A shared firewall concentrates failure and capacity, and
-      encrypted payloads may not be inspected.
+    needs: [networking-hubspoke-standard, networking-vnet-standard]
+    you_supply: [Approved flow matrix, Route ownership, Inspection and recovery requirements]
+    notes: Test the four components separately. The hub blocks forwarding and has no inspection
+      root. Agree policy, peering directions and routing before testing traffic or incurring cost.
     sources:
     - https://learn.microsoft.com/en-us/azure/firewall/overview
     - https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview
@@ -300,6 +313,9 @@ patterns:
     reference_architecture: architecture/reference-architectures/networking/private-service-connectivity-platform.md
     pattern_doc: architecture/patterns/networking/privatelink-standard.md
     terraform_root: null
+    component_roots:
+    - infra/terraform/examples/private-dns-zone
+    - infra/terraform/examples/private-endpoint
     maturity: guidance
     context: Shared private endpoint and DNS integration between consumer networks and supported
       services.
@@ -311,54 +327,44 @@ patterns:
       a documented exception. Service-specific needs may favour service endpoints or another design.
     needs:
     - networking-vnet-standard
-    you_supply: []
-    notes: A private path does not replace service authorisation. Shared DNS increases the blast
-      radius, so test every intended client resolution path. The pattern is a draft whose sources
-      have not been checked. The virtual network module has no setting for private endpoint
-      network policies.
+    you_supply: [Zone owner and ID or new zone name, Registry and subnet IDs, Existing resource group, Tags]
+    notes: One example creates a new DNS zone and links. The other requests a manual registry
+      endpoint with an existing zone. Check ownership before use. Verify approval, public access,
+      the resolver and each client path separately.
     sources:
     - https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns
     - https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration
 
   - name: networking-hybrid-standard
-    need: To connect external networks to Azure
+    need: To prepare a redundant VPN gateway for one site
     reference_architecture: architecture/reference-architectures/networking/hybrid-connectivity-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
-    context: A shared VPN or ExpressRoute interface between external networks and Azure consumer
-      networks.
-    problem: It provides an agreed path, with route, flow and ownership hand-offs, between external
-      networks and Azure.
-    apply_when: A consumer needs an approved external path and provider and platform teams can
-      operate it.
-    do_not_apply_when: Workloads are isolated and have no approved need for external connectivity.
-    needs: []
-    you_supply: []
-    notes: Microsoft lists VPN Gateway legacy SKU retirement in June 2026, non-AZ SKU retirement
-      in September 2026 and Linux VPN client retirement on 31 August 2026. ExpressRoute traffic
-      is not encrypted by default.
+    pattern_doc: architecture/patterns/networking/hybrid-standard.md
+    terraform_root: infra/terraform/examples/hybrid-connectivity
+    maturity: guidance
+    context: An active-active VPN gateway on a supplied hub subnet with two public addresses.
+    problem: Provides the Azure gateway boundary for a separately authorised site connection.
+    apply_when: The hub and site owners agree both paths, capacity and failover responsibilities.
+    do_not_apply_when: A managed WAN hub, a circuit or a complete connection is required.
+    needs: [networking-hubspoke-standard]
+    you_supply: [gateway_subnet_id, location, name, public_ip_ids, resource_group_name, subscription_id, tags]
+    notes: The example creates no peer, tunnel, connection, route or ExpressRoute circuit. Confirm both paths separately.
     sources:
     - https://learn.microsoft.com/en-us/azure/vpn-gateway/whats-new
     - https://learn.microsoft.com/en-us/azure/expressroute/expressroute-about-encryption
 
   - name: networking-edge-global
-    need: To route global web traffic to my origins
+    need: To direct DNS clients to a primary or standby site
     reference_architecture: architecture/reference-architectures/networking/edge-connectivity-traffic-management-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
-    context: A shared global edge between clients and consumer origins, with Front Door or Traffic
-      Manager as candidates.
-    problem: It provides a controlled, observable way to expose and manage traffic across the
-      edge-to-origin boundary.
-    apply_when: HTTP traffic is globally distributed. Traffic Manager is a DNS-based candidate
-      where a reverse proxy is not the fit.
-    do_not_apply_when: Traffic is regional only, or uses other protocols that need separate assessment.
+    pattern_doc: architecture/patterns/networking/edge-global.md
+    terraform_root: infra/terraform/examples/edge-traffic-management
+    maturity: guidance
+    context: A Traffic Manager priority profile selects between two owner-approved public HTTPS sites.
+    problem: Redirects new DNS lookups when a health probe fails. Clients connect directly to the selected site.
+    apply_when: Both sites can enforce their own access, certificate and cache controls.
+    do_not_apply_when: A reverse proxy, origin isolation or inline inspection is required.
     needs: []
-    you_supply: []
-    notes: Front Door (classic) retires on 31 March 2027, so use Standard or Premium. Managed
-      WAF rule sets are not available in Standard, and private origins need Premium.
+    you_supply: [endpoints, name, probe_path, resource_group_name, subscription_id, tags]
+    notes: The profile can generate probes before any DNS cutover. Allow for cached answers and test degraded sites.
     sources:
     - https://learn.microsoft.com/en-us/azure/frontdoor/front-door-overview
     - https://learn.microsoft.com/en-us/azure/frontdoor/classic-retirement-faq
@@ -366,9 +372,9 @@ patterns:
   - name: networking-loadbalancing-regional
     need: To balance traffic across backends within one region
     reference_architecture: architecture/reference-architectures/networking/regional-traffic-management-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/networking/loadbalancing-regional.md
+    terraform_root: infra/terraform/examples/regional-traffic-management
+    maturity: guidance
     context: Regional ingress, using Application Gateway WAF v2 for HTTP(S) or Standard Load Balancer
       for TCP and UDP.
     problem: It gives workload teams regional listeners, backend pools and health checks.
@@ -376,10 +382,9 @@ patterns:
       for regional transport traffic.
     do_not_apply_when: You need global routing or Kubernetes ingress, which are outside this design.
     needs: []
-    you_supply: []
-    notes: 'The two services are not interchangeable controls: Standard Load Balancer does not
-      terminate TLS or provide a web firewall. It also needs network security group rules to allow
-      inbound traffic.'
+    you_supply:
+      - subnet_id
+    notes: "Use one internal Standard frontend with a TCP rule and probe on 443. The application team supplies healthy backends and terminates TLS."
     sources:
     - https://learn.microsoft.com/azure/application-gateway/overview
     - https://learn.microsoft.com/azure/load-balancer/load-balancer-overview
@@ -387,9 +392,9 @@ patterns:
   - name: networking-bastion-standard
     need: To administer VMs without giving them public IPs
     reference_architecture: architecture/reference-architectures/networking/azure-bastion-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/networking/bastion-standard.md
+    terraform_root: infra/terraform/examples/bastion
+    maturity: guidance
     context: A shared administrative access path to virtual machines in its own and peered networks.
     problem: It provides RDP and SSH over private IP addresses, so teams do not each build their
       own jump path.
@@ -399,9 +404,11 @@ patterns:
       route arrives over ExpressRoute or VPN, peered networks span tenants, or Private Link access
       to Bastion is required.
     needs: []
-    you_supply: []
-    notes: A regular deployment cannot be converted to private-only, which needs Premium and is
-      set at deployment. The Developer SKU is not suitable for production.
+    you_supply:
+      - virtual_network_name
+      - network_resource_group_name
+      - scale_units
+    notes: "Use a private-only Premium host in a dedicated AzureBastionSubnet. Separate access to the tunnel from permission to sign in to the guest."
     sources:
     - https://learn.microsoft.com/en-us/azure/bastion/bastion-overview
     - https://learn.microsoft.com/en-us/azure/bastion/bastion-faq
@@ -409,9 +416,9 @@ patterns:
   - name: networking-natgateway-standard
     need: To give private subnets predictable outbound internet access
     reference_architecture: architecture/reference-architectures/networking/nat-gateway-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/networking/natgateway-standard.md
+    terraform_root: infra/terraform/examples/nat-gateway
+    maturity: guidance
     context: Explicit outbound connectivity attached to subnets within one virtual network.
     problem: It provides known outbound public addresses and plannable SNAT capacity instead of
       implicit outbound access.
@@ -420,10 +427,10 @@ patterns:
       secured Virtual WAN hub, or the subnet is a gateway subnet, hosts SQL Managed Instance or
       has Basic SKU resources.
     needs: []
-    you_supply: []
-    notes: Basic public IP addresses were retired on 30 September 2025. A Standard gateway cannot
-      be upgraded to StandardV2, the zone choice cannot be changed, and it does not filter by
-      destination.
+    you_supply:
+      - public_ip_name
+      - idle_timeout_minutes
+    notes: "Pair a StandardV2 gateway with a matching static public address. Keep subnet association separate so the network owner controls cutover. Basic public IP addresses were retired on 30 September 2025. A Standard gateway cannot be upgraded to StandardV2, the zone choice cannot be changed, and it does not filter by destination."
     sources:
     - https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview
     - https://learn.microsoft.com/en-us/azure/nat-gateway/nat-gateway-design
@@ -431,9 +438,9 @@ patterns:
   - name: networking-vwan-standard
     need: To connect many branches and regions through managed hubs
     reference_architecture: architecture/reference-architectures/networking/virtual-wan-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/networking/vwan-standard.md
+    terraform_root: infra/terraform/examples/virtual-wan
+    maturity: guidance
     context: A shared connectivity platform where Microsoft manages the hub network and the platform
       team manages connections, routing and security.
     problem: It reduces the effort of running your own hubs, peerings and transit routes.
@@ -443,9 +450,10 @@ patterns:
       control. A self-managed hub-spoke also suits fewer than 30 site-to-site tunnels per region
       without full mesh.
     needs: []
-    you_supply: []
-    notes: The hub address space cannot be changed after creation, and Standard cannot revert
-      to Basic. Changes to defaultRouteTable are irreversible.
+    you_supply:
+      - hub_name
+      - hub_prefix
+    notes: "Start with one Standard WAN and one regional hub using a reserved /23. Leave branch transit off. Connect sites only after route review."
     sources:
     - https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/define-an-azure-network-topology
     - https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about
@@ -453,9 +461,9 @@ patterns:
   - name: networking-ddos-standard
     need: To protect public IP addresses from DDoS attacks
     reference_architecture: architecture/reference-architectures/networking/ddos-protection-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/networking/ddos-standard.md
+    terraform_root: infra/terraform/examples/ddos-protection
+    maturity: guidance
     context: A shared capability deciding which public IPs are protected, who pays, what is monitored
       and how to respond.
     problem: It reduces the risk of network-layer attacks making internet-facing workloads unavailable.
@@ -464,36 +472,29 @@ patterns:
     do_not_apply_when: Resources are unsupported, such as Virtual WAN hub IPs or multitenant PaaS.
       Layer 7 protection needs a web application firewall instead.
     needs: []
-    you_supply: []
-    notes: Basic public IP addresses were retired on 30 September 2025, so do not design on them.
-      A plan cannot move between subscriptions, and a protected virtual network cannot move resource
-      group or subscription.
+    you_supply:
+      - action_group_id
+      - public_ip_ids
+    notes: "Use a network protection plan and per-address metric alerts. Keep the network association under the existing virtual network owner. Basic public IP addresses were retired on 30 September 2025, so do not design on them. A plan cannot move between subscriptions, and a protected virtual network cannot move resource group or subscription."
     sources:
     - https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-overview
     - https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-sku-comparison
 
   - name: containers-containerapps-standard
-    need: To run containers on a managed serverless platform
+    need: Run a private HTTP application from an approved container image
     reference_architecture: architecture/reference-architectures/containers/azure-container-apps-platform.md
     pattern_doc: architecture/patterns/containers/containerapps-standard.md
-    terraform_root: null
+    terraform_root: infra/terraform/examples/container-apps
     maturity: guidance
     context: Shared container runtime that relies on enterprise identity, network, DNS, registry
       and monitoring services.
     problem: Gives consumer teams managed serverless containers, with ingress and scaling, under
       a clear operating contract.
-    apply_when: Consumer teams want managed serverless containers.
-    do_not_apply_when: A Kubernetes-facing platform contract or specific controls are needed;
-      evaluate AKS instead.
-    needs:
-    - networking-vnet-standard
-    - containers-acr-private
-    you_supply: []
-    notes: The network type cannot be changed after an environment is created, and environments
-      are public by default. An app with ingress disabled and neither minReplicas nor a custom
-      scale rule scales to zero and cannot restart. The pattern is a draft that is not ready
-      to build from, because private name resolution, subnet sizing and platform outbound
-      destinations are unverified.
+    apply_when: Use for an HTTP service with application authentication and at least two replicas.
+    do_not_apply_when: Choose a different profile for jobs, privileged application identities or Kubernetes controls.
+    needs: [networking-vnet-standard, networking-privatelink-standard, containers-acr-private, security-managedidentity-userassigned, management-loganalytics-private]
+    you_supply: [Dedicated infrastructure subnet, endpoint subnet and private zone, pull identity, approved digest, image with health endpoints on port 8081, new revision suffix, workspace and replica bounds]
+    notes: Verify the subnet size, private name resolution, outbound destinations and registry access before rollout. Prove that the application rejects unauthorised callers.
     sources:
     - https://learn.microsoft.com/en-us/azure/container-apps/networking
     - https://learn.microsoft.com/en-us/azure/container-apps/scale-app
@@ -501,9 +502,9 @@ patterns:
   - name: containers-containerinstances-standard
     need: To run individual containers without managing virtual machines
     reference_architecture: architecture/reference-architectures/containers/azure-container-instances-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/containers/containers-containerinstances-standard.md
+    terraform_root: infra/terraform/examples/container-instances
+    maturity: guidance
     context: Container execution service that relies on an external registry, identity, network,
       DNS and monitoring.
     problem: Gives a controlled way to run short-lived or other suitable containers without VM
@@ -512,9 +513,9 @@ patterns:
       scale and operational limits.
     do_not_apply_when: Kubernetes orchestration or a managed application platform is required;
       evaluate AKS or Container Apps.
-    needs: []
-    you_supply: []
-    notes: A container group in a virtual network must use a NAT gateway for outbound traffic,
+    needs: [networking-vnet-standard, security-managedidentity-userassigned]
+    you_supply: [Delegated subnet, NAT, private registry variant, user-assigned identity, approved digest and review references]
+    notes: Block deployment pending registry exception and provider confirmation. A container group in a virtual network must use a NAT gateway for outbound traffic,
       so forced egress through a firewall route does not fit. Do not pass secrets on the command
       line, because they are stored as plain text.
     sources:
@@ -523,9 +524,9 @@ patterns:
   - name: containers-ghcr-standard
     need: A GitHub-hosted registry for build and tooling images
     reference_architecture: architecture/reference-architectures/containers/github-container-registry-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/containers/ghcr-standard.md
     terraform_root: null
-    maturity: planned
+    maturity: guidance
     context: External, non-Azure registry between build and release clients and the tools or runtimes
       that pull images.
     problem: Offers GitHub-native image storage and access, particularly for development, build
@@ -535,9 +536,11 @@ patterns:
     do_not_apply_when: Azure runtimes need to pull private images; prefer Azure Container Registry,
       as a long-lived token would likely be needed.
     needs: []
-    you_supply: []
-    notes: A package made public cannot be made private again. The reference architecture links
-      only GitHub documentation, not Microsoft Learn.
+    you_supply:
+      - Package visibility
+      - publisher repository
+      - pull identities
+    notes: "Use one private package linked to a publishing repository. Permit a named workflow to publish and a separate client to pull by digest."
     sources:
     - https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry
     - https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility
@@ -545,9 +548,11 @@ patterns:
   - name: security-identity-standard
     need: To control who and what can access Azure
     reference_architecture: architecture/reference-architectures/security/platform-identity-access.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/security/identity-standard.md
     terraform_root: null
-    maturity: planned
+    component_roots:
+      - infra/terraform/examples/managed-identity
+    maturity: guidance
     context: Shared identity and access capability for platform operators, service teams and workloads,
       built on Microsoft Entra ID.
     problem: Gives people and workloads scoped, auditable access with a manageable identity lifecycle.
@@ -556,9 +561,11 @@ patterns:
     do_not_apply_when: You need application design, workforce HR processes, tenant creation or
       a complete conditional access configuration.
     needs: []
-    you_supply: []
-    notes: Mandatory Azure multifactor authentication also applies to emergency access accounts
-      and user-based automation. Prepare both, or recovery or deployment can fail.
+    you_supply:
+      - Workload identity
+      - token audience
+      - role and scope
+    notes: "Use one user-assigned managed identity per workload and environment. Separate the operator attaching it from the owner granting access to the target."
     sources:
     - https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication
     - https://learn.microsoft.com/en-us/azure/well-architected/security/identity-access
@@ -590,8 +597,8 @@ patterns:
       - Federated credentials
       - Approver group
     notes: >-
-      A module, an example root and a tag control exist. Nothing has run in Azure
-      and every product statement is unverified. Deleting the identity cannot be
+      The 11 December 2026 Azure component test checked tag drift and the identity
+      lock. Recheck effective access independently. Deleting the identity cannot be
       undone by recreating it, because the new identity has a new principal ID and
       none of the old role assignments or credentials.
     sources:
@@ -601,9 +608,9 @@ patterns:
   - name: security-defender-standard
     need: To find security weaknesses and route threat alerts
     reference_architecture: architecture/reference-architectures/security/cloud-security-posture-threat-protection-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/security/defender-standard.md
     terraform_root: null
-    maturity: planned
+    maturity: guidance
     context: Shared security service across Azure platform and participating workload scopes,
       feeding security operations and resource owners.
     problem: Assesses security posture, receives protection signals and routes findings to accountable
@@ -613,9 +620,11 @@ patterns:
     do_not_apply_when: You need a replacement for workload security controls, policy enforcement,
       identity governance or incident response.
     needs: []
-    you_supply: []
-    notes: Paid Defender plans charge after a 30-day trial, and Defender for Storage malware scanning
-      charges from the first day. Agree plans, scope, budget and cost owner before enabling them.
+    you_supply:
+      - Pilot subscription
+      - workload plan
+      - alert destination
+    notes: "Begin with a subscription inventory and a named plan owner. Pilot one approved workload plan with a monitored alert route."
     sources:
     - https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction
     - https://learn.microsoft.com/en-us/azure/defender-for-cloud/connect-azure-subscription
@@ -623,9 +632,9 @@ patterns:
   - name: security-externalid-standard
     need: To sign up and sign in customers of my applications
     reference_architecture: architecture/reference-architectures/security/microsoft-entra-external-id-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/security/externalid-standard.md
     terraform_root: null
-    maturity: planned
+    maturity: guidance
     context: A shared Microsoft Entra External ID external tenant for application teams. Application
       owners keep authorisation, sessions and tokens.
     problem: Gives people outside the organisation a shared, protected sign-up and sign-in service.
@@ -633,9 +642,11 @@ patterns:
     do_not_apply_when: You need workforce identity or Azure access, or partner (B2B guest) collaboration,
       which the design does not yet cover.
     needs: []
-    you_supply: []
-    notes: The tenant country or region cannot be changed after creation, and a hard-deleted object
-      cannot be recovered. Azure AD B2C is no longer sold to new customers.
+    you_supply:
+      - Tenant location
+      - user flow
+      - client and API identifiers
+    notes: "Use a dedicated external tenant, a single customer user flow and separate client and resource registrations. The application presents the issued token to the API."
     sources:
     - https://learn.microsoft.com/entra/external-id/external-identities-overview
     - https://learn.microsoft.com/entra/external-id/customers/how-to-create-external-tenant-portal
@@ -643,18 +654,20 @@ patterns:
   - name: governance-policy-standard
     need: To set and check rules across Azure resources
     reference_architecture: architecture/reference-architectures/governance/azure-policy-governance-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/governance/policy-standard.md
     terraform_root: null
-    maturity: planned
+    maturity: guidance
     context: Shared governance service applied at scopes in the landing zone hierarchy.
     problem: Provides a way to define, assign, review and report governance controls.
     apply_when: Scope owners and control intent can be agreed for Azure resources.
     do_not_apply_when: You need identity authorisation, network controls, pre-deployment checks
       or security review, or are governing non-Azure assets.
     needs: []
-    you_supply: []
-    notes: Azure Blueprints retires on 31 January 2027, so export and migrate policy assigned
-      through it. Editing a policy definition affects every assignment of it at once.
+    you_supply:
+      - Definition version
+      - assignment scope
+      - exemptions
+    notes: "Start with a versioned definition and one audit-only assignment at a pilot scope. Leave remediation and enforcement for separate approval. Azure Blueprints retires on 31 January 2027, so export and migrate policy assigned through it. Editing a policy definition affects every assignment of it at once."
     sources:
     - https://learn.microsoft.com/en-us/azure/governance/policy/overview
     - https://learn.microsoft.com/en-us/azure/governance/blueprints/overview
@@ -662,9 +675,9 @@ patterns:
   - name: governance-costmanagement-standard
     need: To see, budget and allocate Azure spending
     reference_architecture: architecture/reference-architectures/governance/azure-cost-management-allocation-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/governance/costmanagement-standard.md
     terraform_root: null
-    maturity: planned
+    maturity: guidance
     context: Shared reporting service between Azure billing scopes, resource owners and finance
       systems.
     problem: Gives platform and finance teams a basis to review spending, budgets and allocation
@@ -674,9 +687,12 @@ patterns:
     do_not_apply_when: You need general ledger integration, taxation, invoicing or workload optimisation
       design.
     needs: []
-    you_supply: []
-    notes: Budgets do not cap spend or stop consumption, and alerts lag. Tags are not applied
-      to historical cost data.
+    you_supply:
+      - Spending scope
+      - currency
+      - notification group
+      - export destination
+    notes: "Use one monthly budget and one scheduled export for a named spending scope. Allocate shared charges in a separate reconciliation ledger."
     sources:
     - https://learn.microsoft.com/en-us/azure/cost-management-billing/cost-management-billing-overview
     - https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets
@@ -684,9 +700,9 @@ patterns:
   - name: governance-managementgroups-standard
     need: To organise subscriptions and issue them to workload teams
     reference_architecture: architecture/reference-architectures/governance/management-groups-subscriptions-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/governance/managementgroups-standard.md
     terraform_root: null
-    maturity: planned
+    maturity: guidance
     context: The management group hierarchy above resource groups, with a subscription vending
       service for workload teams.
     problem: Workload teams receive placed, governed subscriptions instead of building their own.
@@ -695,32 +711,29 @@ patterns:
     do_not_apply_when: You need policy definitions, network topology or spend management, which
       have their own designs. Manual subscription issue may suit a very small estate.
     needs: []
-    you_supply: []
-    notes: Cancelling a subscription leads to permanent data deletion, and transferring one to
-      another directory permanently deletes its role assignments.
+    you_supply:
+      - Pilot subscription
+      - current and proposed parent
+      - inherited access
+    notes: "Use a dedicated pilot subscription under a workload management group. Keep the current parent and a tested control-plane recovery path on record."
     sources:
     - https://learn.microsoft.com/azure/governance/management-groups/overview
     - https://learn.microsoft.com/azure/cost-management-billing/manage/cancel-azure-subscription
 
   - name: data-azuresql-standard
-    need: A managed SQL Server compatible database for workload teams
+    need: A private Azure SQL Database on a logical server
     reference_architecture: architecture/reference-architectures/data/azure-sql-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
-    context: A shared data platform service for provisioning, access, protection and operation
-      of Azure SQL Database or Managed Instance. Consumers own schemas, queries and recovery validation.
+    pattern_doc: architecture/patterns/data/azuresql-standard.md
+    terraform_root: infra/terraform/examples/azure-sql
+    maturity: guidance
+    context: One private SQL Database on a logical server. Consumers own schemas, queries and recovery validation.
     problem: Gives multiple workload teams a reusable managed database boundary instead of separately
       run database servers.
-    apply_when: Compatibility, vendor support and operational needs fit Azure SQL Database or
-      SQL Managed Instance.
-    do_not_apply_when: The need cannot fit a managed option; assess SQL Server on Azure VMs, which
-      is a separate alternative.
-    needs: []
-    you_supply: []
-    notes: Treat a move to Hyperscale as one-way, with only a limited 45-day reverse migration.
-      On Managed Instance, the Always-up-to-date update policy cannot be reversed and removes
-      restore to SQL Server 2022 and 2025.
+    apply_when: Use for a General Purpose database with a private endpoint and Microsoft Entra authentication.
+    do_not_apply_when: Managed Instance, elastic pools and Hyperscale need separate implementations.
+    needs: [networking-vnet-standard, networking-privatelink-standard, management-loganalytics-private]
+    you_supply: [Server and database names, administrator group, endpoint subnet and zone, workspace, backup retention and approved tags]
+    notes: Record why the fixed GP_Gen5_2 tier and Proxy suit the workload before departing from the Hyperscale and Redirect recommendations. Test a restore and verify audit delivery.
     sources:
     - https://learn.microsoft.com/en-us/azure/azure-sql/database/service-tier-hyperscale
     - https://learn.microsoft.com/en-us/azure/azure-sql/managed-instance/update-policy
@@ -728,9 +741,11 @@ patterns:
   - name: data-databasevm-standard
     need: To run SQL Server or Oracle on virtual machines
     reference_architecture: architecture/reference-architectures/data/database-engines-on-azure-vms-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/data/databasevm-standard.md
     terraform_root: null
-    maturity: planned
+    component_roots:
+      - infra/terraform/examples/database-engines-on-vms
+    maturity: guidance
     context: A database operating boundary on top of the virtual machine platform. The database
       team runs the engine and the compute team runs the VM and operating system.
     problem: Hosts databases whose vendor certification or existing code does not suit a managed
@@ -740,10 +755,10 @@ patterns:
     do_not_apply_when: A managed SQL option passes compatibility checks, or Oracle RAC is needed,
       which is not certified or supported on Azure VMs for Enterprise Edition.
     needs: []
-    you_supply: []
-    notes: Extended support for SQL Server 2016 ends in 2026, so require a supported version or
-      funded Extended Security Updates. For SQL Server, set log disk host caching to None and
-      keep database files off the temporary disk, or data can be lost.
+    you_supply:
+      - virtual_machine_id
+      - licence_review_ref
+    notes: "Register an existing Windows SQL Server VM or build a private Linux host for SQL Server or Oracle. Use an approved image and SSH public key. The database owner installs the engine, confirms licensing and tests backup and restore."
     sources:
     - https://learn.microsoft.com/en-us/sql/sql-server/end-of-support/sql-server-end-of-support-overview
     - https://learn.microsoft.com/en-us/azure/azure-sql/virtual-machines/windows/performance-guidelines-best-practices-storage
@@ -751,9 +766,9 @@ patterns:
   - name: data-oracle-managed
     need: To run Oracle with RAC or Exadata on Azure
     reference_architecture: architecture/reference-architectures/data/oracle-database-at-azure-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/data/oracle-managed.md
     terraform_root: null
-    maturity: planned
+    maturity: guidance
     context: A data platform service delivered jointly with Oracle, integrated with Azure network,
       identity and monitoring. The product is now named Oracle AI Database@Azure.
     problem: Provides an option for Oracle requirements such as RAC or Exadata that Azure VMs
@@ -763,18 +778,20 @@ patterns:
     do_not_apply_when: You buy through a Cloud Solution Provider or Outsourcer Channel Agreement,
       or Oracle on Azure VMs meets support and licensing needs.
     needs: []
-    you_supply: []
-    notes: Managed backups go to Oracle Cloud Infrastructure object storage, so confirm data residency.
-      Azure credits (ACO) cannot be used to buy the service.
+    you_supply:
+      - Oracle tenancy
+      - network allocation
+      - restore owner
+    notes: "Use a linked Oracle tenancy and a dedicated private client path for one managed database service. Assign named Azure and Oracle incident owners."
     sources:
     - https://learn.microsoft.com/en-us/azure/oracle/oracle-db/faq-oracle-database-azure
 
   - name: data-mysql-standard
     need: A managed MySQL database for workload teams
     reference_architecture: architecture/reference-architectures/data/azure-database-for-mysql-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/data/mysql-standard.md
+    terraform_root: infra/terraform/examples/mysql
+    maturity: guidance
     context: A data platform service using Azure Database for MySQL flexible server, relying on
       enterprise identity, network and monitoring.
     problem: Gives teams a repeatable managed MySQL Community Edition capability.
@@ -783,10 +800,13 @@ patterns:
     do_not_apply_when: You need a schema, application or migration design. The database selection
       guide has no MySQL option, so do not use it without review.
     needs: []
-    you_supply: []
-    notes: Standard support for MySQL 8.0 ends on 31 January 2027 and for 5.7 has ended, with
-      Extended Support charged automatically. Deleting a server may delete its backups for good,
-      and a major version upgrade is irreversible.
+    you_supply:
+      - delegated_subnet_id
+      - private_dns_zone_id
+      - bootstrap_login
+      - bootstrap_password
+      - password_revision
+    notes: "Choose a General Purpose flexible server with delegated networking, private DNS and a standby in a different zone. Require encrypted connections."
     sources:
     - https://learn.microsoft.com/azure/mysql/concepts-version-policy
     - https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore
@@ -794,9 +814,9 @@ patterns:
   - name: data-redis-managed
     need: A fast in-memory data store or cache
     reference_architecture: architecture/reference-architectures/data/azure-managed-redis-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/data/redis-managed.md
+    terraform_root: infra/terraform/examples/managed-redis
+    maturity: guidance
     context: A common platform offering using Azure Managed Redis, not one instance shared by
       all consumers.
     problem: Provides in-memory data for workload teams and a target for existing Azure Cache
@@ -805,10 +825,10 @@ patterns:
     do_not_apply_when: You need a system of record, or the source system already meets latency
       and load needs.
     needs: []
-    you_supply: []
-    notes: Azure Cache for Redis Enterprise and Enterprise Flash retire on 31 March 2027, and
-      Basic, Standard and Premium on 30 September 2028. Changing cluster policy recreates the
-      cache, and joining an existing instance to a geo-replication group clears its data.
+    you_supply:
+      - private_endpoint_subnet_id
+      - private_dns_zone_id
+    notes: "Use an encrypted, highly available Balanced cache with cluster-aware clients, identity authentication and no key eviction. Keep the authoritative record elsewhere. Azure Cache for Redis Enterprise and Enterprise Flash retire on 31 March 2027, and Basic, Standard and Premium on 30 September 2028. Changing cluster policy recreates the cache, and joining an existing instance to a geo-replication group clears its data."
     sources:
     - https://learn.microsoft.com/azure/azure-cache-for-redis/retirement-faq
     - https://learn.microsoft.com/azure/redis/how-to-scale
@@ -816,9 +836,9 @@ patterns:
   - name: data-sqlserver-arc
     need: To manage SQL Server running outside Azure
     reference_architecture: architecture/reference-architectures/data/sql-server-enabled-by-azure-arc-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/data/sqlserver-arc.md
     terraform_root: null
-    maturity: planned
+    maturity: guidance
     context: Extends Azure management to SQL Server instances on other infrastructure, building
       on the Arc-enabled servers platform. Instance owners keep the host, data and recovery.
     problem: Gives a repeatable way to get Azure-based inventory, licensing and management for
@@ -828,9 +848,11 @@ patterns:
     do_not_apply_when: SQL Server runs in containers or Azure VMs, is the Business Intelligence
       edition, or you need migration or high availability design.
     needs: []
-    you_supply: []
-    notes: Purview access policies retire on 30 October 2027 and the access they granted is removed.
-      Dropping a database deletes its automated backups at once.
+    you_supply:
+      - SQL instance
+      - connected host
+      - licence owner
+    notes: "Onboard one existing SQL Server through an approved Arc-enabled host. Keep patch, licence and backup authority explicit for each instance. Purview access policies retire on 30 October 2027 and the access they granted is removed. Dropping a database deletes its automated backups at once."
     sources:
     - https://learn.microsoft.com/sql/relational-databases/security/purview-access-policies-retirement
     - https://learn.microsoft.com/sql/sql-server/azure-arc/overview
@@ -838,9 +860,9 @@ patterns:
   - name: data-migration-standard
     need: To move existing databases to Azure
     reference_architecture: architecture/reference-architectures/data/azure-database-migration-service-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/data/migration-standard.md
+    terraform_root: infra/terraform/examples/database-migration-service
+    maturity: guidance
     context: A transition capability used while moving databases onto Azure data platforms. It
       is not a replication, backup or recovery service.
     problem: Gives teams a reusable way to migrate supported database sources.
@@ -848,9 +870,10 @@ patterns:
     do_not_apply_when: You need compatibility remediation, application changes, login and job
       migration, target platform design or ongoing replication.
     needs: []
-    you_supply: []
-    notes: Database Migration Service (classic) is retired for SQL Server scenarios from 15 March
-      2026. Stop application writes at the right point, or changes can be lost or mixed.
+    you_supply:
+      - subnet_id
+      - rehearsal_ref
+    notes: "Prepare a subnet-connected Premium migration service for a separately approved MySQL migration. Keep credentials, migration jobs and cutover outside the Terraform state. Database Migration Service (classic) is retired for SQL Server scenarios from 15 March 2026. Stop application writes at the right point, or changes can be lost or mixed."
     sources:
     - https://learn.microsoft.com/azure/dms/how-to-migrate-ssis-packages-managed-instance
     - https://learn.microsoft.com/azure/dms/resource-scenario-status
@@ -858,9 +881,9 @@ patterns:
   - name: data-explorer-standard
     need: To analyse high volumes of events and telemetry quickly
     reference_architecture: architecture/reference-architectures/data/azure-data-explorer-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/data/explorer-standard.md
+    terraform_root: infra/terraform/examples/data-explorer
+    maturity: guidance
     context: A shared analytics service using Azure Data Explorer, fed by sources whose owners
       run delivery.
     problem: Analyses large volumes of time-stamped data in near real time using Kusto Query Language.
@@ -869,9 +892,13 @@ patterns:
     do_not_apply_when: You need a complete ingestion pipeline, a workload schema or an enterprise
       monitoring platform.
     needs: []
-    you_supply: []
-    notes: Virtual network injection is retired, so use private endpoints. There is no native
-      backup and restore, and you should plan as if deletion cannot be undone.
+    you_supply:
+      - private_endpoint_subnet_id
+      - cluster_zone_id
+      - blob_zone_id
+      - queue_zone_id
+      - table_zone_id
+    notes: "Choose a private zonal cluster with restricted egress, tenant scope and a ReadOnly management lock. Separate database creation, ingestion connections and query grants from cluster provisioning. Virtual network injection is retired, so use private endpoints. There is no native backup and restore, and you should plan as if deletion cannot be undone."
     sources:
     - https://learn.microsoft.com/azure/reliability/reliability-data-explorer
     - https://learn.microsoft.com/azure/data-explorer/security-network-migrate-vnet-to-private-endpoint
@@ -879,9 +906,9 @@ patterns:
   - name: data-databricks-standard
     need: A shared data engineering and analytics workspace
     reference_architecture: architecture/reference-architectures/data/azure-databricks-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/data/databricks-standard.md
+    terraform_root: infra/terraform/examples/databricks
+    maturity: guidance
     context: A platform service using Azure Databricks workspaces and classic compute, relying
       on enterprise identity, network and governance.
     problem: Gives workload teams a reusable data engineering and analytics capability.
@@ -889,10 +916,13 @@ patterns:
     do_not_apply_when: You need a workload pipeline, data model or machine learning design. Serverless
       compute is not offered by this design yet.
     needs: []
-    you_supply: []
-    notes: New workspaces must be Premium, and remaining Standard workspaces are upgraded automatically
-      in phases from 1 October 2026. Workspace deletion is irreversible, and deleting workspace
-      storage makes the workspace unrecoverable.
+    you_supply:
+      - virtual_network_id
+      - host_subnet_name
+      - container_subnet_name
+      - access_connector_id
+      - private_endpoint_subnet_id
+    notes: "Use a Premium workspace with dedicated virtual network subnets, secure cluster connectivity and no public workspace access. Exclude serverless networking from this design."
     sources:
     - https://learn.microsoft.com/azure/databricks/admin/account-settings/standard-tier
     - https://learn.microsoft.com/azure/databricks/admin/workspace/delete-workspace
@@ -901,7 +931,7 @@ patterns:
     need: A shared object store for several workload teams
     reference_architecture: architecture/reference-architectures/data/azure-blob-storage-platform.md
     pattern_doc: architecture/patterns/data/blob-standard.md
-    terraform_root: null
+    terraform_root: infra/terraform/examples/blob-storage
     maturity: guidance
     context: A shared platform capability for object data, giving a starting point for access,
       protection and operations. Consumer teams own object meaning, classification and application
@@ -914,32 +944,32 @@ patterns:
     needs:
     - networking-vnet-standard
     - networking-privatelink-standard
-    you_supply: []
-    notes: General-purpose v1 accounts not migrated by October 2026 are auto-migrated to v2, which
-      may raise bills. Soft delete does not survive deletion of the storage account, so keep
-      a copy outside it. The pattern is a draft whose sources have not been checked.
+    you_supply:
+      - private_endpoint_subnet_id
+      - private_dns_zone_id
+      - log_analytics_workspace_id
+      - account_replication_type
+      - soft_delete_retention_days
+    notes: "Private block blob storage with versioning. A backup vault and a tested restore are separate tasks."
     sources:
     - https://learn.microsoft.com/en-us/azure/storage/common/general-purpose-version-1-account-migration-overview
     - https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-blob-overview
 
   - name: data-files-standard
-    need: A managed file share for SMB or NFS clients
+    need: A private Azure Files share for Windows clients
     reference_architecture: architecture/reference-architectures/data/azure-files-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/data/files-standard.md
+    terraform_root: infra/terraform/examples/azure-files
+    maturity: guidance
     context: A shared platform capability for file shares across workload teams. Consumer teams
       keep application permissions, file structure and migration.
     problem: Gives teams managed file shares without each building their own. Protocol, client,
       identity and feature combinations still need checking.
-    apply_when: You need managed file shares for compatible SMB or NFS clients.
-    do_not_apply_when: You need object or block storage, or the required file behaviour, dual-protocol
-      access or client support cannot be established.
-    needs: []
-    you_supply: []
-    notes: NFS shares have no user-based authentication, so network rules decide who gets in.
-      NFS also has no Azure file share backup or geo-redundant storage, so keep a separate tested
-      copy.
+    apply_when: Use for one classic SMB 3.1.1 share with domain-joined Windows clients and a separately protected copy.
+    do_not_apply_when: NFS, multiple protocols and account key mounts need a different design.
+    needs: [networking-vnet-standard, networking-privatelink-standard, management-loganalytics-private]
+    you_supply: [Microsoft Entra Domain Services, client permissions, account and share names, endpoint name and subnet, private zone, quota, retention and workspace]
+    notes: Prove remounts and recovery of overwritten content and permissions. Share soft delete alone is insufficient.
     sources:
     - https://learn.microsoft.com/en-us/azure/storage/files/files-nfs-protocol
     - https://learn.microsoft.com/en-us/azure/storage/files/storage-files-introduction
@@ -947,9 +977,9 @@ patterns:
   - name: data-datalake-standard
     need: A data lake with real directories and fine-grained permissions
     reference_architecture: architecture/reference-architectures/data/azure-data-lake-storage-gen2-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/data/datalake-standard.md
+    terraform_root: infra/terraform/examples/data-lake-storage
+    maturity: guidance
     context: Shared analytics storage with a hierarchical namespace, below analytics engines and
       ingestion pipelines.
     problem: Avoids lakes that drift into broad access, storage keys in code and data that cannot
@@ -959,9 +989,13 @@ patterns:
       or object replication. Also avoid it for workloads that depend on the WASB driver or page
       blob operations.
     needs: []
-    you_supply: []
-    notes: Soft delete does not recover an overwritten file, although Microsoft pages conflict
-      on this. Upgrading a flat account is one-way.
+    you_supply:
+      - private_endpoint_subnet_id
+      - blob_zone_id
+      - dfs_zone_id
+      - log_analytics_workspace_id
+      - recovery_decision_ref
+    notes: "Use a zone-redundant hierarchical namespace account with private Blob and DFS endpoints. Own each dataset as a separately governed directory."
     sources:
     - https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-blob-overview
     - https://learn.microsoft.com/en-us/azure/storage/blobs/upgrade-to-data-lake-storage-gen2
@@ -969,9 +1003,9 @@ patterns:
   - name: data-fabric-standard
     need: A single SaaS analytics platform for engineers and analysts
     reference_architecture: architecture/reference-architectures/data/microsoft-fabric-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/data/fabric-standard.md
     terraform_root: null
-    maturity: planned
+    maturity: guidance
     context: A shared analytics capability covering ingestion, transformation, stream processing,
       analytics and reporting. It is not an application or a complete data estate.
     problem: Consolidates analytics tooling into one software as a service platform.
@@ -979,10 +1013,11 @@ patterns:
     do_not_apply_when: The organisation will not accept tenant-level controls in place of some
       Azure resource controls.
     needs: []
-    you_supply: []
-    notes: Standalone Power BI Copilot and App Copilot retire on 15 January 2027, and Spark Runtime
-      1.3 support runs only through March 2027. Deleted workspaces are permanently removed after
-      retention, and items cannot move between regions.
+    you_supply:
+      - Workspace
+      - capacity
+      - reader audience
+    notes: "Use one governed workspace per release stage and a separate reader audience. Keep source definitions and original inputs outside the capacity lifecycle. Standalone Power BI Copilot and App Copilot retire on 15 January 2027, and Spark Runtime 1.3 support runs only through March 2027. Deleted workspaces are permanently removed after retention, and items cannot move between regions."
     sources:
     - https://learn.microsoft.com/fabric/data-engineering/lifecycle
     - https://learn.microsoft.com/fabric/admin/retention-recovery
@@ -990,9 +1025,9 @@ patterns:
   - name: data-disks-managed
     need: To give virtual machines durable block storage
     reference_architecture: architecture/reference-architectures/data/azure-managed-disks-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/data/disks-managed.md
+    terraform_root: infra/terraform/examples/managed-disks
+    maturity: guidance
     context: Block storage for virtual machine operating system and data disks, alongside the
       virtual machine platform.
     problem: Stops disk types being chosen by habit, encryption options blocking each other, untested
@@ -1001,9 +1036,9 @@ patterns:
     do_not_apply_when: You need a file share. For many large, input and output heavy workloads,
       Elastic SAN can be more cost effective.
     needs: []
-    you_supply: []
-    notes: Azure Disk Encryption retires on 15 September 2028, after which its disks fail to unlock
-      on reboot, and Standard HDD OS disks retire on 8 September 2028. Disks cannot be shrunk.
+    you_supply:
+      - size_gib
+    notes: "Create an empty Premium ZRS data disk for one writer with network export denied. The compute owner controls attachment and deletion behaviour. Azure Disk Encryption retires on 15 September 2028, after which its disks fail to unlock on reboot, and Standard HDD OS disks retire on 8 September 2028. Disks cannot be shrunk."
     sources:
     - https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview
     - https://learn.microsoft.com/en-us/azure/virtual-machines/managed-disks-overview
@@ -1011,9 +1046,11 @@ patterns:
   - name: data-elasticsan-standard
     need: To share pooled block storage across many workloads
     reference_architecture: architecture/reference-architectures/data/azure-elastic-san-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/data/elasticsan-standard.md
     terraform_root: null
-    maturity: planned
+    component_roots:
+      - infra/terraform/examples/elastic-san
+    maturity: guidance
     context: Consolidated block storage over iSCSI for virtual machines, Azure VMware Solution
       and AKS.
     problem: Lets teams buy capacity and performance once and share it, with network access, redundancy
@@ -1023,9 +1060,13 @@ patterns:
     do_not_apply_when: You need mandatory encryption in transit with no exception, per-host authentication,
       a managed file share or built-in cross-region replication.
     needs: []
-    you_supply: []
-    notes: Data in transit is not encrypted and there is no soft delete. Snapshots are deleted
-      with their volume, and redundancy cannot be changed after creation.
+    you_supply:
+      - elastic_san_id
+      - transport_exception_ref
+      - private_san_review_ref
+      - private_endpoint_subnet_id
+      - private_dns_zone_id
+    notes: "Use an existing SAN or create a zone-redundant SAN with public access disabled and named volumes. Verify the private endpoint and DNS before connecting clients. The owner must resolve the GR-002 transport exception before use."
     sources:
     - https://learn.microsoft.com/en-us/azure/storage/elastic-san/elastic-san-introduction
     - https://learn.microsoft.com/en-us/azure/reliability/reliability-elastic-san
@@ -1033,9 +1074,11 @@ patterns:
   - name: data-containerstorage-standard
     need: To provide persistent volumes for stateful AKS workloads
     reference_architecture: architecture/reference-architectures/data/azure-container-storage-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/data/containerstorage-standard.md
     terraform_root: null
-    maturity: planned
+    component_roots:
+      - infra/terraform/examples/container-storage
+    maturity: guidance
     context: Volume orchestration for Kubernetes on AKS, backed by local NVMe or Azure Elastic
       SAN.
     problem: Creates volumes on request and stops teams treating node-local storage as durable
@@ -1045,9 +1088,11 @@ patterns:
     do_not_apply_when: You need read-write-many volumes, Windows nodes, non-x86-64 volume node
       pools or Azure Disks backing.
     needs: []
-    you_supply: []
-    notes: Local NVMe data is lost when the VM is stopped or deallocated, and AKS Backup skips
-      these volumes. Moving from version 1.x to 2.x is destructive, so migrate data first.
+    you_supply:
+      - cluster_id
+      - upgrade_rehearsal_ref
+      - workload_class
+    notes: "Install the extension on an existing AKS cluster and optionally add a dedicated NVMe node pool. Terraform renders a storage class and a disposable workload. The cluster owner applies them separately and checks recovery from an external checkpoint."
     sources:
     - https://learn.microsoft.com/en-us/azure/storage/container-storage/container-storage-introduction
     - https://learn.microsoft.com/en-us/azure/storage/container-storage/use-container-storage-with-local-disk
@@ -1055,9 +1100,11 @@ patterns:
   - name: data-netappfiles-standard
     need: A high-throughput, low-latency file share
     reference_architecture: architecture/reference-architectures/data/azure-netapp-files-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/data/netappfiles-standard.md
     terraform_root: null
-    maturity: planned
+    component_roots:
+      - infra/terraform/examples/netapp-files
+    maturity: guidance
     context: A shared file platform offering SMB and NFS, for file sharing, home directories,
       databases and high-performance computing.
     problem: Serves applications that need more performance than a general file share gives, or
@@ -1066,10 +1113,10 @@ patterns:
       or need SMB and NFS on the same data.
     do_not_apply_when: Azure Files meets the requirements, or you need internet access or IPv6.
     needs: []
-    you_supply: []
-    notes: Deleting a volume with no backup or replica is unrecoverable, and reverting to a snapshot
-      destroys newer data. Several settings, such as availability zone and customer-managed keys,
-      cannot be reversed.
+    you_supply:
+      - pool_name
+      - pool_size_tib
+    notes: "Create an account and pool first. After the directory owner prepares Kerberos, add NFSv4.1 volumes, restricted exports and daily vaulted backups. Check subnet delegation, mount permissions and a restore before use."
     sources:
     - https://learn.microsoft.com/en-us/azure/azure-netapp-files/azure-netapp-files-introduction
     - https://learn.microsoft.com/en-us/azure/azure-netapp-files/volume-delete
@@ -1077,9 +1124,9 @@ patterns:
   - name: data-lustre-managed
     need: A parallel file system for high-performance computing jobs
     reference_architecture: architecture/reference-architectures/data/azure-managed-lustre-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/data/lustre-managed.md
+    terraform_root: infra/terraform/examples/managed-lustre
+    maturity: guidance
     context: Fast shared file storage for compute jobs, separate from the authoritative data store.
       One pattern creates it per job, exports results and deletes it.
     problem: Lets many nodes read and write the same files quickly.
@@ -1088,9 +1135,11 @@ patterns:
     do_not_apply_when: Shared files do not need parallel throughput, or you need durable or authoritative
       storage.
     needs: []
-    you_supply: []
-    notes: Export does not carry deletes or metadata-only changes, and some import modes delete
-      local files. Disks are locally redundant in one zone.
+    you_supply:
+      - subnet_id
+      - zone
+      - maintenance_start_utc
+    notes: "Use a single-zone Managed Lustre file system with root squash and a dedicated subnet. Require a separately managed import and export process."
     sources:
     - https://learn.microsoft.com/en-us/azure/azure-managed-lustre/amlfs-overview
     - https://learn.microsoft.com/en-us/azure/azure-managed-lustre/export-data
@@ -1098,9 +1147,9 @@ patterns:
   - name: compute-appservice-standard
     need: To host a web application without managing servers
     reference_architecture: architecture/reference-architectures/compute/azure-app-service-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/compute/appservice-standard.md
+    terraform_root: infra/terraform/examples/app-service
+    maturity: guidance
     context: A shared hosting service for workload teams' web applications, run from code or a
       custom container. Registry, identity, network, telemetry and data services are external
       dependencies.
@@ -1111,9 +1160,10 @@ patterns:
     do_not_apply_when: The workload needs operating system control (assess virtual machines) or
       has Kubernetes requirements (assess AKS).
     needs: []
-    you_supply: []
-    notes: Docker Compose multi-container apps are excluded because the feature retires on 31
-      March 2027. Apps in the same plan share its instances, so assess noisy neighbours and cost.
+    you_supply:
+      - plan_name
+      - subnet_id
+    notes: "Use a zone-redundant Linux Premium plan with a Python web app. Keep inbound private access separate from outbound virtual network integration. Docker Compose multi-container apps are excluded because the feature retires on 31 March 2027. Apps in the same plan share its instances, so assess noisy neighbours and cost."
     sources:
     - https://learn.microsoft.com/azure/app-service/overview
     - https://learn.microsoft.com/en-us/azure/app-service/configure-custom-container
@@ -1121,9 +1171,9 @@ patterns:
   - name: compute-functions-standard
     need: To run short-lived code when events happen
     reference_architecture: architecture/reference-architectures/compute/azure-functions-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/compute/functions-standard.md
+    terraform_root: infra/terraform/examples/functions
+    maturity: guidance
     context: A shared hosting and integration contract for function apps. Event sources, storage,
       identity, network and monitoring are external dependencies.
     problem: It sets who handles hosting, triggers, retries and recovery for event-driven code.
@@ -1132,10 +1182,13 @@ patterns:
     do_not_apply_when: Trigger behaviour, execution duration, dependencies or operating constraints
       do not suit any available hosting plan.
     needs: []
-    you_supply: []
-    notes: Support for the .NET in-process model ended on 10 November 2026 and Linux Consumption
-      is retiring on 30 September 2028. Flex Consumption, the default for new serverless apps,
-      is Linux only and has no deployment slots.
+    you_supply:
+      - plan_name
+      - subnet_id
+      - identity_id
+      - storage_account_name
+      - container_name
+    notes: "Use a Python Flex Consumption app with delegated outbound integration and a user-assigned identity for storage. Supply code and trigger binding separately. Support for the .NET in-process model ended on 10 November 2026 and Linux Consumption is retiring on 30 September 2028. Flex Consumption, the default for new serverless apps, is Linux only and has no deployment slots."
     sources:
     - https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale
     - https://learn.microsoft.com/en-us/azure/azure-functions/dotnet-isolated-process-guide
@@ -1143,9 +1196,9 @@ patterns:
   - name: compute-vm-standard
     need: To run a server with operating system control
     reference_architecture: architecture/reference-architectures/compute/azure-virtual-machine-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/compute/compute-vm-standard.md
+    terraform_root: infra/terraform/examples/virtual-machines
+    maturity: guidance
     context: A managed service for provisioning and operating individually managed virtual machines.
       It relies on an existing landing zone, identity, network, monitoring and recovery services.
     problem: It gives teams one contract for images, sizes, access, disk protection and lifecycle
@@ -1154,8 +1207,8 @@ patterns:
       managing it.
     do_not_apply_when: A coordinated group needs scaling (assess scale sets) or another hosting
       model gives suitable lower operating effort.
-    needs: []
-    you_supply: []
+    needs: [networking-vnet-standard, security-managedidentity-userassigned]
+    you_supply: [Private interface, designated subnet, release version, size, zone, identity and named SSH key]
     notes: 'Do not use Azure Disk Encryption: it retires on 15 September 2028, after which its
       encrypted disks fail to unlock after a reboot. Design outbound access explicitly, as newer
       API versions default to private subnets.'
@@ -1166,9 +1219,9 @@ patterns:
   - name: compute-vmss-standard
     need: A group of virtual machines that scales together
     reference_architecture: architecture/reference-architectures/compute/azure-virtual-machine-scale-sets-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/compute/compute-vmss-standard.md
+    terraform_root: infra/terraform/examples/vm-scale-sets
+    maturity: guidance
     context: A managed group lifecycle and capacity interface for virtual machines. Traffic routing,
       health meaning, state and application recovery stay with the consumer.
     problem: It coordinates group creation, capacity changes, image rollout and instance health.
@@ -1176,8 +1229,8 @@ patterns:
       and instance lifecycle expectations.
     do_not_apply_when: Instances need to be managed individually (assess the virtual machine platform)
       or another compute model fits better.
-    needs: []
-    you_supply: []
+    needs: [networking-vnet-standard, security-managedidentity-userassigned]
+    you_supply: [Subnet, zones, capacity bounds, image, named SSH key, identity, health endpoint and drain contract]
     notes: Do not use Azure Disk Encryption, which retires on 15 September 2028 and then leaves
       its disks unable to unlock after a reboot. Orchestration mode (Flexible by default) cannot
       be changed after creation.
@@ -1186,23 +1239,18 @@ patterns:
     - https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview
 
   - name: compute-virtualdesktop-standard
-    need: To give people remote desktops or applications
+    need: To prepare pooled virtual desktops
     reference_architecture: architecture/reference-architectures/compute/azure-virtual-desktop-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
-    context: A governed service for delivering virtual desktops and applications. Identity, client
-      devices, profile storage, networking and monitoring are external dependencies.
-    problem: It sets a common access, session host and lifecycle contract for remote desktop users.
-    apply_when: Remote access to virtual desktops or applications is needed, and licensing, client,
-      identity, network, region and operations requirements can be met.
-    do_not_apply_when: A virtual desktop service is unnecessary and a virtual machine or physical
-      endpoint would do. It is not a general replacement for VM or container hosting.
-    needs: []
-    you_supply: []
-    notes: Azure Virtual Desktop (classic) was retired on 30 September 2026, so remediate any
-      remaining classic estate urgently. The Windows MSI Remote Desktop client reached end of
-      support on 27 March 2026 for public cloud, so require Windows App.
+    pattern_doc: architecture/patterns/compute/virtualdesktop-standard.md
+    terraform_root: infra/terraform/examples/virtual-desktop
+    maturity: guidance
+    context: A private pool, workspace, desktop group and association for supplied session hosts.
+    problem: Separates desktop control-plane ownership from the host image, network, profiles and identity.
+    apply_when: The host owner supplies compatible virtual machines and capacity during one host outage.
+    do_not_apply_when: Personal desktops, RemoteApp or automated host provisioning are required.
+    needs: [compute-vm-standard, networking-privatelink-standard]
+    you_supply: [host_subnet_id, location, max_sessions, name, required_sessions, resource_group_name, session_host_ids, subscription_id, tags]
+    notes: Host registration, private endpoints, discovery, user access and profile recovery need separate evidence.
     sources:
     - https://learn.microsoft.com/en-us/azure/virtual-desktop/overview
     - https://learn.microsoft.com/en-us/previous-versions/remote-desktop-client/whats-new-windows
@@ -1210,9 +1258,9 @@ patterns:
   - name: compute-batch-standard
     need: To run large batch or high-performance computing jobs
     reference_architecture: architecture/reference-architectures/compute/azure-batch-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/compute/batch-standard.md
+    terraform_root: infra/terraform/examples/batch
+    maturity: guidance
     context: A reusable job execution platform with pools of compute nodes. Input and output data,
       identity, network and monitoring are external dependencies.
     problem: It gives teams a governed way to submit, run and monitor jobs and tasks.
@@ -1221,10 +1269,12 @@ patterns:
     do_not_apply_when: No architecture review has assessed it as an exception, or job, data, image,
       licence or network needs do not fit.
     needs: []
-    you_supply: []
-    notes: Exclude Azure Disk Encryption for pools (retires 15 September 2028) and classic node
-      communication (retirement date 31 March 2026 has passed). Batch is public by default, so
-      disable public network access when creating the account.
+    you_supply:
+      - name
+      - resource_group_name
+      - location
+      - tags
+    notes: "Create an account in Batch service allocation mode with Microsoft Entra authentication and public access disabled. Leave pools and job data outside the account change. Exclude Azure Disk Encryption for pools (retires 15 September 2028) and classic node communication (retirement date 31 March 2026 has passed). Batch is public by default, so disable public network access when creating the account."
     sources:
     - https://learn.microsoft.com/azure/batch/batch-technical-overview
     - https://learn.microsoft.com/en-us/azure/batch/security-best-practices
@@ -1232,9 +1282,9 @@ patterns:
   - name: compute-arcservers-standard
     need: To manage servers that run outside Azure
     reference_architecture: architecture/reference-architectures/compute/azure-arc-enabled-servers-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/compute/arcservers-standard.md
     terraform_root: null
-    maturity: planned
+    maturity: guidance
     context: Azure management of Windows and Linux servers on other infrastructure, through an
       agent on each server. Server owners keep the operating system, workload and recovery.
     problem: Gives a governed way to bring servers into Azure inventory, governance and management
@@ -1244,10 +1294,11 @@ patterns:
     do_not_apply_when: The machines are Azure virtual machines, short-lived servers or virtual
       desktop virtual machines, or you need a migration design.
     needs: []
-    you_supply: []
-    notes: Every extension is allowed by default, so set the local allow list before connecting.
-      Running azcmagent disconnect on a copy of a connected server can delete the original server's
-      Azure resource.
+    you_supply:
+      - Host inventory
+      - onboarding principal
+      - proxy route
+    notes: "Register a single existing host through a dedicated onboarding identity. Keep the agent identity out of reusable machine images."
     sources:
     - https://learn.microsoft.com/azure/azure-arc/servers/overview
     - https://learn.microsoft.com/azure/azure-arc/servers/security-extensions
@@ -1255,9 +1306,9 @@ patterns:
   - name: compute-imagebuilder-standard
     need: To build and publish virtual machine images for several teams
     reference_architecture: architecture/reference-architectures/compute/azure-vm-image-builder-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/compute/imagebuilder-standard.md
+    terraform_root: infra/terraform/examples/vm-image-builder
+    maturity: guidance
     context: A shared image build service using VM Image Builder, publishing to Azure Compute
       Gallery. Consumers own application layers, testing and rollout.
     problem: Gives teams consistent, rebuildable virtual machine images with controlled build
@@ -1267,9 +1318,13 @@ patterns:
     do_not_apply_when: The source image is specialised, or builds need an availability SLA or
       zone resilience. It is not a hardening baseline or a patching service.
     needs: []
-    you_supply: []
-    notes: The default Gen1 build size is in a series that retires on 1 May 2028, so set a current
-      size. Deleting a template deletes any VHD output held in the service-managed storage account.
+    you_supply:
+      - identity_id
+      - build_subnet_id
+      - container_subnet_id
+      - candidate_image_id
+      - image_version
+    notes: "Image template only. Register a versioned Ubuntu image template with automatic execution disabled. Keep the build path and candidate gallery separate from production promotion. The default Gen1 build size is in a series that retires on 1 May 2028, so set a current size. Deleting a template deletes any VHD output held in the service-managed storage account."
     sources:
     - https://learn.microsoft.com/azure/virtual-machines/image-builder-overview
     - https://learn.microsoft.com/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions
@@ -1277,9 +1332,11 @@ patterns:
   - name: compute-devtestlabs-standard
     need: To let teams create their own development and test VMs within limits
     reference_architecture: architecture/reference-architectures/compute/azure-devtest-labs-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/compute/devtestlabs-standard.md
     terraform_root: null
-    maturity: planned
+    component_roots:
+      - infra/terraform/examples/devtest-labs
+    maturity: guidance
     context: A shared DevTest Labs service for disposable development, test and training machines,
       relying on enterprise identity, network and monitoring.
     problem: Gives developers and testers self-service virtual machines under central size, count,
@@ -1289,9 +1346,9 @@ patterns:
     do_not_apply_when: You have production workloads or durable data, or need a managed desktop
       service.
     needs: []
-    you_supply: []
-    notes: The default lab subnet has a shared public IP enabled and public environment templates
-      are on in a new lab. Deleting a lab or lab VM cannot be undone.
+    you_supply:
+      - shutdown_utc
+    notes: "Schedule shutdown in an existing lab or create a lab with its own network, size and count policies and a disposable Linux VM without a public IP. Check effective policies and private administration before admitting users."
     sources:
     - https://learn.microsoft.com/azure/devtest-labs/devtest-lab-overview
     - https://learn.microsoft.com/azure/devtest-labs/devtest-lab-shared-ip
@@ -1300,7 +1357,7 @@ patterns:
     need: To exchange messages between applications through a broker
     reference_architecture: architecture/reference-architectures/integration/azure-service-bus-messaging-platform.md
     pattern_doc: architecture/patterns/integration/servicebus-standard.md
-    terraform_root: null
+    terraform_root: infra/terraform/examples/service-bus
     maturity: guidance
     context: A shared integration service offering queues and publish/subscribe to workload teams.
       Consumers own message content, processing and business recovery.
@@ -1311,32 +1368,31 @@ patterns:
     needs:
     - networking-vnet-standard
     - networking-privatelink-standard
-    you_supply: []
-    notes: The SBMP protocol and the older Service Bus libraries were retired on 30 September
-      2026. Expired messages, automatic entity deletion and ReceiveAndDelete mode can each lose
-      messages. The pattern recommends the Premium tier and is a draft whose sources have not
-      been checked.
+    you_supply:
+      - capacity
+      - queues
+      - topics
+      - role_assignments
+      - private_endpoint_subnet_id
+    notes: "The Premium example needs private connectivity. Consumers own duplicate handling, message expiry and dead-letter recovery."
     sources:
     - https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-performance-improvements
     - https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-expiration
 
   - name: integration-apim-standard
-    need: To publish and govern APIs through a gateway
+    need: An internal API Management gateway for development and testing
     reference_architecture: architecture/reference-architectures/integration/azure-api-management-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/integration/apim-standard.md
+    terraform_root: infra/terraform/examples/api-management
+    maturity: guidance
     context: A shared gateway between API consumers and separately owned backend services.
     problem: It provides reusable, governed API access and management with explicit consumer and
       backend contracts.
-    apply_when: Use for managed synchronous API interfaces, including internal or partner access
-      where appropriate.
-    do_not_apply_when: It is not a message broker, workflow engine, API implementation or complete
-      edge security design.
-    needs: []
-    you_supply: []
-    notes: Classic tier analytics dashboard and reports retire on 15 March 2027. Since 15 March
-      2026 the gateway cannot rely on trusted service firewall bypass to reach several Azure services.
+    apply_when: Use a new Developer instance to test private gateway access and backend policies.
+    do_not_apply_when: Exclude production, existing services, API imports and policy rollout from this example.
+    needs: [networking-vnet-standard, management-loganalytics-private]
+    you_supply: [Unused service name, publisher contact, dedicated subnet, private name resolution, workspace and test ownership]
+    notes: Use a dedicated subnet in the same region and subscription. Keep deployment separate from API imports. Confirm the service ID and backend access before attaching a policy.
     sources:
     - https://learn.microsoft.com/en-us/azure/api-management/breaking-changes/analytics-dashboard-retirement-march-2027
     - https://learn.microsoft.com/en-us/azure/api-management/breaking-changes/trusted-service-connectivity-retirement-march-2026
@@ -1344,9 +1400,9 @@ patterns:
   - name: integration-apicenter-standard
     need: To find APIs and MCP servers in one inventory
     reference_architecture: architecture/reference-architectures/integration/azure-api-center-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/integration/apicenter-standard.md
+    terraform_root: infra/terraform/examples/api-center
+    maturity: guidance
     context: A catalogue where publishers record APIs and consumers discover them, separate from
       the runtime gateway.
     problem: It gives governed discovery of API inventory with named publishers and lifecycle
@@ -1356,9 +1412,12 @@ patterns:
     do_not_apply_when: It is not a runtime gateway or API implementation. Keep an existing inventory
       or manual process if it meets the same checks.
     needs: []
-    you_supply: []
-    notes: The Free plan has no Microsoft support, so assess the Standard plan for production.
-      Inventory completeness is not assured.
+    you_supply:
+      - name
+      - resource_group_name
+      - location
+      - tags
+    notes: "Evaluation service only. Use a separate evaluation service for a private API inventory. Keep runtime gateways, portal access and publication under distinct approvals."
     sources:
     - https://learn.microsoft.com/en-us/azure/api-center/overview
     - https://learn.microsoft.com/en-us/azure/api-center/register-discover-mcp-server
@@ -1366,9 +1425,9 @@ patterns:
   - name: integration-appcommunication-standard
     need: To send live updates or push notifications to users
     reference_architecture: architecture/reference-architectures/integration/azure-application-communication-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/integration/appcommunication-standard.md
     terraform_root: null
-    maturity: planned
+    maturity: guidance
     context: 'Distinct integration offerings: SignalR Service for live updates, with Notification
       Hubs for mobile push and Web PubSub for WebSocket messaging.'
     problem: It provides reusable communication interfaces while workload teams keep application
@@ -1377,9 +1436,11 @@ patterns:
       are architecture review candidates.
     do_not_apply_when: Azure Communication Services, staff email and Teams are out of scope.
     needs: []
-    you_supply: []
-    notes: Legacy Firebase Cloud Messaging APIs have been retired, so require FCM v1. Do not use
-      SignalR Classic mode for new work, and do not assume end-to-end delivery.
+    you_supply:
+      - Trusted origins
+      - negotiation service
+      - reconnect contract
+    notes: "Use Default mode with an application server handling negotiation. Authorise each group join and store the durable business state in the application. Legacy Firebase Cloud Messaging APIs have been retired, so require FCM v1. Do not use SignalR Classic mode for new work, and do not assume end-to-end delivery."
     sources:
     - https://learn.microsoft.com/en-us/azure/notification-hubs/notification-hubs-gcm-to-fcm
     - https://learn.microsoft.com/en-us/azure/azure-signalr/concept-service-mode
@@ -1387,9 +1448,9 @@ patterns:
   - name: integration-workflow-standard
     need: To orchestrate workflows across systems or move bulk data
     reference_architecture: architecture/reference-architectures/integration/azure-workflow-data-movement-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/integration/workflow-standard.md
     terraform_root: null
-    maturity: planned
+    maturity: guidance
     context: 'Two separate integration capabilities: Logic Apps Standard for orchestration and
       Data Factory for scheduled or bulk movement.'
     problem: It provides shared hosting, access and operations while workload teams own their
@@ -1398,10 +1459,11 @@ patterns:
       or bulk data movement.
     do_not_apply_when: Compute-hosted integration code and data transformation design are excluded.
     needs: []
-    you_supply: []
-    notes: A failing service provider-based trigger in Logic Apps Standard might cause scaling
-      and much higher bills. Microsoft advises newcomers to data integration to start with Fabric
-      Data Factory.
+    you_supply:
+      - Workflow identity
+      - connector
+      - business key
+    notes: "Use a stateful Logic Apps Standard workflow with a built-in connector and a durable business key. Keep bulk transfer in a separate data pipeline."
     sources:
     - https://learn.microsoft.com/en-us/azure/logic-apps/single-tenant-overview-compare
     - https://learn.microsoft.com/en-us/azure/data-factory/introduction
@@ -1409,9 +1471,9 @@ patterns:
   - name: integration-appconfiguration-standard
     need: To manage application settings and feature flags centrally
     reference_architecture: architecture/reference-architectures/integration/azure-app-configuration-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/integration/appconfiguration-standard.md
+    terraform_root: infra/terraform/examples/app-configuration
+    maturity: guidance
     context: A platform offering of Azure App Configuration stores. Consumers own keys, values,
       feature flag behaviour and application fallback.
     problem: Gives teams configuration stores without each designing access, networking and recovery.
@@ -1419,9 +1481,9 @@ patterns:
     do_not_apply_when: You need a secrets store, a general data store or the application's configuration
       schema.
     needs: []
-    you_supply: []
-    notes: Disabling access key authentication deletes all access keys, and applications that
-      use them then fail. Soft-delete retention is set only when the store is created.
+    you_supply:
+      - retention_days
+    notes: "Use a private Standard store with key authentication disabled, protected retention and a read-only runtime identity. Publish each version under a new label. Restrict edits to released keys and change the selector through review."
     sources:
     - https://learn.microsoft.com/azure/azure-app-configuration/overview
     - https://learn.microsoft.com/azure/azure-app-configuration/howto-disable-access-key-authentication
@@ -1429,9 +1491,9 @@ patterns:
   - name: integration-powerplatform-standard
     need: To let Power Platform apps and flows reach Azure and private resources
     reference_architecture: architecture/reference-architectures/integration/power-platform-azure-integration-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/integration/powerplatform-standard.md
     terraform_root: null
-    maturity: planned
+    maturity: guidance
     context: Environments, connector policies and delegated subnets between Power Platform and
       Azure services. It covers mainly outbound calls.
     problem: Gives teams a shared, controlled way to call Azure and private resources from apps
@@ -1440,71 +1502,62 @@ patterns:
     do_not_apply_when: You need app or flow design, Dataverse data models, licence selection,
       migration or a detailed inbound design.
     needs: []
-    you_supply: []
-    notes: Existing unmanaged developer environments are suspended on 15 December 2026 and deleted
-      on 15 January 2027. Not all connector traffic uses the delegated subnet.
+    you_supply:
+      - Environment pair
+      - connector policy
+      - release identity
+    notes: "Separate development and production environments. Use a reviewed connector group, connection references and a managed solution for promotion."
     sources:
     - https://learn.microsoft.com/power-platform/admin/vnet-support-overview
     - https://learn.microsoft.com/power-platform/admin/environments-overview
 
   - name: ai-foundry-standard
-    need: A shared platform for AI models and agents
+    need: To prepare a Foundry account and project
     reference_architecture: architecture/reference-architectures/ai/microsoft-foundry-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
-    context: A governed AI service for application teams, relying on enterprise identity, network,
-      data and monitoring services.
-    problem: It gives eligible teams a governed way to use model, agent and project capabilities.
-    apply_when: Use for teams needing a shared AI capability with agreed identity, data and operating
-      boundaries.
-    do_not_apply_when: Consider a separate or isolated service where teams cannot meet the shared
-      contract or need different residency, safety or isolation.
-    needs: []
-    you_supply: []
-    notes: Retired models return 410 Gone, and provisioned deployments are not upgraded automatically.
-      Global deployment types may process prompts in any Azure region.
+    pattern_doc: architecture/patterns/ai/foundry-standard.md
+    terraform_root: infra/terraform/examples/microsoft-foundry
+    maturity: guidance
+    context: A private AIServices account with a project and separate system identities.
+    problem: Separates project setup from chargeable model deployment.
+    apply_when: The owner can verify private access, role inheritance and the processing boundary.
+    do_not_apply_when: An agent, a legacy hub or a provisioned deployment is required.
+    needs: [networking-privatelink-standard]
+    you_supply: [location, model, name, project_name, resource_group_name, subscription_id, tags]
+    notes: Leave model unset unless separately approved. Check instant access, geography, version support, quota and safety before inference.
     sources:
     - https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements
     - https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types
 
   - name: ai-search-standard
-    need: To index content and let applications search it
+    need: To run a private search service for direct indexing
     reference_architecture: architecture/reference-architectures/ai/azure-ai-search-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
-    context: A governed index and query service between data producers and consuming applications.
-    problem: It provides search with clear producer, consumer and operator boundaries.
-    apply_when: Consider for independently managed indexes where data owners can define classification,
-      permitted content and access.
-    do_not_apply_when: Assess alternatives where required isolation, residency, query capability
-      or data handling cannot be demonstrated.
-    needs: []
-    you_supply: []
-    notes: There is no built-in backup and index deletion cannot be undone, so keep source data
-      or a tested export. The Serverless pricing model cannot migrate to or from other tiers.
+    pattern_doc: architecture/patterns/ai/search-standard.md
+    terraform_root: infra/terraform/examples/ai-search
+    maturity: guidance
+    context: A Standard S1 service with managed identity, public access disabled and client key authentication off.
+    problem: Separates search capacity from producer and consumer access to indexes.
+    apply_when: The producer can rebuild the index from retained data and use push ingestion.
+    do_not_apply_when: The design needs a managed indexer, agentic retrieval or a different service tier.
+    needs: [networking-privatelink-standard]
+    you_supply: [location, name, partitions, replicas, resource_group_name, subscription_id, tags]
+    notes: Supply private access and grants separately. Test allowed results, denials and a rebuild with synthetic records.
     sources:
     - https://learn.microsoft.com/en-us/azure/reliability/reliability-foundry-iq
     - https://learn.microsoft.com/en-us/azure/search/search-sku-tier
 
   - name: ai-gateway-standard
-    need: To control team access to AI models centrally
+    need: To control access to one model through an existing API
     reference_architecture: architecture/reference-architectures/ai/azure-ai-gateway-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
-    context: AI capabilities of Azure API Management between consumers and model providers, not
-      a separate service.
-    problem: It gives a common control point for provider access, token usage, data handling and
-      monitoring.
-    apply_when: Consider for teams needing controlled access to approved model endpoints through
-      a common gateway.
-    do_not_apply_when: It is not a model host, application, agent orchestrator or safety certification.
-    needs: []
-    you_supply: []
-    notes: Classic tier analytics dashboard and reports retire on 15 March 2027. The token limit
-      policy counts per gateway and can be exceeded, so it is not a spend cap.
+    pattern_doc: architecture/patterns/ai/gateway-standard.md
+    terraform_root: infra/terraform/examples/ai-gateway
+    maturity: guidance
+    context: An API-level policy for one isolated POST operation on an existing internal API Management service.
+    problem: Authenticates one client, limits calls and routes to one approved deployment with managed identity.
+    apply_when: The owner can isolate the API and check inherited behaviour and diagnostic settings.
+    do_not_apply_when: An existing API policy must be retained, several clients share the operation or token spend needs a hard cap.
+    needs: [integration-apim-standard]
+    you_supply: [api_management_id, api_name, api_version, audience, backend_host, calls_per_day, calls_per_minute, client_id, deployment_name, subscription_id, tenant_id]
+    notes: Supply the parent service ID, API and model endpoint. The policy creates none of them. Check direct model denial and logging separately.
     sources:
     - https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities
     - https://learn.microsoft.com/en-us/azure/api-management/llm-token-limit-policy
@@ -1512,9 +1565,9 @@ patterns:
   - name: ai-services-standard
     need: To offer prebuilt AI APIs such as speech, translation and document reading
     reference_architecture: architecture/reference-architectures/ai/azure-ai-services-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/ai/services-standard.md
+    terraform_root: infra/terraform/examples/ai-services
+    maturity: guidance
     context: A platform offering of Foundry Tools (Azure AI services) accounts that decides access,
       network, quota, data handling and cost once.
     problem: Gives workload teams a repeatable, controlled way to call prebuilt or customisable
@@ -1524,9 +1577,12 @@ patterns:
     do_not_apply_when: The account has or will have a model deployment, agent or project (use
       the Foundry entry), or the need is search or a shared model gateway.
     needs: []
-    you_supply: []
-    notes: Purging a resource is permanent, and a deleted one can be recovered only within 48
-      hours. Azure Language Studio retires on 20 March 2027.
+    you_supply:
+      - name
+      - resource_group_name
+      - location
+      - tags
+    notes: "Use one Document Intelligence account with local authentication disabled and a private client path. The application owns redaction and human review of uncertain fields. Purging a resource is permanent, and a deleted one can be recovered only within 48 hours. Azure Language Studio retires on 20 March 2027."
     sources:
     - https://learn.microsoft.com/azure/ai-services/what-are-ai-services
     - https://learn.microsoft.com/azure/ai-services/recover-purge-resources
@@ -1534,9 +1590,9 @@ patterns:
   - name: management-backup-standard
     need: To protect platform assets and restore them when needed
     reference_architecture: architecture/reference-architectures/management/azure-backup-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/management/management-backup-standard.md
+    terraform_root: infra/terraform/examples/backup
+    maturity: guidance
     context: A governed platform protection and restore interface, with vaults and policies run
       by operators and restore acceptance held by consumers.
     problem: Gives consumers a controlled way to request protection, review status and request
@@ -1545,8 +1601,8 @@ patterns:
       obligations, and service and vault choices are verified for their asset types and regions.
     do_not_apply_when: Assets are unsupported or incompatible, or you need workload disaster recovery
       or replication. Backup does not replace a tested workload recovery plan.
-    needs: []
-    you_supply: []
+    needs: [compute-vm-standard]
+    you_supply: [Standalone VM, existing same-region Recovery Services vault, retention and UTC start]
     notes: Choose storage redundancy before protecting anything, as it defaults to geo-redundant
       and cannot be changed afterwards. Reducing retention or deleting backup data can destroy
       recovery points.
@@ -1557,9 +1613,9 @@ patterns:
   - name: management-siterecovery-standard
     need: To replicate workloads and fail over during a disruption
     reference_architecture: architecture/reference-architectures/management/azure-site-recovery-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/management/management-siterecovery-standard.md
+    terraform_root: infra/terraform/examples/site-recovery
+    maturity: guidance
     context: A platform recovery service interface for replication and failover, separate from
       the backup platform.
     problem: Gives a governed way to request, configure, observe and exercise replication and
@@ -1569,19 +1625,18 @@ patterns:
     do_not_apply_when: You need backup or long-term retention, or a complete workload disaster
       recovery solution. Consider workload-native recovery where compatibility or consistency
       needs differ.
-    needs: []
-    you_supply: []
-    notes: Replication may carry corruption to the recovery copy, so assess independent backup.
-      Supported variants, regions, limits and failback prerequisites are still unverified.
+    needs: [compute-vm-standard]
+    you_supply: [Decision on zonal recovery, independent protection, cache, isolated network and return authority]
+    notes: Candidate zone-to-zone Terraform consumes existing dependencies and explicit adopter review references. Do not combine zonal replication and VM-level Backup. Independent backup and runtime recovery verification remain external. No Azure evidence or independent acceptance is recorded.
     sources:
     - https://learn.microsoft.com/en-us/azure/site-recovery/site-recovery-overview
 
   - name: management-networkwatcher-standard
     need: To diagnose, monitor and log Azure network traffic
     reference_architecture: architecture/reference-architectures/management/network-watcher-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/management/networkwatcher-standard.md
+    terraform_root: infra/terraform/examples/network-watcher
+    maturity: guidance
     context: Shared network monitoring and diagnostics for Azure infrastructure as a service,
       using regional instances, flow logs and connection monitor.
     problem: Addresses patchy flow logging, overly wide diagnostic access, unowned traffic records
@@ -1591,10 +1646,13 @@ patterns:
     do_not_apply_when: You need platform as a service monitoring or web analytics. Use the Azure
       Monitor platform for wider telemetry.
     needs: []
-    you_supply: []
-    notes: NSG flow logs retire on 30 September 2027, new ones cannot be created, and existing
-      flow log resources are deleted after that date. Opting out of automatic enablement is permanent
-      without Azure support.
+    you_supply:
+      - network_watcher_name
+      - virtual_network_id
+      - storage_account_id
+      - dedicated_storage_confirmed
+      - retention_days
+    notes: "Flow logging only. Use the existing regional watcher to capture virtual network flow records in dedicated storage. Exclude packet capture and shared watcher management. NSG flow logs retire on 30 September 2027, new ones cannot be created, and existing flow log resources are deleted after that date. Opting out of automatic enablement is permanent without Azure support."
     sources:
     - https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-overview
     - https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-migrate
@@ -1602,9 +1660,9 @@ patterns:
   - name: management-automation-standard
     need: To run scheduled or event-driven operational tasks safely
     reference_architecture: architecture/reference-architectures/management/azure-automation-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/management/automation-standard.md
+    terraform_root: infra/terraform/examples/automation
+    maturity: guidance
     context: A shared runbook service with accounts, triggers, cloud and hybrid execution, and
       scoped identities.
     problem: Replaces tasks run from personal machines or unmanaged schedulers that use shared
@@ -1614,9 +1672,12 @@ patterns:
     do_not_apply_when: The work is infrastructure provisioning, patching, machine configuration
       or business workflow orchestration, or does not fit runbook limits or supported runtimes.
     needs: []
-    you_supply: []
-    notes: State Configuration retires on 30 September 2027, so do not onboard new machines to
-      it. Cloud sandbox jobs cannot reach private endpoints.
+    you_supply:
+      - name
+      - resource_group_name
+      - location
+      - tags
+    notes: "Prepare an isolated Automation account for hybrid execution. The operator supplies the worker group, private endpoints and reviewed job content. State Configuration retires on 30 September 2027, so do not onboard new machines to it. Cloud sandbox jobs cannot reach private endpoints."
     sources:
     - https://learn.microsoft.com/en-us/azure/automation/overview
     - https://learn.microsoft.com/en-us/azure/automation/automation-dsc-overview
@@ -1624,9 +1685,9 @@ patterns:
   - name: management-chaos-standard
     need: To test resilience by injecting controlled faults
     reference_architecture: architecture/reference-architectures/management/azure-chaos-studio-platform.md
-    pattern_doc: null
-    terraform_root: null
-    maturity: planned
+    pattern_doc: architecture/patterns/management/chaos-standard.md
+    terraform_root: infra/terraform/examples/chaos-studio
+    maturity: guidance
     context: A shared testing capability with scoped identities, safety and recovery arrangements,
       and run reports.
     problem: Makes resilience testing repeatable and bounded, so recovery assumptions are tried
@@ -1636,9 +1697,9 @@ patterns:
     do_not_apply_when: You need resilience design or load test design. Use a manual exercise where
       there is no supported action, region or acceptable permission.
     needs: []
-    you_supply: []
-    notes: Both models inject real faults into your resources. Experiments (classic) gets only
-      critical fixes, and experiment data stored in Chaos Studio is deleted with the experiment.
+    you_supply:
+      - isolated_group_confirmed
+    notes: "Workspace definition only. Define a workspace for one disposable resource group. Keep capabilities, scenario authoring and execution outside the provisioning change."
     sources:
     - https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-overview
     - https://learn.microsoft.com/en-us/azure/chaos-studio/chaos-studio-workspaces-vs-experiments
@@ -1646,9 +1707,9 @@ patterns:
   - name: management-dashboards-standard
     need: A shared operational view of Azure resources
     reference_architecture: architecture/reference-architectures/management/azure-portal-dashboards-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/management/dashboards-standard.md
     terraform_root: null
-    maturity: planned
+    maturity: guidance
     context: Private and published Azure portal dashboards with controlled access, alongside the
       Azure Monitor platform for alerts and telemetry.
     problem: Replaces views that each person builds alone, which are not shared, reviewed or owned.
@@ -1658,9 +1719,11 @@ patterns:
       with Grafana first. Assess workbooks, Power BI or Azure Managed Grafana for richer analysis,
       business reporting or Grafana alerts.
     needs: []
-    you_supply: []
-    notes: A dashboard is not an alerting service, a data store or evidence that anyone is watching.
-      Do not put sensitive content in shared tiles.
+    you_supply:
+      - Tile queries
+      - data permissions
+      - reader group
+    notes: "Start with a private layout. Publish a separate reviewed dashboard to the operations group with read-only access for consumers."
     sources:
     - https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-dashboards
     - https://learn.microsoft.com/en-us/azure/azure-monitor/visualize/best-practices-visualize
@@ -1668,9 +1731,9 @@ patterns:
   - name: management-databasewatcher-standard
     need: To migrate off existing Database watcher before retirement
     reference_architecture: architecture/reference-architectures/management/database-watcher-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/management/databasewatcher-standard.md
     terraform_root: null
-    maturity: planned
+    maturity: guidance
     context: Migration and offboarding only, for existing watchers monitoring Azure SQL Database
       or Azure SQL Managed Instance.
     problem: Avoids an unplanned monitoring gap, lost history and leftover access, endpoints or
@@ -1680,9 +1743,11 @@ patterns:
     do_not_apply_when: No watcher exists, as one cannot be created. Choose another monitoring
       option.
     needs: []
-    you_supply: []
-    notes: The preview service retires on 30 April 2027, and watchers cannot be created or edited
-      since 9 November 2026. Database Hub keeps telemetry for only up to seven days.
+    you_supply:
+      - Watch list
+      - replacement alerts
+      - cutover window
+    notes: "Use a migration-only inventory for an existing watcher. Match every database, dashboard, alert and retained dataset to a replacement owner. The preview service retires on 30 April 2027, and watchers cannot be created or edited since 9 November 2026. Database Hub keeps telemetry for only up to seven days."
     sources:
     - https://learn.microsoft.com/en-us/azure/azure-sql/database-watcher-overview
     - https://learn.microsoft.com/en-us/fabric/database/hub/microsoft-sql-query-performance-monitoring-telemetry
@@ -1690,9 +1755,9 @@ patterns:
   - name: management-deployment-standard
     need: To deploy Azure resources with ARM templates or Bicep
     reference_architecture: architecture/reference-architectures/management/arm-bicep-deployment-platform.md
-    pattern_doc: null
+    pattern_doc: architecture/patterns/management/deployment-standard.md
     terraform_root: null
-    maturity: planned
+    maturity: guidance
     context: Template deployment with tool boundaries, deployment stacks, template specs and what-if,
       for teams that meet or already run these tools.
     problem: Stops one deployment overwriting or removing another team's resources through unclear
@@ -1702,10 +1767,11 @@ patterns:
     do_not_apply_when: You have multicloud or on-premises needs, where Terraform is likely better.
       The source repository itself uses Terraform.
     needs: []
-    you_supply: []
-    notes: 'Azure Blueprints retires on 31 January 2027: export before then, as unexported definitions,
-      versions and assignments are deleted and blueprint locks stop working. Complete mode is
-      being deprecated.'
+    you_supply:
+      - Pinned source
+      - target group
+      - deployment identity
+    notes: "Use a versioned Bicep source, pinned module inputs and a reviewed incremental group deployment. Give each managed resource a single deployment owner. Azure Blueprints retires on 31 January 2027: export before then, as unexported definitions, versions and assignments are deleted and blueprint locks stop working. Complete mode is being deprecated."
     sources:
     - https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview
     - https://learn.microsoft.com/en-us/azure/governance/blueprints/blueprint-retirement

@@ -1,0 +1,155 @@
+# Staged version 2 candidate. Not a registered or approved standard.
+# Scope: Site-to-site VPN Gateway and ExpressRoute private peering. Virtual WAN-managed hub routing belongs to the Virtual WAN standard.
+# sources_checked records a sampled check only, as required by the current schema.
+# Full applicable-source review is open. Do not promote this date as G1 acceptance.
+# review_by is a proposed review date.
+version: 2
+resource: "Hybrid connectivity (incl. ExpressRoute)"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: HYC-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Record approved Azure and external network prefixes before enabling hybrid route exchange."
+    rationale: "Unexpected prefixes can break reachability or leak routes."
+    verify: "Review address plan, advertised and accepted prefixes and exceptions."
+    basis: "our-choice"
+    waf: ["SE:04", "SE:06", "PE:02"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: HYC-STD-002
+    topic: "network"
+    level: "must"
+    statement: "Restrict hybrid reachability to the approved traffic matrix."
+    rationale: "Shared private paths can expose unrelated networks."
+    verify: "Test allowed, denied, alternate and return paths from both sides."
+    basis: "our-choice"
+    waf: ["SE:06", "RE:02"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: HYC-STD-003
+    topic: "network"
+    level: "must"
+    statement: "Check hybrid route selection in both directions when adding a backup transport."
+    rationale: "A backup can become preferred or cause asymmetric inspection."
+    verify: "Compare effective routes and observed traffic during normal operation, failover and failback."
+    basis: "our-choice"
+    waf: ["SE:06", "RE:03"]
+    when: "A backup transport is deployed."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: HYC-STD-004
+    topic: "identity"
+    level: "must"
+    statement: "Restrict gateway, circuit, connection and routing configuration changes to authorised roles."
+    rationale: "Unrestricted control-plane access can redirect traffic."
+    verify: "Review assignments and provider handover permissions."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: HYC-STD-005
+    topic: "encryption"
+    level: "must"
+    statement: "Require approved encrypted transport on each hybrid segment."
+    rationale: "ExpressRoute private connectivity alone does not provide encryption."
+    verify: "Record coverage and test encryption on links and application endpoints."
+    basis: "our-choice"
+    waf: ["SE:07"]
+    source: "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-about-encryption"
+    exception: "An approved GR-002 exception names the unencrypted segment, data classification, compensating control and expiry."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: HYC-STD-006
+    topic: "encryption"
+    level: "must"
+    statement: "Protect VPN keys and certificates in the approved secret store."
+    rationale: "Exposed credentials can enable unauthorised connections."
+    verify: "Review key access, rotation and secret-free deployment records."
+    basis: "our-choice"
+    waf: ["SE:07", "SE:09"]
+    when: "The transport uses shared keys or certificates."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: HYC-STD-007
+    topic: "resilience"
+    level: "must"
+    statement: "Choose redundant transports from [your: hybrid availability and recovery targets]."
+    rationale: "A single provider, site or device can remain a shared failure domain."
+    verify: "Record gateway, provider, peering location, physical path and external device dependencies."
+    basis: "our-choice"
+    waf: ["RE:03", "RE:04"]
+    source: "https://learn.microsoft.com/en-us/azure/expressroute/designing-for-disaster-recovery-with-expressroute-privatepeering"
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: HYC-STD-008
+    topic: "resilience"
+    level: "should"
+    statement: "Use redundant VPN devices or an active-active gateway where the availability target requires it."
+    rationale: "Gateway instance redundancy alone may not protect the external path."
+    verify: "Record supported gateway and device capabilities with evidence of both paths."
+    basis: "our-choice"
+    waf: ["RE:04"]
+    source: "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-highlyavailable"
+    when: "Site-to-site VPN carries a service with a failover target."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: HYC-STD-009
+    topic: "resilience"
+    level: "must"
+    statement: "Plan shared gateway throughput against [your: aggregate hybrid traffic target]."
+    rationale: "VPN tunnels share gateway capacity."
+    verify: "Record traffic measurements, throughput headroom and selected gateway sizing."
+    basis: "our-choice"
+    waf: ["RE:05", "PE:02"]
+    source: "https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpngateways"
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: HYC-STD-010
+    topic: "recovery"
+    level: "must"
+    statement: "Rehearse hybrid failover and failback in both traffic directions."
+    rationale: "Tunnel establishment does not demonstrate application recovery."
+    verify: "Record route changes, security checks and measured restoration against targets."
+    basis: "our-choice"
+    waf: ["RE:09", "RE:08"]
+    when: "A redundant or backup path is part of the design."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: HYC-STD-011
+    topic: "monitoring"
+    level: "must"
+    statement: "Monitor transport health at an approved destination."
+    rationale: "Partial connectivity faults can persist unnoticed."
+    verify: "Verify applicable circuit, gateway, tunnel and route signals and test escalation."
+    basis: "our-choice"
+    waf: ["OE:07", "RE:10"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: HYC-STD-012
+    topic: "threat"
+    level: "must"
+    statement: "Alert on unexpected hybrid routing or connection configuration changes."
+    rationale: "Route leaks or added connections can expose consumer networks."
+    verify: "Test a change alert and its investigation procedure."
+    basis: "our-choice"
+    waf: ["SE:10", "OE:07"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: HYC-STD-013
+    topic: "lifecycle"
+    level: "must"
+    statement: "Review gateway SKU, public IP and provider retirement notices before upgrades."
+    rationale: "Retired configurations may lose service or need migration."
+    verify: "Record current support and migration plans for affected components."
+    basis: "our-choice"
+    waf: ["OE:11", "RE:03"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: HYC-STD-014
+    topic: "change"
+    level: "must"
+    statement: "Keep a reviewed rollback configuration for every hybrid routing change."
+    rationale: "Failed route changes can isolate Azure and external services."
+    verify: "Inspect saved configuration, approval, rollback trigger and traffic tests."
+    basis: "our-choice"
+    waf: ["OE:11", "RE:09"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: HYC-STD-015
+    topic: "cost"
+    level: "should"
+    statement: "Review circuit and provider charges against [your: hybrid budget]."
+    rationale: "Redundant circuits and low utilisation can create avoidable costs."
+    verify: "Reconcile gateway costs, throughput, redundancy and allocation with the business case."
+    basis: "our-choice"
+    waf: ["CO:02", "CO:03", "PE:02"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."

@@ -4,7 +4,7 @@ This test builds the [Event Hubs example](../../../terraform/examples/event-hubs
 in a test subscription, reads it back, breaks one setting by hand, tries to
 delete the locked namespace, and then deletes everything. One command does all of
 it and checks each result: the [shared runner](../run.sh) with the service
-`event-hubs`. The Azure test workflow runs it through [`run.sh`](run.sh).
+`event-hubs`. The Azure test workflow runs it through [`run.sh`](../run.sh).
 
 ## What this deletes
 

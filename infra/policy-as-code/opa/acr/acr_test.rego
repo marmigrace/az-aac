@@ -5,6 +5,7 @@ import rego.v1
 good_values := {
 	"public_network_access_enabled": false,
 	"admin_enabled": false,
+	"anonymous_pull_enabled": false,
 	"tags": {"cost_centre": "shared", "owner": "team", "environment": "test", "data_classification": "internal"},
 }
 
@@ -149,4 +150,30 @@ test_missing_address_does_not_hide_violations if {
 	count({m | some m in result; startswith(m, "GR-001 <unknown address>")}) == 1
 	count({m | some m in result; startswith(m, "GR-002 <unknown address>")}) == 1
 	count({m | some m in result; startswith(m, "GR-003 <unknown address>")}) == 4
+}
+
+test_safe_decision_has_evidence_for_every_rule if {
+	result := decision with input as plan(good_values)
+	result.deny == []
+	count(result.evaluations) == 5
+	every id in ["GR-001", "GR-002", "GR-003", "ACR-STD-004", "ACR-STD-005"] {
+		{"address": "module.registry.azurerm_container_registry.this", "id": id, "passed": true} in result.evaluations
+	}
+}
+
+test_decision_reports_actual_failures_once_per_rule if {
+	values := object.union(object.remove(good_values, {"tags"}), {"admin_enabled": true})
+	candidate := plan(values)
+	result := decision with input as candidate
+	messages := deny with input as candidate
+	result.deny == sort(messages)
+	count(result.deny) == 6
+	count(result.evaluations) == 5
+	{e.id | some e in result.evaluations; e.passed == false} == {"GR-002", "GR-003", "ACR-STD-004"}
+	{e.id | some e in result.evaluations; e.passed == true} == {"GR-001", "ACR-STD-005"}
+}
+
+test_empty_input_has_no_evaluations if {
+	result := decision with input as {}
+	result == {"deny": [], "evaluations": []}
 }

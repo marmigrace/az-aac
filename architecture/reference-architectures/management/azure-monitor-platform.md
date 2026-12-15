@@ -267,7 +267,7 @@ migrates it (MON-REQ-002, MON-REQ-003).
 | Alerts and incident routing | Detect and route, MON-REQ-001, 003–004 | Alert rules and action groups. Recipients and external incident integration TBD. | Platform and consumer responders. No delivery evidence. |
 | Identity, connectivity and governance | Trust, controls and attribution, MON-REQ-002, 004–005 | Enterprise identity, network, tagging and change interfaces. GR-001–003. | Dependency owners. Configuration and tests missing. |
 
-GR-001, GR-002 and GR-003 are repository requirements when in scope. The
+Repository guardrails apply within their scope. The current applicability table below extends the original GR-001 to GR-003 mappings. The
 [Azure Monitor platform standard](../../standards/azure-monitor.md) covers the link
 from each source to the workspace, diagnostic settings and alert routing. Other
 [resource standards](../../standards/README.md) apply to the resources involved.
@@ -313,7 +313,7 @@ support for each workload. None is verified here.
 
 | Area | Interface and responsibility boundary | Evidence or gap |
 | --- | --- | --- |
-| Landing zone | Enterprise owner supplies placement and governance scopes. Platform owner selects resources. Consumer supplies service context. | The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold only. |
+| Landing zone | Enterprise owner supplies placement and governance scopes. Platform owner selects resources. Consumer supplies service context. | The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) runs a documented networking subset. It does not compose an integrated monitoring service. |
 | Identity | Identity owner supplies identities and the access process. Platform owner scopes access. Consumers request and review access. | Roles, lifecycle and denied-access tests TBD. |
 | Networking | Network owner supplies approved paths and DNS. Platform and consumers validate endpoint support and reachability. | GR-001 applies to relevant networks. [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md), an architecture decision record (ADR), is Recommended, not accepted. |
 | Governance | Governance owner agrees scopes, tag values, policy and exceptions. Platform maintains configuration. | Assignments, exception approval and coverage unverified. |
@@ -546,6 +546,18 @@ is evidenced by the workspace component run. Coordinate control
 implementation with the repository owner and engineering. Do not infer
 enforcement.
 
+### Current guardrail applicability
+
+Apply the current [guardrail coverage register](../../standards/all-resources/coverage.yaml) alongside the original GR-001 to GR-003 mappings.
+Configuration checks do not prove assignment, effective access or operational outcomes.
+
+| Requirement and threat | Current guardrail and standard | Evidence still required |
+| --- | --- | --- |
+| MON-REQ-001/002/003/005 | [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), AZMON-STD-006–013 and LAW-STD-017 | [Workspace controls](../../../infra/policy-as-code/LogAnalytics.md) include CKV_AAC_LAW_007 retention from 30 to 730 whole days. Verify approved value, table overrides, source delivery, silence alerts and responder receipt separately. |
+| MON-REQ-002/005 | [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) and [GR-005](../../standards/all-resources/GR-005-least-privilege.md), AZMON-STD-002 | Verify query access, shared alert administration and effective grants. Workspace flags are inherited evidence, not platform-wide enforcement. |
+| MON-REQ-002/003/005 | [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) and [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md), AZMON-STD-003–005/016/019–022 | Approve telemetry locations, recreate routes, authorise changes and check drift. Integrated failure and alert exercises remain open. |
+| MON-REQ-002/005 | [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) and [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Assess credentials and supported source/agent configuration. The [bounded monitoring review](../../../docs/architecture/monitoring-management-review.md) does not establish independent acceptance. |
+
 ## Promotion gates and acceptance
 
 Example gates only, subject to owner agreement:
@@ -602,7 +614,7 @@ them. No gate or reviewer acceptance has been agreed.
 - [Azure Monitor overview](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview):
   checked by the author on 2026-12-08, with no independent design review
   recorded. The check covers the limited claims in SRC-003.
-- [SRC-005] — [HTTP Data Collector API](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-collector-api):
+- SRC-005: [HTTP Data Collector API](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-collector-api):
   checked 2026-12-08.
 
 ## Appendix: traceability records

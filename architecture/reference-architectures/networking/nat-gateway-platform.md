@@ -19,8 +19,8 @@ Decide these first:
 3. How many public IP addresses (NAT-DEC-003).
 
 Then check [Applicability](#applicability) and follow the
-[first build steps](#first-build-steps). This repository has no NAT Gateway
-module, and nothing here has been tested in Azure.
+[first build steps](#first-build-steps). A candidate NAT Gateway module and
+example exist for offline review, and nothing here has been tested in Azure.
 
 ## Document information
 
@@ -135,10 +135,10 @@ Not designed. Priority and dates are TBD. None is a commitment.
 
 | Backlog item | Related IDs | Owner |
 | --- | --- | --- |
-| Terraform component, deployment root and controls | NAT-OPEN-003 | Engineering role, TBD |
-| Requirements register entry | NAT-OPEN-001 | Architecture role, TBD |
+| Azure validation and policy-as-code controls for the candidate component | NAT-OPEN-003 | Engineering role, TBD |
+| Target metrics, owners and acceptance for the requirements standard | NAT-OPEN-001 | Architecture role, TBD |
 | Egress flow inventory and threat model | NAT-REQ-002, NAT-OPEN-004 | Security role, TBD |
-| Alerting, SNAT exhaustion and recovery runbooks | NAT-REQ-003, 005, NAT-OPEN-005 | Operations role, TBD |
+| Alert thresholds, SNAT exhaustion triggers and runbook rehearsal | NAT-REQ-003, 005, NAT-OPEN-005 | Operations role, TBD |
 
 ### Platform service contract
 
@@ -151,9 +151,9 @@ Not designed. Priority and dates are TBD. None is a commitment.
 
 ## Requirements and traceability
 
-These are design-scoped requirements, not approved enterprise obligations. No
-requirement register exists for NAT Gateway. Requirements for a resource belong in its
-[resource standard](../../standards/README.md) once one is written.
+These are design-scoped requirements, not approved enterprise obligations.
+Provisioning requirements are recorded in the
+[NAT Gateway resource standard](../../standards/nat-gateway.md).
 
 | Source ID | Source | Verification status |
 | --- | --- | --- |
@@ -230,8 +230,8 @@ flowchart TB
 Text description: spoke traffic is routed to the firewall in the hub. The NAT
 gateway associated with the firewall subnet supplies the outbound addresses.
 A dedicated gateway on a spoke subnet needs a recorded alternative egress
-decision under [VNET-STD-006](../../standards/virtual-network.md). Deployment tooling and state placement are not
-designed (NAT-OPEN-003).
+decision under [VNET-STD-006](../../standards/virtual-network.md). State
+placement and Azure validation remain open (NAT-OPEN-003).
 
 ## Variants and key decisions
 
@@ -597,7 +597,7 @@ Trace each spoke's next hop through the inspection path before costing it.
 
 | Building block or service | Platform role and requirement IDs | Interface or dependency | Owner and evidence |
 | --- | --- | --- | --- |
-| NAT gateway | Outbound translation. NAT-REQ-001, 003–004 | Subnet association | Owner TBD. No component |
+| NAT gateway | Outbound translation. NAT-REQ-001, 003–004 | Subnet association | Owner TBD. Candidate component described below |
 | Public IP addresses or prefix | Known source addresses. NAT-REQ-001, 003 | Consumer and destination allow-lists | Network owner. Unverified |
 | Private subnets, rules and routes | Egress control. NAT-REQ-002 | [VNet pattern](../../patterns/networking/virtual-network.md) covers the network and subnets only | Network and security owners. Unverified |
 | Metrics, alerts and flow logs | Detection. NAT-REQ-005 | Azure Monitor | Operations owner. Unverified |
@@ -635,10 +635,9 @@ exists.
 | [VNet pattern](../../patterns/networking/virtual-network.md) | [Private subnets](#private-subnets) | NAT-REQ-002 | Creates no NAT gateway, public IP or routes |
 | [Private AKS](../../patterns/containers/private-aks.md) | [SKUs and limits](#skus-and-limits) | NAT-REQ-001–002 | Baseline uses user-defined routing. NAT is a reviewed variant |
 | [Central monitoring](../../patterns/management/central-monitoring.md) | [Monitoring](#monitoring) | NAT-REQ-005 | NAT alerts not mapped |
-| `networking-natgateway-standard`, planned in the [pattern catalogue](../../pattern-catalogue.md). No pattern document yet | Gateway, addresses and capacity | NAT-REQ-001, 003–004, 006 | Engineering owner to write |
+| `networking-natgateway-standard`, guidance in the [pattern catalogue](../../pattern-catalogue.md). [Candidate pattern](../../patterns/networking/natgateway-standard.md), untested | Gateway, addresses and capacity | NAT-REQ-001, 003–004, 006 | Candidate module and example exist. Azure validation and policy controls remain open |
 
-No NAT Gateway resource standard is written yet, see the
-[standards index](../../standards/README.md).
+Use the [NAT Gateway standard](../../standards/nat-gateway.md) for the selected profile.
 
 ## Well-Architected Framework and evidence
 
@@ -658,14 +657,14 @@ Standard IP SKU, limit public IP addresses and use infrastructure as code.
 | Reliability | NAT-REQ-003–004, NAT-DEC-004 | StandardV2, enough addresses, a gateway per region | StandardV2 known issues and region limits. Targets missing |
 | Security | NAT-REQ-002, NAT-DEC-001–002 | Private subnets, limited association, outbound rules, Private Link, lock | No destination filtering without a firewall |
 | Cost Optimization | NAT-REQ-006, NAT-DEC-003, 005 | Private Link where suitable. NAT gateway flow logs only when needed | Charges largely unchecked |
-| Operational Excellence | NAT-REQ-005, NAT-DEC-005 | Alerts, change windows, infrastructure as code | No component or tested runbook |
+| Operational Excellence | NAT-REQ-005, NAT-DEC-005 | Alerts, change windows, infrastructure as code | Candidate component and runbook exist. Operations remain untested |
 | Performance Efficiency | NAT-REQ-003, NAT-DEC-003 | Count of SNAT port demand, connection pooling, per-SKU limits | Demand not measured |
 
 ## Operating model and consumer lifecycle
 
 | Activity | Platform responsibility | Consumer or dependency responsibility | Evidence or action |
 | --- | --- | --- | --- |
-| Onboarding | Check subnet compatibility, associate and publish addresses | Supply destinations, protocols and demand. Update allow-lists | No runbook |
+| Onboarding | Check subnet compatibility, associate and publish addresses | Supply destinations, protocols and demand. Update allow-lists | [Candidate runbook](../../runbooks/nat-gateway-operations.md), untested |
 | Operations | Alert, investigate exhaustion and manage capacity | Pool and retry connections. Report failures | Thresholds TBD |
 | Change and transition | Schedule address and association changes. Plan SKU replacement | Test reconnection and new addresses. Update allow-lists before cutover | SKU and zone changes need a new gateway |
 | Exceptions and deprecation | Record direct-egress exceptions and review dates | Accept risk through the accountable authority | None approved |
@@ -710,8 +709,7 @@ another explicit method exists.
 
 ## Deployment and guardrails
 
-No NAT Gateway module or deployment root exists in this
-repository. The
+The candidate [pattern](../../patterns/networking/natgateway-standard.md), [module](../../../infra/terraform/modules/networking/nat-gateway/README.md), [example](../../../infra/terraform/examples/nat-gateway/README.md) and [runbook](../../runbooks/nat-gateway-operations.md) exist. Their scope is described below. The
 [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md)
 accepts the ID of an existing gateway per subnet. The
 [single-network example root](../../../infra/terraform/examples/virtual-network/README.md)
@@ -760,6 +758,30 @@ Relevant built-in definitions, none assigned by this repository
 The latter requires exactly one zone entry. Check how it treats StandardV2 before
 assigning it.
 
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to network configuration, approved flows and dependency records. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Conditional on client or appliance images. Compute owners verify image provenance, support, patching and vulnerability findings. This profile does not create a guest image. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to network configuration, approved flows and dependency records. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
+
+## Current candidate delivery scope
+
+The current [pattern](../../patterns/networking/natgateway-standard.md), [module](../../../infra/terraform/modules/networking/nat-gateway/README.md), [example](../../../infra/terraform/examples/nat-gateway/README.md) and [runbook](../../runbooks/nat-gateway-operations.md) are scoped candidates that provision a StandardV2 gateway with a matching static IPv4 address and address association. Consumer subnet association remains external. Check regional support, route precedence and address changes before use.
+
+Follow the pattern requirement dispositions and numbered runbook checks. Keep unperformed client, denial, telemetry, performance and recovery checks open.
+
 ## Promotion gates and acceptance
 
 Recommended gates, not an agreed governance model.
@@ -799,9 +821,9 @@ or drop during migration.
 
 | Item ID | Related IDs | Gap or risk | Owner | Status |
 | --- | --- | --- | --- | --- |
-| NAT-OPEN-001 | NAT-REQ-001–006 | Requirements, targets, owners and register entry missing | Architecture and repository owners | Open |
+| NAT-OPEN-001 | NAT-REQ-001–006 | Agreed targets, owners and acceptance for the [NAT Gateway standard](../../standards/nat-gateway.md) missing | Architecture and repository owners | Open |
 | NAT-OPEN-002 | NAT-SRC-003 | No source check record, so `sources_checked` is null. Nothing tested in Azure | Evidence verifier | Open |
-| NAT-OPEN-003 | NAT-DEC-001–005 | No component, deployment root, pattern document or ADR. Provider syntax checked. Deployment and migration untested | Engineering and architecture owners | Open |
+| NAT-OPEN-003 | NAT-DEC-001–005 | Candidate component, example and pattern exist. No adopted ADR. Provider syntax checked. Deployment and migration untested | Engineering and architecture owners | Open |
 | NAT-OPEN-004 | NAT-THR-001–006 | No egress flow inventory, threat model or risk acceptance | Security owner | Open |
 | NAT-OPEN-005 | NAT-REQ-005 | No agreed thresholds or exhaustion runbook. Recovery, rollback and SKU replacement steps untested | Operations owner | Open |
 

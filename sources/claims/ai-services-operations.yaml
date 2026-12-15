@@ -1,0 +1,6 @@
+document: architecture/runbooks/ai-services-operations.md
+claims:
+- id: C1
+  claim: A Document Intelligence resource and its operations stay in one region.
+  url: https://learn.microsoft.com/azure/ai-services/document-intelligence/how-to-guides/disaster-recovery
+  quote: From then on, your resource and all of its operations stay associated with that particular Azure region.

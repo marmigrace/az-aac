@@ -1,0 +1,12 @@
+document: architecture/runbooks/virtual-machines-operations.md
+claims:
+  - id: C1
+    claim: "Detached resources can continue billing."
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/delete
+    quote: "Resources that you Detach, like disks, will continue to incur charges"
+  - id: C2
+    claim: "Stopped and allocated remains a billed power state."
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/states-billing
+    quote: "The virtual machine is allocated on a host but not running."
+unverified:
+  - "Test guest access, patching, alerts, recovery time and workload acceptance."

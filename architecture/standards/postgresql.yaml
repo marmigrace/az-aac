@@ -182,6 +182,10 @@ requirements:
       module does not do. These `pgaudit` steps come from a page not opened for
       this version (unverified). Microsoft's security overview names the `audit`
       category group only; `allLogs` and `PGSQLServerLogs` come from the monitoring page.
+      Generate separate server and audit events and match both at the destination;
+      a diagnostic setting or one event cannot prove both paths.
+    proven_by:
+      - infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md
 
   - id: PG-STD-007
     topic: change
@@ -283,6 +287,9 @@ requirements:
       The plan is set per subscription and is billed. No code here sets or checks
       it and the Azure run does not change it. The plan name in the runbook
       command is unverified.
+      Confirm the effective `OpenSourceRelationalDatabases` pricing tier in the
+      intended subscription and check the server is covered. An enabled
+      subscription plan alone cannot prove alert delivery.
 
   - id: PG-STD-012
     topic: network
@@ -597,7 +604,7 @@ microsoft:
     - architecture/patterns/data/private-postgresql-flexible-server.md
     - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
     - architecture/runbooks/postgresql.md
-    note: A restore test and runbook are described; no frequency is set and neither has been run.
+    note: "Point-in-time restore creates a new server. Reconnect clients and check roles, network access, server parameters, availability settings and alerts. Measure data loss and recovery time against the agreed targets. The repository has no completed application recovery drill."
     requirements: [PG-STD-019]
   - id: PSQL-MS-009
     pillar: security
@@ -814,7 +821,8 @@ microsoft:
     - architecture/reference-architectures/data/azure-database-for-postgresql-platform.md
     - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
     - architecture/runbooks/postgresql.md
-    note: diagnostic_settings is optional and empty by default. Only a restore runbook exists and the troubleshooting guides are not linked.
+    - infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md
+    note: "The module leaves diagnostic_settings empty by default. On 12 December, the test found no PGSQLServerLogs row after 923 seconds. The kit still lacks a diagnostics step. Verify delivery for both server and audit events separately."
   - id: PSQL-MS-037
     pillar: operational-excellence
     section: checklist

@@ -1,0 +1,6 @@
+document: architecture/runbooks/mysql-operations.md
+claims:
+- id: C1
+  claim: The initial network mode constrains later changes.
+  url: https://learn.microsoft.com/en-us/azure/mysql/flexible-server/concepts-networking
+  quote: you can't modify the connectivity mode

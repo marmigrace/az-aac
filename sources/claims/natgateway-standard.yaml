@@ -1,0 +1,10 @@
+document: architecture/patterns/networking/natgateway-standard.md
+claims:
+- id: C1
+  claim: A default UDR to an appliance or gateway overrides NAT internet connectivity.
+  url: https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview
+  quote: instead overrides NAT gateway connectivity to the internet.
+- id: C2
+  claim: StandardV2 needs compatible public IPs.
+  url: https://learn.microsoft.com/en-us/azure/nat-gateway/nat-sku
+  quote: The StandardV2 SKU requires StandardV2 public IP addresses and prefixes.

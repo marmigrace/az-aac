@@ -11,22 +11,34 @@
       "scope": "All hub-to-spoke flows in the test environment"
     }
   ],
-  "freshness": "Not checked here. Run scripts/check_stale_proof.py (issue #81).",
+  "extra_requirements": [
+    {
+      "id": "ORG-REQ-001",
+      "owner_role": "Network operator",
+      "source": "Synthetic organisation rule",
+      "statement": "Every spoke has a named workload owner role in the address plan.",
+      "validation": "scripts/check_overlay.py blocks when an allocation has no owner_role (it checks this for HUB-STD-023)"
+    }
+  ],
+  "freshness": "Only scoped inputs tied to a tested revision can establish current evidence.",
   "live_test": {
     "plan": "architecture/releases/azure-foundation-live-test-plan.md",
     "reason": "Needs owner authorisation and budget for a run with these overlay values.",
     "status": "NOT RUN"
   },
   "maturity": {
+    "deployment": "unknown",
     "end_to_end_verified": 0,
     "lowest_must": 0,
     "requirements": {
-      "azure tested": 3,
-      "buildable": 2,
       "guidance": 6,
-      "offline validated": 14
+      "implemented": 8,
+      "observed in Azure": 0,
+      "passed offline": 0,
+      "test present": 11,
+      "verified end to end": 0
     },
-    "statement": "Design checks ran on the overlay's values, which are synthetic. Requirements marked Azure tested were read back in Azure by a kit that builds this root, with the kit's own values. No end-to-end test of this composition has run."
+    "statement": "No end-to-end test of this deployment is established. Each result covers one requirement and its listed scope. Earlier kit observations use different values."
   },
   "notice": "SYNTHETIC. Every value, owner and approval here is invented. Do not deploy it or treat it as evidence.",
   "out_of_scope": [
@@ -155,59 +167,64 @@
     "Cost Optimization": {
       "note": "The hub-spoke kit run estimated AUD 0.00 from resource types. Billed cost was not yet available (infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md).",
       "requirements": {
-        "azure tested": [],
-        "buildable": [],
         "guidance": [],
-        "offline validated": [
-          "VNET-REQ-006",
+        "implemented": [
+          "VNET-REQ-006"
+        ],
+        "observed in Azure": [],
+        "passed offline": [],
+        "test present": [
           "VNET-STD-005"
-        ]
+        ],
+        "verified end to end": []
       },
       "status": "PARTIAL"
     },
     "Operational Excellence": {
       "note": "The kit detected and fixed one hand change by plan and as-built check. Diagnostic logs (#118), change alerts (HUB-STD-018) and scheduled drift (#79) are not in place.",
       "requirements": {
-        "azure tested": [],
-        "buildable": [],
         "guidance": [
           "HUB-STD-016",
           "HUB-STD-019",
           "HUB-STD-020",
           "HUB-STD-029"
         ],
-        "offline validated": [
-          "HUB-STD-001",
+        "implemented": [
           "HUB-STD-023",
-          "HUB-STD-024",
+          "HUB-STD-024"
+        ],
+        "observed in Azure": [],
+        "passed offline": [],
+        "test present": [
+          "HUB-STD-001",
           "VNET-REQ-003",
           "VNET-REQ-012"
-        ]
+        ],
+        "verified end to end": []
       },
       "status": "PARTIAL"
     },
     "Performance Efficiency": {
       "note": "No performance target is set and nothing is measured. Peering throughput depends on the workload and is not tested.",
       "requirements": {
-        "azure tested": [],
-        "buildable": [],
         "guidance": [],
-        "offline validated": [
-          "HUB-STD-001",
+        "implemented": [
           "HUB-STD-013",
           "VNET-REQ-004",
           "VNET-STD-001"
-        ]
+        ],
+        "observed in Azure": [],
+        "passed offline": [],
+        "test present": [
+          "HUB-STD-001"
+        ],
+        "verified end to end": []
       },
       "status": "GAP"
     },
     "Reliability": {
       "note": "No failure or recovery test has run. The hub-spoke kit destroys and rebuilds from code, which is not a recovery rehearsal (HUB-STD-017).",
       "requirements": {
-        "azure tested": [
-          "HUB-STD-002"
-        ],
-        "buildable": [],
         "guidance": [
           "HUB-STD-009",
           "HUB-STD-014",
@@ -215,35 +232,42 @@
           "HUB-STD-019",
           "HUB-STD-020"
         ],
-        "offline validated": [
+        "implemented": [
           "HUB-STD-013"
-        ]
+        ],
+        "observed in Azure": [],
+        "passed offline": [],
+        "test present": [
+          "HUB-STD-002"
+        ],
+        "verified end to end": []
       },
       "status": "GAP"
     },
     "Security": {
       "note": "Peering settings are checked at plan time and were read back in Azure by the hub-spoke kit. The synthetic inputs define no subnets, so the subnet controls (GR-001) have nothing to check here. Denied paths, private DNS (#109) and role assignments (HUB-STD-012) are not tested.",
       "requirements": {
-        "azure tested": [
-          "HUB-STD-002",
-          "HUB-STD-007",
-          "HUB-STD-008"
-        ],
-        "buildable": [
-          "VNET-STD-002",
-          "VNET-STD-003"
-        ],
         "guidance": [
           "HUB-STD-009",
           "HUB-STD-020"
         ],
-        "offline validated": [
+        "implemented": [
           "HUB-STD-003",
           "HUB-STD-024",
           "VNET-REQ-002",
-          "VNET-REQ-006",
+          "VNET-REQ-006"
+        ],
+        "observed in Azure": [],
+        "passed offline": [],
+        "test present": [
+          "HUB-STD-002",
+          "HUB-STD-007",
+          "HUB-STD-008",
+          "VNET-STD-002",
+          "VNET-STD-003",
           "VNET-STD-005"
-        ]
+        ],
+        "verified end to end": []
       },
       "status": "PARTIAL"
     }
@@ -265,91 +289,205 @@
   },
   "requirements": [
     {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
       "azure_date": null,
       "azure_evidence": null,
       "azure_outcome": "a guardrail has no as-built row of its own",
+      "design_check": null,
       "id": "GR-001",
       "level": "must",
-      "maturity": "offline validated",
+      "maturity": "test present",
       "pillars": [],
-      "status": "applies"
+      "policy_controls": [
+        "infra/policy-as-code/checkov/vnet/checks/GR_001_vnet_subnets.py",
+        "infra/policy-as-code/opa/vnet/GR_001.rego",
+        "infra/policy-as-code/azure-policy/vnet/GR-001-vnet-subnets.json"
+      ],
+      "result": "missing",
+      "run": null,
+      "source": "architecture/standards/all-resources/GR-001-network-isolation.md",
+      "status": "applies",
+      "target_gap": "no subnets in the overlay",
+      "tests": [
+        "infra/policy-as-code/opa/vnet/GR_001_test.rego"
+      ]
     },
     {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
       "azure_date": null,
       "azure_evidence": null,
       "azure_outcome": "a guardrail has no as-built row of its own",
+      "design_check": "tag values are in the catalogue",
       "id": "GR-003",
       "level": "must",
-      "maturity": "offline validated",
+      "maturity": "test present",
       "pillars": [],
-      "status": "applies"
+      "policy_controls": [
+        "infra/policy-as-code/checkov/vnet/checks/GR_003_vnet_tags.py",
+        "infra/policy-as-code/opa/vnet/GR_003.rego",
+        "infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json"
+      ],
+      "result": "missing",
+      "run": null,
+      "source": "architecture/standards/all-resources/GR-003-mandatory-finops-tags.md",
+      "status": "applies",
+      "target_gap": null,
+      "tests": [
+        "infra/policy-as-code/opa/vnet/GR_003_test.rego"
+      ]
     },
     {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
       "azure_date": "2026-12-11",
       "azure_evidence": "infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md",
       "azure_outcome": "not checked as built: the root refuses overlapping ranges at plan time, and the test uses three ranges that do not overlap, but the address plan is a document",
+      "design_check": "address plan approved, one allocation per network, no overlaps",
       "id": "HUB-STD-001",
       "level": "must",
-      "maturity": "offline validated",
+      "maturity": "test present",
       "pillars": [
         "Operational Excellence",
         "Performance Efficiency"
       ],
-      "status": "applies"
+      "policy_controls": [],
+      "result": "missing",
+      "run": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "status": "applies",
+      "target_gap": null,
+      "tests": [
+        "infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl"
+      ]
     },
     {
+      "applies_to": [
+        "hub-spoke-a",
+        "hub-spoke-b"
+      ],
       "azure_date": "2026-12-11",
       "azure_evidence": "infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md",
       "azure_outcome": "passed (hub side only here, and every peering must match. Step 5 of run.sh also reads the spoke side)",
+      "design_check": null,
       "id": "HUB-STD-002",
       "level": "must",
-      "maturity": "azure tested",
+      "maturity": "test present",
       "pillars": [
         "Reliability",
         "Security"
       ],
-      "status": "applies"
+      "policy_controls": [
+        "infra/policy-as-code/opa/vnet/HUB_STD_002.rego"
+      ],
+      "result": "unknown",
+      "run": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "status": "applies",
+      "target_gap": null,
+      "tests": [
+        "infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl",
+        "infra/policy-as-code/opa/vnet/HUB_STD_002_test.rego"
+      ]
     },
     {
+      "applies_to": [
+        "hub-spoke-a",
+        "hub-spoke-b"
+      ],
       "azure_date": "2026-12-11",
       "azure_evidence": "infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md",
       "azure_outcome": "not checked as built: the test builds no spoke-to-spoke peering or route, and has no approved flow matrix",
+      "design_check": "no spoke-to-spoke flow without a hub appliance",
       "id": "HUB-STD-003",
       "level": "must",
-      "maturity": "offline validated",
+      "maturity": "implemented",
       "pillars": [
         "Security"
       ],
-      "status": "applies"
+      "policy_controls": [],
+      "result": "missing",
+      "run": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "status": "applies",
+      "target_gap": null,
+      "tests": []
     },
     {
+      "applies_to": [
+        "hub-spoke-a",
+        "hub-spoke-b"
+      ],
       "azure_date": "2026-12-11",
       "azure_evidence": "infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md",
       "azure_outcome": "passed (hub side only here, and every peering must match. Step 5 of run.sh also reads the spoke side)",
+      "design_check": "forwarded traffic off on every peering, even with a recorded exception",
       "id": "HUB-STD-007",
       "level": "should",
-      "maturity": "azure tested",
+      "maturity": "test present",
       "pillars": [
         "Security"
       ],
-      "status": "applies"
+      "policy_controls": [
+        "infra/policy-as-code/opa/vnet/HUB_STD_007.rego"
+      ],
+      "result": "unknown",
+      "run": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "status": "applies",
+      "target_gap": null,
+      "tests": [
+        "infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl",
+        "infra/policy-as-code/opa/vnet/HUB_STD_007_test.rego",
+        "scripts/tests/test_check_overlay.py"
+      ]
     },
     {
+      "applies_to": [
+        "hub-spoke-a",
+        "hub-spoke-b"
+      ],
       "azure_date": "2026-12-11",
       "azure_evidence": "infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md",
       "azure_outcome": "passed (hub side only here, and every peering must match. Step 5 of run.sh also reads the spoke side)",
+      "design_check": "gateway transit off, as no gateway exists",
       "id": "HUB-STD-008",
       "level": "should",
-      "maturity": "azure tested",
+      "maturity": "test present",
       "pillars": [
         "Security"
       ],
-      "status": "applies"
+      "policy_controls": [
+        "infra/policy-as-code/opa/vnet/HUB_STD_008.rego"
+      ],
+      "result": "unknown",
+      "run": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "status": "applies",
+      "target_gap": null,
+      "tests": [
+        "infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl",
+        "infra/policy-as-code/opa/vnet/HUB_STD_008_test.rego"
+      ]
     },
     {
+      "applies_to": [
+        "hub"
+      ],
       "azure_date": "2026-12-11",
       "azure_evidence": "infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md",
       "azure_outcome": "not checked as built: the hub holds a subnet and no service, and what belongs in a hub is a design decision",
+      "design_check": null,
       "id": "HUB-STD-009",
       "level": "should",
       "maturity": "guidance",
@@ -357,37 +495,68 @@
         "Reliability",
         "Security"
       ],
-      "status": "applies"
+      "policy_controls": [],
+      "result": "missing",
+      "run": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "status": "applies",
+      "target_gap": null,
+      "tests": []
     },
     {
+      "applies_to": [
+        "hub"
+      ],
       "azure_date": "2026-12-11",
       "azure_evidence": "infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md",
       "azure_outcome": "not checked as built: the test builds one hub in one region, so there is no second hub to count",
+      "design_check": "a primary region is set (one hub per region is not checked)",
       "id": "HUB-STD-013",
       "level": "should",
-      "maturity": "offline validated",
+      "maturity": "implemented",
       "pillars": [
         "Performance Efficiency",
         "Reliability"
       ],
-      "status": "applies"
+      "policy_controls": [],
+      "result": "missing",
+      "run": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "status": "applies",
+      "target_gap": null,
+      "tests": []
     },
     {
+      "applies_to": [
+        "spoke-a",
+        "spoke-b"
+      ],
       "azure_date": "2026-12-11",
       "azure_evidence": "infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md",
       "azure_outcome": "not checked as built: the hub and both spokes are in one region by the root's single location input, and the test does not read each location back",
+      "design_check": null,
       "id": "HUB-STD-014",
       "level": "should",
       "maturity": "guidance",
       "pillars": [
         "Reliability"
       ],
-      "status": "applies"
+      "policy_controls": [],
+      "result": "missing",
+      "run": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "status": "applies",
+      "target_gap": null,
+      "tests": []
     },
     {
+      "applies_to": [
+        "hub"
+      ],
       "azure_date": "2026-12-11",
       "azure_evidence": "infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md",
       "azure_outcome": "not checked as built: step 7 of run.sh plans after the fix and finds no change, but it does not check that the state is protected",
+      "design_check": null,
       "id": "HUB-STD-016",
       "level": "must",
       "maturity": "guidance",
@@ -395,12 +564,23 @@
         "Operational Excellence",
         "Reliability"
       ],
-      "status": "applies"
+      "policy_controls": [],
+      "result": "missing",
+      "run": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "status": "applies",
+      "target_gap": null,
+      "tests": []
     },
     {
+      "applies_to": [
+        "hub-spoke-a",
+        "hub-spoke-b"
+      ],
       "azure_date": "2026-12-11",
       "azure_evidence": "infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md",
       "azure_outcome": "not checked as built: a dated check record is a document, though step 5 reads peeringState on both sides once",
+      "design_check": null,
       "id": "HUB-STD-019",
       "level": "should",
       "maturity": "guidance",
@@ -408,12 +588,23 @@
         "Operational Excellence",
         "Reliability"
       ],
-      "status": "applies"
+      "policy_controls": [],
+      "result": "missing",
+      "run": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "status": "applies",
+      "target_gap": null,
+      "tests": []
     },
     {
+      "applies_to": [
+        "hub-spoke-a",
+        "hub-spoke-b"
+      ],
       "azure_date": "2026-12-11",
       "azure_evidence": "infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md",
       "azure_outcome": "not checked as built: the test builds no connection monitor and approves no flow",
+      "design_check": null,
       "id": "HUB-STD-020",
       "level": "should",
       "maturity": "guidance",
@@ -422,158 +613,367 @@
         "Reliability",
         "Security"
       ],
-      "status": "excepted by ORG-EXC-001 until 2027-06-30. Recorded only: the generated inputs do not change"
+      "policy_controls": [],
+      "result": "excepted",
+      "run": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "status": "excepted by ORG-EXC-001 until 2027-06-30. Recorded only: the generated inputs do not change",
+      "target_gap": null,
+      "tests": []
     },
     {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
       "azure_date": "2026-12-11",
       "azure_evidence": "infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md",
       "azure_outcome": "not checked as built: owners are named in a record, not in Azure",
+      "design_check": "an owner role for the hub and each spoke",
       "id": "HUB-STD-023",
       "level": "must",
-      "maturity": "offline validated",
+      "maturity": "implemented",
       "pillars": [
         "Operational Excellence"
       ],
-      "status": "applies"
+      "policy_controls": [],
+      "result": "missing",
+      "run": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "status": "applies",
+      "target_gap": null,
+      "tests": []
     },
     {
+      "applies_to": [
+        "spoke-a",
+        "spoke-b"
+      ],
       "azure_date": "2026-12-11",
       "azure_evidence": "infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md",
       "azure_outcome": "not checked as built: an onboarding record is a document",
+      "design_check": "an approved flow matrix with evidence",
       "id": "HUB-STD-024",
       "level": "must",
-      "maturity": "offline validated",
+      "maturity": "implemented",
       "pillars": [
         "Operational Excellence",
         "Security"
       ],
-      "status": "applies"
+      "policy_controls": [],
+      "result": "missing",
+      "run": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "status": "applies",
+      "target_gap": null,
+      "tests": []
     },
     {
+      "applies_to": [
+        "hub-spoke-a",
+        "hub-spoke-b"
+      ],
       "azure_date": "2026-12-11",
       "azure_evidence": "infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md",
       "azure_outcome": "not checked as built: the test uses one Terraform state for every peering",
+      "design_check": null,
       "id": "HUB-STD-029",
       "level": "must",
       "maturity": "guidance",
       "pillars": [
         "Operational Excellence"
       ],
-      "status": "applies"
+      "policy_controls": [],
+      "result": "missing",
+      "run": null,
+      "source": "architecture/standards/hub-spoke-platform.yaml",
+      "status": "applies",
+      "target_gap": null,
+      "tests": []
     },
     {
+      "applies_to": [
+        "spoke-a",
+        "spoke-b"
+      ],
       "azure_date": "2026-12-11",
-      "azure_evidence": null,
-      "azure_outcome": "Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition",
+      "azure_evidence": "infra/tests/azure/virtual-network/evidence-2026-12-11.md",
+      "azure_outcome": "The virtual-network kit builds infra/terraform/examples/virtual-network, not this composition",
+      "design_check": "an approved flow matrix with evidence",
       "id": "VNET-REQ-002",
       "level": "must",
-      "maturity": "offline validated",
+      "maturity": "implemented",
       "pillars": [
         "Security"
       ],
-      "status": "applies"
+      "policy_controls": [],
+      "result": "unknown",
+      "run": null,
+      "source": "architecture/standards/virtual-network.yaml",
+      "status": "applies",
+      "target_gap": null,
+      "tests": []
     },
     {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
       "azure_date": "2026-12-11",
-      "azure_evidence": null,
-      "azure_outcome": "Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition",
+      "azure_evidence": "infra/tests/azure/virtual-network/evidence-2026-12-11.md",
+      "azure_outcome": "The virtual-network kit builds infra/terraform/examples/virtual-network, not this composition",
+      "design_check": "each range is a canonical prefix",
       "id": "VNET-REQ-003",
       "level": "must",
-      "maturity": "offline validated",
+      "maturity": "test present",
       "pillars": [
         "Operational Excellence"
       ],
-      "status": "applies"
+      "policy_controls": [],
+      "result": "unknown",
+      "run": null,
+      "source": "architecture/standards/virtual-network.yaml",
+      "status": "applies",
+      "target_gap": null,
+      "tests": [
+        "infra/terraform/modules/networking/virtual-network/tests/baseline.tftest.hcl"
+      ]
     },
     {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
       "azure_date": "2026-12-11",
-      "azure_evidence": null,
-      "azure_outcome": "Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition",
+      "azure_evidence": "infra/tests/azure/virtual-network/evidence-2026-12-11.md",
+      "azure_outcome": "The virtual-network kit builds infra/terraform/examples/virtual-network, not this composition",
+      "design_check": "address plan approved, with an owner role per range",
       "id": "VNET-REQ-004",
       "level": "must",
-      "maturity": "offline validated",
+      "maturity": "implemented",
       "pillars": [
         "Performance Efficiency"
       ],
-      "status": "applies"
+      "policy_controls": [],
+      "result": "unknown",
+      "run": null,
+      "source": "architecture/standards/virtual-network.yaml",
+      "status": "applies",
+      "target_gap": null,
+      "tests": []
     },
     {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
       "azure_date": "2026-12-11",
-      "azure_evidence": null,
-      "azure_outcome": "Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition",
+      "azure_evidence": "infra/tests/azure/virtual-network/evidence-2026-12-11.md",
+      "azure_outcome": "The virtual-network kit builds infra/terraform/examples/virtual-network, not this composition",
+      "design_check": "tag values are in the catalogue",
       "id": "VNET-REQ-006",
       "level": "must",
-      "maturity": "offline validated",
+      "maturity": "implemented",
       "pillars": [
         "Cost Optimization",
         "Security"
       ],
-      "status": "applies"
+      "policy_controls": [],
+      "result": "unknown",
+      "run": null,
+      "source": "architecture/standards/virtual-network.yaml",
+      "status": "applies",
+      "target_gap": null,
+      "tests": []
     },
     {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
       "azure_date": "2026-12-11",
-      "azure_evidence": null,
-      "azure_outcome": "Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition",
+      "azure_evidence": "infra/tests/azure/virtual-network/evidence-2026-12-11.md",
+      "azure_outcome": "The virtual-network kit builds infra/terraform/examples/virtual-network, not this composition",
+      "design_check": "ranges do not overlap or repeat",
       "id": "VNET-REQ-012",
       "level": "must",
-      "maturity": "offline validated",
+      "maturity": "test present",
       "pillars": [
         "Operational Excellence"
       ],
-      "status": "applies"
+      "policy_controls": [],
+      "result": "unknown",
+      "run": null,
+      "source": "architecture/standards/virtual-network.yaml",
+      "status": "applies",
+      "target_gap": null,
+      "tests": [
+        "infra/terraform/modules/networking/virtual-network/tests/baseline.tftest.hcl"
+      ]
     },
     {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
       "azure_date": "2026-12-11",
-      "azure_evidence": null,
-      "azure_outcome": "Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition",
+      "azure_evidence": "infra/tests/azure/virtual-network/evidence-2026-12-11.md",
+      "azure_outcome": "The virtual-network kit builds infra/terraform/examples/virtual-network, not this composition",
+      "design_check": "no overlap between the model's own networks",
       "id": "VNET-STD-001",
       "level": "must",
-      "maturity": "offline validated",
+      "maturity": "implemented",
       "pillars": [
         "Performance Efficiency"
       ],
-      "status": "applies"
+      "policy_controls": [],
+      "result": "unknown",
+      "run": null,
+      "source": "architecture/standards/virtual-network.yaml",
+      "status": "applies",
+      "target_gap": null,
+      "tests": []
     },
     {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
       "azure_date": "2026-12-11",
-      "azure_evidence": null,
-      "azure_outcome": "Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition",
+      "azure_evidence": "infra/tests/azure/virtual-network/evidence-2026-12-11.md",
+      "azure_outcome": "The virtual-network kit builds infra/terraform/examples/virtual-network, not this composition",
+      "design_check": null,
       "id": "VNET-STD-002",
       "level": "must",
-      "maturity": "buildable",
+      "maturity": "test present",
       "pillars": [
         "Security"
       ],
-      "status": "applies"
+      "policy_controls": [
+        "infra/policy-as-code/checkov/vnet/checks/GR_001_vnet_subnets.py",
+        "infra/policy-as-code/opa/vnet/GR_001.rego",
+        "infra/policy-as-code/azure-policy/vnet/GR-001-vnet-subnets.json"
+      ],
+      "result": "unknown",
+      "run": null,
+      "source": "architecture/standards/virtual-network.yaml",
+      "status": "applies",
+      "target_gap": "no subnets in the overlay",
+      "tests": [
+        "infra/terraform/modules/networking/virtual-network/tests/baseline.tftest.hcl",
+        "infra/policy-as-code/opa/vnet/GR_001_test.rego"
+      ]
     },
     {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
       "azure_date": "2026-12-11",
-      "azure_evidence": null,
-      "azure_outcome": "Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition",
+      "azure_evidence": "infra/tests/azure/virtual-network/evidence-2026-12-11.md",
+      "azure_outcome": "The virtual-network kit builds infra/terraform/examples/virtual-network, not this composition",
+      "design_check": null,
       "id": "VNET-STD-003",
       "level": "must",
-      "maturity": "buildable",
+      "maturity": "test present",
       "pillars": [
         "Security"
       ],
-      "status": "applies"
+      "policy_controls": [
+        "infra/policy-as-code/checkov/vnet/checks/GR_001_vnet_subnets.py",
+        "infra/policy-as-code/opa/vnet/GR_001.rego",
+        "infra/policy-as-code/azure-policy/vnet/GR-001-vnet-subnets.json"
+      ],
+      "result": "unknown",
+      "run": null,
+      "source": "architecture/standards/virtual-network.yaml",
+      "status": "applies",
+      "target_gap": "no subnets in the overlay",
+      "tests": [
+        "infra/terraform/modules/networking/virtual-network/tests/baseline.tftest.hcl",
+        "infra/policy-as-code/opa/vnet/GR_001_test.rego"
+      ]
     },
     {
+      "applies_to": [
+        "hub",
+        "spoke-a",
+        "spoke-b"
+      ],
       "azure_date": "2026-12-11",
-      "azure_evidence": null,
-      "azure_outcome": "Azure tested by the virtual-network kit, which builds infra/terraform/examples/virtual-network, not this composition",
+      "azure_evidence": "infra/tests/azure/virtual-network/evidence-2026-12-11.md",
+      "azure_outcome": "The virtual-network kit builds infra/terraform/examples/virtual-network, not this composition",
+      "design_check": null,
       "id": "VNET-STD-005",
       "level": "must",
-      "maturity": "offline validated",
+      "maturity": "test present",
       "pillars": [
         "Cost Optimization",
         "Security"
       ],
-      "status": "applies"
+      "policy_controls": [
+        "infra/policy-as-code/checkov/vnet/checks/GR_003_vnet_tags.py",
+        "infra/policy-as-code/opa/vnet/GR_003.rego",
+        "infra/policy-as-code/azure-policy/vnet/GR-003-vnet-tags.json"
+      ],
+      "result": "unknown",
+      "run": null,
+      "source": "architecture/standards/virtual-network.yaml",
+      "status": "applies",
+      "target_gap": null,
+      "tests": [
+        "infra/policy-as-code/checkov/vnet/tests/test_vnet.py",
+        "infra/policy-as-code/opa/vnet/GR_003_test.rego",
+        "infra/terraform/modules/networking/virtual-network/tests/baseline.tftest.hcl"
+      ]
     }
   ],
   "source": {
-    "commit": "the commit that holds this file; tag it to release",
+    "documents": {
+      "architecture/patterns/networking/hub-spoke-platform.md": {
+        "facts": "sources/claims/pattern-hub-spoke-platform.yaml",
+        "issues": [],
+        "quotation": "unchecked"
+      },
+      "architecture/runbooks/hub-spoke-platform.md": {
+        "facts": null,
+        "issues": [],
+        "quotation": "unmatched"
+      },
+      "architecture/runbooks/virtual-network.md": {
+        "facts": null,
+        "issues": [],
+        "quotation": "unmatched"
+      },
+      "architecture/standards/all-resources/GR-001-network-isolation.md": {
+        "facts": null,
+        "issues": [],
+        "quotation": "unmatched"
+      },
+      "architecture/standards/all-resources/GR-003-mandatory-finops-tags.md": {
+        "facts": null,
+        "issues": [],
+        "quotation": "unmatched"
+      },
+      "architecture/standards/hub-spoke-platform.md": {
+        "facts": "sources/claims/hub-spoke-platform.yaml",
+        "issues": [],
+        "quotation": "unchecked"
+      },
+      "architecture/standards/virtual-network.md": {
+        "facts": "sources/claims/virtual-network.yaml",
+        "issues": [],
+        "quotation": "unchecked"
+      }
+    },
     "model": {
       "id": "hub-spoke-foundation",
       "path": "architecture/models/hub-spoke-foundation.yaml",

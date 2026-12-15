@@ -1,0 +1,120 @@
+# Proposed guidance in draft PR. Scope: SQL Server enabled by Azure Arc instances and SQL extension. Arc-connected machine host controls remain separate.
+# Data loss and irreversible choices: Disconnection or licence changes can affect management and charges. Preserve database backups, encryption keys and audit evidence independently.
+# sources_checked records sampled reading only, not completed G1 review.
+# No source approval or acceptance is implied.
+version: 2
+resource: "SQL Server enabled by Arc"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: ARCSQL-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Restrict Arc SQL outbound connectivity to documented required endpoints."
+    rationale: "Uncontrolled egress increases exposure while overblocking breaks management."
+    verify: "Inspect host agent dependencies and test registration and telemetry flows."
+    basis: "our-choice"
+    waf: ["SE:06","RE:02"]
+    source: "https://learn.microsoft.com/en-us/sql/sql-server/azure-arc/prerequisites"
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ARCSQL-STD-002
+    topic: "identity"
+    level: "must"
+    statement: "Grant the SQL extension only privileges required by approved features."
+    rationale: "Overprivileged extensions increase host and database compromise impact."
+    verify: "Inspect extension identity, SQL privileges and supported least-privilege mode."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ARCSQL-STD-003
+    topic: "identity"
+    level: "must"
+    statement: "Restrict Arc SQL management roles to approved operators."
+    rationale: "Broad Azure roles may enable disruptive SQL management actions."
+    verify: "Inspect Azure role assignments and denied operator tests."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ARCSQL-STD-004
+    topic: "encryption"
+    level: "must"
+    statement: "Protect SQL connections using the approved encryption baseline."
+    rationale: "Database traffic can expose credentials and records."
+    verify: "Inspect SQL configuration and verify encrypted client sessions."
+    basis: "our-choice"
+    waf: ["SE:07"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ARCSQL-STD-005
+    topic: "encryption"
+    level: "must"
+    statement: "Protect database backup encryption keys outside the SQL host."
+    rationale: "Host loss may also destroy keys needed to restore backups."
+    verify: "Inspect key escrow and demonstrate recovery of an encrypted test backup."
+    basis: "our-choice"
+    waf: ["SE:07","RE:09"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ARCSQL-STD-006
+    topic: "resilience"
+    level: "must"
+    statement: "Define database availability independently of Arc management connectivity."
+    rationale: "Loss of the management plane must not invalidate database continuity assumptions."
+    verify: "Inspect database failover design and disconnected operation tests."
+    basis: "our-choice"
+    waf: ["RE:03","RE:05"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ARCSQL-STD-007
+    topic: "recovery"
+    level: "must"
+    statement: "Assign a single coordinated authority for transaction log backups."
+    rationale: "Competing backup schedules can break recovery sequences."
+    verify: "Review SQL backup jobs and perform a point-in-time recovery test where required."
+    basis: "our-choice"
+    waf: ["RE:09"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ARCSQL-STD-008
+    topic: "monitoring"
+    level: "must"
+    statement: "Alert on disconnected agents and failed SQL extension operations."
+    rationale: "Unseen disconnection can invalidate inventory and management evidence."
+    verify: "Inspect health signals and simulated disconnection alert delivery."
+    basis: "our-choice"
+    waf: ["OE:07","RE:10"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ARCSQL-STD-009
+    topic: "threat"
+    level: "must"
+    statement: "Enable approved SQL threat protection where the deployment is eligible."
+    rationale: "Unmonitored SQL activity can hide compromise."
+    verify: "Verify feature eligibility, security coverage and alert delivery."
+    basis: "our-choice"
+    waf: ["SE:10"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ARCSQL-STD-010
+    topic: "lifecycle"
+    level: "must"
+    statement: "Check SQL version, operating system and Arc feature support before onboarding."
+    rationale: "Feature availability differs by host and version."
+    verify: "Inspect support matrix, lifecycle and full agent mode evidence."
+    basis: "our-choice"
+    waf: ["SE:08","PE:03"]
+    source: "https://learn.microsoft.com/en-us/sql/sql-server/azure-arc/prerequisites"
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ARCSQL-STD-011
+    topic: "change"
+    level: "must"
+    statement: "Require approval for SQL extension onboarding and offboarding on production hosts."
+    rationale: "Automatic or manual extension changes may affect privileges and billing."
+    verify: "Inspect authorised scope, change record, credential revocation and rollback plan."
+    basis: "our-choice"
+    waf: ["OE:11"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."
+  - id: ARCSQL-STD-012
+    topic: "cost"
+    level: "must"
+    statement: "Check each instance licence and extended support entitlement."
+    rationale: "Incorrect licensing may generate unexpected charges or compliance exposure."
+    verify: "Inspect declared licence type, entitlement and billing reconciliation."
+    basis: "our-choice"
+    waf: ["CO:05","CO:03"]
+    gap: "Requirement-specific automated enforcement and operational evidence have not been established in this candidate review."

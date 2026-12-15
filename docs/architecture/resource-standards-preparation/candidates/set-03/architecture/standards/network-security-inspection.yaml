@@ -1,0 +1,178 @@
+# Staged version 2 candidate. Not a registered or approved standard.
+# Scope: NSGs and Azure Firewall or network virtual appliances when inspection is required. Private endpoint policy and managed hub routing belong to companion standards.
+# sources_checked records a sampled check only, as required by the current schema.
+# Full applicable-source review is open. Do not promote this date as G1 acceptance.
+# review_by is a proposed review date.
+version: 2
+resource: "Network security and inspection (incl. NSG)"
+sources_checked: '2026-12-13'
+review_by: '2027-03-13'
+
+requirements:
+  - id: NSI-STD-001
+    topic: "network"
+    level: "must"
+    statement: "Record each permitted flow in a reviewed traffic matrix."
+    rationale: "Broad rules expose unintended paths."
+    verify: "The matrix records source, destination, protocol, port, direction and owner."
+    basis: "our-choice"
+    waf: ["SE:04", "SE:06", "RE:02"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NSI-STD-002
+    topic: "network"
+    level: "must"
+    statement: "Restrict NSG rules to the approved traffic matrix."
+    rationale: "Default rules can permit unintended lateral movement."
+    verify: "Compare effective subnet and interface rules with the matrix, including required platform flows."
+    basis: "our-choice"
+    waf: ["SE:04", "SE:06"]
+    source: "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NSI-STD-003
+    topic: "network"
+    level: "must"
+    statement: "Deny unapproved new connections through the effective network security rules."
+    rationale: "Permissive defaults can defeat segmentation."
+    verify: "Fresh connections from unapproved sources fail while required traffic succeeds."
+    basis: "our-choice"
+    waf: ["SE:06", "SE:11"]
+    source: "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NSI-STD-004
+    topic: "network"
+    level: "must"
+    statement: "Route flows requiring inspection through the selected firewall or appliance."
+    rationale: "A direct route bypasses inspection."
+    verify: "Effective routes and firewall records match an approved test flow."
+    basis: "our-choice"
+    waf: ["SE:06", "RE:02"]
+    source: "https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-firewall"
+    when: "Inspection is required."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NSI-STD-005
+    topic: "network"
+    level: "must"
+    statement: "Test return-path symmetry through the stateful inspection point."
+    rationale: "Asymmetric routing can break connections or bypass inspection."
+    verify: "Correlate a connection with forward and return routes and appliance records."
+    basis: "our-choice"
+    waf: ["SE:06", "RE:02"]
+    when: "Stateful inspection is required."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NSI-STD-006
+    topic: "network"
+    level: "must"
+    statement: "Check private endpoint subnet policies before relying on inspection."
+    rationale: "Disabled policies can bypass intended controls."
+    verify: "Review endpoint-specific routes and policies, then correlate a denied flow with firewall logs."
+    basis: "our-choice"
+    waf: ["SE:06"]
+    source: "https://learn.microsoft.com/en-us/azure/private-link/inspect-traffic-with-azure-firewall"
+    when: "An endpoint path requires inspection."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NSI-STD-007
+    topic: "identity"
+    level: "must"
+    statement: "Restrict security rule changes to authorised roles at the required scope."
+    rationale: "Excessive write permissions can remove controls."
+    verify: "Review direct and inherited assignments against approved roles."
+    basis: "our-choice"
+    waf: ["SE:05"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NSI-STD-008
+    topic: "encryption"
+    level: "must"
+    statement: "Require approved transport encryption on traffic paths."
+    rationale: "Network isolation does not establish confidentiality."
+    verify: "Test negotiated encryption or document an approved GR-002 exception."
+    basis: "our-choice"
+    waf: ["SE:07"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NSI-STD-009
+    topic: "encryption"
+    level: "must"
+    statement: "Record an approved certificate trust design before enabling TLS inspection."
+    rationale: "Intercepted TLS can expose data or break clients."
+    verify: "Review trust distribution, exclusions, certificate rotation and compatibility tests."
+    basis: "our-choice"
+    waf: ["SE:07", "SE:03"]
+    when: "TLS inspection is required."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NSI-STD-010
+    topic: "resilience"
+    level: "must"
+    statement: "Choose inspection redundancy and capacity from the required failure scenarios."
+    rationale: "A saturated or unavailable inspection point interrupts shared traffic."
+    verify: "Record SKU limits, zone support, peak flows and measured failover behaviour."
+    basis: "our-choice"
+    waf: ["RE:04", "RE:05", "PE:02"]
+    when: "Traffic uses shared inspection."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NSI-STD-011
+    topic: "recovery"
+    level: "must"
+    statement: "Rehearse restoration of network security rules from reviewed configuration."
+    rationale: "An incorrect restoration can reopen denied paths."
+    verify: "Record restoration and fresh allowed and denied connection results."
+    basis: "our-choice"
+    waf: ["RE:09", "OE:11"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NSI-STD-012
+    topic: "monitoring"
+    level: "must"
+    statement: "Collect network security telemetry at an approved destination."
+    rationale: "Operators need evidence to investigate denied traffic and bypass."
+    verify: "Verify applicable flow and firewall logs arrive with approved retention."
+    basis: "our-choice"
+    waf: ["OE:07", "SE:10"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NSI-STD-013
+    topic: "monitoring"
+    level: "should"
+    statement: "Alert on inspection health and capacity breaches."
+    rationale: "Capacity loss can make a correct path unavailable."
+    verify: "Test alert delivery for the agreed thresholds."
+    basis: "our-choice"
+    waf: ["RE:10", "PE:04"]
+    when: "A firewall or appliance is deployed."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NSI-STD-014
+    topic: "threat"
+    level: "must"
+    statement: "Enable threat protection features selected by the security risk assessment."
+    rationale: "Network rules alone do not detect every attack."
+    verify: "Record supported features and test detection or blocking."
+    basis: "our-choice"
+    waf: ["SE:08", "SE:10"]
+    when: "The inspection service offers applicable threat protection."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NSI-STD-015
+    topic: "lifecycle"
+    level: "must"
+    statement: "Move existing NSG flow logging to virtual network flow logs before retirement."
+    rationale: "Retirement removes the logging resource and future collection."
+    verify: "Show replacement collection before removing legacy flow logs."
+    basis: "our-choice"
+    waf: ["OE:10", "SE:10"]
+    source: "https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-overview"
+    when: "Existing NSG flow logs are present."
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NSI-STD-016
+    topic: "change"
+    level: "must"
+    statement: "Test a new connection after each security rule change."
+    rationale: "Existing NSG connections can remain active after a rule is removed."
+    verify: "Record fresh positive and negative tests and the disposition of existing sessions."
+    basis: "our-choice"
+    waf: ["OE:11", "SE:11"]
+    source: "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview"
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."
+  - id: NSI-STD-017
+    topic: "cost"
+    level: "should"
+    statement: "Review firewall and telemetry charges against [your: network budget]."
+    rationale: "Unmeasured inspection can create unexpected costs."
+    verify: "Compare actual charges, capacity and allocation with the approved cost model."
+    basis: "our-choice"
+    waf: ["CO:02", "CO:03", "PE:02"]
+    gap: "No requirement-specific implementation or runtime verification established in this candidate review."

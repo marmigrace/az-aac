@@ -1,11 +1,9 @@
 # Hub-spoke platform standard, version 2.
 #
-# Provenance: written without opening any source page. An evidence verifier then read
-# the cited Microsoft Learn pages on 2026-12-10, and a line's `gap` says what was
-# checked. No quoted claim exists yet in sources/claims/. Azure property names in
-# `verify` come from memory of the Azure API and are unverified unless a line says
-# otherwise. Lines with no `source` rest on the reference architecture only and are
-# unverified.
+# The original evidence review dates from 2026-12-10. The companion
+# sources/claims/hub-spoke-platform.yaml records selected Microsoft Learn
+# evidence. Verify property names and provider defaults separately.
+# The Azure test covered a single topology and sent no application traffic.
 #
 # Values the adopting organisation supplies are written [your: what it is].
 version: 2
@@ -32,7 +30,7 @@ requirements:
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
       - infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl
-    gap: "The reference landing zone root checks at plan time, in mock-provider tests, that the hub and spoke ranges do not overlap each other. It does not check against networks outside the root, and no check compares ranges with the address plan. The tests have not run in Azure. Microsoft's manage-peering page, section 'Requirements and constraints', says 'The virtual networks you peer must have nonoverlapping IP address spaces.' Checked against the page on 2026-12-10. Overlap with an on-premises or planned network is our choice, not a Microsoft statement. How to change the address space of a peered network is in the runbook section 'Change the address space of a peered network' (architecture/runbooks/hub-spoke-platform.md)."
+    gap: "The landing zone checks overlap within its own address ranges at plan time. The test used three distinct ranges. It did not compare them with the approved plan or external ranges."
 
   - id: HUB-STD-002
     topic: network
@@ -48,7 +46,8 @@ requirements:
       - infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl
       - infra/policy-as-code/opa/vnet/HUB_STD_002.rego
       - infra/policy-as-code/opa/vnet/HUB_STD_002_test.rego
-    gap: "The reference landing zone root creates a peering in each direction and sets allow_virtual_network_access to true. Mock-provider tests and an OPA control check this at plan time. On 2026-12-11 one Azure test run (infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md) built one hub and two spokes in one region. The OPA control ran on that real plan and denied nothing, and the as-built check read both sides of each peering and passed. Policy does not check peeringState or that the reverse direction exists. There is no Checkov check and no Azure Policy definition. The VNet module still does not create peerings."
+      - infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md
+    gap: "The landing zone creates both peering directions. The 11 December 2026 test checked both sides of four peering resources. The Open Policy Agent (OPA) check inspects planned access flags. It cannot confirm the reverse peering exists or read its live state."
 
   - id: HUB-STD-003
     topic: network
@@ -71,13 +70,13 @@ requirements:
     level: must
     statement: "Add network security group deny rules for peered traffic that the flow matrix does not approve."
     rationale: Peered networks are open to each other by default, so a missing deny rule leaves every port reachable.
-    verify: "Each subnet's network security group has an explicit deny rule, with a higher priority than the default allow rules, for hub-to-spoke and spoke-to-spoke traffic outside the flow matrix. A deny rule must not block traffic inside a spoke: scope it with the peered address ranges as source or destination, or put an allow rule for the spoke's own range at a higher priority. The `VirtualNetwork` service tag is thought to cover peered address spaces as well as the VNet's own, which is unverified here."
+    verify: "For eligible subnets, compare effective peer rules with the approved flow matrix. Check explicit denies ahead of default allows and preserve authorised local traffic. The VirtualNetwork tag includes peered networks. Test new allowed and denied connections."
     basis: our-choice
     source: https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview
     waf: ["SE:04", "SE:06"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "GR-001 checks that a group is associated with each subnet, not what its rules say. No test reads the rules."
+    gap: "GR-001 checks group association only. The [service tag definition](https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview) confirms that VirtualNetwork includes peered networks. The Azure test used default rules only. It did not demonstrate isolation. The VirtualNetwork tag includes peered networks. Check explicit peer denies against higher-priority local allows on eligible subnets. Exclude the reserved service subnets in VNET-STD-002. GR-001 checks association only. The earlier deployment did not prove isolation."
 
   - id: HUB-STD-005
     topic: network
@@ -103,9 +102,8 @@ requirements:
     basis: our-choice
     source: https://learn.microsoft.com/azure/dns/dns-private-resolver-overview
     waf: ["SE:06", "RE:03"]
-    proven_by:
-      - architecture/runbooks/hub-spoke-platform.md
-    gap: "No DNS design or code exists here. The private connectivity row owns private endpoint DNS. The claim that default resolution does not cross a peering is from the reference architecture and is unverified."
+    proven_by: ["architecture/runbooks/hub-spoke-platform.md", "infra/terraform/environments/reference-landing-zone/private-connectivity.tf"]
+    gap: "The optional registry profile creates a private zone and network links. It does not provide general name resolution across peered networks. Test every required name from each consuming spoke and record the resolver and zone owner."
 
   - id: HUB-STD-007
     topic: network
@@ -122,12 +120,8 @@ requirements:
       input: peering_allow_forwarded_traffic
       source: our-choice
       note: The reference architecture starts with it off unless the path needs it. The input name is an adopter input. No Terraform variable of this name exists yet.
-    proven_by:
-      - architecture/runbooks/hub-spoke-platform.md
-      - infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl
-      - infra/policy-as-code/opa/vnet/HUB_STD_007.rego
-      - infra/policy-as-code/opa/vnet/HUB_STD_007_test.rego
-    gap: "The reference landing zone root sets allow_forwarded_traffic on each peering from a root variable that defaults to false. Mock-provider tests and an OPA control check it at plan time. On 2026-12-11 one Azure test run (infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md) built one hub and two spokes in one region. The OPA control ran on that real plan and denied nothing, and the as-built check read both sides of each peering and passed. Policy does not check peeringState or the reverse direction. There is no Checkov check and no Azure Policy definition. The peering page on Microsoft Learn shows `az network vnet peering create` with `--allow-forwarded-traffic`. Do not copy that flag unless a recorded path needs it. Microsoft says a spoke that uses a hub gateway needs forwarded traffic allowed on the peering, so HUB-STD-008 and this line depend on each other. Checked against the page on 2026-12-10."
+    proven_by: ["architecture/runbooks/hub-spoke-platform.md", "infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl", "infra/policy-as-code/opa/vnet/HUB_STD_007.rego", "infra/policy-as-code/opa/vnet/HUB_STD_007_test.rego", "infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md", "scripts/tests/test_check_overlay.py", "infra/terraform/environments/reference-landing-zone/inspection.tf"]
+    gap: "The inspection profile requests forwarding on both peerings for selected spokes. The HUB-STD-007 plan rule denies it. Hold the inspection profile until the network owner records each direction and the policy supports that scope. Do not bypass the denial."
 
   - id: HUB-STD-008
     topic: network
@@ -149,7 +143,8 @@ requirements:
       - infra/terraform/environments/reference-landing-zone/tests/hub_spoke.tftest.hcl
       - infra/policy-as-code/opa/vnet/HUB_STD_008.rego
       - infra/policy-as-code/opa/vnet/HUB_STD_008_test.rego
-    gap: "The reference landing zone root sets allow_gateway_transit and use_remote_gateways on each peering from root variables that default to false. Mock-provider tests and an OPA control check them at plan time. On 2026-12-11 one Azure test run (infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md) built one hub and two spokes in one region. The OPA control ran on that real plan and denied nothing, and the as-built check read both sides of each peering and passed. Policy does not check peeringState or the reverse direction. There is no Checkov check and no Azure Policy definition. The gateway belongs to the Hybrid connectivity row. Microsoft says use of a hub gateway needs forwarded traffic allowed (HUB-STD-007), so a recorded gateway design must also record that path. Checked against the page on 2026-12-10."
+      - infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md
+    gap: "The landing zone inputs `peering_allow_gateway_transit` and `peering_use_remote_gateways` default to false. The Azure test checked the disabled settings without a gateway. OPA rejects enabled settings even for a recorded design. The policy has no exception mechanism."
 
   - id: HUB-STD-009
     topic: network
@@ -180,7 +175,7 @@ requirements:
       input: hub_reserved_subnet_prefix_length
       source: our-choice
       note: The hub-spoke page says at least /26 for GatewaySubnet and AzureFirewallSubnet (checked 2026-12-10). The input name is an adopter input. No Terraform variable of this name exists yet.
-    gap: "No code creates these subnets. The gateway and firewall rows own their sizing. The VPN Gateway page says /27 is the minimum for non-Basic SKUs. That statement came from a design review and no source check is recorded here. The two pages differ, so the gateway row decides whether a smaller prefix is accepted for a gateway."
+    gap: "The hub design allows /26 for growth. The [VPN gateway guidance](https://learn.microsoft.com/en-us/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings) specifies /27 or larger for non-Basic SKUs. Check coexistence and gateway requirements separately. The Azure test created neither reserved subnet."
 
   - id: HUB-STD-011
     topic: network
@@ -210,7 +205,7 @@ requirements:
     waf: ["SE:05"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "No code assigns roles. No Microsoft page was opened for this line. Open risk, owner role: security owner. Writing a subnet also writes its other properties, so a spoke owner who can write a spoke subnet can detach its route table, and limiting that write is wide (unverified). No Azure Policy definition denies a change of route table association or of a deny rule. Until one exists, only the activity log alert (HUB-STD-018) reports it, after the fact. A member of the network operator group runs the peering step."
+    gap: "The landing zone assigns no network roles. The Azure test did not inspect write permissions. No policy here blocks changes to route table associations or deny rules. HUB-STD-018 describes an alert that the test did not deploy."
 
   - id: HUB-STD-013
     topic: resilience
@@ -226,7 +221,7 @@ requirements:
     waf: ["RE:05", "PE:02"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "Multi-region recovery is out of scope of this platform. A separate design is needed. The pattern builds one hub in one region and marks this line Not applicable. Build step 2 stops if the plan lists more than one region."
+    gap: "The pattern inherits this requirement. Step 2 selects one hub in its single region. This is a local design choice. A second hub or regional recovery requires a separate design decision."
 
   - id: HUB-STD-014
     topic: resilience
@@ -239,7 +234,7 @@ requirements:
     waf: ["RE:05", "RE:03"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "No check compares the region of a spoke with its hub."
+    gap: "The landing zone uses a single location input. The Azure test did not read back each network location."
 
   - id: HUB-STD-015
     topic: resilience
@@ -251,7 +246,7 @@ requirements:
     basis: our-choice
     source: https://learn.microsoft.com/azure/firewall/firewall-faq
     waf: ["RE:05"]
-    gap: "No code creates hub services. The Azure Firewall FAQ statement was checked against the page on 2026-12-10. The claim that Microsoft recommends zones for other hub services is from the reference architecture and is unverified. How an operator proves Azure Firewall zone redundancy is not settled here."
+    gap: "[Virtual networks span zones automatically in supported regions](https://learn.microsoft.com/en-us/azure/reliability/reliability-virtual-network). The test created no zonal hub services. Evidence of firewall and gateway resilience remains outstanding."
 
   - id: HUB-STD-016
     topic: recovery
@@ -268,9 +263,8 @@ requirements:
       The comparison must show no difference.
     basis: our-choice
     waf: ["RE:09", "OE:05"]
-    proven_by:
-      - architecture/runbooks/hub-spoke-platform.md
-    gap: "The VNets, subnets and peerings have code in the reference landing zone root, tested only with mock providers. Route tables and hub services do not. Until code exists, the command record or export is an interim substitute that this change adds. It is a weaker control than code. The network owner must accept it and set the date by which code replaces it. That acceptance is not recorded here."
+    proven_by: ["architecture/runbooks/hub-spoke-platform.md", "infra/terraform/environments/reference-landing-zone/inspection.tf"]
+    gap: "The optional inspection profile creates a firewall and routes. The original peering test did not rebuild them. Recreate the selected topology from protected state and code in isolation, then compare effective paths. A clean plan alone cannot prove recovery."
 
   - id: HUB-STD-017
     topic: recovery
@@ -308,9 +302,10 @@ requirements:
     waf: ["OE:07", "RE:10"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "No verified alert signal exists for peering state. The check is a manual step."
+    gap: "The Azure test read peering state on both sides once. It did not prove scheduled checks or alert delivery."
 
   - id: HUB-STD-020
+    adoption_stop: "Connection Monitor supports HTTP, TCP and ICMP probes. It cannot prove a UDP flow. Stop onboarding in the hub-spoke pattern if a required probe cannot run. A manual test does not replace continuous monitoring."
     topic: monitoring
     level: should
     statement: "Monitor each approved flow with a connection monitor."
@@ -321,7 +316,7 @@ requirements:
     waf: ["OE:07", "RE:10", "SE:11"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "None exists. The Network Watcher row owns the monitor design. Its cost is unmeasured. Open question: whether Network Watcher tests work from subnets with default outbound access off is not settled here."
+    gap: "No monitor is supplied. Check the source host, extension, protocol and outbound path before relying on the probe. Record unsupported flows and the reason for any deviation. The pattern stops onboarding until every required probe runs and alert delivery is tested."
 
   - id: HUB-STD-021
     topic: monitoring
@@ -331,9 +326,8 @@ requirements:
     verify: "The hub VNet, and each firewall, gateway or other hub service that has diagnostic settings, has a diagnostic setting that sends to the central workspace, with the retention the organisation sets. The VNet's own diagnostic settings are VNET-MS-036."
     basis: our-choice
     waf: ["SE:10", "OE:07"]
-    proven_by:
-      - architecture/patterns/networking/hub-spoke-platform.md
-    gap: "No code creates hub services or their diagnostic settings. The pattern covers the hub VNet only (build step 7). The firewall and gateway rows own their services. Log volume from a firewall can be large and is unmeasured."
+    proven_by: ["architecture/patterns/networking/hub-spoke-platform.md", "infra/terraform/environments/reference-landing-zone/inspection.tf"]
+    gap: "Pattern steps 7 and 8 cover the hub network and each supported hub service. Check every deployed service, category, workspace and retention setting. The optional inspection profile does not prove delivery. Trace a test event from each source."
 
   - id: HUB-STD-022
     topic: threat
@@ -461,7 +455,7 @@ requirements:
     waf: ["SE:11", "OE:02"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "The tests are manual. No automated path test exists and no test has been run. The test of each flow in the matrix is VNET-REQ-011. This row adds the test after each change. The page moved from network-watcher-connectivity-portal to connection-troubleshoot-manage. Flow evidence uses virtual network flow logs, because NSG flow logs retire on 2027-09-30."
+    gap: "The Azure test sent no traffic. [Security rule changes apply to new connections](https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview). Existing sessions can survive a rule change. Fresh allowed and denied path tests remain outstanding. VNET-REQ-011 covers the full flow matrix."
 
   - id: HUB-STD-032
     topic: change
@@ -473,7 +467,7 @@ requirements:
     waf: ["SE:01", "OE:02"]
     proven_by:
       - architecture/runbooks/hub-spoke-platform.md
-    gap: "A plan covers only what a state manages. The review is manual and untested. The drift procedure for the VNet is VNET-REQ-018. This row adds peerings, effective routes and the peering settings."
+    gap: "The Azure test detected and corrected one forwarding flag change. It did not cover effective routes or a scheduled review. A Terraform plan covers only resources managed by that state."
 
   - id: HUB-STD-033
     topic: cost

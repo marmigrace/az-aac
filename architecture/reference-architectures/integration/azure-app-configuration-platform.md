@@ -110,8 +110,8 @@ baseline.
 | APPCS-REQ-002 | Control access and network paths (APPCS-SRC-017, GR-001, GR-002). | APPCS-D1, D2, D6 | Allowed, denied and DNS tests, not run. |
 | APPCS-REQ-003 | Recover from deletion, bad change and regional failure (APPCS-SRC-017). | APPCS-D3, D4, D5 | Restore, rollback and failover tests, not run. |
 | APPCS-REQ-004 | Stay within request and storage limits and allocate cost (GR-003). | APPCS-D7 | Load profile, alert and tags, unverified. |
-| APPCS-REQ-005 | Define ownership, monitoring and lifecycle (APPCS-SRC-017). | APPCS-D8 | Alerts and runbooks, missing. |
-| APPCS-REQ-006 | Trace implementation and controls before promotion (APPCS-SRC-018). | APPCS-D8 | Module and control tests, none. |
+| APPCS-REQ-005 | Define ownership, monitoring and lifecycle (APPCS-SRC-017). | APPCS-D8 | The [configuration procedure](../../runbooks/app-configuration-operations.md) exists. Alerts and live rehearsal remain open. |
+| APPCS-REQ-006 | Trace implementation and controls before promotion (APPCS-SRC-018). | APPCS-D8 | A store module and mock plan tests exist. Runtime and automated guardrail enforcement remain separate. |
 
 ## Platform architecture
 
@@ -173,9 +173,8 @@ In words:
 
 ### Components, standards and interfaces
 
-No [resource standard](../../standards/README.md) is written for App
-Configuration yet. The [guardrails](#deployment-and-guardrails) for every
-resource still apply.
+Use the [App Configuration standard](../../standards/app-configuration.md) alongside the
+[guardrails](#deployment-and-guardrails) for every resource.
 
 | Block | Role and requirement | Interface or dependency | Owner |
 | --- | --- | --- | --- |
@@ -512,7 +511,7 @@ threat model and risk acceptance are missing.
 
 | Requirements | Pattern and readiness | Gap |
 | --- | --- | --- |
-| APPCS-REQ-001 to 006 | [Integration patterns](../../patterns/integration/README.md): none for App Configuration. | A private store pattern is a candidate. Architecture and engineering to define it. |
+| APPCS-REQ-001 to 006 | [Private Standard store pattern](../../patterns/integration/appconfiguration-standard.md), guidance. | The store-only profile excludes endpoints, roles, configuration releases, replicas and customer-managed keys. Verify those separately. |
 
 ## Well-Architected Framework
 
@@ -523,7 +522,7 @@ Platform assessment only, not certification.
 | Reliability | APPCS-D3, D4, D5. | Objectives and tests missing. |
 | Security | APPCS-D1, D2, D6. | Private access adds DNS and pipeline work. |
 | Cost Optimization | APPCS-D7. See cost notes below. | Prices not verified. |
-| Operational Excellence | APPCS-D5, D8: configuration as code. | Runbooks missing. |
+| Operational Excellence | APPCS-D5, D8: configuration as code. | Rehearse the [configuration procedure](../../runbooks/app-configuration-operations.md). |
 | Performance Efficiency | APPCS-D7: cache and refresh deliberately, and test the request rate. | Consumer load unknown. |
 
 Cost notes:
@@ -582,10 +581,15 @@ The store and its replicas can be written with the AzAPI provider
 [APPCS-SRC-014] [APPCS-SRC-015]. The store resource also exposes a purge
 protection property [APPCS-SRC-014]. Microsoft's template reference lists a
 [Terraform Azure Verified Module for the store](https://github.com/Azure/terraform-azure-avm-res-appconfiguration-configurationstore)
-[APPCS-SRC-014]. Its version and inputs were not checked. Assess it, and the
-[Azure Verified Modules indexes](https://azure.github.io/Azure-Verified-Modules/),
-before writing resources. This repository has no App Configuration module,
-pattern or runnable root.
+[APPCS-SRC-014]. Its version and inputs were not checked here. The
+[module](../../../infra/terraform/modules/integration/app-configuration/README.md)
+and [example](../../../infra/terraform/examples/app-configuration/README.md)
+create one Standard store with AzureRM 4.81.0. Assess the AVM and the
+[Azure Verified Modules indexes](https://azure.github.io/Azure-Verified-Modules/)
+before expanding this resource set.
+They disable public access and local authentication, enable purge protection and require a one-to-seven-day retention choice.
+They use pass-through ARM authentication, without private-link delegation. No settings, replicas, endpoints, roles or customer-managed keys are created.
+Mock tests cover declared store settings. Private client access, release rollback and recovery remain unperformed.
 
 No Checkov check, OPA policy or Azure Policy definition for App Configuration
 was found in the repository. That includes no control that keeps access keys
@@ -609,6 +613,26 @@ deletes them**, so pass the
 | [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Private access and public network exposure. | Not evidenced. |
 | [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Identity, encryption and TLS. | Not evidenced. The service uses TLS 1.2 or 1.3 [APPCS-SRC-003]. |
 | [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Cost tags on stores. | Not evidenced. |
+
+## Current guardrail applicability
+
+GR-004–012 apply to the service scope below, including its external dependencies.
+Trace APPCS-REQ-001–006 through the [app-configuration standard](../../standards/app-configuration.md) and the scoped operating assets identified above.
+The rows identify required outcomes, not completed tests or new policy enforcement.
+Use the [coverage register](../../standards/all-resources/coverage.yaml) to identify partial automated checks.
+The service owner must retain dated evidence for each applicable outcome. No blanket exemption is assumed.
+
+| Guardrail | Service outcome and trace | Evidence still required and owner |
+| --- | --- | --- |
+| [GR-004 Identity and authentication](../../standards/all-resources/GR-004-identity-and-authentication.md) | Verify runtime readers and deployment data identities. APPCS-REQ-001–006. | Allowed and denied identity tests. Identity and service owners. |
+| [GR-005 Least privilege](../../standards/all-resources/GR-005-least-privilege.md) | Separate data writes, role grants and control-plane key-enablement authority. APPCS-REQ-001–006. | Effective grants and denied cross-scope actions. Identity and security owners. |
+| [GR-006 Secrets and keys](../../standards/all-resources/GR-006-secrets-and-keys.md) | Keep secrets in Key Vault and prove key-based clients migrated. APPCS-REQ-001–006. | Secret exposure, rotation and recovery checks. Security and credential owners. |
+| [GR-007 Security logs](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Verify audit and HTTP logs, key-use observations and alert routing. APPCS-REQ-001–006. | Event arrival, alert receipt and retention checks. Operations and security owners. |
+| [GR-008 Recovery](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Restore exported labels and separately recreate identities, endpoints and grants. APPCS-REQ-001–006. | Measured restore or reconciliation results. Service and recovery owners. |
+| [GR-009 Secure configuration](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Review supported providers, API versions and client refresh behaviour. APPCS-REQ-001–006. | Supported configuration and vulnerability review. Engineering and service owners. |
+| [GR-010 Approved locations](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Approve store replicas, exports, logs and key locations. APPCS-REQ-001–006. | Approved location and data-flow record. Data and service owners. |
+| [GR-011 Release integrity](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Review snapshots, selector rollout and import deletion lists. APPCS-REQ-001–006. | Reviewed revision, preview and rollback or forward-recovery evidence. Release and service owners. |
+| [GR-012 Drift and evidence](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Detect direct edits, key re-enablement, stale exports and client references. APPCS-REQ-001–006. | Readback comparison and disposition of stale evidence. Operations and governance owners. |
 
 ## Promotion gates and acceptance
 
@@ -639,9 +663,9 @@ All gates are open.
 | ID | Gap and action | Owner |
 | --- | --- | --- |
 | APPCS-OPEN-001 | Agree store boundaries, targets and recovery. | Platform and consumers |
-| APPCS-OPEN-002 | Assess the module and `azurerm` resource options. Establish control coverage, including built-in policies. | Engineering and policy |
+| APPCS-OPEN-002 | Review the candidate module against AVM options and establish control coverage, including built-in policies. | Engineering and policy |
 | APPCS-OPEN-003 | Verify prices, any TLS retirement, regional and replica availability, recovery objectives and other service retirements. | Evidence verifier and platform |
-| APPCS-OPEN-004 | Render and inspect the diagram. Write runbooks. | Platform and operations |
+| APPCS-OPEN-004 | Render and inspect the diagram and rehearse the [operations runbook](../../runbooks/app-configuration-operations.md). | Platform and operations |
 | APPCS-OPEN-005 | Choose and prove the private deployment path, tool and runner placement. | Platform and engineering |
 | APPCS-OPEN-006 | Verify export contents, retention default, ARM authentication mode default, conflicting replica writes and the unverified alert signals. | Evidence verifier |
 | APPCS-OPEN-007 | Set export frequency, destination, retention and owner. | Service and business owners |
@@ -651,35 +675,35 @@ All gates are open.
 
 Microsoft Learn sources, quoted in the facts file:
 
-- [APPCS-SRC-001] — [App Configuration overview](https://learn.microsoft.com/azure/azure-app-configuration/overview)
-- [APPCS-SRC-002] — [Best practices](https://learn.microsoft.com/azure/azure-app-configuration/howto-best-practices)
-- [APPCS-SRC-003] — [App Configuration FAQ](https://learn.microsoft.com/azure/azure-app-configuration/faq)
-- [APPCS-SRC-004] — [Reliability in App Configuration](https://learn.microsoft.com/azure/reliability/reliability-app-configuration)
-- [APPCS-SRC-005] — [Resiliency and disaster recovery](https://learn.microsoft.com/azure/azure-app-configuration/concept-disaster-recovery)
-- [APPCS-SRC-006] — [Soft delete](https://learn.microsoft.com/azure/azure-app-configuration/concept-soft-delete)
-- [APPCS-SRC-007] — [Private endpoints](https://learn.microsoft.com/azure/azure-app-configuration/concept-private-endpoint)
-- [APPCS-SRC-008] — [Deployment overview](https://learn.microsoft.com/azure/azure-app-configuration/quickstart-deployment-overview)
-- [APPCS-SRC-009] — [Disable access key authentication](https://learn.microsoft.com/azure/azure-app-configuration/howto-disable-access-key-authentication)
-- [APPCS-SRC-010] — [Microsoft Entra authorisation](https://learn.microsoft.com/azure/azure-app-configuration/concept-enable-rbac)
-- [APPCS-SRC-011] — [Customer-managed keys](https://learn.microsoft.com/azure/azure-app-configuration/concept-customer-managed-keys)
-- [APPCS-SRC-012] — [Client configuration at scale](https://learn.microsoft.com/azure/azure-app-configuration/concept-hyperscale-client-configuration)
-- [APPCS-SRC-013] — [Preview API life cycle](https://learn.microsoft.com/azure/azure-app-configuration/concept-preview-api-life-cycle)
-- [APPCS-SRC-014] — [Configuration store template reference](https://learn.microsoft.com/azure/templates/microsoft.appconfiguration/configurationstores)
-- [APPCS-SRC-015] — [Replica template reference](https://learn.microsoft.com/azure/templates/microsoft.appconfiguration/configurationstores/replicas)
-- [APPCS-SRC-016] — [Monitor App Configuration](https://learn.microsoft.com/azure/azure-app-configuration/monitor-app-configuration)
-- [APPCS-SRC-019] — [Import or export configuration data](https://learn.microsoft.com/azure/azure-app-configuration/howto-import-export-data)
-- [APPCS-SRC-020] — [Azure CLI: az appconfig](https://learn.microsoft.com/cli/azure/appconfig)
-- [APPCS-SRC-021] — [Azure CLI: az appconfig kv](https://learn.microsoft.com/cli/azure/appconfig/kv)
-- [APPCS-SRC-022] — [Network security perimeter (preview)](https://learn.microsoft.com/azure/azure-app-configuration/concept-network-security-perimeter)
-- [APPCS-SRC-023] — [Key Vault trusted services](https://learn.microsoft.com/azure/key-vault/general/overview-vnet-service-endpoints)
-- [APPCS-SRC-024] — [Private endpoint DNS](https://learn.microsoft.com/azure/private-link/private-endpoint-dns)
-- [APPCS-SRC-025] — [Azure Policy built-in definitions](https://learn.microsoft.com/azure/azure-app-configuration/policy-reference)
-- [APPCS-SRC-026] — [Resource management private link](https://learn.microsoft.com/azure/azure-resource-manager/management/create-private-link-access-portal)
-- [APPCS-SRC-027] — [Snapshots](https://learn.microsoft.com/azure/azure-app-configuration/concept-snapshots)
+- APPCS-SRC-001: [App Configuration overview](https://learn.microsoft.com/azure/azure-app-configuration/overview)
+- APPCS-SRC-002: [Best practices](https://learn.microsoft.com/azure/azure-app-configuration/howto-best-practices)
+- APPCS-SRC-003: [App Configuration FAQ](https://learn.microsoft.com/azure/azure-app-configuration/faq)
+- APPCS-SRC-004: [Reliability in App Configuration](https://learn.microsoft.com/azure/reliability/reliability-app-configuration)
+- APPCS-SRC-005: [Resiliency and disaster recovery](https://learn.microsoft.com/azure/azure-app-configuration/concept-disaster-recovery)
+- APPCS-SRC-006: [Soft delete](https://learn.microsoft.com/azure/azure-app-configuration/concept-soft-delete)
+- APPCS-SRC-007: [Private endpoints](https://learn.microsoft.com/azure/azure-app-configuration/concept-private-endpoint)
+- APPCS-SRC-008: [Deployment overview](https://learn.microsoft.com/azure/azure-app-configuration/quickstart-deployment-overview)
+- APPCS-SRC-009: [Disable access key authentication](https://learn.microsoft.com/azure/azure-app-configuration/howto-disable-access-key-authentication)
+- APPCS-SRC-010: [Microsoft Entra authorisation](https://learn.microsoft.com/azure/azure-app-configuration/concept-enable-rbac)
+- APPCS-SRC-011: [Customer-managed keys](https://learn.microsoft.com/azure/azure-app-configuration/concept-customer-managed-keys)
+- APPCS-SRC-012: [Client configuration at scale](https://learn.microsoft.com/azure/azure-app-configuration/concept-hyperscale-client-configuration)
+- APPCS-SRC-013: [Preview API life cycle](https://learn.microsoft.com/azure/azure-app-configuration/concept-preview-api-life-cycle)
+- APPCS-SRC-014: [Configuration store template reference](https://learn.microsoft.com/azure/templates/microsoft.appconfiguration/configurationstores)
+- APPCS-SRC-015: [Replica template reference](https://learn.microsoft.com/azure/templates/microsoft.appconfiguration/configurationstores/replicas)
+- APPCS-SRC-016: [Monitor App Configuration](https://learn.microsoft.com/azure/azure-app-configuration/monitor-app-configuration)
+- APPCS-SRC-019: [Import or export configuration data](https://learn.microsoft.com/azure/azure-app-configuration/howto-import-export-data)
+- APPCS-SRC-020: [Azure CLI: az appconfig](https://learn.microsoft.com/cli/azure/appconfig)
+- APPCS-SRC-021: [Azure CLI: az appconfig kv](https://learn.microsoft.com/cli/azure/appconfig/kv)
+- APPCS-SRC-022: [Network security perimeter (preview)](https://learn.microsoft.com/azure/azure-app-configuration/concept-network-security-perimeter)
+- APPCS-SRC-023: [Key Vault trusted services](https://learn.microsoft.com/azure/key-vault/general/overview-vnet-service-endpoints)
+- APPCS-SRC-024: [Private endpoint DNS](https://learn.microsoft.com/azure/private-link/private-endpoint-dns)
+- APPCS-SRC-025: [Azure Policy built-in definitions](https://learn.microsoft.com/azure/azure-app-configuration/policy-reference)
+- APPCS-SRC-026: [Resource management private link](https://learn.microsoft.com/azure/azure-resource-manager/management/create-private-link-access-portal)
+- APPCS-SRC-027: [Snapshots](https://learn.microsoft.com/azure/azure-app-configuration/concept-snapshots)
 
 Repository sources:
 
-- [APPCS-SRC-017] — [Resource coverage register](../../resource-coverage.yaml).
-- [APPCS-SRC-018] — [Template](../../../template/reference-architecture-template.md),
+- APPCS-SRC-017: [Resource coverage register](../../resource-coverage.yaml).
+- APPCS-SRC-018: [Template](../../../template/reference-architecture-template.md),
   [ADR catalogue](../../standards/decisions/README.md) and
   [diagram standard](../../diagrams/README.md).

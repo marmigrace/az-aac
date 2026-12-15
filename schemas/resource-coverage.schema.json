@@ -13,6 +13,23 @@
         "required": ["name", "domain", "deployable", "test_group", "kit", "programme", "priority", "azure_proof"],
         "properties": {
           "name": { "type": "string", "minLength": 1 },
+          "supporting_module": {
+            "description": "A component that implements part of a topic without owning its service standard.",
+            "type": "string",
+            "pattern": "^infra/terraform/modules/[a-z0-9-]+/[a-z0-9-]+$"
+          },
+          "supporting_modules": {
+            "description": "Independent components that each implement part of a topic.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "$ref": "#/properties/resources/items/properties/supporting_module" }
+          },
+          "composition": {
+            "description": "Existing cross-domain deployment root. Counts as resource coverage without adding a module.",
+            "type": "string",
+            "pattern": "^infra/terraform/environments/reference-landing-zone$"
+          },
           "domain": { "type": "string", "minLength": 1 },
           "deployable": { "type": "boolean" },
           "test_group": { "type": ["string", "null"], "pattern": "^[a-z][a-z0-9]{1,6}$" },
@@ -31,6 +48,12 @@
           }
         },
         "allOf": [
+          { "not": { "required": ["composition", "module"] } },
+          { "not": { "required": ["composition", "supporting_module"] } },
+          { "not": { "required": ["composition", "supporting_modules"] } },
+          { "not": { "required": ["module", "supporting_modules"] } },
+          { "not": { "required": ["supporting_module", "supporting_modules"] } },
+          { "not": { "required": ["module", "supporting_module"] } },
           {
             "if": { "properties": { "deployable": { "const": false } } },
             "then": { "properties": { "test_group": { "type": "null" }, "kit": { "type": "null" } } },

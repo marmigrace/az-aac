@@ -1,0 +1,10 @@
+document: architecture/patterns/data/netappfiles-standard.md
+claims:
+- id: C1
+  claim: Reverting a volume discards newer data and snapshots.
+  url: https://learn.microsoft.com/en-us/azure/azure-netapp-files/snapshots-revert-volume
+  quote: Active filesystem data and snapshots taken after the selected snapshot will be lost.
+- id: C2
+  claim: A backup restore requires another volume.
+  url: https://learn.microsoft.com/en-us/azure/azure-netapp-files/backup-restore-new-volume
+  quote: You can restore a backup only to a new volume.

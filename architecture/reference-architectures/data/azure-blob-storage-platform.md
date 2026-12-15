@@ -340,7 +340,7 @@ and
 | Reliability | B-REQ-003, B-DEC-003 | Availability, failure scenarios, region and restore evidence missing; greater protection may cost more. |
 | Security | B-REQ-002, B-DEC-002 | Private access and least privilege add dependencies; identity, transport and threat tests missing. |
 | Cost Optimization | B-REQ-004, B-DEC-004 | Capacity and transaction profile, budgets and allocation unverified; cheaper options may affect performance. |
-| Operational Excellence | B-REQ-005/006, B-DEC-005 | Runbooks, telemetry, escalation and tested changes missing; central ownership adds coordination. |
+| Operational Excellence | B-REQ-005/006, B-DEC-005 | Candidate [operations runbook](../../runbooks/blob-storage-operations.md) exists (untested). Telemetry, escalation and tested changes missing. Central ownership adds coordination. |
 | Performance Efficiency | B-REQ-004, B-DEC-004 | Client concurrency, throughput, limits and load tests unknown; provisioned capacity and architecture choices affect cost. |
 
 ## Operating model and consumer lifecycle
@@ -357,10 +357,25 @@ The pattern lists
 | Activity | Platform | Consumer or dependency | Evidence and action |
 | --- | --- | --- | --- |
 | Onboarding | Review isolation, access, networking and protection inputs; agree contract. | Supply classification, usage profile, identity, region and recovery needs; test client. | Intake and acceptance unverified. |
-| Operations | Monitor access, capacity, cost, health and incidents; coordinate restoration and key lifecycle. | Own data, application alerts and recovery validation; enterprise teams support dependencies. | Runbooks, escalation, targets and restore exercises missing. |
+| Operations | Monitor access, capacity, cost, health and incidents; coordinate restoration and key lifecycle. | Own data, application alerts and recovery validation; enterprise teams support dependencies. | Candidate [operations runbook](../../runbooks/blob-storage-operations.md) exists (untested). Escalation, targets and restore exercises missing. |
 | Change and transition | Assess interface, feature, dependency and control compatibility; plan migration, communication and rollback triggers. Before an account failover with vaulted backup, follow the pause and resume sequence in the [support matrix](https://learn.microsoft.com/en-us/azure/backup/blob-backup-support-matrix). | Test application and data transfer; approve cutover. | Baseline and transition plan absent; destructive changes may not be reversible without verified recovery. |
 | Exceptions and deprecation | Record scope, risk, compensating controls, approver, review/expiry; recommend notice and retirement process. | Risk owner accepts explicitly; consumer plans migration. | No exceptions, approval or schedule evidenced. |
 | Offboarding | Revoke access and retire resources only after authorised retention/disposal and dependency review. | Data owner confirms export, retention, deletion and recovery obligations. | Procedure and evidence unverified. |
+
+### Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for current controls and gaps.
+The earlier GR-001 to GR-003 rows describe only part of the baseline.
+
+| Guardrails | Service scope and verification owner |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Security and identity owners verify caller identity, inherited data grants and account-key custody. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Operations and data owners verify security logs, overwrite recovery and retained object copies. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md), [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Engineering and operations verify storage settings, authorised changes and account drift. |
+
+These obligations do not prove automated coverage or live enforcement.
+Record unsupported service-plane controls and compensating measures before adoption.
+No non-applicability decision or exception is approved here.
 
 ## Deployment and guardrails
 
@@ -384,7 +399,8 @@ describes partial checks on AzureRM resources.
 | Guardrail | [Checkov](../../../infra/policy-as-code/checkov/blob-storage/checks/) and [Open Policy Agent](../../../infra/policy-as-code/opa/blob-storage/) | Remaining gap |
 | --- | --- | --- |
 | GR-001 | Public network access disabled | Endpoint approval, DNS, bypass and reachability |
-| GR-002 | Secure transfer and minimum TLS version | Data roles, Shared Key, anonymous access and encryption keys |
+| GR-002 | Secure transfer and minimum TLS version | Effective data roles and encryption keys |
+| GR-004 | [Partial account checks](../../../infra/policy-as-code/BlobStorage.md) require Shared Key and anonymous read disabled | Effective grants, delegated tokens, container behaviour and live assignment |
 | GR-003 | Required account and Blob private endpoint tags | Approved values and allocation |
 
 The [lock check](../../../infra/policy-as-code/opa/blob-storage/BLOB_STD_006.rego)

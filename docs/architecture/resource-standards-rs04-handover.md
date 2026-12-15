@@ -2,7 +2,7 @@
 
 Batch RS-04 covers PostgreSQL, Azure SQL (including Managed Instance) and Blob Storage, for [issue 190](https://github.com/marmigrace/az-aac/issues/190) and [issue 191](https://github.com/marmigrace/az-aac/issues/191). Work was done on 12 December 2026 and is a draft for owner review. Nothing here is accepted, approved or tested in Azure.
 
-This branch is stacked on the activation draft PR 193. That PR is not merged, and its agents and workflow are not yet proved on a real Claude Code workflow runner. The three standards were instead produced by separate agent invocations started from this session, using the role briefs in the five agent files. Merge PR 193 first.
+PR 193 (agent activation) merged while this work was under way. This branch merges the resulting main, including its new Azure SQL module, pattern, runbook and GR-004 and GR-012 checks. The agents and workflow from PR 193 are not yet proved on a real Claude Code workflow runner, so the three standards were produced by separate agent invocations started from one session, using the role briefs in the five agent files.
 
 ## What changed
 
@@ -70,11 +70,12 @@ No numeric score is given. A score cannot override a failed gate, and two gates 
 | Independent quote checks through the Microsoft Learn connector | 66 + 92 + 44 claim quotes compared with fetched pages by separate verifiers. All quotes were verbatim. A few claims support their text only in part, and these were reworded. Rerun the script where Learn is reachable before accepting. |
 | `check_resource_standards.py`, `check_resource_coverage.py`, `check_guardrail_coverage.py` | Pass |
 | `check_links.py`, `check_public_safety.py`, `validate_docs.py`, `check_plain_writing.py` | Pass |
-| `check_traceability.py` | Fails, 54 errors. The base commit passes. |
-| `check_pattern_standards.py` | Fails, 66 errors. The base commit passes. |
-| `check.py` | Fails because of the two checks above. 455 tests passed, 395 skipped. OPA and Terraform are not installed here, so those checks were skipped. |
+| `check_guardrail_coverage.py` | Pass. It required SQL-STD-007 to list all four GR-012 policy files, so they are listed. |
+| `check_traceability.py` | Fails, 108 errors. Main passes. |
+| `check_pattern_standards.py` | Fails, 114 errors. Main passes. |
+| `check.py` | Expected to fail because of the two checks above (run before the merge of main: 455 tests passed, 395 skipped). OPA and Terraform are not installed here, so those checks were skipped. |
 
-The traceability and pattern failures are caused by changed requirement text and IDs: 25 modules and 7 runbooks "new or reworded since reviewed", 44 patterns the same, 8 rows with no named test run (BLOB_STD_012, 013, 014, 015, 017 and PG_STD_012, 013, 014), and 14 rows the module does not set. Clearing them needs a person other than the author to review and `--accept`, and edits to `infra/` and policy files, which this issue puts out of scope. Nothing was accepted and no check was weakened.
+The traceability and pattern failures are caused by changed requirement text and IDs: 38 module and 30 runbook rows "new or reworded since reviewed", 74 pattern rows the same and 40 "not recorded", 13 rows with no named test run (BLOB_STD_012, 013, 014, 015, 017; PG_STD_012, 013, 014; SQL_STD_014, 015, 018, 025, 026) and 27 rows the module does not set and no runbook or pattern step cites. Clearing them needs a person other than the author to review and `--accept`, and edits to `infra/` and policy files, which this issue puts out of scope. Nothing was accepted and no check was weakened.
 
 ## Engineering handoff, outside this change
 
@@ -83,7 +84,7 @@ The traceability and pattern failures are caused by changed requirement text and
 - Add the new IDs to the GR-001 and GR-002 Azure Policy `requirementIds`, Checkov and OPA metadata (PG-STD-012, 013; BLOB-STD-014).
 - Re-key `infra/tests/azure/postgresql-flexible-server/as-built.yaml` to the new IDs and fix its date.
 - Refresh `scripts/requirements_reviewed.json` through the accept process.
-- No Terraform module, policy, test kit or runbook exists for Azure SQL, so every SQL row carries a gap.
+- Azure SQL now has a SQL Database module, pattern, runbook and the GR-012 assessment guardrail on main. Managed Instance has no module, runbook or policy, no Azure run is recorded, and several `default.input` names in the SQL standard are not module variables (only `backup_retention_days` is). GR-012 checks only Express vulnerability assessment, so `checked_by` on SQL-STD-007 is partial.
 - Open items with no evidence: PostgreSQL diagnostics (failed on 12 December, issue 156), whether the Blob trusted-service exception works with public access disabled, Azure Backup behind a network security perimeter, and the PostgreSQL and SQL points listed as unverified in each standard's gaps.
 
 ## Dates

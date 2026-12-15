@@ -226,3 +226,113 @@ def test_readme_without_markers_fails():
 
     found, _ = readme_problems("no markers", CELLS)
     assert found and "missing" in found[0]
+
+
+def test_supporting_module_is_listed_without_claiming_service_implementation(tmp_path):
+    from check_resource_coverage import errors, render
+
+    root = repo(tmp_path)
+    data = register(programme=True, deployable=True, supporting_module=MODULE)
+    del data["resources"][0]["module"]
+    (root / "infra/terraform/examples/m").mkdir(parents=True)
+    assert not errors(data, root)
+    table = render(data, {"services": {}}, root)
+    assert "| Example | ✓ | 1 | component | offline | – |" in table
+    assert "supporting component only, no service proof" in table
+    assert "1 Terraform modules" in table
+    data["resources"][0]["supporting_module"] = MODULE + "-missing"
+    assert "Example: missing " + MODULE + "-missing" in errors(data, root)
+
+
+def test_guidance_without_dedicated_module_is_visible_in_programme(tmp_path):
+    from check_resource_coverage import status
+
+    assert status({"patterns": [PATTERN]}, None) == "pattern guidance, no dedicated module"
+
+
+def test_components_count_individually_and_report_only_existing_examples(tmp_path):
+    from check_resource_coverage import errors, render, row_cells, summary_values
+
+    root = repo(tmp_path)
+    other = MODULE + "-second"
+    (root / other).mkdir()
+    (root / "infra/terraform/examples/m").mkdir(parents=True)
+    data = row(architecture=RA, patterns=[PATTERN], supporting_modules=[MODULE, other])
+    coverage = {"services": {"data/m-second": {"GR-001": {"status": "partial"}}}}
+    assert not errors(data, root)
+    assert "| Example | ✓ | 1 | 2 components | 1 offline | partial |" in render(data, coverage, root)
+    assert summary_values([row_cells(data["resources"][0], coverage, root)])[3] == "2"
+    data["resources"].append({"name": "Again", "module": other})
+    assert f"{other}: listed more than once" in errors(data, root)
+
+
+def test_components_need_distinct_module_paths_and_one_kind_of_registration():
+    from check_resource_coverage import schema_problems
+
+    assert not schema_problems(row(supporting_modules=[MODULE, MODULE + "-other"]))
+    for invalid in ([], [MODULE, MODULE], ["elsewhere"]):
+        assert schema_problems(row(supporting_modules=invalid))
+    assert schema_problems(row(module=MODULE, supporting_modules=[MODULE]))
+    assert schema_problems(row(supporting_module=MODULE, supporting_modules=[MODULE]))
+
+
+def test_gaps_count_each_deployable_resource_once_and_show_the_programme_subset(tmp_path):
+    from check_resource_coverage import render
+
+    data = register(programme=True, deployable=True, module=None, supporting_modules=[MODULE, MODULE + "-second"])
+    data["resources"] += [
+        {"name": "Outside", "domain": "Data", "deployable": True, "programme": False,
+         "runbook": "architecture/runbooks/outside.md", "azure_proof": {"date": "2026-12-09"}},
+        {"name": "Reference", "domain": "Data", "deployable": False, "programme": True},
+    ]
+    coverage = {"services": {"data/m": {"GR-001": {"status": "partial"}}}}
+    table = render(data, coverage, repo(tmp_path))
+    assert "2 Terraform modules across 1 resource" in table
+    assert "| All deployable resources | 2 | 1 | 1 | 1 | 1 | 1 |" in table
+    assert "| Deployable programme topics | 1 | 0 | 0 | 0 | 1 | 1 |" in table
+    assert "| [Data](#data) | 1 | Outside |" in table
+    assert "### Patterns without a registered runbook\n\nExample." in table
+    assert "### Patterns without a registered module or component" not in table
+    del data["resources"][0]["supporting_modules"]
+    assert "### Patterns without a registered module or component\n\nExample." in render(data, coverage, tmp_path)
+
+
+def test_composition_counts_resource_coverage_without_inventing_a_module(tmp_path):
+    from check_resource_coverage import errors, render, row_cells, summary_values
+
+    root = repo(tmp_path)
+    composition = 'infra/terraform/environments/reference-landing-zone'
+    (root / composition).mkdir(parents=True)
+    (root / composition / 'main.tf').write_text('module "hub" {}')
+    data = row(architecture=RA, patterns=[PATTERN], composition=composition, supporting_module=MODULE)
+    del data['resources'][0]['supporting_module']
+    # Existing components stay registered against their own service.
+    data['supporting'] = [MODULE]
+    assert not errors(data, root)
+    cells = row_cells(data['resources'][0], {'services': {}}, root)
+    assert cells[3:6] == ['composition', '✓', '–']
+    assert summary_values([cells])[3] == '0'
+    table = render(data, {'services': {}}, root)
+    assert '0 Terraform modules and 1 composition(s) across 1 resource' in table
+    assert '| All deployable resources | 1 | 0 | 0 | 1 | 1 | 1 |' in table
+
+
+def test_composition_requires_a_real_root_and_valid_registration(tmp_path):
+    from check_resource_coverage import errors, schema_problems
+
+    composition = 'infra/terraform/environments/reference-landing-zone'
+    assert not schema_problems(row(composition=composition))
+    for key, value in [('module', MODULE), ('supporting_module', MODULE), ('supporting_modules', [MODULE])]:
+        assert schema_problems(row(composition=composition, **{key: value}))
+    assert schema_problems(row(composition='infra/terraform/modules/data/m'))
+    data = row(composition=composition)
+    assert any('composition needs main.tf' in issue for issue in errors(data, tmp_path))
+
+
+def test_composition_does_not_inherit_unrelated_module_policy_credit(tmp_path):
+    from check_resource_coverage import row_cells
+
+    root = repo(tmp_path)
+    data = row(composition='infra/terraform/environments/reference-landing-zone')
+    coverage = {'services': {'data/m': {'GR-001': {'status': 'implemented'}}}}
+    assert row_cells(data['resources'][0], coverage, root)[5] == '–'

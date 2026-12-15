@@ -9,8 +9,10 @@ This record covers the change that installs the five resource-standard agents an
 | Mocked orchestration tests (preparation pack, 19 tests) | `node --test docs/architecture/resource-standards-preparation/tests/resource-standard-workflow.test.cjs` | 19 pass, 0 fail, exit 0 |
 | Same tests plus 8 regression tests, against the reconciled workflow | `node --test scripts/tests/js/resource-standard-workflow.test.cjs` | 27 pass, 0 fail, exit 0 |
 | The 8 regression tests, against the unfixed candidate workflow | same file, candidate copy | 25 pass, 2 fail (tests 12 and 22), which shows they catch the defects below |
-| Agent front matter and role boundaries | `python3 scripts/check_assistant_files.py` | `assistant files: OK`, exit 0 |
+| Skill metadata, skill length and selected package pins only | `python3 scripts/check_assistant_files.py` | `assistant files: OK`, exit 0 |
 | Baseline repository check before any change | `python3 scripts/check.py` | 21 of 23 checks passed; OPA tests and Terraform format skipped because `opa` and `terraform` are not installed in this sandbox |
+
+The assistant-files check did not verify agent front matter, tool grants or role boundaries. The [follow-up review](workflow-evidence-review.md) records the separate manifest checks added after this run.
 
 ## Defects found and fixed
 

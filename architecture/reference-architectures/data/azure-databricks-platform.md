@@ -97,7 +97,7 @@ requirements. Decisions DB-D1–D5 are local recommendations, not ADRs
 | S-REQ-003 | DB-D3: deletion, zone and region failure, recovery. DB-T2. | RPO, RTO and rebuild test unverified. Data and service owners. |
 | S-REQ-004 | DB-D4: capacity, limits and cost. | Workload profile and benchmark absent. Platform and finance. |
 | S-REQ-005 | DB-D4 and operating model. | Runbooks, alerts and support unverified. Operations. |
-| S-REQ-006 | Deployment and guardrails. | No implementation or control evidence. Engineering and security. |
+| S-REQ-006 | Deployment and guardrails. | Candidate pattern (`databricks-standard.md`), module, example and mock tests exist. No Azure proof or automated policy controls. Engineering and security. |
 
 ## Data loss, irreversible choices and replacement
 
@@ -740,7 +740,7 @@ Alert on these events:
 
 | Requirements | Pattern and readiness | Gap |
 | --- | --- | --- |
-| S-REQ-001–006 | [Data patterns](../../patterns/data/README.md): none documented or deployable for Databricks. | Engineering and architecture owners to define and verify one. |
+| S-REQ-001–006 | [Classic workspace pattern](../../patterns/data/databricks-standard.md), with a narrow Premium component and mock tests. | Catalogue, browser authentication, serverless and workload validation remain separate. |
 
 ## Well-Architected Framework and evidence
 
@@ -784,6 +784,21 @@ organisation supplies thresholds and alert routing.
 | Operate | Monitor health, capacity, cost and audit events. | Own jobs, data quality and application alerts. |
 | Change | Plan runtime upgrades. Review plans for replacement. | Test jobs, libraries and rollback. |
 | Offboard | Revoke access. Remove compute and endpoints. Check the workspace does not host web sign-in. Delete only with authorisation. | Data owner authorises export, retention and disposal. |
+
+### Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for current controls and gaps.
+The earlier GR-001 to GR-003 rows describe only part of the baseline.
+
+| Guardrails | Service scope and verification owner |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Security and identity owners verify workspace and catalogue identities, data privileges and secret scopes. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Operations and data owners verify audit events, external data and metadata recovery, and approved egress. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md), [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Engineering and operations verify runtime support, reviewed jobs and workspace drift. |
+
+These obligations do not prove automated coverage or live enforcement.
+Record unsupported service-plane controls and compensating measures before adoption.
+No non-applicability decision or exception is approved here.
 
 ## Deployment and guardrails
 
@@ -835,8 +850,9 @@ Recommendations:
 - Use workload identity federation, with no stored secret.
 - Require approval on the deployment pipeline.
 
-This repository implements no Databricks module. Azure Verified Module support
-and version are unverified.
+The [Databricks module](../../../infra/terraform/modules/data/databricks/README.md) and [example](../../../infra/terraform/examples/databricks/README.md) configure a narrow Premium classic workspace.
+Use the [runbook](../../runbooks/databricks-operations.md) for outstanding checks.
+Catalogue, browser authentication, serverless and workload behaviour are not proved.
 
 ### Guardrails
 
@@ -878,7 +894,7 @@ with no reviewer acceptance.
 | ID | Gap and action | Owner |
 | --- | --- | --- |
 | DB-OPEN-001 | Choose the DB-D5 workspace and catalog options and name administrator holders. | Platform and security owners |
-| DB-OPEN-002 | Identify a pattern, deployment root and controls, including module version, provider argument support, built-in Azure Policy definitions, setup tools and bootstrap roles. | Engineering and policy owners |
+| DB-OPEN-002 | Candidate workspace pattern (`databricks-standard.md`), module, example and mock tests exist. Verify provider argument support, built-in Azure Policy definitions, automated controls, setup tools and bootstrap roles in Azure. | Engineering and policy owners |
 | DB-OPEN-003 | Test inbound and compute plane Private Link, private DNS resolution, serverless network controls and the workspace storage firewall. Verify IP access controls, minimum TLS version, key loss behaviour and resource lock compatibility. | Network, security and evidence verifier |
 | DB-OPEN-004 | Verify region and feature availability, control plane placement, SLA percentage, prices, the bill effect of the tier upgrade and the secure cluster connectivity date. | Platform and evidence verifier |
 | DB-OPEN-005 | Design and verify data, metadata and workspace recovery. | Data and platform owners |

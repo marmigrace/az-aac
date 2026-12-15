@@ -1,0 +1,56 @@
+document: architecture/standards/managed-disks.md
+claims:
+  - id: C1
+    claim: DenyAll blocks export of the individual disk or snapshot.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/disks-restrict-import-export-overview
+    quote: set the parameter to DenyAll, which prevents the resource from being exported
+  - id: C2
+    claim: Private endpoints can restrict disk transfers.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/disks-restrict-import-export-overview
+    quote: use private endpoints to restrict the upload and download
+  - id: C3
+    claim: Microsoft recommends restricting disk transfers.
+    url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-disk-storage
+    quote: Limit the ability to export or import managed disks.
+  - id: C4
+    claim: A lost disk key can prevent startup.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption
+    quote: VMs won't boot until the key is enabled again
+  - id: C5
+    claim: Rotation needs both versions during re-wrapping.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption
+    quote: Keep both the old and new key versions enabled until re-wrapping completes.
+  - id: C6
+    claim: Azure Disk Encryption retires in September 2028.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview
+    quote: Azure Disk Encryption is scheduled for retirement on September 15, 2028.
+  - id: C7
+    claim: Rebooting an affected machine after retirement can make disks unavailable.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview
+    quote: encrypted disks will fail to unlock after VM reboots
+  - id: C8
+    claim: Microsoft recommends zone-redundant disks for reliability.
+    url: https://learn.microsoft.com/en-us/azure/reliability/reliability-storage-disk
+    quote: we recommend that you use ZRS disks because ZRS disks provide automatic zone resiliency
+  - id: C9
+    claim: Shared disks require coordinated writes.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/disks-shared
+    quote: Shared disks require a cluster manager
+  - id: C10
+    claim: Detaching preserves the disk after machine deletion.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/delete
+    quote: Detach which only detaches the resource and leaves it in Azure so it can be reused later
+  - id: C11
+    claim: In-place shrink is unsupported.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/linux/expand-disks
+    quote: Shrinking an existing disk isn't supported and might result in data loss.
+  - id: C12
+    claim: Standard hard disk retirement applies specifically to operating system disks.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/disks-hdd-os-retirement
+    quote: On September 8, 2028, the ability to use Standard HDDs as OS disks will be retired.
+  - id: C13
+    claim: The data disk bandwidth metric indicates when throughput reaches the disk limit.
+    url: https://learn.microsoft.com/en-us/azure/virtual-machines/disks-metrics
+    quote: your application is I/O capped by your data disk's bandwidth limit
+unverified:
+  - Confirm image history, disk type, zone support, recovery tooling and host compatibility before provisioning.

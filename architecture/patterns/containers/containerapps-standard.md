@@ -1,393 +1,166 @@
 ---
 type: pattern
 maturity: guidance
-sources_checked: null
+sources_checked: 2026-12-13
 review_by: 2027-06-08
 ---
 
-# Standard serverless containers with Azure Container Apps
+# Run a private HTTP service on Azure Container Apps
 
-## Document information
+Guidance, version 0.2, 13 December 2026. Proposed owner is the container platform
+owner. Version 0.1 recorded findings on 8 December 2026. Azure tests are **NOT RUN**.
+Catalogue `containers-containerapps-standard`.
 
-| Field | Value |
-| --- | --- |
-| Maturity | Guidance only, no Terraform yet; no policy-as-code or tests exist |
-| Version | 0.1 |
-| Domain | Containers |
-| Owner | Container platform owner (recommended role; not appointed) |
-| Last reviewed | Unverified; written 2026-12-08 from a facts file, sources not opened by the author. Review findings applied 2026-12-08 |
+**Keep all durable data outside the app.** [Replica storage disappears on shutdown](https://learn.microsoft.com/azure/reliability/reliability-container-apps).
+Keep the last working image and its configuration. Replacing the environment disrupts every app in it.
 
-"Standard" in the pattern name means the default way to do this. It is not a
-Container Apps plan or tier.
+## Use this pattern?
 
-**Not ready to build from.** Three things must be verified first: private name
-resolution for the internal environment, subnet sizing, and the outbound
-destinations the platform needs.
+Choose this for one stateless web service that needs private clients and
+automatic scaling. The [module](../../../infra/terraform/modules/containers/container-apps/README.md)
+creates a zone-redundant workload profiles environment, one Consumption app,
+a private endpoint, its Domain Name System (DNS) zone group and log export. The platform team owns
+the environment. The workload team supplies the image and authenticates every request.
 
-## Purpose and selection
+This selects the private endpoint option in
+[ACA-DEC-002](../../reference-architectures/containers/azure-container-apps-platform.md).
+The former internal-only design without an endpoint still needs an approved
+GR-001 exception. This pattern grants none. See the
+[compute guide](../../tech-select-guide/technology-selection-guide-compute.md).
 
-Run containers on a managed serverless platform inside a private network. An
-[environment is the boundary around a group of apps and jobs](https://learn.microsoft.com/azure/container-apps/environment).
-The pattern does not include application code, image builds or data stores.
-Service choice is in the
-[compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md);
-platform context is in the
-[Container Apps platform reference architecture](../../reference-architectures/containers/azure-container-apps-platform.md).
-
-| Requirement and source | Recommended decision | Alternative or trade-off |
+| Do not use it when | Why | Instead |
 | --- | --- | --- |
-| Controlled network paths, [GR-001](../../standards/all-resources/GR-001-network-isolation.md) | Internal environment in your own virtual network, public network access disabled, with a recorded GR-001 exception for not using a private endpoint | Private endpoint variant, or public ingress with a recorded exception. |
-| Identity and encryption, [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) | Managed identity, Key Vault references, no plain HTTP and peer-to-peer encryption | Clients or targets without identity support need an approved fallback. |
-| Zone resilience; design recommendation | Zone redundancy on, at least two minimum replicas for production apps | Standing cost for every production app. |
-| Cost metadata, [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) | Its four tag keys on taggable resources | Operators supply approved values. |
+| The team needs Kubernetes controls | The app contract exposes a container and an HTTP listener | Assess [private AKS](private-aks.md) |
+| The process is a scheduled job or a worker with no ingress | HTTP scaling and probes assume a listener | Design a job or a worker with its own trigger |
+| The image needs application secrets or a privileged runtime identity | The only supplied identity pulls images | Review a separate runtime identity and [Key Vault](../../standards/key-vault.md) references first |
+| The workload must survive a regional outage | All replicas use one region | Agree a wider recovery design first |
 
-### When to use
+Include standing replicas, requests, network resources, registry, log ingestion and Defender in cost estimates.
+[Private endpoints add a management charge even on Consumption](https://learn.microsoft.com/azure/container-apps/billing).
 
-Use it for HTTP services, background workers and jobs in containers, where the
-team does not need to operate Kubernetes.
+### What you supply
 
-### When not to use
+Use the [Container Apps example](../../../infra/terraform/examples/container-apps/README.md).
+Confirm the [input checks](../../../infra/terraform/modules/containers/container-apps/variables.tf) before release.
 
-| Unsuitable situation | Why not | Use instead |
+| Input | What to give | From |
 | --- | --- | --- |
-| A Kubernetes interface or controls are needed | Different service contract; design recommendation | [Private AKS](private-aks.md) |
-| HTTP requests longer than 240 seconds, without premium ingress | [Requests time out after 240 seconds by default](https://learn.microsoft.com/azure/container-apps/ingress-overview). [Premium ingress allows an idle request timeout of up to 30 minutes](https://learn.microsoft.com/azure/container-apps/ingress-environment-configuration); it is reported to need a dedicated workload profile with at least two nodes, billed at that profile's rate (unverified) | Make the work asynchronous, assess premium ingress, or choose other compute |
-| Local state that must survive a restart | [Ephemeral storage is deleted when the container or replica shuts down](https://learn.microsoft.com/azure/reliability/reliability-container-apps) | External data store |
-| Scaling by making a replica bigger on demand | [Vertical scaling is not supported](https://learn.microsoft.com/azure/container-apps/scale-app) | Scale out, or choose other compute |
-| One deployment that survives a regional outage | [Container Apps is a single-region service](https://learn.microsoft.com/azure/reliability/reliability-container-apps) | Environments in more than one region |
+| `subscription_id`, `resource_group_name`, `location` | Existing test group and short region name with zone support and quota | Platform |
+| `environment_name`, `app_name`, `tags` | Separate production and test environments. Supply non-blank `cost_centre`, `owner`, `environment`, `data_classification` | Platform and governance |
+| `infrastructure_subnet_id` | Dedicated subnet delegated to `Microsoft.App/environments` | Network |
+| `private_endpoint_subnet_id`, `private_dns_zone_id` | Separate endpoint subnet and linked `privatelink.<region>.azurecontainerapps.io` zone in Azure public cloud | Network |
+| `registry_login_server`, `pull_identity_id` | Private Azure Container Registry host and user-assigned managed identity with pull access | Registry and identity |
+| `image_repository`, `image_digest`, `revision_suffix` | Approved repository and SHA-256 digest, fresh suffix for each release or rollback | Release |
+| `target_port`, `concurrent_requests` | App listener separate from health port 8081. Load test a threshold of 1 to 1,000 concurrent requests per replica | Workload |
+| `min_replicas`, `max_replicas` | Defaults 2 and 10. Keep the minimum at least 2 and the maximum between that and 30 | Workload |
+| `log_analytics_workspace_id` | Approved destination with retention and access restrictions | Operations |
+| Deployer identity | Write app, environment, endpoint and diagnostics. Join both subnets and the DNS zone. Assign the supplied identity. Verify effective grants first | Identity |
+| State backend | Protected AzureRM backend with a separate key per environment and app pair. Keep shared services in separate state | Platform |
 
-### Use cases
+### Decide before you create it
 
-Illustrative, none tested:
-
-- An internal API called by other applications in the private network.
-- A worker or scheduled job that processes queued items.
-
-## Data loss and irreversible choices
-
-Settle these before creating an environment. Changing a fixed choice means
-creating a new environment and moving the apps (design recommendation: review
-every plan for replacement).
-
-| Fixed after creation | Source |
-| --- | --- |
-| Zone redundancy | [Cannot be changed](https://learn.microsoft.com/azure/reliability/reliability-container-apps) |
-| Network type: default Azure network or your own virtual network | [Cannot be changed](https://learn.microsoft.com/azure/container-apps/networking) |
-| Accessibility level: internal or external | [Cannot be changed](https://learn.microsoft.com/azure/container-apps/ingress-overview) |
-| Subnet size | [Cannot be modified](https://learn.microsoft.com/azure/container-apps/custom-virtual-networks) |
-
-**Subnet sizing (blocking gap).** Collect these inputs before choosing a size:
-peak replicas, extra revisions running during a rollout, dedicated workload
-profile nodes, expected growth and reserved addresses. How many addresses each
-one uses is unverified. Do not create the environment until the network owner
-has checked this on Microsoft Learn. An undersized subnet means a new
-environment.
-
-**Automatic deletion.**
-[Environments that stay idle or blocked for more than 90 days are deleted automatically](https://learn.microsoft.com/azure/container-apps/environment).
-[A virtual network or Azure Policy configuration that blocks infrastructure updates counts](https://learn.microsoft.com/azure/container-apps/environment).
-Test new network rules and policy assignments against an environment, and act
-on its health warnings. What counts as idle is unverified, so treat a standby or
-rarely used environment as at risk: keep it in code and be ready to rebuild it.
-
-**No backup.**
-[The service has no built-in backup of applications or data](https://learn.microsoft.com/azure/reliability/reliability-container-apps).
-Keep configuration in code and data outside the environment.
-
-### Other traps
-
-- [An app with ingress disabled and no `minReplicas` or custom scale rule scales to zero and cannot start again](https://learn.microsoft.com/azure/container-apps/scale-app).
-- [The virtual network cannot be moved to another resource group or subscription while an environment uses it](https://learn.microsoft.com/azure/container-apps/custom-virtual-networks).
-- [A custom network gets a platform-managed resource group that must not be modified](https://learn.microsoft.com/azure/container-apps/custom-virtual-networks).
-
-**Retirements.** Azure Advisor's retirement list includes
-[Service Connector on Container Apps](https://learn.microsoft.com/azure/advisor/advisor-how-to-use-service-upgrade-retirement-recommendations)
-and
-[Container Apps add-ons (public preview)](https://learn.microsoft.com/azure/advisor/advisor-how-to-use-service-upgrade-retirement-recommendations).
-Their retirement dates are unverified; do not design on either. The list may be
-incomplete.
-[Consumption-only environments are legacy](https://learn.microsoft.com/azure/container-apps/environment);
-no retirement date is verified.
+| Choice | What is lost | How to avoid it |
+| --- | --- | --- |
+| [Network type](https://learn.microsoft.com/azure/container-apps/networking), [accessibility](https://learn.microsoft.com/azure/container-apps/ingress-overview), [zones](https://learn.microsoft.com/azure/reliability/reliability-container-apps) | A different choice requires a new environment | Choose an external virtual IP with public access **disabled**. Reject replacement plans. Migrate clients separately |
+| [Subnet size](https://learn.microsoft.com/azure/container-apps/custom-virtual-networks) | The subnet cannot grow in place | Start at /27 or larger. Reserve infrastructure addresses, plan one address per ten Consumption replicas and double replica headroom during rollout |
+| [Environment inactivity or blocked updates](https://learn.microsoft.com/azure/container-apps/environment) | Azure can delete an idle, failed or update-blocked environment after the condition persists for over 90 days | Check resource health and activity. Rehearse a rebuild without the old environment |
+| Deleting the previous digest | A fresh replica may no longer start | Retain both images and their provenance through the rollback window |
 
 ## Logical diagram
 
-**Standard serverless containers, logical view.** Maturity: guidance; not
-deployed. Version 0.1, 2026-12-08; owner as above.
-[Editable Mermaid source](../../diagrams/containerapps-standard-logical.mmd).
+Follow the private client request into the app. The delegated subnet supports
+the environment. The client connects through a separate endpoint subnet.
 
-```mermaid
-flowchart LR
-  client["External: client in a private network"]
-  operator["External: operator or deployment pipeline"]
-  dns["External: private DNS for app names, design unverified"]
-  subgraph vnet["Virtual network"]
-    subgraph subnet["External: delegated Microsoft.App/environments subnet with network security group"]
-      env["Not in code: internal, zone redundant workload profiles environment"]
-      app["Apps and jobs"]
-      host["Container Apps runtime"]
-    end
-  end
-  registry["External: private Azure Container Registry"]
-  vault["External: Azure Key Vault"]
-  identity["External: managed identities and role assignments"]
-  egress["External: approved egress, filtering firewall by user-defined routes where restriction is required"]
-  logs["External: Log Analytics or Azure Monitor"]
-  client -->|"resolve app name"| dns
-  client -->|"HTTPS to internal address"| env
-  operator -->|"manage"| env
-  env -->|"hosts"| host
-  host -->|"starts"| app
-  host -->|"pull image with assigned identity"| registry
-  app -->|"read secret reference"| vault
-  host -->|"use pull identity"| identity
-  app -->|"outbound"| egress
-  env -->|"logs"| logs
-  classDef notincode stroke-width:4px
-  classDef external stroke-width:1px,stroke-dasharray:5 5
-  class env,app,host notincode
-  class client,operator,dns,registry,vault,identity,egress,logs external
-```
+![A private client resolves the app name and reaches the managed environment through Private Link. The runtime pulls a digest by identity and exports logs.](../../diagrams/containerapps-standard-logical.drawio.svg)
 
-Legend: "Not in code" is within the recommended component and is not in source.
-"External" is supplied by someone else. Subgraphs mark network boundaries.
-
-Text description: a private client resolves an app name through private DNS and
-reaches apps in an internal environment placed in a delegated subnet. The runtime pulls images using the configured identity. Apps consume
-secret references and send outbound traffic
-through the approved egress path. DNS, the registry, vault, identities, egress
-and log destination are external.
-
-| Component | Azure choice | What it does | Required or optional | Owner role |
-| --- | --- | --- | --- | --- |
-| Environment | Workload profiles, internal, zone redundant | Boundary for apps and jobs | Required | Container platform |
-| Apps and jobs | Container Apps | Run consumer images | Required | Consumer team |
-| Subnet | Delegated virtual network subnet with a network security group | Hosts the environment | Required | Network owner |
-| Private name resolution | Private DNS; design unverified | Lets private clients find apps | Required | DNS owner |
-| Registry | Private Azure Container Registry | Supplies images | Required by this pattern | Registry owner |
-| Secret store | Azure Key Vault | Holds secrets | Required if apps use secrets | Security and consumer |
-| Log destination | Log Analytics or Azure Monitor | Stores logs | Required by this pattern | Operations owner |
-
-| From | To | Interaction | Protocol and identity |
-| --- | --- | --- | --- |
-| Client | App ingress | Request | HTTPS; client authentication not designed |
-| App | Registry | Pull image | Managed identity |
-| App | Key Vault | Read referenced secret | Managed identity |
-| Operator | Environment | Configure and deploy | Management plane; roles not designed |
+The endpoint belongs to the environment. App ingress controls which app can
+receive the request. Neither authenticates a caller.
+[Edit the logical view](../../diagrams/containerapps-standard-logical.drawio).
 
 ## Assumptions, dependencies and constraints
 
-- [Workload profiles environments are the default](https://learn.microsoft.com/azure/container-apps/environment).
-- [The default Azure network is publicly accessible from the internet](https://learn.microsoft.com/azure/container-apps/networking).
-- [Internal environments have no public endpoint](https://learn.microsoft.com/azure/container-apps/networking),
-  and [the internal setting needs an infrastructure subnet](https://learn.microsoft.com/azure/templates/microsoft.app/managedenvironments).
-- [A workload profiles subnet must be delegated to `Microsoft.App/environments`](https://learn.microsoft.com/azure/container-apps/custom-virtual-networks).
-- [Workload profiles environments support user-defined routes, NAT gateway egress and private endpoints, with a minimum `/27` subnet](https://learn.microsoft.com/azure/container-apps/networking).
-  The minimum is not a sizing recommendation.
-- [On an internal environment, ingress limited to the environment also hides the app from the rest of the virtual network](https://learn.microsoft.com/azure/container-apps/ingress-overview).
-- [Default quotas vary by subscription age, type and usage](https://learn.microsoft.com/azure/container-apps/quotas).
-  Check them before production.
-- Region and workload profile availability are unverified.
+The module references existing services. Stop if the owners cannot confirm these paths.
 
-**Private name resolution (blocking gap).** Candidate design, unverified: a
-private DNS zone for the environment's default domain, with records that point
-to the environment's static IP address, linked to client networks and forwarded
-from on premises. Check it on Microsoft Learn before building. Without a
-working design, clients cannot reach apps by name.
-
-**Outbound dependencies (blocking gap).** The destinations the platform needs
-are not listed here and are unverified. The network owner must get them from
-Microsoft Learn before writing firewall, route or network security group rules.
-Check environment health after every rule change.
-
-| Dependency | Provided by / owner | Constraint and verification |
+| Dependency or constraint | Provided by | How to check |
 | --- | --- | --- |
-| Virtual network and delegated subnet | Network owner | Size from the inputs above; test routes. |
-| Private name resolution | DNS owner | Test from every client network. |
-| Egress path and network security group | Network owner | Confirm they do not block platform updates. |
-| Registry and release process | Registry and release owners | See [private ACR](private-acr.md); test the pull path and identity. |
-| Key Vault | Security owner | See [private Key Vault](../security/private-key-vault.md). |
-| Log destination | Operations owner | Retention and access are inputs. |
+| [Virtual network](../../standards/virtual-network.md), [network rules](../../standards/network-security-inspection.md) | Network | Compare outbound rules with the [platform list](https://learn.microsoft.com/en-us/azure/container-apps/firewall-integration). Include DNS, intra-subnet traffic, system images, Front Door dependencies, Entra, Monitor, registry and regional storage. Test an allowed path and a prohibited destination |
+| [Private DNS and links](../../standards/private-connectivity.md) | Network | [Private Link](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns) and the [CLI example](https://learn.microsoft.com/en-us/azure/container-apps/how-to-use-private-endpoint) use `managedEnvironments`. The [service DNS table](https://learn.microsoft.com/en-us/azure/container-apps/private-endpoints-with-dns) says `managedEnvironment`. Verify the advertised group and actual record before use |
+| [Registry](../../standards/container-registry.md) and [identity](../../standards/managed-identity.md) | Registry | Confirm [Azure Resource Manager audience tokens](https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull) are allowed. Use `AcrPull` for registry role-based access or a repository-conditioned `Container Registry Repository Reader` in [attribute-based mode](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-rbac-abac-repository-permissions). Treat the attached identity as accessible to app code |
+| [Azure Monitor](../../standards/azure-monitor.md) and [Log Analytics](../../standards/log-analytics.md) | Operations | Allow export of [console and system logs](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/supported-logs/microsoft-app-managedenvironments-logs) to the workspace. Confirm both arrive |
+| App contract | Workload | Validate Entra token signature, issuer, audience, lifetime and named principals in the image. Run [HTTP probes](https://learn.microsoft.com/en-us/azure/container-apps/health-probes) on the separate internal listener. A redirect can pass a probe |
 
-## Golden component and parameters
+## Build it
 
-| Field | Value |
-| --- | --- |
-| Implementation status | Guidance only, no Terraform yet |
-| Terraform component | Gap; no Container Apps module exists |
-| Version or revision | Gap: no code |
-| Preconfigured baseline | Recommended, not in code: workload profiles; own virtual network; internal; public network access disabled; zone redundant; network security group on the subnet; plain HTTP refused on every app; peer-to-peer encryption on; managed identity; at least two minimum replicas for production apps; images deployed by digest; logs stored; GR-003 tags |
+These instructions are untested. Use only in a separately authorised test after
+the network proof, funding and operating owners are confirmed.
 
-The environment type is `Microsoft.App/managedEnvironments`, which
-[Terraform can create with AzAPI](https://learn.microsoft.com/azure/templates/microsoft.app/managedenvironments).
-[An Azure Verified Module exists](https://learn.microsoft.com/azure/templates/microsoft.app/managedenvironments).
-Its version and the resource types it creates have not been checked. Check
-both before writing policy controls.
+Verify resource provider registrations before initialisation.
+Set `BACKEND_FILE` and `INPUT_FILE` to absolute paths outside the checkout.
 
-### Deployment entrypoint
-
-Gap for every field: root configuration or deployment mechanism, prerequisites, state and migration, deployment steps and
-verification evidence. Nothing has been run. Parameter types, defaults and
-validation below are not designed.
-
-| Parameter | Type and default | Allowed values / constraints | Required operator input and reason |
-| --- | --- | --- | --- |
-| Name, location, resource group, tags | Required | Not designed | Placement and cost allocation |
-| Infrastructure subnet | Required | Delegated; size fixed after creation | Growth and network design |
-| Public network access | Recommended: disabled | Behaviour with an internal environment unverified | GR-001 |
-| Workload profiles | Consumption unless measured need | [Consumption, Dedicated or Flex](https://learn.microsoft.com/azure/container-apps/workload-profiles-overview) | Size and isolation needs |
-| Minimum and maximum replicas | Production: minimum at least 2 (recommended); maximum not chosen | [Default maximum 10, configurable to 1,000](https://learn.microsoft.com/azure/container-apps/scale-app) | Load, resilience and quota |
-| Image reference | Required | Digest, per ADR-0002 | Release record |
-| Pull identity and registry | Required | Managed identity | GR-002 |
-| Log destination | Required | Log Analytics or Azure Monitor | Operations |
-| Maintenance window | No value chosen | Support and charge to check | Change control |
-
-[The Consumption profile offers 0.25 to 4 vCPU and 0.5 to 8 GiB per replica](https://learn.microsoft.com/azure/container-apps/workload-profiles-overview).
-[The Flexible (Flex) profile is in preview](https://learn.microsoft.com/azure/container-apps/workload-profiles-overview);
-do not use it in the baseline. It is reported to need at least a `/25` subnet
-and not to scale to zero (unverified; no quote recorded). Check this before
-sizing a subnet that might use it.
-
-Non-production apps may use fewer than two minimum replicas, including zero,
-where zone resilience is not needed (design recommendation; mind the scale to
-zero trap above). No outputs exist in code. A change to the baseline above needs
-architecture review.
-
-## Implementation variants
-
-Zone redundancy
-[needs the environment in a virtual network in a region with availability zones](https://learn.microsoft.com/azure/reliability/reliability-container-apps),
-and [at least two minimum replicas to spread an app across zones](https://learn.microsoft.com/azure/reliability/reliability-container-apps).
-[It adds no charge beyond standard pricing](https://learn.microsoft.com/azure/reliability/reliability-container-apps),
-although the extra replicas are billed (design assumption).
-
-| Variant | When it fits | Zone failure and recovery behaviour | Status and impact |
-| --- | --- | --- | --- |
-| Baseline: internal environment | Clients are in connected private networks | Spread across zones when configured as above; no regional recovery | Guidance only; needs a GR-001 exception |
-| Private endpoint | Clients need Private Link access | Same zone conditions | Guidance only. [Needs public network access disabled](https://learn.microsoft.com/azure/container-apps/networking), [a workload profiles environment](https://learn.microsoft.com/azure/container-apps/how-to-use-private-endpoint), and adds a charge. See the [Private Link pattern](../networking/privatelink-standard.md) for endpoint and DNS behaviour |
-| Public ingress | Justified internet access | Same zone conditions | GR-001 exception; edge protection not designed |
-| Multiple regions | Must survive a regional outage | Separate environment per region | Not designed: routing, data, failover and protection of a standby from idle deletion |
-
-GR-001 makes private endpoints the default for services that support them. The
-internal baseline does not use one, so record a GR-001 exception (reason,
-compensating controls, approver and review date) until the guardrail owner
-rules that internal ingress satisfies the guardrail. Decide before creating the
-environment, because the accessibility level cannot change.
-
-## Design considerations
-
-| Domain | Consideration, trade-off or gap |
-| --- | --- |
-| Reliability | [The availability SLA depends on the scale rules set on apps](https://learn.microsoft.com/azure/reliability/reliability-container-apps). [Replica counts are a target, not a guarantee](https://learn.microsoft.com/azure/container-apps/scale-app). Define health probes for each app (behaviour unverified). SLA percentages are unverified. |
-| Security | [Several built-in roles, including Operator roles, can read secret values](https://learn.microsoft.com/azure/container-apps/manage-secrets). Review role permissions. [Permission to start a job is permission to use its secrets and identities](https://learn.microsoft.com/azure/container-apps/manage-secrets). Treat permission to update an app or open a console in it the same way (design recommendation). |
-| Cost Optimization | [Consumption bills allocated resources per second](https://learn.microsoft.com/azure/container-apps/billing). [Private endpoints and planned maintenance add a Dedicated Plan Management charge on any plan](https://learn.microsoft.com/azure/container-apps/billing). [A custom virtual network adds billed managed resources](https://learn.microsoft.com/azure/container-apps/custom-virtual-networks). Two minimum replicas give each production app a standing cost. Also estimate log ingestion, the egress device and the private registry. Request charges, Dedicated profile instance charges and prices are unverified. |
-| Operational Excellence | [Log storage can be disabled](https://learn.microsoft.com/azure/container-apps/log-options); keep it on. [The Application Insights auto-instrumentation agent is not supported](https://learn.microsoft.com/azure/container-apps/observability), so instrument code with SDKs. |
-| Performance Efficiency | Load test scale rules, replica limits and quotas. |
-| Identity | [Pull from a private registry with a managed identity](https://learn.microsoft.com/azure/container-apps/managed-identity). [Hide identities used only for pull, scale rules or secrets from application code](https://learn.microsoft.com/azure/container-apps/managed-identity). Recommended: a user-assigned identity per app or trust boundary, with pull-only and secret-read-only roles at the narrowest scope. For ACR's RBAC-only mode use `AcrPull`. For an ABAC-enabled registry use `Container Registry Repository Reader` with a repository condition if access is restricted. [ACR repository permissions](https://learn.microsoft.com/azure/container-registry/container-registry-rbac-abac-repository-permissions). Check the vault's permission model before choosing its secret-read role. |
-| Network | [HTTPS ingress uses TLS 1.2 or 1.3, terminated at the ingress point](https://learn.microsoft.com/azure/container-apps/ingress-overview). Refuse plain HTTP on every app (`allowInsecure` set to `false`; setting behaviour unverified). Allow TCP ingress or extra ports only with application TLS or a recorded exception. [Peer-to-peer encryption inside the environment is off by default](https://learn.microsoft.com/azure/container-apps/ingress-environment-configuration); turn it on for GR-002 and test the performance effect. |
-| Egress | Put a network security group on the subnet. Where destinations must be restricted, send traffic by user-defined routes to a filtering firewall. Do not rely on a NAT gateway to filter destinations; treat it only as a fixed source address (unverified). |
-| Data | [Use Key Vault references rather than direct secret values in production](https://learn.microsoft.com/azure/container-apps/manage-secrets). Encryption at rest for platform data and secrets, and any customer-managed key option, are unverified. |
-| Operations | [An unversioned Key Vault reference picks up a new version within 30 minutes](https://learn.microsoft.com/azure/container-apps/manage-secrets) and restarts revisions that use it in environment variables. |
-
-Recommended: use separate environments for production and non-production, and
-where [apps must not share compute or teams must be isolated](https://learn.microsoft.com/azure/container-apps/environment).
-
-## Security and threat model
-
-Assets are images, secrets, identities, application data, network paths and
-environment configuration. No formal threat model or risk acceptance exists.
-Owners are recommended roles, not appointed. The ACA-TH identifiers are the
-candidate threats in the
-[reference architecture](../../reference-architectures/containers/azure-container-apps-platform.md).
-
-| Risk | Recommended mitigation and owner | Test and residual risk |
-| --- | --- | --- |
-| CAS-RISK-001 (ACA-TH-001): unauthorised management or tenant access | Limit who can write apps, start jobs or open a console; separate environments; identity and security owners. | Test denials. A permitted operator can use app identities and secrets. |
-| CAS-RISK-002 (ACA-TH-002): unintended ingress or egress | Internal environment, network security group, filtered egress where required; network owner. | Reachability and denial tests. Allowed destinations remain a path out. |
-| CAS-RISK-003 (ACA-TH-003): compromised image or pull identity | Deploy by digest per ADR-0002 and limit the pull identity; release and security owners. | Test the pull path. A digest does not establish trust. |
-| CAS-RISK-004 (ACA-TH-004): secret disclosure or service disruption | Key Vault references, narrow roles, stored logs and a tested rebuild; security and operations owners. | Test secret access and recovery. Application code can read its own secrets. |
+1. Verify each dependency and the release record. Test the image against missing, expired and unauthorised tokens before deployment. Proceed only when every negative case fails closed.
+2. Open `infra/terraform/examples/container-apps/`. Run `terraform init -input=false -backend-config="$BACKEND_FILE"` then `terraform validate`. Confirm the expected subscription, state key and provider version.
+3. Save a protected plan with `terraform plan -input=false -var-file="$INPUT_FILE" -out=trial.tfplan`. Inspect `terraform show trial.tfplan`. Reject replacements, unrelated changes, public access, extra ingress ports, mutable images or missing diagnostics. External app ingress permits access across the environment boundary. Public access must remain off.
+4. Apply only the reviewed file with `terraform apply -input=false trial.tfplan`. Check endpoint approval, DNS, running revision, digest, tags and both peer settings against the plan.
+5. Run the [client and recovery checks](../../runbooks/container-apps.md). Require an authorised HTTPS response and denials for anonymous, unauthorised and public requests. Plain HTTP must never serve application content.
 
 ## Requirement inheritance
 
-This pattern does not yet record how it meets each line of a resource
-standard. This is a gap. The table in Purpose and selection lists recommended
-needs, not registered requirements.
+The [Container Apps standard](../../standards/container-apps.md) defines all 12 lines.
+Inherited records a duty. The [guardrail register](../../standards/all-resources/coverage.yaml) records automated coverage.
 
-## Guardrail lifecycle mapping
-
-| Guardrail and requirement | Checkov check and evidence | OPA policy and unit tests | Azure Policy definition, assignment and effect | Status, gaps and owner |
-| --- | --- | --- | --- | --- |
-| [GR-001](../../standards/all-resources/GR-001-network-isolation.md): internal with recorded exception, or private endpoint; public network access disabled; restrictive rules | Missing | Policy and tests missing | No repository definition or assignment | Gap; network and policy owners |
-| [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md): encrypted transport, no plain HTTP and managed identity | Missing | Policy and tests missing | No repository definition or assignment | Gap; security and policy owners |
-| [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md): four required tags | Missing | Policy and tests missing | No repository definition or assignment | Gap; governance and policy owners |
-
-No check runs at any stage. Runtime compliance, drift monitoring and exception
-handling are not set up; follow each guardrail's exception rules.
-
-## Tests and validation
-
-| Requirement or control | Recommended test and expected result | Evidence / status | Owner |
-| --- | --- | --- | --- |
-| Name resolution | Every client network resolves app names to the internal address | Not run | DNS owner |
-| Network exposure | Private client succeeds; internet client cannot connect | Not run | Network owner |
-| Transport | A plain HTTP request is not served | Not run | Security owner |
-| Egress | Allowed destinations work, others fail where filtering is required, environment stays healthy | Not run | Network owner |
-| Identity | Image pull and secret read work without passwords; other identities are denied | Not run | Security owner |
-| Release and rollback | The running image matches the recorded digest; the previous release can be restored | Not run | Release owner |
-| Logging | App and platform logs arrive at the destination | Not run | Operations owner |
-| Scaling | App without ingress starts again after idle; load stays within quota | Not run | Consumer and platform |
-| Zone spread | At least two minimum replicas on a zone redundant environment | Not run | Container platform |
-| Guardrails | Compliant and non-compliant cases for Checkov, OPA and Azure Policy | Gap; no controls | Policy engineer |
-
-### Reviews needed before relying on this pattern
-
-| Reviewer role | Question to answer | Status |
+| ID | Disposition | Reason |
 | --- | --- | --- |
-| Evidence verifier | Does each cited page support the statement made? | Not done |
-| Design reviewer, independent of the author | Do the choices and trade-offs hold? | Not done |
-| Security and network owners | Are exposure, egress, roles and encryption acceptable? | Not done |
-| Operations owner | Can monitoring, rebuild and recovery be run? | Not done |
-| Consumer team | Can the application meet the runtime constraints? | Not done |
+| CONTAINERAPPS-STD-001 | Inherited | The module sets zones, workload profiles and a custom subnet. The platform owner separates production from test |
+| CONTAINERAPPS-STD-002 | Inherited | Public access off, private endpoint and zone group. The network owner verifies links and resolution |
+| CONTAINERAPPS-STD-003 | Inherited | [Secure ingress](https://learn.microsoft.com/en-us/azure/container-apps/secure-deployment), no extra ports and [peer encryption](https://learn.microsoft.com/azure/container-apps/ingress-environment-configuration). Verify encryption separately from peer authentication |
+| CONTAINERAPPS-STD-005 | Inherited | Pull the approved digest by managed identity. Registry owner checks token audience and private reachability. Use managed identity for any further Entra dependency |
+| CONTAINERAPPS-STD-006 | Inherited | No secret inputs. Any production secret needs a Key Vault reference. Security reviews secret readers and job starters, including wildcard roles |
+| CONTAINERAPPS-STD-008 | Inherited | Environment diagnostics route both [log streams](https://learn.microsoft.com/azure/container-apps/log-options) through Azure Monitor to the supplied workspace |
+| CONTAINERAPPS-STD-009 | Inherited | Operations sets and tests every action group alert listed in the runbook before handover |
+| CONTAINERAPPS-STD-010 | Inherited | Minimum two replicas. Assess [three for ingress](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps) against measured availability and cost |
+| CONTAINERAPPS-STD-011 | Inherited | Startup, readiness and liveness probes each need a matching image endpoint |
+| CONTAINERAPPS-STD-012 | Inherited | Security enables [Defender posture assessment](https://learn.microsoft.com/en-us/azure/defender-for-cloud/posture-for-serverless-containers), Serverless Containers and Registry access outside this root |
+| CONTAINERAPPS-STD-013 | Inherited | The image must authenticate and authorise named principals before handling traffic. Terraform cannot prove this |
+| CONTAINERAPPS-STD-014 | Inherited | Four non-blank tags on the app, environment and endpoint. No jobs here |
 
-## Operations
+## Run it
 
-- Watch environment health, so a blocked environment is fixed well inside 90 days.
-- Check at an agreed interval that standby and rarely used environments still
-  exist and are healthy.
-- Alert on failed revisions, replica shortfall, request errors, latency,
-  restarts, job failures and quota use; thresholds are not designed.
-- Record the approved image digest and retain the previous one for rollback. [Container Apps checks the registry at each container start and its managed identity pull requires ACR to accept ARM audience tokens](https://learn.microsoft.com/azure/container-apps/managed-identity-image-pull). Test a fresh start against both digests with the actual pull identity.
-  Revision mode and traffic shifting are not designed (gap).
-- Before choosing a log destination, check whether the Azure Monitor option
-  needs a diagnostic setting, and whether the Log Analytics option uses a
-  workspace shared key that could reach Terraform state. Both are unverified.
-  Name the log categories to keep.
-- Review role assignments that can read secrets, change apps or start jobs.
-- Rebuild environments from code and exercise the rebuild.
-- Review exceptions, retirements and quotas at each review date.
+The platform team owns capacity and recovery. Workload owners decide when to
+roll back based on requests and business outcomes. See the [runbook](../../runbooks/container-apps.md).
 
-No runbook exists (gap).
+| Alert | Signal | Note |
+| --- | --- | --- |
+| Access denied or failures rising | [Requests by status](https://learn.microsoft.com/en-us/azure/container-apps/metrics) | Check role changes, caller and revision before increasing capacity |
+| Revision unhealthy or slow | Restarts, replica count, response times and probe failures | Compare by revision and verify the previous digest is pullable |
 
-## Known limitations
+| Well-Architected pillar | Change | How to do it safely |
+| --- | --- | --- |
+| Reliability | Replace a bad [revision](https://learn.microsoft.com/en-us/azure/container-apps/revisions) | In Single mode redeploy the previous digest and compatible settings with a fresh suffix |
+| Security | Change identity or network rules | Retest both expected and denied requests, outbound paths and fresh pulls |
+| Cost Optimization | Adjust minimum replicas | Compare standing costs against cold starts and zone availability |
+| Operational Excellence | Change log routing | Verify both streams and test action group delivery before closing the change |
+| Performance Efficiency | Tune [HTTP scaling](https://learn.microsoft.com/azure/container-apps/scale-app) | Load test concurrency at the replica cap, including the effect of peer encryption |
 
-- No component, entrypoint, controls or tests.
-- Private name resolution, subnet sizing and platform outbound dependencies are
-  unverified and block a build.
-- Prices, SLA percentages and regional availability are unverified.
-- Ingress authentication, edge protection, revision rollout, management-plane
-  roles and multiple-region design are not designed.
+## Gaps and limits
 
-## Related artefacts and sources
+[GR-001](../../standards/all-resources/GR-001-network-isolation.md), [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) and [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md) lack service-specific Checkov checks, Open Policy Agent rules and tests, and Azure Policy definitions here.
+Partial [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) checks (Checkov, OPA and an Audit Azure Policy definition covering `ACR-REQ-016`) compare regular containers against an owner-supplied approved-image list and reject init containers in plan checks, without verifying signatures, jobs or live pulls.
+[AzureRM 4.81.0](https://registry.terraform.io/providers/hashicorp/azurerm/4.81.0/docs/resources/container_app_environment)
+labels mutual TLS as preview. Confirm the organisation accepts it and inspect both peer flags directly.
+The 30-replica cap is a module choice. Regional capacity, peer encryption, digest pulls, access, recovery time, spend and alert delivery remain unproven.
+No approval, exception or live policy assignment is implied.
 
-- [Private Link pattern](../networking/privatelink-standard.md): endpoint and
-  DNS behaviour for the private endpoint variant and for private dependencies.
-- [Container Apps platform reference architecture](../../reference-architectures/containers/azure-container-apps-platform.md)
-- [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md)
-- [Container Apps resource standard](../../standards/container-apps.md): what every
-  production instance must have.
-- [ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) and
-  [ADR-0002](../../standards/decisions/0002-immutable-container-promotion-acr.md) (both
-  Recommended). ADR-0002 asks for digest references where the platform supports
-  them; confirm that for Container Apps.
-- [Facts file](../../../sources/claims/containerapps-standard.yaml): quoted
-  evidence for the Microsoft Learn links above. The author did not open the
-  pages, and nothing was verified in a deployment.
+The earlier candidate risks remain open.
+
+| Risk | Owner and evidence still needed |
+| --- | --- |
+| CAS-RISK-001 (ACA-TH-001) | Identity owner tests isolation and limits who can change the app or open a console |
+| CAS-RISK-002 (ACA-TH-002) | Network owner tests unintended inbound and outbound paths |
+| CAS-RISK-003 (ACA-TH-003) | Release owner verifies build provenance, scan results and pull permissions. A matching digest alone cannot prove trust |
+| CAS-RISK-004 (ACA-TH-004) | Security and operations owners check for logged secrets, review access and time a rebuild |
+
+## Sources
+
+[ADR-0001](../../standards/decisions/0001-hub-spoke-private-link-networking.md) and
+[ADR-0002](../../standards/decisions/0002-immutable-container-promotion-acr.md) are recommendations.
+The [facts file](../../../sources/claims/containerapps-standard.yaml) retains earlier evidence and open questions for other variants.

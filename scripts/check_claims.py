@@ -1,109 +1,181 @@
-"""Check that quoted evidence for product claims is really on the cited page."""
+"""Check quotations for declared documents. A match still needs independent review."""
 
-
+import argparse
+import hashlib
 import re
-import sys
-import urllib.request
-from functools import cache
+from functools import lru_cache
 from html import unescape
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from repo_docs import ROOT, finish, load_yaml
+from claim_index import build_index, safe_path
+from claim_retrieval import UnsupportedSource, download, validate_url
+from repo_docs import ROOT, finish
+
+URL = re.compile(r"""https?://[^\s<>()\[\]"'`|]+""", re.I)
+WAF_LABEL = re.compile(r"\[(?:RE|SE|CO|OE|PE):[0-9]{2}\]\([^)]*\)")
 
 
-def fold(text):
-    """Letters and digits only, so spacing and punctuation cannot fail a true quote."""
-    return re.sub(r"[^0-9a-z]+", "", text.lower())
+@lru_cache(maxsize=8)
+def page_text(html):
+    html = re.sub(r"(?is)<!--.*?-->|<(script|style)\b.*?</\1>", " ", html)
+    # Inline markup must not split a number or add a space before punctuation.
+    html = re.sub(r"(?is)</?(?:a|b|code|em|i|span|strong|u)\b[^>]*>", "", html)
+    text = unescape(re.sub(r"<[^>]+>", " ", html))
+    return " ".join(text.replace("’", "'").split())
+
+
+def quote_matches(quote, text):
+    """Ignore Markdown links and whitespace. Keep word boundaries and numeric punctuation."""
+    quote = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", quote)
+    quote = re.sub(r"(`|\*\*)(.+?)\1", r"\2", quote)
+    phrase = " ".join(quote.replace("’", "'").split()).removesuffix(".")
+    if not any(c.isalnum() for c in phrase):
+        return False
+    left = r"(?<!\w)" if phrase[0].isalnum() else ""
+    right = r"(?!\w)" if phrase[-1].isalnum() else ""
+    if phrase[0].isdigit():
+        left += r"(?<!\d,)(?<![-−./])"
+    if phrase[-1].isdigit():
+        right += r"(?![.,/]\d|%)"
+    return re.search(left + re.escape(phrase) + right, text, re.I) is not None
+
+
+def address(url):
+    """Page key only. Fetch the original URL, including version and pivot selectors."""
+    parts = urlsplit(url)
+    host = parts.netloc.lower()
+    path = parts.path.rstrip("/.,:;*")
+    if host == "learn.microsoft.com":
+        path = re.sub(r"^/[a-z]{2}-[a-z]{2}/", "/", path, flags=re.I)
+    return f"{parts.scheme}://{host}{path}"
+
+
+def citations(text, domains):
+    found = set()
+    for url in URL.findall(text):
+        parts = urlsplit(url)
+        if "{" in parts.path or "}" in parts.path:
+            continue
+        if parts.netloc.lower() in domains:
+            found.add(address(url))
+    return found
+
+
+def missing_claims(claims, document):
+    cited = citations(WAF_LABEL.sub("", document), {"learn.microsoft.com"})
+    claimed = set()
+    for row in claims:
+        try:
+            validate_url(row["url"])
+        except UnsupportedSource:
+            continue
+        claimed.add(address(row["url"]))
+    return sorted(cited - claimed)
+
+
+def quotation_state(claim, fetch):
+    """Only assess retrieval and the quoted text. Meaning requires a separate review."""
+    try:
+        validate_url(claim["url"])
+        html = fetch(claim["url"])
+    except UnsupportedSource:
+        return "unsupported"
+    except OSError:
+        return "unreadable"
+    text = page_text(html) if html else ""
+    if not text:
+        return "unreadable"
+    return "matched" if quote_matches(claim["quote"], text) else "not_found"
 
 
 def errors(claims, document, fetch):
     found = []
     for claim in claims:
-        html = fetch(claim["url"])
-        quote = re.sub(r"\]\([^)]*\)", "]", claim["quote"])
-        if html is None:
-            found.append(f"{claim['id']}: could not read {claim['url']}")
-        elif fold(quote) not in fold(page_text(html)):
-            found.append(f"{claim['id']}: quote not found on {claim['url']}")
-    claimed = {address(claim["url"]) for claim in claims}
-    # A Well-Architected code such as [SE:06](...) labels a line; it states no product fact.
-    document = re.sub(r"\[(?:RE|SE|CO|OE|PE):[0-9]{2}\]\([^)]*\)", "", document)
-    cited = re.findall(r"https://learn\.microsoft\.com[^)\s>\"|`]*", document)
-    missing = sorted({address(url) for url in cited} - claimed)
-    return found + [f"no claim for {url}" for url in missing]
+        url, label = claim["url"], claim["id"]
+        state = quotation_state(claim, fetch)
+        if state == "unsupported":
+            found.append(f"{label}: unsupported source or format")
+        elif state == "unreadable":
+            found.append(f"{label}: could not read {url}")
+        elif state == "not_found":
+            found.append(f"{label}: quote not found on {url}")
+    return found + [f"no claim for {url}" for url in missing_claims(claims, document)]
 
 
-def address(url):
-    """One spelling per page: no locale, query, fragment or trailing mark."""
-    url = url.split("#")[0].split("?")[0].rstrip("/.,:;")
-    return url.replace("learn.microsoft.com/en-us/", "learn.microsoft.com/")
+def problems(path, root, fetch, index):
+    if path in index.problems:
+        return index.messages(path)
+    if path not in index.rows:
+        return ["no facts file declares this document"]
+    try:
+        document = (root / path).read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return ["could not read document"]
+    return [f"{index.owners[path]}: {issue}" for issue in errors(index.rows[path], document, fetch)]
 
 
-def check_document(path, root, fetch):
-    facts = f"sources/claims/{Path(path).stem}.yaml"
-    if not (root / facts).exists():
-        return [f"{path}: no facts file {facts}"]
-    claims = load_yaml(root / facts)["claims"]
-    document = (root / path).read_text(encoding="utf-8")
-    return [f"{path}: {error}" for error in errors(claims, document, fetch)]
+def check_document(path, root, fetch, index=None):
+    if index is None and not (root / "sources/claims").exists():
+        return [f"{path}: no facts file declares this document"]
+    issues = problems(str(path), root, fetch, index or build_index(root))
+    return [f"{path}: {issue}" for issue in issues]
 
 
-def scan(root, fetch):
-    """{document: errors} for every facts file whose page no longer supports its quote."""
-    found = {}
-    for facts in sorted((root / "sources/claims").glob("*.yaml")):
-        for document in sorted((root / "architecture").rglob(f"{facts.stem}.md")):
-            path = document.relative_to(root).as_posix()
-            claims = load_yaml(facts)["claims"]
-            problems = errors(claims, document.read_text(encoding="utf-8"), fetch)
-            if problems:
-                found[path] = problems
+def scan(root, fetch, index=None):
+    """Check each uniquely owned document once. Include every rejected declaration."""
+    index = index or build_index(root)
+    found = {key: index.messages(key) for key in index.problems}
+    for path in sorted(index.owners):
+        issues = problems(path, root, fetch, index)
+        if issues:
+            found[path] = issues
     return found
 
 
 def write_reports(found, directory):
-    """One issue body per changed document, named <stem>.md. A person fixes the document."""
-    for path, problems in found.items():
-        lines = "\n".join(f"- {problem}" for problem in problems)
-        (directory / f"{Path(path).stem}.md").write_text(
-            f"A page cited by `{path}` no longer supports its quote, or could not be read.\n\n"
+    """Keep one flat report per path. The weekly workflow extracts the first line."""
+    if any(not safe_path(ROOT, path) for path in found):
+        raise ValueError("unsafe report identifier, check facts file names")
+    for path, issues in sorted(found.items()):
+        report = directory / (hashlib.sha256(path.encode()).hexdigest() + ".md")
+        if report.is_symlink():
+            raise ValueError("unsafe report output")
+        lines = "\n".join(f"- {issue}" for issue in issues)
+        report.write_text(
+            f"A page cited by `{path}` needs an evidence review.\n\n"
             f"{lines}\n\n"
-            "A person updates the document and its facts file, then re-dates `sources_checked`. "
+            "An unreadable page leaves the quote unchecked. A missing quote needs investigation. "
+            "Check the wording, tier and configuration independently. "
+            "A person updates the document and its facts file after review. "
             "The workflow never edits either.\n",
             encoding="utf-8",
         )
 
 
-@cache
-def download(url):
-    request = urllib.request.Request(url, headers={"User-Agent": "docs-check"})
-    try:
-        with urllib.request.urlopen(request, timeout=40) as response:
-            return response.read().decode("utf-8", "replace")
-    except (OSError, ValueError):
-        return None
-
-
 def main():
-    if sys.argv[1:2] == ["--all"]:
-        # Scheduled run: python check_claims.py --all <report-directory>
-        directory = Path(sys.argv[2])
-        directory.mkdir(parents=True, exist_ok=True)
-        changed = scan(ROOT, download)
-        write_reports(changed, directory)
-        finish([f"{path}: {error}" for path, errs in changed.items() for error in errs], "claims")
-    found = []
-    for path in sys.argv[1:]:
-        found += check_document(path, ROOT, download)
-    if not sys.argv[1:]:
-        found.append("usage: check_claims.py <document.md> ...")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--all", type=Path, metavar="REPORT_DIRECTORY")
+    parser.add_argument("documents", nargs="*")
+    args = parser.parse_args()
+    if bool(args.all) == bool(args.documents):
+        parser.error("supply document paths or --all REPORT_DIRECTORY")
+    try:
+        index = build_index(ROOT)
+        if not index.states:
+            raise ValueError("no facts files found")
+        if args.all:
+            if args.all.resolve() != args.all.absolute() or any(args.all.glob("*.md")):
+                raise ValueError("use a fresh report directory without symlinks or Markdown files")
+            args.all.mkdir(parents=True, exist_ok=True)
+            changed = scan(ROOT, download, index)
+            write_reports(changed, args.all)
+            found = [f"{p}: {e}" for p, issues in changed.items() for e in issues]
+        else:
+            found = [e for p in args.documents for e in check_document(p, ROOT, download, index)]
+    except (ValueError, OSError, RuntimeError) as error:
+        parser.exit(2, f"claims: {error}\n")
     finish(found, "claims")
-
-
-def page_text(html):
-    html = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", html)
-    text = unescape(re.sub(r"<[^>]+>", " ", html))
-    return " ".join(text.replace("’", "'").split())
 
 
 if __name__ == "__main__":

@@ -1,14 +1,15 @@
 ---
 type: reference-architecture
 maturity: guidance
-sources_checked: null
-review_by: 2027-06-08
+sources_checked: 2026-12-13
+review_by: 2027-06-13
 ---
 
 # Regional traffic management platform
 
 This is a design for spreading traffic across backends in one Azure region. It
-is guidance only. Nothing here has been built or tested.
+is guidance only. Candidate private Load Balancer code and mock tests exist,
+while nothing here has been tested in Azure.
 
 - **Use it if** you need regional entry for web traffic, or for internal TCP
   (Transmission Control Protocol) or UDP (User Datagram Protocol) traffic.
@@ -50,7 +51,7 @@ end-to-end justification.
 | Audience | Platform architects |
 | Status | A recommendation, not a deployment or approval |
 | Accountable owner and baseline deployment | Unverified |
-| Sources | Microsoft Learn pages read on 2026-12-08. The repository claim check has not been run. |
+| Sources | Product-source review on 2026-12-13 opened all 19 original pages and four supplemental pages. Native quotation retrieval failed. See the [verification boundary](#source-verification-boundary). |
 
 ## Business need, scope and contract
 
@@ -90,7 +91,7 @@ not agreed workload requirements.
 | RT-REQ-002 (RT-SRC-003) | Restrict paths and protect transport (RT-DEC-002, GR-001, GR-002). | Network and security test allowed, denied and bypass paths, TLS (Transport Layer Security) and renewal. Evidence missing. |
 | RT-REQ-003 (RT-SRC-001, RT-SRC-002) | Design health and recovery around backend failure (RT-DEC-003). | Consumer and operations agree failure scenarios and test them. Targets missing. |
 | RT-REQ-004 (RT-SRC-003) | Plan capacity and cost allocation (RT-DEC-003, GR-003). | Network and finance load test, and verify tags and cost. Evidence missing. |
-| RT-REQ-005 (RT-SRC-002) | Establish operations and implementation evidence (RT-DEC-003). | Engineering and operations establish a versioned pattern, tests and runbooks. All missing. |
+| RT-REQ-005 (RT-SRC-002) | Establish operations and implementation evidence (RT-DEC-003). | Candidate [pattern](../../patterns/networking/loadbalancing-regional.md), mock tests and [runbook](../../runbooks/regional-traffic-management-operations.md) exist for private Load Balancer. Application Gateway code and Azure tests remain missing. |
 
 RT-DEC-001 to RT-DEC-003 are recommendations in this design, not accepted
 architecture decision records (ADRs).
@@ -175,7 +176,7 @@ they can break backend health, logs and metrics.
 [Private deployment](https://learn.microsoft.com/en-us/azure/application-gateway/application-gateway-private-deployment)
 (network isolation) relaxes the NSG and route rules:
 
-- It needs the Network Isolated deployment tier or a feature registration.
+- For this WAF v2 design, use the Network Isolated deployment tier or the network isolation feature registration. The [Accelerated preview tier](https://learn.microsoft.com/en-us/azure/application-gateway/deployment-tier) does not currently support WAF.
 - The subnet must be delegated to `Microsoft.Network/applicationGateways`.
 - The only required NSG rule is inbound from `AzureLoadBalancer`. Client and
   backend traffic still need to be allowed if you add deny rules.
@@ -331,7 +332,7 @@ With Load Balancer, TLS passes through. The backend team owns certificates.
 | Outbound ports | SNAT ports can run out, on the gateway to backends and on load-balanced outbound traffic. Size and alert for it. |
 | Zone loss | Deploy zone redundant where the region supports it. Test it. |
 | Region loss | Both designs are regional. Cross-region failover is outside this design and is a gap. |
-| Rebuild | No rebuild runbook or recovery target exists. Include certificates, identity, WAF policy and DNS records. |
+| Rebuild | A candidate runbook exists. Recovery targets and rehearsal results remain missing. Include certificates, identity, WAF policy and DNS records. |
 
 #### Logs and alerts
 
@@ -342,7 +343,7 @@ them as sensitive.
 | Service | Collect | Alert at least on |
 | --- | --- | --- |
 | Application Gateway | Access log, WAF firewall log and metrics | Unhealthy host count, failed requests, 4xx and 5xx responses, response time, capacity, and the Advisor Key Vault recommendation |
-| Standard Load Balancer | Metrics and health event logs | Data path availability, health probe status, and for public frontends SNAT failed connections and used ports |
+| Standard Load Balancer | Metrics and health event logs | [Data path availability, health probe status, and for public frontends SNAT failed connections and used ports](https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-standard-diagnostics) |
 
 Also alert on activity log changes to the frontend, rules, NSG and WAF policy.
 Thresholds are adopter inputs.
@@ -395,19 +396,22 @@ described in
 
 | Cost driver | Fixed or usage based |
 | --- | --- |
-| Application Gateway hourly fixed charge. It applies even with a minimum instance count of 0. It excludes the public IP address. | Fixed while running. A stopped gateway does not incur gateway cost. |
+| Application Gateway hourly fixed charge. It applies even with a minimum instance count of 0. It excludes the public IP address. | Fixed while running. A [stopped gateway](https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-application-gateway#cost-optimization) does not incur gateway cost. |
 | Application Gateway reserved capacity units, 10 for each instance in the minimum instance count | Fixed while running. Higher with a higher minimum. |
 | Application Gateway consumed capacity units above the reserved amount, bandwidth, WAF tier | Capacity and bandwidth are usage based. Confirm how the WAF tier changes both rates. |
-| Load Balancer rules and data processed | Rules follow configuration. Data is usage based. |
+| [Load Balancer rules and data processed](https://azure.microsoft.com/en-us/pricing/details/load-balancer/) | Configured load-balancing and outbound rules are charged. Inbound NAT rules are free. Data is usage based. |
 | Public IP addresses, DDoS protection, NAT gateway | Charging model not checked here. |
 | Log ingestion and retention | Usage based. |
 
 ## Pattern, deployment and guardrail gaps
 
-The [pattern catalogue](../../pattern-catalogue.md) lists
-`networking-loadbalancing-regional` as planned. No regional gateway or load
-balancer pattern, runnable entrypoint, state owner, version or test evidence
-exists. No Application Gateway or Load Balancer resource standard exists.
+[Profile](../../patterns/networking/loadbalancing-regional.md), [standard](../../standards/regional-traffic-management.md), [module](../../../infra/terraform/modules/networking/regional-traffic-management/README.md), [example](../../../infra/terraform/examples/regional-traffic-management/README.md) and [runbook](../../runbooks/regional-traffic-management-operations.md) exist.
+
+The delivered profile creates an internal Standard Load Balancer for TCP 443, with a backend pool, TCP probe and rule.
+Network owners supply backend membership, rules and routes. Application Gateway and web application firewall variants remain outside this module.
+
+[Named mock assertions](../../../infra/terraform/modules/networking/regional-traffic-management/tests/baseline.tftest.hcl) inspect planned settings.
+They do not prove Azure paths, effective permissions, recovery or operational acceptance.
 
 The [VNet pattern](../../patterns/networking/virtual-network.md) is a buildable
 network dependency. The [module](../../../infra/terraform/modules/networking/virtual-network/main.tf)
@@ -431,6 +435,27 @@ covered neither service. Keep cross-domain composition in that root.
 
 No check, live assignment or enforcement is implied.
 
+## Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for scoped automation and remaining gaps.
+The earlier GR-001–003 table does not replace the complete baseline.
+The [service standard](../../standards/regional-traffic-management.md), [profile](../../patterns/networking/loadbalancing-regional.md) and [runbook](../../runbooks/regional-traffic-management-operations.md) supply these evidence routes.
+These are applicable design responses, not completed acceptance. Record workload-specific exclusions and reasons before release.
+
+| Guardrail | Service evidence route | Owner check and remaining boundary |
+| --- | --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | RT-STD-005 | Identity owner tests authorised and denied callers. A configured identity does not prove effective access. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | RT-STD-003, RT-STD-005 | Resource owners review grants, inheritance and scope. Dependent role assignments remain separately owned. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | RT-STD-006, RT-STD-015 | Apply to certificates, keys and fallback credentials where used. Secret owners supply rotation and recovery evidence. No secret store is created here. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | RT-STD-011 | Operations verifies source events, retention, access and responder receipt. Configuration does not prove delivery. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | RT-STD-010 | Service and data owners rehearse rebuild and independent state recovery where state exists. Stateless resources still need configuration recovery. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | RT-STD-012, RT-STD-014 | Security and service owners verify supported versions and applicable threat protection. Full protection remains unproved. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | RT-STD-015 | Data owners choose approved locations and classification for payloads, logs and recovery copies. No organisation-specific location is selected. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | RT-STD-015 | Engineering reviews the exact plan, dependency versions, rollback and change authority. No deployment approval is implied. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | RT-STD-008, RT-STD-011, RT-STD-015 | Operations compares effective configuration with the approved revision and tests drift response. Mocks do not prove continuous assessment. |
+
+Check the selected profile and external dependencies. This map establishes no policy assignment, live result or exception.
+
 ## Operations, gates and open items
 
 | Stage | What happens |
@@ -441,7 +466,7 @@ No check, live assignment or enforcement is implied.
 | Exceptions | Each needs a risk owner, compensating controls, approval and expiry. |
 | Offboarding | Authorised removal of routes, access, certificates and logs under agreed retention. |
 
-Runbooks and agreements are missing.
+The linked runbook covers the internal TCP profile. Rehearsal results and operating agreements remain missing.
 
 Recommended gates:
 
@@ -456,9 +481,9 @@ appropriate. All reviewers, outcomes and evidence remain unverified.
 | Open item | Owner and action |
 | --- | --- |
 | RT-OPEN-001 | Network and consumers agree requirements, contract, SLOs, region and owners. |
-| RT-OPEN-002 | Product behaviour, combinations, SKUs, limits and regional availability remain unverified for the intended context. The network owner verifies them. A person runs the source check. |
+| RT-OPEN-002 | Product-source support was reviewed on 2026-12-13. The network owner still verifies combinations, SKUs, limits and regional availability for the intended context. Native quotation retrieval needs a successful rerun. |
 | RT-OPEN-003 | Security and consumer complete the threat model, flow, certificate, WAF and failure tests, and accept residual risks. |
-| RT-OPEN-004 | Engineering, policy and operations establish the pattern, control lifecycle, deployment, tests, deployment view and separate gate evidence. |
+| RT-OPEN-004 | Engineering, policy and operations verify the existing TCP profile and establish separate Application Gateway and live acceptance evidence. |
 | RT-OPEN-005 | Engineering verifies that the virtual network module, which turns default outbound access off, works for a gateway subnet. Unverified. |
 
 Drafting read the source guides, template, existing edge design, guardrails and
@@ -471,3 +496,11 @@ verification was performed.
 - [ ] Review threats, security boundaries, WAF rules and exceptions.
 - [ ] Exercise health, failover, access and capacity with representative clients.
 - [ ] Verify sources, implementation, controls, diagram and gate evidence.
+
+## Source verification boundary
+
+The [RA claim record](../../../sources/claims/regional-traffic-management-platform.yaml) records the independent product-source review and unresolved conditions for this architecture.
+The [standard claim record](../../../sources/claims/regional-traffic-management.yaml) has a separate scope.
+All 19 originally cited pages and four supplemental pages were opened and reviewed on 13 December 2026.
+Native quotation retrieval was unavailable. A successful native quotation check is not claimed.
+Source support, quotation matching, architecture approval and live verification are separate.

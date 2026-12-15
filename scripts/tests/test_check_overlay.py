@@ -1,6 +1,9 @@
 import copy
 import datetime
+import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -161,12 +164,60 @@ def test_turning_on_forwarded_traffic_without_an_exception_fails(index):
     assert has(fails, "weakening: peering.allow_forwarded_traffic")
 
 
-def test_an_active_exception_allows_forwarded_traffic(index):
+@pytest.mark.parametrize("requested", [False, True])
+def test_recording_an_exception_cannot_enable_forwarding(index, monkeypatch, requested):
     def edit(o):
-        o["peering"]["allow_forwarded_traffic"] = True
+        o["peering"]["allow_forwarded_traffic"] = requested
         o["exceptions"].append(dict(o["exceptions"][0], id="ORG-EXC-002", applies_to="HUB-STD-007"))
-    fails, blocks = run(index, changed(edit))
-    assert (fails, blocks) == ([], [])
+    fixture = ROOT / "overlay/synthetic"
+    monkeypatch.setattr(check, "load_yaml", lambda path: (
+        changed(edit) if path == fixture / "organisation.yaml" else load_yaml(path)
+    ))
+    status, messages, files = check.evaluate(fixture, index, AS_OF)
+    if requested:
+        assert status == "BLOCKED" and files is None
+        assert has(messages, "HUB-STD-007 exception ORG-EXC-002")
+        assert has(messages, "plan policy requires false")
+    else:
+        assert (status, messages) == ("VALID", [])
+        assert json.loads(files["terraform.tfvars.json"])["peering_allow_forwarded_traffic"] is False
+        assert "ORG-EXC-002" in files["effective-design.json"]
+
+
+@pytest.mark.skipif(not shutil.which("opa"), reason="The peering policy needs OPA")
+def test_synthetic_peering_settings_match_the_plan_policy(index):
+    """Check the settings against the real policy, using synthetic changes, not a live plan."""
+    status, _, files = check.evaluate(ROOT / "overlay/synthetic", index, AS_OF)
+    assert status == "VALID"
+    inputs = json.loads(files["terraform.tfvars.json"])
+    setting = inputs["peering_allow_forwarded_traffic"]
+    assert setting is False
+    changes = [
+        {
+            "mode": "managed", "type": "azurerm_virtual_network_peering",
+            "address": f'azurerm_virtual_network_peering.{direction}["{spoke}"]',
+            "change": {"actions": ["create"], "after": {"allow_forwarded_traffic": setting},
+                       "after_unknown": {}},
+        }
+        for spoke in inputs["spokes"] for direction in ("hub_to_spoke", "spoke_to_hub")
+    ]
+    assert len(changes) == 4
+
+    def denied():
+        result = subprocess.run(
+            ["opa", "eval", "--stdin-input", "--format=raw", "--data",
+             str(ROOT / "infra/policy-as-code/opa/vnet/HUB_STD_007.rego"),
+             "data.vnet.guardrails.deny"],
+            input=json.dumps({"resource_changes": changes}), text=True, capture_output=True, check=True,
+        )
+        return json.loads(result.stdout)
+
+    assert denied() == []
+    for change in changes:
+        change["change"]["after"]["allow_forwarded_traffic"] = True
+        violations = denied()
+        assert len(violations) == 1 and change["address"] in violations[0]
+        change["change"]["after"]["allow_forwarded_traffic"] = False
 
 
 def test_a_relationship_the_terraform_root_cannot_build_fails(index):
@@ -277,3 +328,33 @@ def test_a_blocked_overlay_writes_nothing(tmp_path):
     (overlay / "organisation.yaml").write_text((ROOT / "overlay/example/organisation.yaml").read_text())
     assert check.main([str(overlay), "--write"]) == 2
     assert not (overlay / "generated").exists()
+
+
+def test_acr_legacy_admin_paths_give_no_encryption_credit(index):
+    model = {"nodes": [{"module": "containers/container-registry"}]}
+    assert check.policy_controls("GR-002", model, index) == []
+    assert "infra/policy-as-code/opa/acr/GR_001.rego" in check.policy_controls("GR-001", model, index)
+    for rid in ("ACR-STD-004", "ACR-STD-005"):
+        assert f"infra/policy-as-code/opa/acr/{rid.replace('-', '_')}.rego" in check.policy_controls(rid, model, index)
+
+
+def test_acr_synthetic_exception_is_only_a_record_and_expires(index):
+    # Same anonymous pull finding as the engine comparison. No approval or scanner skip.
+    model = copy.deepcopy(MODEL)
+    model["nodes"].append({"unique-id": "registry", "node-type": "service", "requirements": ["ACR-STD-005"]})
+    overlay = copy.deepcopy(SYNTHETIC)
+    exc = dict(overlay["exceptions"][0], id="ORG-EXC-002", applies_to="ACR-STD-005",
+               scope="Synthetic registry only", owner_role="Registry operator",
+               reason="Public test images", compensating_control="Only reviewed public content",
+               review_by="2026-12-13")
+    overlay["exceptions"].append(exc)
+    fails, blocks, active = check.check_overlay(model, overlay, index, AS_OF)
+    assert (fails, blocks) == ([], [])
+    assert active["ACR-STD-005"] == exc
+    assert "Recorded only" in check.exception_status("ACR-STD-005", exc, overlay)
+    assert "ACR-STD-004" not in active
+    assert "ACR-STD-005" not in check.check_overlay(MODEL, overlay, index, AS_OF)[2]
+    exc["review_by"] = "2026-12-11"
+    fails, _, active = check.check_overlay(model, overlay, index, AS_OF)
+    assert has(fails, "ORG-EXC-002 expired")
+    assert "ACR-STD-005" not in active

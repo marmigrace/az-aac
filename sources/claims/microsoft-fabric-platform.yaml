@@ -259,7 +259,7 @@ claims:
   - id: C65
     claim: "My workspace retention is fixed at 30 days."
     url: https://learn.microsoft.com/fabric/admin/retention-recovery
-    quote: "The retention period for personal workspaces ( My workspaces ) is fixed at 30 days."
+    quote: "The retention period for personal workspaces (My workspaces) is fixed at 30 days."
   - id: C66
     claim: "Shorter retention can make deleted workspaces immediately purgeable."
     url: https://learn.microsoft.com/fabric/admin/retention-recovery
@@ -387,7 +387,7 @@ claims:
   - id: C97
     claim: "Power BI disaster recovery is default only in supported pairs."
     url: https://learn.microsoft.com/fabric/security/reliability-fabric
-    quote: "If a region is paired with a region that supports Power BI , disaster recovery capabilities are included by default."
+    quote: "If a region is paired with a region that supports Power BI, disaster recovery capabilities are included by default."
   - id: C98
     claim: "Failover typically takes under an hour."
     url: https://learn.microsoft.com/fabric/security/reliability-fabric
@@ -417,9 +417,9 @@ claims:
     url: https://learn.microsoft.com/fabric/security/workspace-outbound-access-protection-overview
     quote: "If a workspace contains unsupported artifacts, workspace admins can't enable outbound access protection until those artifacts are removed."
   - id: C105
-    claim: "Other Power BI items lack outbound protection."
+    claim: "Power BI items other than semantic models, interactive reports and paginated reports lack outbound protection."
     url: https://learn.microsoft.com/fabric/security/workspace-outbound-access-protection-overview
-    quote: "Power BI items other than semantic models and interactive reports don't yet support outbound access protection."
+    quote: "Power BI items other than semantic models, interactive reports, and paginated reports don't yet support outbound access protection."
   - id: C106
     claim: "Outbound protection blocks Git by default."
     url: https://learn.microsoft.com/fabric/cicd/cicd-security

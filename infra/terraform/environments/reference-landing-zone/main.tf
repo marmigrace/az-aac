@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.9, < 2.0"
+  required_version = ">= 1.11, < 2.0"
   required_providers {
     azapi = {
       source  = "Azure/azapi"
@@ -34,7 +34,7 @@ module "hub" {
 
 module "spoke" {
   source   = "../../modules/networking/virtual-network"
-  for_each = var.spokes
+  for_each = local.inspected_spokes
 
   name          = each.value.name
   parent_id     = "/subscriptions/${var.subscription_id}/resourceGroups/${each.value.resource_group_name}"
@@ -55,7 +55,7 @@ resource "azurerm_virtual_network_peering" "hub_to_spoke" {
   virtual_network_name         = module.hub.name
   remote_virtual_network_id    = module.spoke[each.key].id
   allow_virtual_network_access = true
-  allow_forwarded_traffic      = var.peering_allow_forwarded_traffic
+  allow_forwarded_traffic      = contains(local.inspection_spoke_keys, each.key) || var.peering_allow_forwarded_traffic
   allow_gateway_transit        = var.peering_allow_gateway_transit
   use_remote_gateways          = false
 }
@@ -68,7 +68,7 @@ resource "azurerm_virtual_network_peering" "spoke_to_hub" {
   virtual_network_name         = module.spoke[each.key].name
   remote_virtual_network_id    = module.hub.id
   allow_virtual_network_access = true
-  allow_forwarded_traffic      = var.peering_allow_forwarded_traffic
+  allow_forwarded_traffic      = contains(local.inspection_spoke_keys, each.key) || var.peering_allow_forwarded_traffic
   allow_gateway_transit        = false
   use_remote_gateways          = var.peering_use_remote_gateways
 }

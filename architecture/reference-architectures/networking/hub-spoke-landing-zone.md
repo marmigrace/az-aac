@@ -106,7 +106,7 @@ the named owner has recorded and approved it.
 | One VNet and its subnets | [VNet module](../../../infra/terraform/modules/networking/virtual-network/README.md) and [example root](../../../infra/terraform/examples/virtual-network/README.md) exist, not verified end to end. Do not deploy with the root's local-state default. The root gives its subnets no outbound internet path. |
 | Hub and spoke peering | The [reference landing zone](#deployment-composition) creates both peering directions. |
 | Routes, security rules, outbound resources and inspection | Configure and test these separately. |
-| Private endpoints and private DNS | No shared DNS or endpoint module. Some services create their own endpoints. |
+| Private endpoints and private DNS | Separate DNS-zone and registry-endpoint candidates exist. The optional composition supplies selected private paths, with live access unverified. |
 | Policy assignment, monitoring, cost allocation | The landing zone does not configure these. Plan them separately. |
 
 ## Workload requirements
@@ -172,7 +172,7 @@ Related patterns include:
 - [Virtual Network](../../patterns/networking/virtual-network.md): buildable,
   not verified end to end.
 - [Private Link and private DNS](../../patterns/networking/privatelink-standard.md):
-  guidance only. The VNet test did not exercise the Private Link pattern, which has no module or policy controls.
+  guidance. Endpoint and DNS candidates exist. The VNet test did not verify the private path or integrated controls.
 
 Each recommended pattern needs a pattern contract, parameters, tests,
 operational ownership and **guardrail lifecycle** evidence for each applicable
@@ -183,7 +183,7 @@ readiness.
 | Requirement | Recommended golden pattern and role | Dependencies and implementation gap |
 | --- | --- | --- |
 | GR-001: segmentation and connectivity | **Hub-and-spoke virtual network**: hub, spokes and approved connectivity | Network owner supplies address plan, peering, routing, rules and capacity. The [`networking/virtual-network` module](../../../infra/terraform/modules/networking/virtual-network/README.md) exists and creates one VNet and the subnets you list. It can associate existing security groups, route tables, NAT gateways and a DDoS plan, but creates none of them and no peering; it is not verified end to end. Inspection and egress also need a selected implementation. |
-| GR-001: private service access | **Private endpoint and DNS integration**: private access and client resolution | Service and network owners validate service support, endpoint placement, DNS links/resolution and public-access setting. The `networking/private-link-dns/` module is [planned](../../patterns/networking/README.md), not present. |
+| GR-001: private service access | **Private endpoint and DNS integration**: private access and client resolution | Service and network owners validate service support, endpoint placement, DNS links/resolution and public-access setting. Use the separate [endpoint](../../../infra/terraform/modules/networking/private-endpoint/README.md) and [DNS](../../../infra/terraform/modules/networking/private-dns-zone/README.md) candidates. |
 | GR-001/002/003: governance | **Landing zone policy guardrails**: scoped controls and exceptions | Governance and policy owners define assignments and enforcement; `governance/policy-guardrails/` is planned, not present. Controls for individual services are not evidence of landing-zone-wide coverage. |
 | GR-002/003: operations | **Landing zone monitoring and cost attribution**: telemetry and allocation | Management and governance owners select destinations, retention, alerting and allocation. A [central monitoring pattern](../../patterns/management/central-monitoring.md) exists as guidance. `management/monitor/` and `governance/cost-management-export/` are planned, not present. |
 
@@ -433,8 +433,7 @@ plan, routing and DNS decisions, identity and access, tags, state and
 service-specific inputs. No tenant identifiers, addresses or credentials belong
 in this document or source control.
 
-The root does not create private endpoints, DNS, governance controls or
-monitoring. Test those integrations separately before onboarding workloads.
+The base root omits service endpoints and DNS. Its optional private-connectivity candidate adds selected registry endpoints and DNS. Governance and monitoring remain external. Test each consumer path before onboarding.
 
 ## Workload validation checklist
 
@@ -467,8 +466,43 @@ monitoring. Test those integrations separately before onboarding workloads.
 | Management owners | Maintain monitoring and escalation |
 
 Agree hand-offs and support coverage before use. Service capabilities and
-control coverage vary. No automated enforcement or Azure behaviour has been
-tested for this design.
+control coverage vary. The 11 December 2026 Azure component tests verified the
+standalone [Virtual Network](../../../infra/tests/azure/virtual-network/evidence-2026-12-11.md)
+and base [hub-spoke peerings](../../../infra/tests/azure/hub-spoke-platform/evidence-2026-12-11.md)
+(including OPA and Checkov plan checks), while Azure Policy assignments,
+workload traffic and end-to-end landing zone behaviour remain untested.
+
+## Current all-resource applicability
+
+The [coverage register](../../standards/all-resources/coverage.yaml) records automated target types and remaining checks.
+The dispositions below assess this design. A pilot check for another service supplies no evidence here.
+Owners retain results with the reviewed revision. No new assignment, exception or acceptance is recorded.
+
+| Guardrail | Disposition, owner and evidence |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | Applies to management and supported workload callers. Identity owners verify intended and denied access, credential fallback and retirement. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | Applies to administrators, automation and dependency grants. Security owners review effective scopes, elevation, separation of duties and denied operations. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Conditional on keys, secrets, certificates and protected state. Security owners verify custody, rotation and recovery for each dependency. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | Applies to security and change events. Operations owners verify destination delivery, retention, denied-operation records and alert receipt. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | Applies to network configuration, approved flows and dependency records. Recovery owners verify protection of persistent data and reconstruction of disposable state against adopter targets. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | Conditional on client or appliance images. Compute owners verify image provenance, support, patching and vulnerability findings. This profile does not create a guest image. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Applies to network configuration, approved flows and dependency records. Data owners approve classification, locations, transfers, retention and disposal, including logs and recovery destinations. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | Applies to deployment, repair and rollback. Release owners bind the reviewed revision, inputs, dependencies and exact saved artefact to the change decision. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Applies after changes and at the agreed interval. Service owners compare expected inventory and configuration, track drift and recheck stale or failed evidence. |
+
+## Current composition and historical evidence
+
+The [landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md) has a base peering profile and optional inspection and registry private-connectivity candidates.
+The [hub-spoke pattern](../../patterns/networking/hub-spoke-platform.md) is buildable, with an untested operating procedure.
+The optional inspection path selects forwarding for its named spokes. [HUB-STD-007](../../../infra/policy-as-code/opa/vnet/HUB_STD_007.rego) still rejects forwarding.
+Stop on that denial. Neither an exception reference nor a mock test resolves it.
+Private connectivity composes selected endpoint and DNS resources, not a generic resolver or proof of consumer access.
+Use the [foundation model](../../models/hub-spoke-foundation.yaml) for its recorded topology and requirement links.
+
+The historical 11 December report is a reported observation, not a reproduction result at this revision.
+Its recorded `3e43832` tree lacks the hub-spoke test-kit path. The pattern records this provenance limit.
+Preserve that report, and obtain a reproducible harness revision and scoped results before relying on it as current completion evidence.
+No traffic, inspection, gateway or recovery result is added here.
 
 ## Related artefacts and Microsoft Learn sources
 

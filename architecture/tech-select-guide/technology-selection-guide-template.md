@@ -19,7 +19,7 @@ review_by: '2000-01-01'  # replace: usually six months after the check
 
 | In scope | Out of scope |
 | --- | --- |
-| New builds, migrations and vendor products | How a chosen technology is built and configured, which its reference architecture and patterns cover |
+| New builds, migrations and vendor products | How a chosen technology is built and configured, which its Reference Architecture (link each selectable option and named exception candidate, or state none exists) and patterns cover |
 
 ## 2. Selection Guidance
 
@@ -41,7 +41,7 @@ questions only from criteria stated in this guide, and keep them in step.
 
 ### 2.3 Alternatives and Exceptions
 
-| What the default(s) can’t provide | Use instead |
+| What the default(s) can't provide | Use instead |
 | --- | --- |
 | [Need] | [Technology] |
 | [Need] | [Technology] |
@@ -58,8 +58,8 @@ questions only from criteria stated in this guide, and keep them in step.
 
 Guidance: use comparison tables for the criteria that distinguish the options,
 such as features, availability and recovery, and cost. Name each table for its
-criterion rather than calling it “Comparison”. Include cost only where it
-supports the decision; otherwise include cost-saving guidance with availability
+criterion rather than calling it "Comparison". Include cost only where it
+supports the decision. Otherwise include cost-saving guidance with availability
 considerations. List options in decision-tree order, with one row per option
 and one column per need. Note any exception that is not included in the tables.
 

@@ -1,0 +1,22 @@
+# Sampled primary-source evidence, opened 2026-12-13. Not exhaustive or independently accepted.
+document: architecture/standards/network-watcher.md
+claims:
+  - id: C1
+    claim: "Network Watcher is automatically enabled by default."
+    url: "https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-create"
+    quote: "By default, Network Watcher is automatically enabled."
+  - id: C2
+    claim: "Deleting an instance removes its operations, history and alerts."
+    url: "https://learn.microsoft.com/en-us/azure/network-watcher/network-watcher-create"
+    quote: "deletes all Network Watcher running operations, historical data, and alerts with no option to revert"
+  - id: C3
+    claim: "VNet flow logs capture supported workloads."
+    url: "https://learn.microsoft.com/en-us/azure/network-watcher/vnet-flow-logs-overview"
+    quote: "Traffic through all supported workloads within a virtual network is recorded."
+  - id: C4
+    claim: "NSG flow logs retire on 30 September 2027."
+    url: "https://learn.microsoft.com/en-us/azure/network-watcher/nsg-flow-logs-migrate"
+    quote: "Network security group (NSG) flow logs retire on September 30, 2027."
+unverified:
+  - "Verify storage firewall and key-rotation behaviour, capture limitations and destinations, schema version and precedence, role actions, Connection Monitor agent dependencies, missing-record alert method and migration rollback. Existing VNet flow log example is partial, not complete coverage."
+  - "Full service guidance and security-baseline comparison, exact live quote script, native checks and independent source, domain, security and engineering review remain open."

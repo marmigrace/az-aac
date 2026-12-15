@@ -1,0 +1,34 @@
+# Proposed isolated mapping. Azure tests NOT RUN. Never pass captured requests or policy bodies to the evidence writer.
+standard: architecture/standards/hybrid-connectivity.yaml
+resource_output: id
+api_version: '2025-01-01'
+checks:
+- requirement: HYC-STD-008
+  path: properties.gatewayType
+  equals: Vpn
+- requirement: HYC-STD-008
+  path: properties.vpnType
+  equals: RouteBased
+- requirement: HYC-STD-008
+  path: properties.activeActive
+  equals: true
+- requirement: HYC-STD-008
+  path: properties.enableBgp
+  equals: false
+notes:
+  HYC-STD-008: Gateway configuration only. Inspect both attachments and prove tunnel recovery separately.
+not_checked:
+  HYC-STD-001: Review address plan, advertised and accepted prefixes and exceptions.
+  HYC-STD-002: Test allowed, denied, alternate and return paths from both sides.
+  HYC-STD-003: Compare effective routes and observed traffic during normal operation, failover and failback.
+  HYC-STD-004: Review assignments and provider handover permissions.
+  HYC-STD-005: Record coverage and test encryption on links and application endpoints.
+  HYC-STD-006: Review key access, rotation and secret-free deployment records.
+  HYC-STD-007: Record gateway, provider, peering location, physical path and external device dependencies.
+  HYC-STD-009: Record traffic measurements, throughput headroom and selected gateway sizing.
+  HYC-STD-010: Record route changes, security checks and measured restoration against targets.
+  HYC-STD-011: Verify applicable circuit, gateway, tunnel and route signals and test escalation.
+  HYC-STD-012: Test a change alert and its investigation procedure.
+  HYC-STD-013: Record current support and migration plans for affected components.
+  HYC-STD-014: Inspect saved configuration, approval, rollback trigger and traffic tests.
+  HYC-STD-015: Reconcile gateway costs, throughput, redundancy and allocation with the business case.

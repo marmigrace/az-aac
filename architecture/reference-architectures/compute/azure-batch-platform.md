@@ -10,8 +10,7 @@ review_by: 2027-06-08
 Azure Batch runs large numbers of parallel or high-performance computing (HPC)
 jobs on pools of virtual machines that it creates and schedules for you
 (BT-SRC-003). This document recommends how a platform team could offer Batch
-to other teams as a shared service. It is guidance only. Nothing here is
-approved, built or deployable.
+to other teams as a shared service. It is guidance only. The narrow implementation below supplies selected configuration. No architecture approval or Azure acceptance is recorded.
 
 - **Check fit:** read [Business need and applicability](#business-need-and-applicability).
 - **Decide early:** pool allocation mode, network design, authentication,
@@ -94,8 +93,8 @@ Sources: BT-SRC-005, BT-SRC-008 and BT-SRC-009.
 
 ## Start here
 
-No Terraform in this repository performs any of these steps. Use a
-non-production subscription.
+The account-only profile performs account configuration. Pool and task steps remain separately owned.
+Use a non-production subscription.
 
 **Warning: nodes are temporary.** Files on a node are lost when it leaves a
 pool, including on resize or pool deletion (BT-SRC-009, BT-SRC-010). Tasks
@@ -343,8 +342,7 @@ are unconfirmed.
 | Policy and tags (GR-001 to GR-003) | Scale set policy cannot be used. Node resource tags are unlikely to be yours to set (unverified) | Scale set policy possible. Tag results unverified |
 
 Landing zone, governance, identity, data, network and telemetry are external
-dependencies with unagreed owners. No Batch pattern or component is identified
-in [compute patterns](../../patterns/compute/README.md).
+dependencies with unagreed owners. The [account-only profile](../../patterns/compute/batch-standard.md) leaves these dependencies external.
 
 ## Security and Well-Architected assessment
 
@@ -363,7 +361,7 @@ accountable approver are unverified.
 | Reliability | BT-REQ-003: exercise node, task, data, zone and region failures. Recovery objectives are missing. |
 | Security | BT-REQ-002: separate identities and data paths. Threat review and controls are missing. |
 | Cost Optimization | BT-REQ-004: assess pool use and idle capacity. Pricing and demand are unverified. |
-| Operational Excellence | BT-REQ-005: monitor job failures and image lifecycle. Runbooks and ownership are missing. |
+| Operational Excellence | BT-REQ-005: monitor job failures and image lifecycle. Candidate runbook exists. Rehearsal and ownership remain unagreed. |
 | Performance Efficiency | BT-REQ-004: test concurrency, node capacity and data staging bottlenecks. Limits for your workload are unverified. |
 
 ### Failure and recovery behaviour
@@ -414,21 +412,48 @@ maintenance tasks:
   upgrade while the pool has nodes (BT-SRC-010).
 - Collect node and task logs before you remove a problem node (BT-SRC-009).
 
-No Batch component or runnable root is identified. The
-[landing-zone root](../../../infra/terraform/environments/reference-landing-zone/README.md)
-is scaffolding only. Engineering must identify implementation, versions,
-inputs, state ownership and tests.
+[Profile](../../patterns/compute/batch-standard.md), [standard](../../standards/batch.md), [module](../../../infra/terraform/modules/compute/batch/README.md), [example](../../../infra/terraform/examples/batch/README.md) and [runbook](../../runbooks/batch-operations.md) exist.
+
+The delivered profile creates only a BatchService allocation-mode account with public access disabled, Entra-only authentication and system identity.
+Pool owners supply simplified node communication, private nodes, both private endpoints and workload egress.
+Task identities, durable storage, pools, jobs and tasks remain outside the module.
+
+[Named mock assertions](../../../infra/terraform/modules/compute/batch/tests/requirements.tftest.hcl) inspect planned settings.
+They do not prove Azure paths, effective permissions, recovery or operational acceptance.
+
+The reference landing zone does not compose pools or task execution. Agree protected state ownership before use.
 
 | Guardrail and requirement | Checkov, OPA and tests, Azure Policy | Gap and owner |
 | --- | --- | --- |
-| GR-001, BT-REQ-002 | No Batch-specific lifecycle coverage identified. | Validate node, control and data flows, DNS and policy assignment. Policy and network owners. |
-| GR-002, BT-REQ-002 | No Batch-specific lifecycle coverage identified. | Verify encryption, transport and credentials. Security and policy owners. |
-| GR-003, BT-REQ-004 | No Batch-specific lifecycle coverage identified. | Verify taggable resources and cost attribution. Governance and policy owners. |
+| GR-001, BT-REQ-002 | Profile mocks inspect account public access, Entra authentication and tags. Live enforcement remains unverified. | Validate node, control and data flows, DNS and policy assignment. Policy and network owners. |
+| GR-002, BT-REQ-002 | Profile mocks inspect account public access, Entra authentication and tags. Live enforcement remains unverified. | Verify encryption, transport and credentials. Security and policy owners. |
+| GR-003, BT-REQ-004 | Profile mocks inspect account public access, Entra authentication and tags. Live enforcement remains unverified. | Verify taggable resources and cost attribution. Governance and policy owners. |
 
 The [control inventory](../../../infra/policy-as-code/README.md) records no
 Batch control. Its partial
 [virtual network checks](../../../infra/policy-as-code/VNet.md) apply only to
 the subnets they match. No live assignment or test is inferred.
+
+## Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for scoped automation and remaining gaps.
+The earlier GR-001–003 table does not replace the complete baseline.
+The [service standard](../../standards/batch.md), [profile](../../patterns/compute/batch-standard.md) and [runbook](../../runbooks/batch-operations.md) supply these evidence routes.
+These are applicable design responses, not completed acceptance. Record workload-specific exclusions and reasons before release.
+
+| Guardrail | Service evidence route | Owner check and remaining boundary |
+| --- | --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md) | BT-STD-004, BT-STD-005 | Identity owner tests authorised and denied callers. A configured identity does not prove effective access. |
+| [GR-005](../../standards/all-resources/GR-005-least-privilege.md) | BT-STD-005 | Resource owners review grants, inheritance and scope. Dependent role assignments remain separately owned. |
+| [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | BT-STD-005, BT-STD-006 | Apply to certificates, keys and fallback credentials where used. Secret owners supply rotation and recovery evidence. No secret store is created here. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md) | BT-STD-009 | Operations verifies source events, retention, access and responder receipt. Configuration does not prove delivery. |
+| [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md) | BT-STD-008, BT-STD-012 | Service and data owners rehearse rebuild and independent state recovery where state exists. Stateless resources still need configuration recovery. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md) | BT-STD-010, BT-STD-011 | Security and service owners verify supported versions and applicable threat protection. Full protection remains unproved. |
+| [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | BT-STD-006, BT-STD-008 | Data owners choose approved locations and classification for payloads, logs and recovery copies. No organisation-specific location is selected. |
+| [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md) | BT-STD-012 | Engineering reviews the exact plan, dependency versions, rollback and change authority. No deployment approval is implied. |
+| [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | BT-STD-001, BT-STD-002, BT-STD-009 | Operations compares effective configuration with the approved revision and tests drift response. Mocks do not prove continuous assessment. |
+
+Check the selected profile and external dependencies. This map establishes no policy assignment, live result or exception.
 
 ## Promotion gates and open items
 
@@ -453,23 +478,23 @@ workload test or approval is recorded.
 
 ## Additional sources
 
-- [BT-SRC-001] — [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md)
+- BT-SRC-001: [Compute selection guide](../../tech-select-guide/technology-selection-guide-compute.md)
   and the authoring request.
-- [BT-SRC-002] — [GR-001](../../standards/all-resources/GR-001-network-isolation.md),
+- BT-SRC-002: [GR-001](../../standards/all-resources/GR-001-network-isolation.md),
   [GR-002](../../standards/all-resources/GR-002-encryption-and-tls.md) and
   [GR-003](../../standards/all-resources/GR-003-mandatory-finops-tags.md).
-- [BT-SRC-003] — [Azure Batch overview](https://learn.microsoft.com/azure/batch/batch-technical-overview)
-- [BT-SRC-004] — [Batch security best practices](https://learn.microsoft.com/en-us/azure/batch/security-best-practices)
-- [BT-SRC-005] — [Batch accounts and storage accounts](https://learn.microsoft.com/azure/batch/accounts)
-- [BT-SRC-006] — [Pools without public IP addresses](https://learn.microsoft.com/azure/batch/simplified-node-communication-pool-no-public-ip)
-- [BT-SRC-007] — [Private endpoints for Batch](https://learn.microsoft.com/azure/batch/private-connectivity)
-- [BT-SRC-008] — [Simplified node communication](https://learn.microsoft.com/azure/batch/simplified-compute-node-communication)
-- [BT-SRC-009] — [Reliability in Azure Batch](https://learn.microsoft.com/azure/reliability/reliability-batch)
-- [BT-SRC-010] — [Batch best practices](https://learn.microsoft.com/azure/batch/best-practices)
-- [BT-SRC-011] — [Plan to manage Batch costs](https://learn.microsoft.com/azure/batch/plan-to-manage-costs)
-- [BT-SRC-012] — [Pool disk encryption](https://learn.microsoft.com/azure/batch/disk-encryption)
-- [BT-SRC-013] — [Migrate account certificates to Key Vault](https://learn.microsoft.com/azure/batch/batch-certificate-migration-guide)
-- [BT-SRC-014] — [Create a Batch account](https://learn.microsoft.com/azure/batch/batch-account-create-portal)
-- [BT-SRC-015] — [Batch quotas and limits](https://learn.microsoft.com/azure/batch/batch-quota-limit)
-- [BT-SRC-016] — [Public network access](https://learn.microsoft.com/azure/batch/public-network-access)
-- [BT-SRC-017] — [Spot VMs with Batch](https://learn.microsoft.com/azure/batch/batch-spot-vms)
+- BT-SRC-003: [Azure Batch overview](https://learn.microsoft.com/azure/batch/batch-technical-overview)
+- BT-SRC-004: [Batch security best practices](https://learn.microsoft.com/en-us/azure/batch/security-best-practices)
+- BT-SRC-005: [Batch accounts and storage accounts](https://learn.microsoft.com/azure/batch/accounts)
+- BT-SRC-006: [Pools without public IP addresses](https://learn.microsoft.com/azure/batch/simplified-node-communication-pool-no-public-ip)
+- BT-SRC-007: [Private endpoints for Batch](https://learn.microsoft.com/azure/batch/private-connectivity)
+- BT-SRC-008: [Simplified node communication](https://learn.microsoft.com/azure/batch/simplified-compute-node-communication)
+- BT-SRC-009: [Reliability in Azure Batch](https://learn.microsoft.com/azure/reliability/reliability-batch)
+- BT-SRC-010: [Batch best practices](https://learn.microsoft.com/azure/batch/best-practices)
+- BT-SRC-011: [Plan to manage Batch costs](https://learn.microsoft.com/azure/batch/plan-to-manage-costs)
+- BT-SRC-012: [Pool disk encryption](https://learn.microsoft.com/azure/batch/disk-encryption)
+- BT-SRC-013: [Migrate account certificates to Key Vault](https://learn.microsoft.com/azure/batch/batch-certificate-migration-guide)
+- BT-SRC-014: [Create a Batch account](https://learn.microsoft.com/azure/batch/batch-account-create-portal)
+- BT-SRC-015: [Batch quotas and limits](https://learn.microsoft.com/azure/batch/batch-quota-limit)
+- BT-SRC-016: [Public network access](https://learn.microsoft.com/azure/batch/public-network-access)
+- BT-SRC-017: [Spot VMs with Batch](https://learn.microsoft.com/azure/batch/batch-spot-vms)

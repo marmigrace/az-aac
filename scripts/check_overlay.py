@@ -9,7 +9,8 @@ The overlay names a model under architecture/models/. The result is one of:
   VALID    every input is present and consistent. --write writes the effective
            design, a proposed Terraform variables file, the policy and
            exception manifest, a CALM export and an evidence page.
-  BLOCKED  a value, decision or approval is missing (TBD, pending, draft).
+  BLOCKED  a value, decision or approval is missing, or the approved setting
+           is incompatible with the plan policy.
            Nothing is written. No value is defaulted.
   FAIL     something is wrong: an unknown ID, a contradiction, an expired
            exception, a weakened setting with no approved exception, or a
@@ -62,7 +63,7 @@ DESIGN_CHECKS = {
     "GR-003": "tag values are in the catalogue",
     "HUB-STD-001": "address plan approved, one allocation per network, no overlaps",
     "HUB-STD-003": "no spoke-to-spoke flow without a hub appliance",
-    "HUB-STD-007": "forwarded traffic on only with an active exception",
+    "HUB-STD-007": "forwarded traffic off on every peering, even with a recorded exception",
     "HUB-STD-008": "gateway transit off, as no gateway exists",
     "HUB-STD-013": "a primary region is set (one hub per region is not checked)",
     "VNET-STD-001": "no overlap between the model's own networks",
@@ -361,6 +362,12 @@ def check_overlay(model, overlay, index, as_of):
             fails.append(f"contradiction: peering.{key} is true, but {model['id']} has no hub gateway and the root creates none ({rid})")
         elif rid not in active:
             fails.append(f"weakening: peering.{key} is true with no active exception to {rid}. It needs {needs}")
+        else:
+            blocks.append(
+                f"peering.{key}: {rid} exception {active[rid]['id']} is recorded, but the root "
+                "sets both directions for every spoke and the plan policy requires false. "
+                "Keep forwarding off. No inputs generated."
+            )
 
     # Extra requirements must not reuse a base prefix.
     extra = [r["id"] for r in overlay.get("extra_requirements") or []]
@@ -386,6 +393,9 @@ def policy_controls(rid, model, index):
         found = []
         for module in sorted({n["module"] for n in model["nodes"] if n.get("module")}):
             entry = index.guardrails[module].get(rid) or {}
+            # A legacy path can remain for history without proving this guardrail.
+            if entry.get("status") not in ("partial", "implemented"):
+                continue
             found += [entry[k] for k in ("checkov", "opa", "azure_policy") if entry.get(k)]
         return found
     return index.controls_named(rid)

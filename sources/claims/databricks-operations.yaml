@@ -1,0 +1,6 @@
+document: architecture/runbooks/databricks-operations.md
+claims:
+- id: C1
+  claim: Private workspace user access is documented.
+  url: https://learn.microsoft.com/en-us/azure/databricks/security/
+  quote: Set up private connections for users accessing Azure Databricks workspaces.

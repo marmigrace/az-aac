@@ -3,7 +3,7 @@
   "title": "Guardrail coverage register",
   "type": "object",
   "properties": {
-    "version": { "const": 1 },
+    "version": { "const": 2 },
     "services": {
       "type": "object",
       "propertyNames": { "pattern": "^[a-z0-9-]+/[a-z0-9-]+$" },
@@ -13,9 +13,14 @@
         "additionalProperties": {
           "type": "object",
           "properties": {
-            "status": { "enum": ["partial", "none"] },
-            "checks": { "type": "string", "minLength": 1 },
-            "gaps": { "type": "string", "minLength": 1 },
+            "status": { "enum": ["partial", "none", "not_implemented", "implemented", "not_applicable", "not_assessed"] },
+            "scope": { "enum": ["resource", "workload", "release", "operations"] },
+            "requirements": {
+              "type": "array", "minItems": 1, "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^[A-Z0-9]+-(STD|REQ)-[0-9]{3}$" }
+            },
+            "checks": { "type": "string", "pattern": "\\S" },
+            "gaps": { "type": "string", "pattern": "\\S" },
             "checkov": { "type": "string" },
             "opa": { "type": "string" },
             "opa_test": { "type": "string" },
@@ -23,8 +28,9 @@
           },
           "required": ["status", "gaps"],
           "additionalProperties": false,
-          "if": { "properties": { "status": { "const": "partial" } } },
-          "then": { "required": ["checks", "checkov", "opa", "opa_test", "azure_policy"] }
+          "if": { "properties": { "status": { "enum": ["partial", "implemented"] } } },
+          "then": { "required": ["checks", "checkov", "opa", "opa_test", "azure_policy"] },
+          "else": { "not": { "required": ["checks"] } }
         }
       }
     }

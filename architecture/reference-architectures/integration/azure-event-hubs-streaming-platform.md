@@ -208,7 +208,7 @@ standard sets it, and the criteria are the owner's input.
 | Requirements and EH-DEC-001–005 | This design v0.3, derived from EH-S01–04. Enterprise authority unverified | EH-REQ-001–005. Service owner to agree criteria and decision rights. |
 | Pattern and component | EH-S04 pattern index. [`infra/terraform/modules/integration/event-hubs/`](../../../infra/terraform/modules/integration/event-hubs/README.md) exists and is not versioned | EH-REQ-001–005. Engineering to agree a revision. |
 | Guardrails and controls | EH-S02 repository files, working-tree revision unverified. [Control inventory](../../../infra/policy-as-code/README.md) | EH-REQ-002, 004–005. Policy owner to establish applicable coverage. |
-| Deployment, tests and evidence | [Single-service root](../../../infra/terraform/examples/event-hubs/README.md) and mock-provider tests exist, with no tested revision or Azure results. The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is a scaffold | EH-REQ-001–005. Engineering and operations to supply evidence. |
+| Deployment, tests and evidence | [Single-service root](../../../infra/terraform/examples/event-hubs/README.md) and mock-provider tests exist. The [11 December record](../../../infra/tests/azure/event-hubs/evidence-2026-12-11.md) reports selected Standard checks at b7f4148. It sent no events. The [diagnostics record](../../../infra/tests/azure/event-hubs/evidence-2026-12-12-diagnostics.md) is blocked without a run. Client paths, telemetry and regional recovery remain open. The [landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides base networking and leaves this service to the adopter | EH-REQ-001–005. Engineering and operations to supply evidence. |
 
 No shared machine-readable traceability model or agreed cross-artefact source
 of truth was identified. The repository owner is to confirm provenance and
@@ -328,7 +328,7 @@ cannot recover a lost event. Agree a replay source or accept the gap explicitly.
 
 | Area | Dependency and recommended responsibility | Evidence or gap |
 | --- | --- | --- |
-| Landing zone | Enterprise owner provides placement and scopes. Platform owner agrees dependencies. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) is scaffolding only. |
+| Landing zone | Enterprise owner provides placement and scopes. Platform owner agrees dependencies. | [Landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md) provides base networking and leaves this service to the adopter. |
 | Identity | Identity owner supplies lifecycle and access. Platform owner requests scoped permissions. Consumer uses an approved Entra identity (EH-DEC-002). | Microsoft documents Entra data roles at namespace, event hub or consumer group scope, and SAS can be disabled (EH-S08). Client support and assignments unverified. |
 | Networking | Network owner supplies approved paths, routing and the `privatelink.servicebus.windows.net` DNS zone. Consumer validates its path. | Private endpoints and disabling public access are documented for Standard and higher (EH-S08). Paths and DNS are untested. |
 | Governance | Governance owner agrees policy scope, tags, exceptions and review. | Assignments, supported resource types and effects unverified. |
@@ -503,6 +503,24 @@ Cost drivers to estimate:
 | Exceptions and deprecation | Record scope, risk, compensating controls, approver, expiry and review. Publish a retirement plan. | Accept owned risk and migrate by an agreed date. | No exception, notice period or retirement approved. |
 | Offboarding | Revoke access and retire resources only after authorised retention and disposal checks. | Confirm dependencies, data ownership and disposal authorisation. | Process and evidence missing. |
 
+### Current guardrail applicability
+
+Use the [coverage register](../../standards/all-resources/coverage.yaml) for current controls and gaps.
+The GR-001 to GR-004 rows under [Deployment and guardrails](#deployment-and-guardrails) describe only part of the baseline.
+
+| Guardrails | Service scope and verification owner |
+| --- | --- |
+| [GR-004](../../standards/all-resources/GR-004-identity-and-authentication.md), [GR-005](../../standards/all-resources/GR-005-least-privilege.md), [GR-006](../../standards/all-resources/GR-006-secrets-and-keys.md) | Security and identity owners verify producer and reader identities, data roles and credentials. |
+| [GR-007](../../standards/all-resources/GR-007-security-logging-and-monitoring.md), [GR-008](../../standards/all-resources/GR-008-backup-and-recoverability.md), [GR-010](../../standards/all-resources/GR-010-data-protection-and-approved-locations.md) | Operations and data owners verify security logs, event replay and checkpoint recovery, and retained copies. |
+| [GR-009](../../standards/all-resources/GR-009-secure-configuration-and-vulnerability-management.md), [GR-011](../../standards/all-resources/GR-011-change-and-deployment-integrity.md), [GR-012](../../standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md) | Engineering and operations verify SDK support, reviewed retention changes and namespace drift. |
+
+The [service control inventory](../../../infra/policy-as-code/EventHubs.md) maps GR-004 local-authentication-off coverage.
+Count that setting once alongside GR-002. Effective grants and key rejection remain unproved.
+
+These obligations do not prove automated coverage or live enforcement.
+Record unsupported service-plane controls and compensating measures before adoption.
+No non-applicability decision or exception is approved here.
+
 ## Deployment and guardrails
 
 The [private Event Hubs pattern](../../patterns/integration/private-event-hubs.md)
@@ -510,7 +528,7 @@ has a [service module](../../../infra/terraform/modules/integration/event-hubs/R
 and [single-service root](../../../infra/terraform/examples/event-hubs/README.md).
 Cross-domain composition belongs only in the
 [reference landing zone](../../../infra/terraform/environments/reference-landing-zone/README.md),
-currently scaffolding. State, backend and dependency owners are not agreed.
+currently limited to base networking and optional network candidates. State, backend and dependency owners are not agreed.
 Engineering and the repository owner must agree them.
 
 | Requirement | Pattern and component | Root and dependencies | Evidence and owner |

@@ -119,15 +119,15 @@ claims:
   - id: C30
     claim: "The private endpoint subresource is mysqlServer and the DNS zone is privatelink.mysql.database.azure.com."
     url: https://learn.microsoft.com/azure/private-link/private-endpoint-dns
-    quote: "| Azure Database for MySQL - Flexible Server (Microsoft.DBforMySQL/flexibleServers) | mysqlServer | privatelink.mysql.database.azure.com | mysql.database.azure.com |"
+    quote: "Azure Database for MySQL - Flexible Server (Microsoft.DBforMySQL/flexibleServers) mysqlServer privatelink.mysql.database.azure.com mysql.database.azure.com"
   - id: C31
     claim: "MySQL 5.7 standard support ends 30 September 2026 and extended support ends 31 March 2029."
     url: https://learn.microsoft.com/azure/mysql/concepts-version-policy
-    quote: "| March 20, 2018 | October 31, 2023 | September 30, 2026 | October 1, 2026 | March 31, 2029 |"
+    quote: "MySQL 5.7 Features March 20, 2018 October 31, 2023 September 30, 2026 October 1, 2026 March 31, 2029"
   - id: C32
     claim: "MySQL 8.0 standard support ends 31 January 2027 and extended support ends 31 May 2029."
     url: https://learn.microsoft.com/azure/mysql/concepts-version-policy
-    quote: "| December 11, 2019 | April 30, 2026 | January 31, 2027 | February 1, 2027 | May 31, 2029 |"
+    quote: "MySQL 8.0 Features December 11, 2019 April 30, 2026 January 31, 2027 February 1, 2027 May 31, 2029"
   - id: C33
     claim: "Servers past standard support are enrolled in paid Extended Support automatically."
     url: https://learn.microsoft.com/azure/mysql/concepts-version-policy
@@ -251,7 +251,7 @@ claims:
   - id: C63
     claim: "Read replicas are updated asynchronously."
     url: https://learn.microsoft.com/azure/mysql/flexible-server/overview
-    quote: "Replicas are updated asynchronously via the MySQL engine's native [binary log (binlog) file position-based replication technology]"
+    quote: "Replicas are updated asynchronously via the MySQL engine's native binary log (binlog) file position-based replication technology."
   - id: C64
     claim: "Data at rest is encrypted by default with service-managed keys."
     url: https://learn.microsoft.com/azure/mysql/security/security-overview
@@ -287,7 +287,7 @@ claims:
   - id: C72
     claim: "MyISAM is not a supported storage engine."
     url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-limitations
-    quote: "- [MyISAM](https://dev.mysql.com/doc/refman/5.7/en/myisam-storage-engine.html)"
+    quote: "Unsupported engines MyISAM BLACKHOLE ARCHIVE FEDERATED"
   - id: C73
     claim: "Stop and start are not supported where read replicas are configured."
     url: https://learn.microsoft.com/azure/mysql/flexible-server/concepts-limitations

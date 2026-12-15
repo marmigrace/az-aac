@@ -1,0 +1,554 @@
+"""One-use, offline decision immediately before each saved-plan apply.
+
+The protected operator supplies AAC_PLAN_SCOPE (a private absolute JSON path)
+and its independently reviewed AAC_PLAN_SCOPE_SHA256. No approval is inferred
+from a plan, state, tag, demonstration exception or earlier decision. Missing
+inputs hold the run. See the synthetic scope in test_plan_decision.py. Optional
+AAC_PLAN_EVIDENCE and AAC_PLAN_ARCHIVES point to the separate review material
+used by dependency_inventory.py. A matching digest alone cannot clear gaps.
+"""
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+from dependency_inventory import canonical, sha256, unique
+import plan_targets
+
+ROOT = Path(__file__).resolve().parents[1]
+FILES = {"create": {"plan"}, "retry": {"apply-retry"}, "repair": {"fix"}, "unlock": {"unlock"},
+         "destroy": {"destroy", "destroy-unlocked"}, "destroy-retry": {"destroy-retry"}}
+CLEANUP = {"unlock", "destroy", "destroy-retry"}
+LOCKED = {"managed-identity", "event-hubs", "key-vault", "log-analytics-workspace"}
+PRECHECKS = {"preflight", "prepare", "before-proof", "before-drift", "delete-member", "delete-empty-group"}
+# Only the change made by each kit may be reversed. The exact instance is
+# separately pinned, including its module path and index.
+DRIFT = {
+    "container-registry": ("azurerm_container_registry", "anonymous_pull_enabled", True, False),
+    "event-hubs": ("azurerm_eventhub_namespace", "local_authentication_enabled", True, False),
+    "managed-identity": ("azurerm_user_assigned_identity", "tags.owner", "drifted", "test"),
+    "postgresql-flexible-server": ("azurerm_postgresql_flexible_server_configuration", "value", "off", "on"),
+    "hub-spoke-platform": ("azurerm_virtual_network_peering", "allow_forwarded_traffic", True, False),
+    "virtual-network": ("microsoft.network/virtualnetworks/subnets", "body.properties.defaultOutboundAccess", True, False),
+    "key-vault": ("microsoft.keyvault/vaults", "body.properties.networkAcls.bypass", "AzureServices", "None"),
+    "log-analytics-workspace": ("microsoft.operationalinsights/workspaces", "body.properties.features.disableLocalAuth", False, True),
+    "kubernetes-service": ("microsoft.containerservice/managedclusters", "body.properties.autoUpgradeProfile.upgradeChannel", "none", "stable"),
+}
+
+
+def require(condition, message="unverified scope"):
+    if not condition:
+        raise ValueError(message)
+
+
+def parse(data):
+    result = json.loads(data, object_pairs_hook=unique)
+    canonical(result)  # reject non-finite values
+    return result
+
+
+def run(*args):
+    result = subprocess.run(args, capture_output=True, stdin=subprocess.DEVNULL)
+    require(result.returncode == 0, "command failed")
+    return result.stdout
+
+
+def file_hash(path):
+    require(path.is_file() and not path.is_symlink())
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def authority(work, service, group, sub, revision):
+    path = Path(os.environ["AAC_PLAN_SCOPE"])
+    require(path.is_absolute() and path == path.resolve() and not path.is_relative_to(ROOT)
+            and not path.is_relative_to(work) and path.is_file())
+    data = path.read_bytes()
+    require(sha256(data) == os.environ["AAC_PLAN_SCOPE_SHA256"])
+    s = parse(data)
+    require(set(s) == {"service", "group", "revision", "subscription_sha256", "inventory_sha256",
+                       "approved_by", "change", "expires", "operations", "targets", "temporary_ids",
+                       "drift_address", "prerequisites"})
+    require(service in DRIFT and s["service"] == service and s["group"] == group and s["revision"] == revision)
+    require(sub and s["subscription_sha256"] == sha256(sub.encode()))
+    require(all(isinstance(s[k], str) and s[k].strip() for k in ("approved_by", "change")))
+    require(type(s["expires"]) is int and time.time() < s["expires"], "expired authority")
+    for field in ("temporary_ids", "prerequisites", "operations"):
+        require(type(s[field]) is list and len(set(s[field])) == len(s[field]))
+    ops = set(s["operations"])
+    require(ops <= FILES.keys() | {"group-cleanup", "delete-group", "delete-registry", "drift-test", "delete-probe"})
+    require(isinstance(s["targets"], dict) and s["drift_address"] in s["targets"])
+    ids = [t["id"] for t in s["targets"].values()] + s["prerequisites"]
+    prefix = f"/subscriptions/{sub}/resourceGroups/{group}/providers/"
+    require(len(ids) == len(set(i.lower() for i in ids)) and set(ids) == set(s["temporary_ids"]))
+    for i in ids:
+        require(i.lower().startswith(prefix.lower()) and re.fullmatch(r"[a-zA-Z0-9_./-]+", i)
+                and not {"..", ".", ""}.intersection(i[1:].split("/")))
+    for target in s["targets"].values():
+        require(target["name"] and target["id"].split("/")[-1].lower() == target["name"].lower())
+    return s
+
+
+def mandatory(s, keep):
+    required = {"create", "repair", "drift-test", "group-cleanup"}
+    required.add("delete-registry" if s["service"] == "container-registry" else "destroy")
+    if s["service"] in LOCKED:
+        required.update({"unlock", "delete-probe"})
+        require(any(lock(t) for t in s["targets"].values()))
+    if not keep:
+        required.add("delete-group")
+    require(required <= set(s["operations"]), "incomplete lifecycle authority")
+    require(kind(s["targets"][s["drift_address"]]) == DRIFT[s["service"]][0])
+
+
+def inventory(expected):
+    require(isinstance(expected, str) and re.fullmatch("[0-9a-f]{64}", expected))
+    command = [sys.executable, str(ROOT / "scripts/dependency_inventory.py")]
+    for variable, flag in (("AAC_PLAN_EVIDENCE", "--evidence"), ("AAC_PLAN_ARCHIVES", "--archives")):
+        if variable in os.environ:
+            path = Path(os.environ[variable])
+            require(path.is_absolute() and path == path.resolve() and not path.is_relative_to(ROOT))
+            command.extend([flag, str(path)])
+    command.extend(["--expect-sha256", expected])
+    result = subprocess.run(command, capture_output=True, stdin=subprocess.DEVNULL)
+    data = parse(result.stdout)
+    require(result.returncode == 0 and sha256(result.stdout) == expected
+            and data["schema"] == "az-aac/dependency-inventory/v1" and data["status"] == "complete"
+            and data["gaps"] == [] and data["errors"] == [] and data["inputs"], "inventory incomplete")
+    inputs = data["inputs"]
+    require(isinstance(inputs, dict) and all(
+        path.strip() and not Path(path).is_absolute() and not {"", ".", ".."}.intersection(path.split("/"))
+        and isinstance(digest, str) and re.fullmatch("[0-9a-f]{64}", digest)
+        for path, digest in inputs.items()), "invalid inventory inputs")
+    return expected
+
+
+def walk(module, parent=""):
+    """Use only real module levels. Do not search arbitrary nested values."""
+    for r in module.get("resources", []):
+        require(r["mode"] in ("managed", "data"))
+        if r["mode"] == "managed":
+            require(r["address"].startswith(parent + r["type"] + "." + r["name"]))
+            yield r
+    for child in module.get("child_modules", []):
+        require(child["address"].startswith(parent + "module."))
+        yield from walk(child, child["address"] + ".")
+
+
+def managed(module):
+    result = {}
+    for r in walk(module):
+        address = r["address"]
+        require(address not in result)
+        result[address] = r
+    return result
+
+
+def kind(t):
+    return t["arm_type"].partition("@")[0].lower() if t["type"].startswith("azapi_") else t["type"]
+
+
+def lock(t):
+    return kind(t) in ("azurerm_management_lock", "microsoft.authorization/locks")
+
+
+def assert_repair(service, address, t, before, after):
+    target, path, old, new = DRIFT[service]
+    require(kind(t) == target)
+    if service == "postgresql-flexible-server":
+        require(t["name"] == "require_secure_transport")
+    if service == "hub-spoke-platform":
+        require(address.endswith('azurerm_virtual_network_peering.hub_to_spoke["spoke1"]'))
+    restored = parse(canonical(before))
+    field = restored
+    *parts, key = path.split(".")
+    for part in parts:
+        field = field[part]
+    require(canonical(field[key]) == canonical(old))
+    field[key] = new
+    require(canonical(restored) == canonical(after), "unexpected drift change")
+
+
+def approved_lock(s, t, values):
+    primary = s["targets"][s["drift_address"]]["id"]
+    if t["type"] == "azurerm_management_lock":
+        require(values.get("scope") == primary and values.get("lock_level") == "CanNotDelete")
+    else:
+        require(values.get("parent_id") == primary and
+                values["body"]["properties"].get("level") == "CanNotDelete")
+    require(t["id"].lower() == (primary + "/providers/Microsoft.Authorization/locks/" + t["name"]).lower())
+
+
+def scoped_values(s, t, after, unknown):
+    require(isinstance(unknown, dict) and all(plan_targets.known(unknown[k])
+            for k in unknown.keys() & plan_targets.FIELDS))
+    require(after["name"] == t["name"] and after.get("id") in (None, t["id"]))
+    ids = {target["id"] for target in s["targets"].values()}
+    if lock(t):
+        approved_lock(s, t, after)
+    if t["type"].startswith("azapi_"):
+        require(after["type"] == t["arm_type"])
+        if t["type"] == "azapi_update_resource":
+            require(after["resource_id"] == t["id"])
+        else:
+            parent = after["parent_id"]
+            group = t["id"].split("/providers/", 1)[0]
+            require((parent == group or parent in ids) and t["id"].startswith(parent + "/"))
+        return
+    parents = {"azurerm_management_lock": "scope", "azurerm_federated_identity_credential": "parent_id",
+               "azurerm_monitor_diagnostic_setting": "target_resource_id", "azurerm_eventhub": "namespace_id",
+               "azurerm_postgresql_flexible_server_configuration": "server_id"}
+    if t["type"] in parents:
+        parent = after.get(parents[t["type"]])
+        require(parent in ids and t["id"].startswith(parent + "/"))
+    else:
+        require(after.get("resource_group_name") == s["group"])
+    if "resource_group_name" in after:
+        require(after["resource_group_name"] == s["group"])
+    if t["type"] == "azurerm_virtual_network_peering":
+        require(after["remote_virtual_network_id"] in ids and
+                t["id"].rsplit("/", 2)[0] in ids and after["virtual_network_name"] == t["id"].split("/")[-3])
+    if t["type"] == "azurerm_private_endpoint":
+        connection, = after["private_service_connection"]
+        require(connection["private_connection_resource_id"] in ids and after["subnet_id"] in s["temporary_ids"])
+
+
+def validate_plan(op, plan, s, owned, initial=None):
+    """Require an exact set for deployment. Cleanup can use only surviving state."""
+    require(op in FILES and op in s["operations"])
+    require(plan["format_version"] == "1.2" and plan["complete"] is True and plan["errored"] is False
+            and plan["applyable"] is True and plan.get("deferred_changes", []) == [] and plan.get("action_invocations", []) == [])
+    require(isinstance(plan["configuration"]["root_module"], dict) and isinstance(plan["resource_changes"], list))
+    variables = plan.get("variables", {})
+    sub = variables.get("subscription_id", {}).get("value")
+    require(isinstance(sub, str) and sha256(sub.encode()) == s["subscription_sha256"])
+    if "resource_group_name" in variables:
+        require(variables["resource_group_name"]["value"] == s["group"])
+    if initial is not None:
+        original_vars = dict(initial["variables"])
+        if op == "unlock" or (op == "destroy" and variables.get("lock") == {"value": None}):
+            require("lock" in original_vars and "unlock" in s["operations"])
+            original_vars["lock"] = {"value": None}
+        require(canonical(variables) == canonical(original_vars), "saved inputs changed")
+    targets = s["targets"]
+    require(targets and set(owned) <= targets.keys())
+    require(all(targets[a]["id"] == i and i in s["temporary_ids"] for a, i in owned.items()))
+    expected = set(owned) if op in CLEANUP else set(targets)
+    require(expected and (op != "create" or not owned))
+    afters = managed(plan["planned_values"]["root_module"])
+    prior = {} if initial is None else managed(initial["planned_values"]["root_module"])
+    require((op == "create" and not prior) or (op != "create" and prior.keys() == targets.keys()))
+    seen, changed, remaining = set(), set(), set()
+    for r in plan["resource_changes"]:
+        ch, address = r["change"], r["address"]
+        if r["mode"] == "data":
+            require(ch["actions"] in (["read"], ["no-op"]))
+            continue
+        require(r["mode"] == "managed" and address in expected and address not in seen)
+        seen.add(address)
+        t = targets[address]
+        provider = "azure/azapi" if t["type"].startswith("azapi_") else "hashicorp/azurerm"
+        require(r["type"] == t["type"] and r["provider_name"] == "registry.terraform.io/" + provider)
+        suffix = r["type"] + "." + r["name"]
+        module = r.get("module_address", "")
+        require(re.fullmatch(re.escape((module + "." if module else "") + suffix) + r'(?:\[(?:\d+|"[^"]+")\])?', address))
+        require(not any(k in r for k in ("deposed", "previous_address")) and not any(
+            k in ch for k in ("importing", "generated_config")) and not ch.get("replace_paths"))
+        before, after = ch["before"], ch["after"]
+        action = "create" if address not in owned else "no-op"
+        if op == "repair" and address == s["drift_address"]:
+            action = "update"
+        if op in ("destroy", "destroy-retry") or (op == "unlock" and lock(t)):
+            action = "delete"
+        require(ch["actions"] == [action])
+        if action != "no-op":
+            changed.add(address)
+        if action == "create":
+            require(before is None and op in ("create", "retry"))
+        else:
+            require(address in owned and before["id"] == t["id"] and before["name"] == t["name"])
+            if t["type"].startswith("azapi_"):
+                require(before["type"] == t["arm_type"])
+        if action == "delete":
+            require(after is None and t["id"] in s["temporary_ids"])
+            if lock(t):
+                approved_lock(s, t, before)
+                require("unlock" in s["operations"] and s["drift_address"] in owned)
+                if t["type"] == "azurerm_management_lock":
+                    require(op == "unlock")
+            continue
+        remaining.add(address)
+        resource = afters.get(address)
+        require(resource and all(resource[k] == r[k] for k in ("name", "provider_name", "type")))
+        require(isinstance(after, dict) and canonical(resource["values"]) == canonical(after))
+        scoped_values(s, t, after, ch["after_unknown"])
+        if action == "no-op":
+            require(canonical(before) == canonical(after))
+        if action == "update":
+            require(plan_targets.known(ch["after_unknown"]))
+            assert_repair(s["service"], address, t, before, after)
+        if prior:
+            # Tolerate only an assigned ID where the original create had none.
+            original = prior[address]["values"]
+            resolved = dict(after)
+            if original.get("id") is None and resolved.get("id") == t["id"]:
+                resolved.pop("id")
+                if "id" in original:
+                    resolved["id"] = None
+            require(canonical(original) == canonical(resolved), "different desired configuration")
+    require(seen == expected and remaining == afters.keys() and changed)
+    if op == "repair":
+        require(changed == {s["drift_address"]})
+    if op == "unlock":
+        require(changed == {a for a in owned if lock(targets[a])})
+    if op in ("destroy", "destroy-retry"):
+        require(s["service"] != "container-registry" and changed == expected)
+
+
+def files(root, *, runtime=None):
+    """Fingerprint contents, not mtimes. State is checked separately for each plan."""
+    result = {}
+    require(root.is_dir() and root.resolve() == root)
+    for path in sorted(root.rglob("*")):
+        require(not path.is_symlink())
+        if path.is_dir() or "__pycache__" in path.parts:
+            continue
+        if path.parent == runtime and path.name in {"terraform.tfstate", "terraform.tfstate.backup", ".terraform.tfstate.lock.info"}:
+            continue
+        result[path.relative_to(root).as_posix()] = file_hash(path)
+    require(result)
+    return sha256(canonical(result))
+
+
+def revision():
+    sha = run("git", "-C", str(ROOT), "rev-parse", "HEAD").decode().strip()
+    require(re.fullmatch("[a-f0-9]{40}", sha))
+    require(not run("git", "-C", str(ROOT), "status", "--porcelain", "--untracked-files=all"), "dirty checkout")
+    return sha
+
+
+def current_ids(group):
+    ids = parse(run("az", "resource", "list", "-g", group, "--query", "[].id", "-o", "json", "--only-show-errors"))
+    require(isinstance(ids, list) and len(ids) == len(set(ids)))
+    return set(ids)
+
+
+def runtime(work, tfdir, args):
+    require(tfdir.is_relative_to(work / "terraform") and (tfdir / ".terraform.lock.hcl").is_file())
+    require(not any(os.environ.get(k) for k in ("TF_DATA_DIR", "TF_CLI_ARGS", "TF_WORKSPACE", "TF_CLI_CONFIG_FILE")))
+    backend = tfdir / ".terraform/terraform.tfstate"
+    if backend.exists():
+        require(parse(backend.read_bytes())["backend"]["type"] == "local")
+    var_files = {a: file_hash(Path(a.partition("=")[2])) for a in args if a.startswith("-var-file=")}
+    env = {k: v for k, v in os.environ.items() if k.startswith(("TF_", "ARM_"))}
+    return sha256(canonical([files(work / "terraform", runtime=tfdir), str(tfdir), args, var_files, env]))
+
+
+def baseline(s, checkov, keep):
+    inventory(s["inventory_sha256"])
+    plan_targets.policy_contract(s["service"], s["targets"])
+    mandatory(s, keep)
+    tools = {}
+    for tool in ("terraform", "az", "opa", checkov, sys.executable):
+        executable = shutil.which(tool)
+        require(executable)
+        tools[tool] = file_hash(Path(executable).resolve())
+    return sha256(canonical([s, tools, keep, platform.system(), platform.machine(),
+                             files(ROOT / "infra/policy-as-code"), files(ROOT / "infra/tests/azure")]))
+
+
+def state_ids(tfdir):
+    state = parse(run("terraform", "-chdir=" + str(tfdir), "show", "-json"))
+    return {a: r["values"]["id"] for a, r in managed(state["values"]["root_module"]).items()}
+
+
+def render(tfdir, plan):
+    return parse(run("terraform", "-chdir=" + str(tfdir), "show", "-json", str(plan)))
+
+
+def group_cleanup(s, original, own_id, tfdir, prepared):
+    # A type match or kit tag alone is insufficient. A refused Terraform
+    # cleanup must never be followed by CLI deletion. ACR uses prevent_destroy.
+    require("group-cleanup" in s["operations"])
+    allowed = set(s["prerequisites"]) if prepared else set()
+    if own_id:
+        require(s["service"] == "container-registry" and "delete-registry" in s["operations"] and original)
+        owned = state_ids(tfdir)
+        require(len(owned) == 1)
+        address, resource_id = next(iter(owned.items()))
+        require(resource_id == own_id == s["targets"][address]["id"] and own_id in s["temporary_ids"])
+        allowed.add(own_id)
+    require(current_ids(s["group"]) <= allowed, "unowned resource")
+    require(parse(run("az", "lock", "list", "-g", s["group"], "-o", "json", "--only-show-errors")) == [],
+            "remaining locks")
+
+
+def deletion_checks(op, plan, s, snapshot):
+    policies = ["owned-temporary-ids", "authorised-" + op]
+    if s["service"] == "event-hubs" and op != "unlock":
+        # Only the independent, expiring run scope can grant these removals.
+        # Never consume approved.json generated for the kit's negative test.
+        removal = [{"address": r["address"], "approved_by": s["approved_by"], "change": s["change"]}
+                   for r in plan["resource_changes"] if r["mode"] == "managed"
+                   and r["type"] in ("azurerm_eventhub_namespace", "azurerm_eventhub")]
+        if removal:
+            approval = snapshot.parent / "approved-removals.json"
+            approval.write_bytes(canonical({"eventhubs_approved_removals": removal}))
+            source = plan_targets.OPA / "event-hubs" / "EH_STD_011.rego"
+            require(source.is_file())
+            def denials(*extra):
+                result = parse(run("opa", "eval", "--format=json", "--input", str(snapshot), "--data", str(source.parent),
+                                   *extra, "data.eventhubs.guardrails.deny"))
+                item, = result["result"]
+                expression, = item["expressions"]
+                return expression["value"]
+
+            denied = denials()
+            require(isinstance(denied, list) and len(denied) == len(removal))
+            for entry in removal:
+                require(any(msg.startswith("EH-STD-011 " + entry["address"] + ":") for msg in denied))
+            require(denials("--data", str(approval)) == [])
+            policies.append("EH-STD-011")
+    return policies
+
+
+def decide(args, values, evidence):
+    op, service, work, tfdir, group, checkov, expected, prepared, original, keep, filename = args
+    sub, own_id, *variables = values
+    work, tfdir = Path(work), Path(tfdir)
+    require(work.resolve() == work and work.is_dir() and (work.stat().st_mode & 0o077) == 0)
+    require(tfdir.resolve() == tfdir and tfdir.is_relative_to(work / "terraform") and keep in ("0", "1"))
+    require(op in FILES.keys() | PRECHECKS | {"group-cleanup"} and service in DRIFT)
+    evidence.update(operation=op, revision=revision())
+    s = authority(work, service, group, sub, evidence["revision"])
+    require(op in PRECHECKS or op in s["operations"])
+    require(os.environ.get("ARM_SUBSCRIPTION_ID", sub) == sub)
+    require(run("az", "account", "show", "--query", "id", "-o", "tsv", "--only-show-errors").decode().strip() == sub)
+    if prepared or op == "prepare":
+        require(os.environ.get("TF_VAR_subscription_id") == sub)
+    base = baseline(s, checkov, keep == "1")
+    evidence["checks"] = ["authority", "dependency-inventory", "tool-and-policy-bytes"]
+    if op == "preflight":
+        require(not (work / "terraform").exists())
+        return base
+    require(base == expected, "changed scope or dependencies")
+    if op in ("delete-member", "delete-empty-group"):
+        members = current_ids(group)
+        allowed = set(s["prerequisites"])
+        if service == "container-registry" and "delete-registry" in s["operations"]:
+            allowed.update(t["id"] for t in s["targets"].values())
+        if op == "delete-member":
+            require(own_id in members and members <= allowed)
+        else:
+            require(not members and keep == "0" and "delete-group" in s["operations"])
+        require(parse(run("az", "lock", "list", "-g", group, "-o", "json", "--only-show-errors")) == [])
+        require(time.time() < s["expires"])
+        evidence["checks"].append("owned-group-contents")
+        return base
+    if op == "prepare":
+        require(current_ids(group) == set(s["prerequisites"]))
+        require(not (tfdir / "terraform.tfstate").exists())
+        return runtime(work, tfdir, variables)
+    if prepared:
+        require(runtime(work, tfdir, variables) == prepared, "changed inputs")
+    if op in ("before-proof", "before-drift"):
+        require(prepared and file_hash(work / "plan.tfplan") == original)
+        owned = state_ids(tfdir)
+        require(owned == {a: t["id"] for a, t in s["targets"].items()})
+        members = current_ids(group)
+        require(members <= set(s["temporary_ids"]))
+        if service in LOCKED:
+            actual = parse(run("az", "lock", "list", "-g", group, "-o", "json", "--only-show-errors"))
+            primary = owned[s["drift_address"]]
+            require(primary in members and len(actual) == 1 and actual[0]["level"] == "CanNotDelete")
+            require(actual[0]["id"].lower().startswith(primary.lower() + "/providers/microsoft.authorization/locks/"))
+            require({actual[0]["id"]} == {t["id"] for t in s["targets"].values() if lock(t)})
+        evidence["checks"].append("owned-targets")
+        require(time.time() < s["expires"])
+        return base
+    if op == "group-cleanup":
+        if own_id:
+            require(prepared and file_hash(work / "plan.tfplan") == original)
+        group_cleanup(s, original, own_id, tfdir, prepared)
+        evidence["checks"].append("owned-group-contents")
+        require(time.time() < s["expires"])
+        return base
+
+    path = Path(filename)
+    require(prepared and path.parent == work and path.name in {name + ".tfplan" for name in FILES[op]})
+    require(path.stat().st_size > 0)
+    digest = file_hash(path)
+    initial = None
+    owned = {}
+    if op == "create":
+        require(not original and not (tfdir / "terraform.tfstate").exists())
+    else:
+        first = work / "plan.tfplan"
+        require(file_hash(first) == original)
+        initial = render(tfdir, first)
+        owned = state_ids(tfdir)
+    plan = render(tfdir, path)
+    if op == "create":
+        require(canonical(parse((work / "plan.json").read_bytes())) == canonical(plan))
+    validate_plan(op, plan, s, owned, initial)
+    with tempfile.TemporaryDirectory(dir=work) as tmp:
+        snapshot = Path(tmp) / "plan.json"
+        data = canonical(plan)
+        snapshot.write_bytes(data)
+        if op in CLEANUP:
+            checked = deletion_checks(op, plan, s, snapshot)
+        else:
+            checked = plan_targets.evaluate(service, plan, snapshot, s["targets"], checkov)
+        require(checked and file_hash(snapshot) == sha256(data))
+    evidence["checks"].extend(checked)
+    # Retain no reusable allow token. Re-read the protected inputs after the
+    # evaluators and compare the actual binary, not a count or a JSON filename.
+    require(revision() == evidence["revision"] and baseline(s, checkov, keep == "1") == base)
+    require(runtime(work, tfdir, variables) == prepared)
+    if initial is not None:
+        require(file_hash(first) == original and state_ids(tfdir) == owned)
+    else:
+        require(not (tfdir / "terraform.tfstate").exists())
+        require(canonical(parse((work / "plan.json").read_bytes())) == data)
+    require(authority(work, service, group, sub, evidence["revision"]) == s)
+    require(run("az", "account", "show", "--query", "id", "-o", "tsv", "--only-show-errors").decode().strip() == sub)
+    require(file_hash(path) == digest and time.time() < s["expires"])
+    evidence["binding"] = sha256(canonical([digest, base, prepared, op, path.name, checked]))
+    return digest
+
+
+def main():
+    evidence = {"operation": "unknown", "outcome": "hold", "checks": [], "gap": "missing or changed evidence"}
+    digest = None
+    try:
+        data = sys.stdin.buffer.read().decode().split("\0")
+        require(data.pop() == "")
+        digest = decide(sys.argv[1:], data, evidence)
+        evidence.update(outcome="allow", gap=None)
+    except (ValueError, OSError, KeyError, TypeError, AttributeError, IndexError, RecursionError):
+        print("Decision refused. Verify scope, expiry, dependencies, plan, policy coverage and ownership.", file=sys.stderr)
+    if len(sys.argv) > 3:
+        try:
+            path = Path(sys.argv[3]) / "decisions.jsonl"
+            flags = os.O_APPEND | os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW
+            with os.fdopen(os.open(path, flags, 0o600), "ab") as stream:
+                require(os.fstat(stream.fileno()).st_nlink == 1)
+                stream.write(canonical(evidence))
+        except (ValueError, OSError):
+            print("Cannot record a private decision. Stopping.", file=sys.stderr)
+            return 1
+    if digest is None:
+        return 1
+    print(digest)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,209 @@
+# A compromised build can affect every consumer. Do not delete a rollback image while deployments still depend on it.
+# Scope: Azure virtual machine image templates, build resources and image versions released through Azure Compute Gallery.
+# Proposed guidance. Source dates refer to the cited pages. See the companion claims for open questions.
+version: 2
+resource: VM Image Builder
+sources_checked: '2026-12-13'
+review_by: '2027-06-13'
+requirements:
+  - id: VMIB-STD-001
+    topic: identity
+    level: must
+    statement: Restrict staging resource group access to required principals.
+    rationale: A staging contributor can tamper with the virtual machine (VM) image build.
+    verify: Review inherited and direct role assignments and verify an ordinary image consumer cannot change the staging group.
+    basis: microsoft-recommends
+    waf:
+      - SE:05
+    proven_by:
+      - architecture/runbooks/vm-image-builder-operations.md
+    gap: No staging access test exists.
+    source: https://learn.microsoft.com/en-us/azure/virtual-machines/image-builder-best-practices
+  - id: VMIB-STD-002
+    topic: identity
+    level: must
+    statement: Separate the build identity from the production release identity.
+    rationale: A compromised build could publish its own unreviewed output.
+    verify: Check the build can write only to the test gallery and cannot publish to the release gallery.
+    basis: our-choice
+    waf:
+      - SE:05
+      - OE:06
+    proven_by:
+      - architecture/runbooks/vm-image-builder-operations.md
+    gap: No denied publication test exists.
+  - id: VMIB-STD-003
+    topic: identity
+    level: must
+    statement: Keep credentials out of templates, scripts and build logs.
+    rationale: A shared build log can expose a reusable secret.
+    verify: Scan template inputs, artefact addresses, logs and the final image. Verify runtime retrieval uses a scoped identity.
+    basis: our-choice
+    waf:
+      - SE:09
+    proven_by:
+      - architecture/runbooks/vm-image-builder-operations.md
+    gap: No credential scan evidence exists.
+    source: https://learn.microsoft.com/en-us/azure/virtual-machines/image-builder-best-practices
+  - id: VMIB-STD-004
+    topic: network
+    level: must
+    statement: Use separate controlled subnets for the build container and build VM.
+    rationale: An unrestricted build network can expose package sources or staging resources.
+    verify: Inspect both subnet assignments. Confirm required build traffic passes and unapproved outbound destinations fail.
+    basis: our-choice
+    waf:
+      - SE:04
+      - SE:06
+    set_by: infra/terraform/modules/compute/vm-image-builder
+    proven_by:
+      - architecture/runbooks/vm-image-builder-operations.md
+      - infra/terraform/modules/compute/vm-image-builder/tests/requirements.tftest.hcl
+    gap: No build connectivity test exists.
+    source: https://learn.microsoft.com/en-us/azure/virtual-machines/linux/image-builder-networking
+    exception: Keep the two subnets separate. Record any route exception under GR-001 with compensating controls, an approver, expiry and any required check skip.
+  - id: VMIB-STD-005
+    topic: encryption
+    level: must
+    statement: Protect build artefact transfers with authenticated encryption.
+    rationale: A substituted installer can compromise an entire image family.
+    verify: Inspect download and publication endpoints and verify clients reject invalid certificates and unencrypted transfers.
+    basis: our-choice
+    waf:
+      - SE:07
+    proven_by:
+      - architecture/runbooks/vm-image-builder-operations.md
+    gap: No transfer protection test exists.
+    exception: Record any GR-002 exception with affected data, compensating controls, an approver and an expiry date. Obtain a matching check skip where enforced.
+  - id: VMIB-STD-006
+    topic: change
+    level: must
+    statement: Pin source image versions and customisation inputs for each build.
+    rationale: An upstream change can silently alter the result of a rebuild.
+    verify: Match the build record to an exact image version, template revision, script hashes and package manifest.
+    basis: our-choice
+    waf:
+      - OE:06
+      - SE:02
+    set_by: infra/terraform/modules/compute/vm-image-builder
+    proven_by:
+      - architecture/runbooks/vm-image-builder-operations.md
+      - infra/terraform/modules/compute/vm-image-builder/tests/requirements.tftest.hcl
+    gap: No provenance record exists.
+  - id: VMIB-STD-007
+    topic: threat
+    level: must
+    statement: Block promotion if the candidate fails the approved vulnerability policy.
+    rationale: An unpatched image can spread a known weakness across workloads.
+    verify: Match the scan report to the candidate version and test that a failed result prevents release.
+    basis: our-choice
+    waf:
+      - SE:10
+      - OE:06
+    proven_by:
+      - architecture/runbooks/vm-image-builder-operations.md
+    gap: No release gate test exists.
+  - id: VMIB-STD-008
+    topic: change
+    level: must
+    statement: Test each candidate in an isolated deployment before release.
+    rationale: A successful build can still produce an image that fails to boot.
+    verify: Launch a disposable VM from the exact candidate. Verify boot, required agents and workload checks pass.
+    basis: our-choice
+    waf:
+      - OE:09
+      - OE:11
+    proven_by:
+      - architecture/runbooks/vm-image-builder-operations.md
+    gap: No test deployment evidence exists.
+  - id: VMIB-STD-009
+    topic: lifecycle
+    level: must
+    statement: Use Azure Compute Gallery for production releases.
+    rationale: An untracked image copy makes withdrawal and rollback unreliable.
+    verify: Check the release record links the tested source version to the exact gallery version consumers can read.
+    basis: microsoft-recommends
+    waf:
+      - OE:06
+    proven_by:
+      - architecture/runbooks/vm-image-builder-operations.md
+    gap: No release record exists.
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-vm-image-builder
+  - id: VMIB-STD-010
+    topic: resilience
+    level: must
+    statement: Keep approved images available without running a new build.
+    rationale: A zone failure can interrupt image creation when a consumer needs to scale.
+    verify: Test a deployment from a healthy approved replica in each required location while the build pipeline is unavailable.
+    basis: our-choice
+    waf:
+      - RE:05
+      - RE:08
+    proven_by:
+      - architecture/runbooks/vm-image-builder-operations.md
+    gap: No replica availability test exists.
+    source: https://learn.microsoft.com/en-us/azure/reliability/reliability-vm-image-builder
+  - id: VMIB-STD-011
+    topic: recovery
+    level: must
+    statement: Retain a deployable rollback image until consumers complete migration.
+    rationale: Deleting the previous version may strand a failing deployment.
+    verify: Deploy the previous version in isolation and check compatibility with the supported consumer configuration.
+    basis: our-choice
+    waf:
+      - RE:09
+    proven_by:
+      - architecture/runbooks/vm-image-builder-operations.md
+    gap: No rollback drill exists.
+  - id: VMIB-STD-012
+    topic: monitoring
+    level: must
+    statement: Alert the image owner when a scheduled build or distribution fails.
+    rationale: Consumers can keep using an obsolete image without seeing the failure.
+    verify: Check an injected failure reaches the owner with the template revision, stage and target.
+    basis: our-choice
+    waf:
+      - OE:07
+    proven_by:
+      - architecture/runbooks/vm-image-builder-operations.md
+    gap: No failure alert test exists.
+  - id: VMIB-STD-013
+    topic: lifecycle
+    level: must
+    statement: 'Create patched replacements for affected images within [your: patch deadline].'
+    rationale: New instances can reintroduce a vulnerability fixed on running guests.
+    verify: Compare release dates and patch evidence with the affected version inventory. Confirm consumers moved to the patched release.
+    basis: our-choice
+    waf:
+      - SE:08
+      - OE:11
+    proven_by:
+      - architecture/runbooks/vm-image-builder-operations.md
+    gap: No remediation cycle has been tested.
+  - id: VMIB-STD-014
+    topic: cost
+    level: should
+    statement: Review build duration and temporary resource costs after failed builds.
+    rationale: Orphaned resources and repeated retries can exhaust the build budget.
+    verify: Compare billed time, staging inventory and failed runs. Confirm cleanup excludes live builds and retained outputs.
+    basis: our-choice
+    waf:
+      - CO:07
+      - PE:10
+    proven_by:
+      - architecture/runbooks/vm-image-builder-operations.md
+    gap: No build cost reconciliation exists.
+  - id: VMIB-STD-015
+    topic: cost
+    level: must
+    statement: Tag each eligible template or gallery resource at creation under GR-003.
+    rationale: Missing ownership obscures image distribution costs.
+    verify: Check cost_centre, owner, environment and data_classification against approved values. Map any untaggable costs to their owner.
+    basis: our-choice
+    waf:
+      - CO:03
+    set_by: infra/terraform/modules/compute/vm-image-builder
+    proven_by:
+      - architecture/runbooks/vm-image-builder-operations.md
+      - infra/terraform/modules/compute/vm-image-builder/tests/requirements.tftest.hcl
+    gap: No cost report ties image distribution charges to approved tag values.

@@ -31,7 +31,9 @@ denials(guardrail, resources) := {msg |
 }
 
 test_compliant_namespace_passes if {
-	result := deny with input as {"resource_changes": [namespace(good_namespace)]}
+	target := namespace(object.union(good_namespace, {"id": "/one"}))
+	protection := change("azurerm_management_lock", {"scope": "/one", "lock_level": "CanNotDelete"})
+	result := deny with input as {"resource_changes": [target, protection]}
 	count(result) == 0
 }
 

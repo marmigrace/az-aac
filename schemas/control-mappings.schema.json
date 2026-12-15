@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://az-aac.example/schemas/control-mappings.schema.json",
+  "title": "Advisory control mappings, first pilot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "checked_on", "frameworks", "controls", "references", "mappings"],
+  "properties": {
+    "version": {"const": 1},
+    "checked_on": {"type": "string", "format": "date"},
+    "frameworks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["csf", "sp", "mcsb"],
+      "properties": {
+        "csf": {"const": {"publisher": "NIST", "title": "Cybersecurity Framework", "version": "2.0"}},
+        "sp": {"const": {"publisher": "NIST", "title": "SP 800-53", "version": "Rev. 5", "release": "5.2.0"}},
+        "mcsb": {"const": {"publisher": "Microsoft", "title": "Microsoft cloud security benchmark", "version": "v1"}}
+      }
+    },
+    "controls": {
+      "type": "object",
+      "required": ["PR.IR-01", "PR.AA-05", "PR.PS-04", "SC-7", "AC-2", "AC-3", "AU-12", "SC-8", "NS-2", "IM-1", "LT-5"],
+      "additionalProperties": {"$ref": "#/$defs/control"}
+    },
+    "references": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["source", "section"],
+        "properties": {"source": {"$ref": "#/$defs/url"}, "section": {"$ref": "#/$defs/text"}}
+      }
+    },
+    "mappings": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/mapping"}}
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "url": {"type": "string", "format": "uri", "pattern": "^https://(learn\\.microsoft\\.com|nvlpubs\\.nist\\.gov|csrc\\.nist\\.gov|www\\.cisecurity\\.org)/[^\\s]+$"},
+    "path": {"type": "string", "pattern": "^infra/([a-zA-Z0-9_-]+/)+[a-zA-Z0-9_-]+(\\.[a-z]+)+$"},
+    "control": {
+      "type": "object", "additionalProperties": false,
+      "required": ["framework", "source", "section"],
+      "properties": {
+        "framework": {"enum": ["csf", "sp", "mcsb"]},
+        "source": {"$ref": "#/$defs/url"},
+        "section": {"$ref": "#/$defs/text"}
+      }
+    },
+    "mapping": {
+      "type": "object", "additionalProperties": false,
+      "required": ["requirement", "aspect", "objective", "conditions", "implementation", "assessment", "live", "owner", "remaining", "review", "links"],
+      "properties": {
+        "requirement": {"type": "string", "pattern": "^[A-Z0-9]+-(STD|REQ)-[0-9]{3}$"},
+        "aspect": {"type": "string", "pattern": "^[a-z]+(-[a-z]+)*$"},
+        "objective": {"$ref": "#/$defs/text"},
+        "conditions": {"$ref": "#/$defs/text"},
+        "implementation": {
+          "type": "object", "additionalProperties": false, "required": ["detail"],
+          "properties": {"detail": {"$ref": "#/$defs/text"}, "path": {"$ref": "#/$defs/path"}}
+        },
+        "assessment": {
+          "type": "object", "additionalProperties": false,
+          "required": ["method", "provider", "resource", "detail"],
+          "properties": {
+            "method": {"enum": ["guardrail", "requirement", "opa", "mock", "none"]},
+            "provider": {"enum": ["azurerm", "azapi", "none"]},
+            "resource": {"$ref": "#/$defs/text"},
+            "check": {"$ref": "#/$defs/text"},
+            "proof": {"$ref": "#/$defs/path"},
+            "detail": {"$ref": "#/$defs/text"}
+          },
+          "allOf": [
+            {"if": {"properties": {"method": {"enum": ["opa", "guardrail", "requirement"]}}}, "then": {"required": ["check"]}, "else": {"not": {"required": ["check"]}}},
+            {"if": {"properties": {"method": {"enum": ["opa", "mock", "requirement"]}}}, "then": {"required": ["proof"]}, "else": {"not": {"required": ["proof"]}}}
+          ]
+        },
+        "live": {
+          "type": "object", "additionalProperties": false, "required": ["status", "observation"],
+          "properties": {
+            "status": {"enum": ["unverified", "historical", "blocked"]},
+            "record": {"$ref": "#/$defs/path"},
+            "observation": {"$ref": "#/$defs/text"}
+          },
+          "if": {"properties": {"status": {"const": "unverified"}}},
+          "then": {"not": {"required": ["record"]}},
+          "else": {"required": ["record"]}
+        },
+        "owner": {"$ref": "#/$defs/text"},
+        "remaining": {"$ref": "#/$defs/text"},
+        "review": {"const": "pending-human"},
+        "links": {
+          "type": "object", "minProperties": 1,
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false, "required": ["contribution", "rationale"],
+            "properties": {
+              "contribution": {"enum": ["partial", "rejected"]},
+              "rationale": {"$ref": "#/$defs/text"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+document: architecture/standards/all-resources/GR-012-continuous-assessment-and-drift-detection.md
+claims:
+- id: C1
+  claim: The express assessment option can run without a customer storage account.
+  url: https://learn.microsoft.com/azure/defender-for-cloud/sql-azure-vulnerability-assessment-enable
+  quote: find and fix database vulnerabilities without using a storage account
+- id: C2
+  claim: Microsoft lists an audit for SQL servers with missing vulnerability assessment.
+  url: https://learn.microsoft.com/azure/azure-sql/database/policy-reference
+  quote: Audit Azure SQL servers which do not have vulnerability assessment properly configured
+- id: C3
+  claim: AuditIfNotExists can check a related resource.
+  url: https://learn.microsoft.com/azure/governance/policy/concepts/effect-audit-if-not-exists
+  quote: enables auditing of resources related to the resource
+- id: C4
+  claim: The 2023-08-01 SQL assessment resource has an enabled state.
+  url: https://learn.microsoft.com/azure/templates/microsoft.sql/2023-08-01/servers/sqlvulnerabilityassessments
+  quote: 'state: ''Enabled'''
+- id: C5
+  claim: PV-2 addresses auditing of configuration.
+  url: https://learn.microsoft.com/security/benchmark/azure/mcsb-posture-vulnerability-management
+  quote: 'PV-2: Audit and enforce secure configurations'
