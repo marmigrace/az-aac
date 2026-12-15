@@ -204,6 +204,7 @@ Run `python scripts/check.py` to run the offline checks together.
 | `scripts/check_traceability.py` | A requirement a module sets has a test named after it that reads the planned value. Other requirements are cited in the runbook or pattern. The [DNS component](infra/terraform/modules/networking/private-dns-zone/README.md) checks a prerequisite. Client resolution still needs a live test |
 | `scripts/check_guardrail_coverage.py` | Each module states, for each guardrail, whether controls exist. Where it says some do, the Checkov check, the OPA policy with tests and the Azure Policy definition must exist and match the guardrail ID |
 | `scripts/check_as_built.py` | A deployed resource against its standard, one pass or fail per requirement. It is not part of the offline checks. The Azure test runs it |
+| `scripts/check_as_built_by_id.py` | The same comparison for a deployed resource named by its ID, read-only. It is not part of the offline checks. Its unit tests are |
 
 ### What an Azure test does
 
@@ -250,17 +251,20 @@ whichever side is wrong, and a person decides which side that is.
 | Drift | Signal | Detector | Status |
 | --- | --- | --- | --- |
 | Azure differs from the code | `terraform plan` shows a change | The operator, or the Azure test | Proven in the Azure test (step 7). Not scheduled for a long-lived deployment |
-| Azure differs from the standard | A requirement fails | `scripts/check_as_built.py` | Run by hand, or by the Azure test. Not scheduled |
+| Azure differs from the standard | A requirement fails | `scripts/check_as_built.py` for a resource a Terraform run just made, `scripts/check_as_built_by_id.py` for a deployed resource read by its ID | Run by hand, or by the Azure test. The by-ID script is read-only and tested offline. It has not run against a long-lived deployment, and no schedule runs it yet |
 | A resource breaks a rule at runtime | Resource is non-compliant | [Azure Policy compliance](https://learn.microsoft.com/azure/governance/policy/how-to/get-compliance-data) | Definitions exist. This repository does not assign them and has not proved they flag drift |
 | A requirement is reworded | A check fails until someone reviews again | `check_pattern_standards.py`, `check_traceability.py` | Built, in the offline checks |
 | A Microsoft page changes | The cited page no longer supports the claim | A source review, and `check_claims.py` | A weekly workflow runs `check_claims.py` and opens one issue for each document whose page changed. A person updates the document. `sources_checked` gives the date |
 | The Azure proof is out of date | A standard, module or kit changed after the proof date | `check_stale_proof.py` | Warns about changes on later dates. Changes on the test date do not trigger a warning |
 
-Reading live state is possible but only partly built. `check_as_built.py` reads
-resources a Terraform run just created. For a long-lived deployment, the
-options are Azure Resource Graph or the Azure MCP Server run in read-only mode
-with the Reader role. A scheduled job should use a script under a read-only
-identity, because it should not depend on an agent session.
+Reading live state is only partly built. `check_as_built.py` reads resources a
+Terraform run just created. `check_as_built_by_id.py` reads one deployed
+resource by its ID with `az rest` GET calls, so the Reader role is enough. Both
+use the same mapping, which holds the values of the test deployment. For a
+long-lived deployment, copy the mapping, put your own values in and pass it
+with `--as-built`. A scheduled job should run the script under a read-only
+identity, because it should not depend on an agent session. That workflow does
+not exist yet.
 
 #### The drift lifecycle
 
