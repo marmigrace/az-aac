@@ -466,18 +466,26 @@ POLICY_POLL=${POLICY_POLL:-15}
 # Every name carries this run's token, so a result can only come from this run's
 # assignments, and a definition made by anyone else is never touched.
 POLICY_TOKEN=$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n')
+[[ $POLICY_TOKEN =~ ^[0-9a-f]{8}$ ]] || refuse "could not make a random token for the policy names."
+# Checked at the start so a typo cannot waste a run.
+if [[ ${AAC_POLICY_RUN:-0} == 1 ]]; then
+  [[ $POLICY_WAIT =~ ^[1-9][0-9]{0,3}$ && $POLICY_WAIT -le 7200 ]] || refuse "POLICY_WAIT must be a whole number of seconds from 1 to 7200."
+  [[ $POLICY_POLL =~ ^[1-9][0-9]{0,2}$ && $POLICY_POLL -le 300 ]] || refuse "POLICY_POLL must be a whole number of seconds from 1 to 300."
+fi
 
-# Only a confirmed not-found counts as absent. Any other answer from Azure, such as a
-# throttle or a denial, leaves the item in POLICY_MADE for another try.
-policy_not_found() { [[ $1 == *ResourceNotFound* || $1 == *PolicyDefinitionNotFound* || $1 == *PolicyAssignmentNotFound* ]]; }
+# Only a confirmed not-found counts as absent, matched on the error code. Any other
+# answer from Azure, such as a throttle or a denial, leaves the item in POLICY_MADE.
+policy_not_found() {
+  grep -Eq '\((PolicyDefinitionNotFound|PolicyAssignmentNotFound|ResourceNotFound)\)|Code: (PolicyDefinitionNotFound|PolicyAssignmentNotFound|ResourceNotFound)$' <<<"$1"
+}
 
-# Delete only what carries this run's token in its metadata.
+# Delete only what carries this run's token in its metadata, then list by that token
+# and fail if anything of ours is still there.
 policy_cleanup() {
-  local made kind out left=0 scope="/subscriptions/$current_id/resourceGroups/$RG_NAME"
-  local args
+  local made kind out left=0 scope="/subscriptions/$current_id/resourceGroups/$RG_NAME" args leftover
   for kind in assignment definition; do
     for made in ${POLICY_MADE[@]+"${POLICY_MADE[@]}"}; do
-      args=(--name "$made")
+      args=(--name "$made" --subscription "$current_id")
       if [[ $kind == assignment ]]; then args+=(--scope "$scope"); fi
       if ! out=$(az policy "$kind" show "${args[@]}" --query metadata.aac_run -o tsv --only-show-errors 2>&1); then
         policy_not_found "$out" || left=1
@@ -487,11 +495,32 @@ policy_cleanup() {
         left=1
         continue
       fi
-      az policy "$kind" delete "${args[@]}" --only-show-errors >/dev/null 2>&1 || left=1
+      az policy "$kind" delete "${args[@]}" --only-show-errors 2>&1 | scrub >>"$WORK/policy-cleanup.log" || left=1
     done
   done
-  if ((left)); then return 1; fi
+  if ((left)); then
+    tail -n 5 "$WORK/policy-cleanup.log" 2>/dev/null >&2
+    return 1
+  fi
+  if ((${#POLICY_MADE[@]})); then
+    if ! leftover=$(
+      az policy definition list --subscription "$current_id" --query "[?metadata.aac_run=='$POLICY_TOKEN'].name" -o tsv --only-show-errors 2>&1
+      az policy assignment list --subscription "$current_id" --scope "$scope" --query "[?metadata.aac_run=='$POLICY_TOKEN'].name" -o tsv --only-show-errors 2>&1
+    ) || [[ -n $leftover ]]; then
+      echo "Policy items may remain for token $POLICY_TOKEN: $(tr '\n' ' ' <<<"$leftover" | scrub)" >&2
+      return 1
+    fi
+  fi
   POLICY_MADE=()
+}
+
+# One read of the states for an assignment. Prints "<count> <state>" lines.
+# The error text goes to a log, never away.
+policy_read() {
+  local out
+  out=$(az policy state list --subscription "$current_id" --resource-group "$RG_NAME" \
+    --filter "policyAssignmentName eq '$1'" --query "[].complianceState" -o tsv --only-show-errors 2>"$WORK/policy-state.log") || return 1
+  sort <<<"$out" | grep -v '^$' | uniq -c | tr -s ' ' | sed 's/^ //'
 }
 
 step_policy() {
@@ -500,37 +529,51 @@ step_policy() {
     record 5c policy SKIP "off by default. The owner runs it with AAC_POLICY_RUN=1 and Resource Policy Contributor at subscription scope. See the kit README."
     return 0
   fi
-  if ! [[ $POLICY_WAIT =~ ^[1-9][0-9]*$ && $POLICY_POLL =~ ^[1-9][0-9]*$ ]]; then
-    record 5c policy FAIL "POLICY_WAIT and POLICY_POLL must be positive whole numbers of seconds."
+  local file gr name scope="/subscriptions/$current_id/resourceGroups/$RG_NAME" start waited out files
+  local line states results="" bad=0 made=0 note pid total rows=0 rc settled mode
+  files=("$REPO/infra/policy-as-code/azure-policy/$SVC_POLICY_DIR"/GR-*.json)
+  if [[ ! -e ${files[0]} ]]; then
+    record 5c policy FAIL "no definitions found in $SVC_POLICY_DIR."
     return 1
   fi
-  local file gr name scope="/subscriptions/$current_id/resourceGroups/$RG_NAME" start waited out
-  local line states uniq results="" bad=0 made=0 note pid
-  for file in "$REPO/infra/policy-as-code/azure-policy/$SVC_POLICY_DIR"/GR-*.json; do
+  for file in "${files[@]}"; do
     gr=$(basename "$file" | cut -d- -f1-2)
     name="aactest-$code-$service-$gr-$POLICY_TOKEN"
-    jq -c '.properties.policyRule' "$file" >"$WORK/policy-rule.json"
-    jq -c '.properties.parameters // {}' "$file" >"$WORK/policy-params.json"
+    if ! jq -c '.properties.policyRule' "$file" >"$WORK/policy-rule.json" ||
+      ! jq -c '.properties.parameters // {}' "$file" >"$WORK/policy-params.json" ||
+      ! mode=$(jq -er '.properties.mode' "$file"); then
+      record 5c policy FAIL "$gr: the definition file could not be read."
+      policy_cleanup
+      return 1
+    fi
     # Refuse a name that is already taken, and a name that cannot be checked.
-    if out=$(az policy definition show --name "$name" --only-show-errors 2>&1); then
-      record 5c policy FAIL "$gr: a definition of that name already exists. Nothing was changed."
+    if out=$(az policy definition show --name "$name" --subscription "$current_id" --only-show-errors 2>&1); then
+      record 5c policy FAIL "$gr: a definition of that name already exists. Nothing further was changed."
+      policy_cleanup
       return 1
     elif ! policy_not_found "$out"; then
-      record 5c policy FAIL "$gr: Azure could not say whether the definition name is free. Nothing was changed."
+      record 5c policy FAIL "$gr: Azure could not say whether the definition name is free. Nothing further was changed."
+      policy_cleanup
       return 1
     fi
     # Cleanup only removes what carries this run's token, so listing it before the write is safe.
     POLICY_MADE+=("$name")
-    if ! az policy definition create --name "$name" --mode "$(jq -r '.properties.mode' "$file")" \
+    if ! az policy definition create --name "$name" --subscription "$current_id" --mode "$mode" \
       --rules "$WORK/policy-rule.json" --params "$WORK/policy-params.json" \
-      --metadata aac_run="$POLICY_TOKEN" aac_marker="$SVC_MARKER" --only-show-errors >"$WORK/policy-$gr.log" 2>&1; then
+      --metadata aac_run="$POLICY_TOKEN" aac_marker="$SVC_MARKER" --only-show-errors 2>&1 | scrub >"$WORK/policy-$gr.log"; then
       show_tail "$WORK/policy-$gr.log"
-      record 5c policy FAIL "$gr could not be defined. The owner needs Resource Policy Contributor at subscription scope."
+      if grep -q AuthorizationFailed "$WORK/policy-$gr.log"; then
+        record 5c policy FAIL "$gr could not be defined. The owner needs Resource Policy Contributor at subscription scope."
+      else
+        record 5c policy FAIL "$gr could not be defined."
+      fi
+      # The write may have landed even though the call failed, so look again after a pause.
+      sleep "${POLICY_RETRY_PAUSE:-5}"
       policy_cleanup
       return 1
     fi
-    if ! az policy assignment create --name "$name" --policy "$name" --scope "$scope" \
-      --metadata aac_run="$POLICY_TOKEN" aac_marker="$SVC_MARKER" --only-show-errors >>"$WORK/policy-$gr.log" 2>&1; then
+    if ! az policy assignment create --name "$name" --subscription "$current_id" --policy "$name" --scope "$scope" \
+      --metadata aac_run="$POLICY_TOKEN" aac_marker="$SVC_MARKER" --only-show-errors 2>&1 | scrub >>"$WORK/policy-$gr.log"; then
       show_tail "$WORK/policy-$gr.log"
       record 5c policy FAIL "$gr could not be assigned to the kit's group."
       policy_cleanup
@@ -538,13 +581,9 @@ step_policy() {
     fi
     made=$((made + 1))
   done
-  if ((!made)); then
-    record 5c policy FAIL "no definitions found in $SVC_POLICY_DIR."
-    return 1
-  fi
   # Wait for the scan to finish before reading anything, and stop it at the deadline.
   start=$(date +%s)
-  az policy state trigger-scan --resource-group "$RG_NAME" --only-show-errors >"$WORK/policy-scan.log" 2>&1 &
+  az policy state trigger-scan --subscription "$current_id" --resource-group "$RG_NAME" --only-show-errors >"$WORK/policy-scan.log" 2>&1 &
   pid=$!
   while kill -0 "$pid" 2>/dev/null; do
     if (($(date +%s) - start >= POLICY_WAIT)); then
@@ -562,38 +601,62 @@ step_policy() {
     policy_cleanup
     return 1
   fi
-  for name in "${POLICY_MADE[@]}"; do
-    while :; do
-      states=$(az policy state list --resource-group "$RG_NAME" --filter "policyAssignmentName eq '$name'" \
-        --query "[].complianceState" -o tsv --only-show-errors 2>/dev/null | sort | uniq -c | tr -s ' \n' ' ')
-      [[ -n $states ]] && break
-      if (($(date +%s) - start >= POLICY_WAIT)); then break; fi
-      sleep "$POLICY_POLL"
+  # One loop for every assignment, on one clock. A read counts only when the same
+  # non-empty answer comes twice, one poll apart, so a half-finished scan is not accepted.
+  for name in "${POLICY_MADE[@]}"; do rm -f "$WORK/policy-prev-$name" "$WORK/policy-final-$name"; done
+  while :; do
+    settled=1
+    for name in "${POLICY_MADE[@]}"; do
+      [[ -e $WORK/policy-final-$name ]] && continue
+      if states=$(policy_read "$name"); then
+        if [[ -n $states && -e $WORK/policy-prev-$name && $states == "$(cat "$WORK/policy-prev-$name")" ]]; then
+          printf '%s\n' "$states" >"$WORK/policy-final-$name"
+          continue
+        fi
+        printf '%s\n' "$states" >"$WORK/policy-prev-$name"
+      elif grep -q AuthorizationFailed "$WORK/policy-state.log"; then
+        show_tail "$WORK/policy-state.log"
+        record 5c policy FAIL "Azure refused to list the policy states. The owner needs Reader or Resource Policy Contributor on the subscription."
+        policy_cleanup
+        return 1
+      fi
+      settled=0
     done
-    waited=$(($(date +%s) - start))
+    ((settled)) && break
+    if (($(date +%s) - start >= POLICY_WAIT)); then break; fi
+    sleep "$POLICY_POLL"
+  done
+  waited=$(($(date +%s) - start))
+  [[ -s $WORK/policy-state.log ]] && show_tail "$WORK/policy-state.log"
+  for name in "${POLICY_MADE[@]}"; do
+    states=""
+    [[ -e $WORK/policy-final-$name ]] && states=$(cat "$WORK/policy-final-$name")
     # Allowlist: only the exact states Compliant and NonCompliant are understood.
     local unknown=0 noncompliant=0
-    uniq=$(printf '%s' "$states" | tr -s ' ' '\n' | grep -v '^[0-9]*$')
-    while IFS= read -r line; do
+    total=0
+    while read -r rc line; do
+      [[ -n $line ]] || continue
+      total=$((total + rc))
       case $line in
-        "" | Compliant) ;;
+        Compliant) ;;
         NonCompliant) noncompliant=1 ;;
         *) unknown=1 ;;
       esac
-    done <<<"$uniq"
+    done <<<"$states"
+    if ((total > rows)); then rows=$total; fi
     if [[ -z $states ]] || ((unknown)); then
       results+="$name: no usable result (${states:-none}) after ${waited}s; "
       bad=2
     else
-      results+="$name:$states(${waited}s); "
+      results+="$name: $(tr '\n' ' ' <<<"$states")(${waited}s); "
       if ((noncompliant && bad == 0)); then bad=1; fi
     fi
   done
   if ! policy_cleanup; then
-    record 5c policy FAIL "a policy assignment or definition could not be removed or is not ours. Check the subscription."
+    record 5c policy FAIL "a policy assignment or definition could not be removed, is not ours, or is still listed. Check the subscription."
     return 1
   fi
-  note="Azure evaluated $made definitions on this group. ${results%; }."
+  note="Azure evaluated $made definitions on $rows resources in this group. ${results%; }."
   case $bad in
     0) record 5c policy PASS "$note Every resource it covers is Compliant. The wrong-resource half is not run here." ;;
     1) record 5c policy FINDING "$note The definition or the example is wrong." ;;

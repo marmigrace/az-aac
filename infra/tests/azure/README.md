@@ -270,12 +270,21 @@ default run records it as `SKIP`. The owner runs it by hand.
   running it. A policy definition lives at subscription scope even when the
   assignment is at the group, so a role on the group is not enough.
 - The test identity has no such role and is not given one. It cannot run this step.
+- The whole opt-in run, not only this step, then uses the owner's elevated rights.
+  Its result is not evidence of what the Contributor-only test identity can do.
 - It makes each definition, assigns it to the kit's group, scans, reads the state
   and removes everything. Names and metadata carry a per-run token, and it deletes
   only what carries that token.
 - `POLICY_WAIT` (default 900 seconds) bounds the scan, and `POLICY_POLL` (default
   15) the read. Both must be positive whole numbers. A scan took about 12 minutes
   on 15 December 2026, so raise `POLICY_WAIT` if a run times out.
+- Both must be whole numbers: `POLICY_WAIT` 1 to 7200, `POLICY_POLL` 1 to 300. The run
+  refuses to start otherwise. It accepts a result only when two reads one poll apart
+  agree, and says how many resources Azure evaluated.
+- After a killed run, list what is left with
+  `az policy definition list --query "[?starts_with(name,'aactest-')].name" -o tsv`
+  and delete only the names you recognise with `az policy definition delete --name <name>`.
+  Assignments sit on the kit's group, which the run deletes.
 - Only `Compliant` passes. `NonCompliant` is a FINDING. Any other state is a FAIL.
 
 ## Diagnostics by kit
