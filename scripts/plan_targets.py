@@ -175,10 +175,11 @@ def known(flag):
     return flag is False
 
 
-def known_inputs(unknown, *, registry_endpoint=False):
+def known_inputs(unknown, *, registry_endpoint=False, derived=frozenset()):
+    """derived: input names the caller proved are computed from pinned, known values."""
     if not isinstance(unknown, dict):
         return False
-    flags = {key: unknown[key] for key in unknown.keys() & FIELDS}
+    flags = {key: unknown[key] for key in (unknown.keys() & FIELDS) - derived}
     if registry_endpoint:
         for block, output in (("private_service_connection", "private_ip_address"),
                               ("private_dns_zone_group", "id")):
@@ -267,7 +268,7 @@ def _identity_inputs(changes, targets, identity):
             _require(all(after[k] == credential[k] for k in ("name", "issuer", "subject")))
 
 
-def evaluate(service, plan, snapshot, targets, checkov):
+def evaluate(service, plan, snapshot, targets, checkov, *, helpers=frozenset(), derived=None):
     """Return verified policy IDs. Never copy raw tool diagnostics to evidence."""
     try:
         snapshot_bytes = snapshot.read_bytes()
@@ -275,12 +276,18 @@ def evaluate(service, plan, snapshot, targets, checkov):
         # Comparing canonical JSON distinguishes a false boolean from zero.
         _require(canonical(contents) == canonical(plan))
         directory, policies, selected, checks = policy_contract(service, targets)
-        seen = {}
+        seen, helped = {}, set()
+        derived = derived or {}
         for resource in plan["resource_changes"]:
             if resource["mode"] == "data":
                 continue
             address = resource["address"]
             _require(resource["mode"] == "managed" and address not in seen)
+            if address in helpers:
+                # Fixed, non-target helpers were verified by the caller. Targets still must match exactly.
+                _require(address not in targets)
+                helped.add(address)
+                continue
             target = targets[address]
             _require(resource["type"] == target["type"])
             change = resource["change"]
@@ -288,12 +295,12 @@ def evaluate(service, plan, snapshot, targets, checkov):
             unknown = change["after_unknown"]
             _require(known_inputs(unknown, registry_endpoint=(
                 service == "container-registry" and target["type"] == "azurerm_private_endpoint"
-            )))
+            ), derived=derived.get(address, frozenset())))
             if service == "container-registry" and target["type"] == "azurerm_container_registry":
                 _require(change["after"]["anonymous_pull_enabled"] is False)
             if resource["type"].startswith("azapi_"):
                 _require(change["after"]["type"] == target["arm_type"])
-        _require(seen.keys() == targets.keys())
+        _require(seen.keys() == targets.keys() and helped == set(helpers))
         if service == "managed-identity":
             _identity_inputs(seen, targets, next(iter(selected["identities"])))
         _opa(directory, policies, selected, snapshot)
