@@ -377,12 +377,12 @@ still need verification. The operator supplies the state backend.
 ## Requirement inheritance
 
 "Inherited" means the module carries the requirement, not that it is met. All
-are recommended, not accepted. The module sets PG-STD-001 to 005 and 008. It does
-**not** set PG-STD-006, 007, 009, 010 or 011 (`set_by` is null in the
-[standard](../../standards/postgresql.yaml)), so the table below marks them
-"Inherited" with explicit steps you must close yourself. The module only limits
+are recommended, not accepted. The module sets PG-STD-001 to 005, 008 and 012 to
+014. It does **not** set PG-STD-006, 007, 009 to 011 or 015 to 022 (`set_by` is
+absent in the [standard](../../standards/postgresql.yaml)), so the table below
+marks them "Inherited" with what you must close yourself. The module only limits
 two of them (versions of 15 or later, retention of 7 to 35 days). No policy rule
-checks any of the five.
+checks any of them.
 
 | ID | Disposition | Reason |
 | --- | --- | --- |
@@ -397,17 +397,30 @@ checks any of the five.
 | PG-STD-009 | Inherited | Module does not set it. You close it: step 1 and [Run it](#run-it). The module rejects versions below 15, which is not a support check. |
 | PG-STD-010 | Inherited | Module does not set it. You close it: steps 1, 3 and 6. The module rejects retention outside 7 to 35 days and defaults to 7. Geo-redundant backup is yours to decide before creation. |
 | PG-STD-011 | Inherited | Module does not set it. You close it: step 8. The module does not configure Defender. |
+| PG-STD-012 | Inherited | Set by module, you verify. The module passes an empty firewall rule list. You read the list through the REST API (step 6). |
+| PG-STD-013 | Inherited | Set by module, you verify. The module sets `ssl_min_protocol_version` to `TLSv1.2` by default and also accepts `TLSv1.3`. |
+| PG-STD-014 | Inherited | Set by module, you verify. The module turns password authentication off and has no input to turn it on (step 6). |
+| PG-STD-015 | Inherited | Module does not set it. The monitoring owner creates the storage alert: step 7 and the [runbook checks](../../runbooks/postgresql.md#alerts-records-and-rehearsals). |
+| PG-STD-016 | Inherited | Module does not set it. The monitoring owner creates the availability alert: [runbook checks](../../runbooks/postgresql.md#alerts-records-and-rehearsals). |
+| PG-STD-017 | Inherited | Module does not set it. The approver records the backup redundancy choice before creation (step 1). Geo-redundant backup is off by default. |
+| PG-STD-018 | Inherited | Module does not set it. The operations owner sets `maintenance_window` for production. The default keeps the system-managed schedule. |
+| PG-STD-019 | Inherited | Module does not set it. The database operator rehearses a restore at your interval (step 10). No restore has been run. |
+| PG-STD-020 | Inherited | Module does not set it. The approver records the key mode before creation. The module builds service-managed keys only. |
+| PG-STD-021 | Inherited | Module does not set it. The platform operator turns on `storage_autogrow_enabled`, which is off by default, or gets a capacity review approved. |
+| PG-STD-022 | Inherited | Module does not set it. The workload owner connects the application with a managed identity. The module creates no application identity or database role. |
 
 The [coverage register](../../standards/all-resources/coverage.yaml), entry
 `data/postgresql-flexible-server`, records which controls exist. The
 [policy page](../../../infra/policy-as-code/PostgreSQL.md) says what each checks:
 
-- GR-001 (PG-STD-001): public access is disabled and there are no firewall rules.
-- GR-002 (PG-STD-003): secure transport is on and the TLS floor is 1.2 or 1.3.
+- GR-001 (PG-STD-001, 012): public access is disabled and there are no firewall
+  rules.
+- GR-002 (PG-STD-003, 013): secure transport is on and the TLS floor is 1.2 or
+  1.3.
 - GR-003 (PG-STD-008): the four tags are on the server and its private endpoint.
-- The module's OPA planned-server tests check PG-STD-004 and 005 on a plan. They
-  are not a deployable policy rule, so nothing stops a plan that breaks them.
-- PG-STD-002, 006, 007, 009, 010 and 011 have no policy control.
+- The module's OPA planned-server tests check PG-STD-004, 005 and 014 on a plan.
+  They are not a deployable policy rule, so nothing stops a plan that breaks them.
+- PG-STD-002, 006, 007, 009 to 011 and 015 to 022 have no policy control.
 
 ## Run it
 
@@ -448,6 +461,10 @@ Who may lift the lock is your input. For recovery, use the
 - **Not set by the module (PG-STD-006, 007, 009, 010, 011).** Diagnostics, the
   lock and backup settings are optional or yours to choose. The version support
   check and Defender are outside the module. No automated check covers them.
+- **Also not set by the module (PG-STD-015 to 022).** Alerts, records, restore
+  rehearsals and application identities are yours. Maintenance window and storage
+  autogrow are optional inputs. See the
+  [runbook checks](../../runbooks/postgresql.md#alerts-records-and-rehearsals).
 - **Limited Azure run.** See "Azure run status" at the top. The
   [test kit](../../../infra/tests/azure/postgresql-flexible-server/README.md)
   reads back PG-STD-001, 002, 003, 004 and 008 (server tags only, not the private

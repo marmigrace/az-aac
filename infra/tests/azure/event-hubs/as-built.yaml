@@ -52,3 +52,26 @@ not_checked:
   EH-STD-006: the test deploys no log destination, pattern step 6 proves it
   EH-STD-010: alerts are pattern step 7, the test deploys none
   EH-STD-011: a plan-time control, proved by the policy step on the real plan
+  EH-STD-012: the module opens no public path and the test applies no network rules. The read of /networkRuleSets/default covers only publicNetworkAccess and trustedServiceAccessEnabled, not defaultAction
+  EH-STD-013: the module opens no public path and the test applies no network rules. The read of /networkRuleSets/default does not read IP or virtual network rules
+  EH-STD-014: no check written for the DNS zone group, the virtual network link or name resolution
+  EH-STD-015: the test deploys no role assignments, pattern step 5 is manual
+  EH-STD-016: the test deploys no log destination, pattern step 6 is manual
+  EH-STD-017: no check written for private endpoint tags, the module test asserts them on the plan
+  EH-STD-018: alerts are pattern step 7, the test deploys none
+  EH-STD-019: alerts are pattern step 7, the test deploys none
+  EH-STD-020: an operator record, not an Azure setting of the namespace
+  EH-STD-021: a plan-time control, not a setting that can be read after apply
+  EH-STD-022: no check written for zoneRedundant
+  EH-STD-023: the module applies no customer-managed key
+  EH-STD-024: the test deploys no key vault for the namespace
+  EH-STD-025: no client application is part of the test
+  EH-STD-026: no check written for the auto-inflate maximum
+  EH-STD-027: the pattern sets up no geo-replication or geo-disaster recovery
+  EH-STD-028: the pattern sets up no geo-replication or geo-disaster recovery
+  EH-STD-029: the pattern sets up no geo-replication or geo-disaster recovery
+  EH-STD-030: no client application is part of the test
+  EH-STD-031: the test deploys no checkpoint store
+  EH-STD-032: the module does not turn on Capture, and a loss record is not an Azure setting
+  EH-STD-033: the pattern sets up no geo-replication or geo-disaster recovery
+  EH-STD-034: no check written that compares the tier with the data classification

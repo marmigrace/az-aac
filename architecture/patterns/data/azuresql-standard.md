@@ -111,7 +111,8 @@ Set `BACKEND_FILE` and `INPUT_FILE` to absolute paths outside the checkout.
 
 The [Azure SQL standard](../../standards/azure-sql.md) applies to two services.
 Each row below addresses the SQL Database branch. The [guardrail register](../../standards/all-resources/coverage.yaml)
-records automated checks.
+records automated checks. "Inherited" means the pattern carries the requirement,
+not that it is met. Rows name who must close what the module does not set.
 
 | ID | Disposition | Reason |
 | --- | --- | --- |
@@ -127,6 +128,24 @@ records automated checks.
 | SQL-STD-010 | Inherited | Enforce the selected short retention window. The data owner records targets, no long-term retention, test schedule and measured restore |
 | SQL-STD-011 | Inherited | `CanNotDelete` on every server in this variant. Limit authority to lift it |
 | SQL-STD-012 | Inherited | Set required tags on the logical server, database and endpoint. No pool or instance |
+| SQL-STD-014 | Inherited | The module creates the private endpoint and uses the Proxy connection policy. The workload owner connects with the server name |
+| SQL-STD-015 | Inherited | The module attaches a private DNS zone group. The network owner supplies the zone, links and resolver path, and checks resolution |
+| SQL-STD-016 | Not applicable | This pattern creates a logical server, not a managed instance |
+| SQL-STD-017 | Not applicable | This pattern creates a logical server, not a managed instance |
+| SQL-STD-018 | Inherited | The module sends database Errors, Deadlocks, Timeouts and Basic metrics to your workspace. Operations checks they arrive |
+| SQL-STD-019 | Inherited | The module names no recipient. Security configures who receives assessment results and alerts ([runbook](../../runbooks/azure-sql.md)) |
+| SQL-STD-020 | Not applicable | This pattern creates a logical server, not a managed instance |
+| SQL-STD-021 | Inherited | The module creates no storage alert. Operations creates it at your threshold and tests its routing ([runbook](../../runbooks/azure-sql.md)) |
+| SQL-STD-022 | Not applicable | This design has no failover group or geo-replication. If you add one, the line applies |
+| SQL-STD-023 | Not applicable | This design uses service-managed keys, not a customer-managed key |
+| SQL-STD-024 | Not applicable | This pattern creates a logical server, not a managed instance |
+| SQL-STD-025 | Inherited | The module sets zone-redundant backup storage on the database |
+| SQL-STD-026 | Inherited | The module sets point-in-time retention from your input and zone-redundant backups. It sets no long-term retention, so the data owner records that none is needed, or chooses another design |
+| SQL-STD-027 | Inherited | The module runs no restore. The database platform operator runs the timed restore in the [runbook](../../runbooks/azure-sql.md). None has been run |
+| SQL-STD-028 | Not applicable | This pattern creates a logical server, not a managed instance |
+| SQL-STD-029 | Inherited | The module and example define the server and database. The operator records why any resource, such as a restored copy, was created outside them |
+| SQL-STD-030 | Inherited | This design has no regional recovery. The data owner records the design that meets the targets, or why none is needed |
+| SQL-STD-031 | Not applicable | This design uses service-managed keys, so no key vault holds the key |
 
 ### Managed Instance needs a separate implementation
 
