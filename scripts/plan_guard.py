@@ -33,6 +33,8 @@ FILES = {"create": {"plan"}, "retry": {"apply-retry"}, "repair": {"fix"}, "unloc
 CLEANUP = {"unlock", "destroy", "destroy-retry"}
 MAX_SCOPE_SECONDS = 24 * 60 * 60
 LOCKED = {"managed-identity", "event-hubs", "key-vault", "log-analytics-workspace"}
+REGISTRY = "azurerm_container_registry"
+PRIVATE_ENDPOINT = "azurerm_private_endpoint"
 PRECHECKS = {"preflight", "prepare", "before-proof", "before-drift", "delete-member", "delete-empty-group"}
 # Only the change made by each kit may be reversed. The exact instance is
 # separately pinned, including its module path and index.
@@ -72,6 +74,34 @@ def file_hash(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def acr_layout(s):
+    """Derive the only companion IDs permitted for the disposable registry."""
+    if s["service"] != "container-registry":
+        return None
+    endpoints = [t for t in s["targets"].values() if t["type"] == PRIVATE_ENDPOINT]
+    if not endpoints:
+        return None
+    endpoint, = endpoints
+    registry = s["targets"][s["drift_address"]]
+    m = re.fullmatch(r"rg-aactest-acr-test-([a-z0-9]+)-([0-9]{3})", s["group"])
+    require(m and len(s["targets"]) == 2 and registry["type"] == REGISTRY)
+    code, suffix = m.groups()
+    token = f"{code}-{suffix}"
+    group = registry["id"].split("/providers/", 1)[0]
+    network = f"{group}/providers/Microsoft.Network"
+    registry_name = f"craactesttest{code}{suffix}"
+    endpoint_name = f"pep-{registry_name}"
+    vnet_name = f"vnet-aactest-acr-test-{token}"
+    require(registry["id"] == f"{group}/providers/Microsoft.ContainerRegistry/registries/{registry_name}")
+    require(endpoint["id"] == f"{network}/privateEndpoints/{endpoint_name}")
+    vnet = f"{network}/virtualNetworks/{vnet_name}"
+    zone = f"{network}/privateDnsZones/privatelink.azurecr.io"
+    return {"registry": registry["id"], "endpoint": endpoint["id"],
+            "nic": f"{network}/networkInterfaces/nic-{registry_name}", "vnet": vnet,
+            "subnet": f"{vnet}/subnets/snet-aactest-acr-test-{token}",
+            "zone": zone, "link": f"{zone}/virtualNetworkLinks/link-{vnet_name}"}
+
+
 def authority(work, service, group, sub, revision):
     path = Path(os.environ["AAC_PLAN_SCOPE"])
     require(path.is_absolute() and path == path.resolve() and not path.is_relative_to(ROOT)
@@ -90,9 +120,18 @@ def authority(work, service, group, sub, revision):
     for field in ("temporary_ids", "prerequisites", "operations"):
         require(type(s[field]) is list and len(set(s[field])) == len(s[field]))
     ops = set(s["operations"])
-    require(ops <= FILES.keys() | {"group-cleanup", "delete-group", "delete-registry", "drift-test", "delete-probe"})
+    require(ops <= FILES.keys() | {"group-cleanup", "delete-group", "delete-registry", "drift-test", "delete-probe",
+                                 "acr-private-endpoint"})
     require(isinstance(s["targets"], dict) and s["drift_address"] in s["targets"])
     ids = [t["id"] for t in s["targets"].values()] + s["prerequisites"]
+    acr = acr_layout(s)
+    if service == "container-registry":
+        require((os.environ.get("AAC_ACR_PRIVATE_ENDPOINT", "0") == "1") == bool(acr),
+                "registry mode and signed targets differ")
+    require(("acr-private-endpoint" in ops) == bool(acr))
+    if acr:
+        require(set(s["prerequisites"]) == {acr[key] for key in ("vnet", "subnet", "zone", "link")})
+        ids.append(acr["nic"])
     prefix = f"/subscriptions/{sub}/resourceGroups/{group}/providers/"
     require(len(ids) == len(set(i.lower() for i in ids)) and set(ids) == set(s["temporary_ids"]))
     for i in ids:
@@ -238,8 +277,8 @@ def approved_lock(s, t, values):
 
 
 def scoped_values(s, t, after, unknown):
-    require(isinstance(unknown, dict) and all(plan_targets.known(unknown[k])
-            for k in unknown.keys() & plan_targets.FIELDS))
+    acr_endpoint = s["service"] == "container-registry" and t["type"] == PRIVATE_ENDPOINT
+    require(plan_targets.known_inputs(unknown, registry_endpoint=acr_endpoint))
     require(after["name"] == t["name"] and after.get("id") in (None, t["id"]))
     ids = {target["id"] for target in s["targets"].values()}
     if lock(t):
@@ -269,6 +308,30 @@ def scoped_values(s, t, after, unknown):
     if t["type"] == "azurerm_private_endpoint":
         connection, = after["private_service_connection"]
         require(connection["private_connection_resource_id"] in ids and after["subnet_id"] in s["temporary_ids"])
+        acr = acr_layout(s)
+        if acr:
+            zone, = after["private_dns_zone_group"]
+            tags = after["tags"]
+            require(connection["private_connection_resource_id"] == acr["registry"]
+                    and connection["subresource_names"] == ["registry"]
+                    and connection["is_manual_connection"] is True
+                    and connection.get("request_message") == "Review the disposable registry private endpoint."
+                    and after["subnet_id"] == acr["subnet"]
+                    and after["custom_network_interface_name"] == acr["nic"].rsplit("/", 1)[1]
+                    and zone["name"] == "default" and zone["private_dns_zone_ids"] == [acr["zone"]]
+                    and all(isinstance(tags.get(k), str) and tags[k].strip()
+                            for k in ("cost_centre", "owner", "environment", "data_classification")))
+
+
+def acr_endpoint_inputs(values):
+    # Azure allocates these fields. All user-controlled inputs still compare exactly,
+    # and the allocated NIC's exact ARM ID is checked before proof and deletion.
+    values = {k: v for k, v in values.items()
+              if k not in {"custom_dns_configs", "network_interface", "private_dns_zone_configs"}}
+    for field, output in (("private_service_connection", "private_ip_address"),
+                          ("private_dns_zone_group", "id")):
+        values[field] = [{k: v for k, v in item.items() if k != output} for item in values[field]]
+    return values
 
 
 def validate_plan(op, plan, s, owned, initial=None):
@@ -353,6 +416,8 @@ def validate_plan(op, plan, s, owned, initial=None):
                 resolved.pop("id")
                 if "id" in original:
                     resolved["id"] = None
+            if s["service"] == "container-registry" and t["type"] == PRIVATE_ENDPOINT:
+                original, resolved = acr_endpoint_inputs(original), acr_endpoint_inputs(resolved)
             require(canonical(original) == canonical(resolved), "different desired configuration")
     require(seen == expected and remaining == afters.keys() and changed)
     if op == "repair":
@@ -390,6 +455,61 @@ def current_ids(group):
     require(isinstance(ids, list) and len(ids) == len(set(ids)))
     return set(ids)
 
+
+def acr_current_ids(s, acr):
+    """Include child resources that ARM's group inventory may omit."""
+    group = s["group"]
+    members = current_ids(group)
+    for parent, command in (("vnet", ("vnet", "subnet", "list", "--vnet-name")),
+                            ("zone", ("private-dns", "link", "vnet", "list", "-z"))):
+        if acr[parent] in members:
+            resource = parse(run("az", "resource", "show", "--ids", acr[parent],
+                                 "-o", "json", "--only-show-errors"))
+            require(resource["id"] == acr[parent]
+                    and resource["tags"]["aac-plan-scope"] == os.environ["AAC_PLAN_SCOPE_SHA256"])
+            children = parse(run("az", "network", *command, acr[parent].rsplit("/", 1)[1], "-g", group,
+                                 "--query", "[].id", "-o", "json", "--only-show-errors"))
+            require(isinstance(children, list) and all(isinstance(child, str) for child in children))
+            members.update(children)
+    require(members <= set(s["temporary_ids"]), "unowned registry kit resource")
+    if acr["link"] in members:
+        link = parse(run("az", "resource", "show", "--ids", acr["link"], "--api-version", "2018-09-01",
+                         "-o", "json", "--only-show-errors"))
+        require(link["properties"]["virtualNetwork"]["id"] == acr["vnet"]
+                and link["properties"]["registrationEnabled"] is False, "unverified private DNS link")
+    return members
+
+
+def acr_empty_zone(s, acr):
+    records = parse(run("az", "network", "private-dns", "record-set", "list", "-g", s["group"],
+                        "-z", acr["zone"].rsplit("/", 1)[1], "-o", "json", "--only-show-errors"))
+    require(isinstance(records, list) and all(r["name"] == "@" and
+            r["type"].lower() == "microsoft.network/privatednszones/soa" for r in records),
+            "unexpected private DNS records")
+
+
+def acr_nic(acr, members, *, require_zone=False):
+    if acr["endpoint"] not in members:
+        require(acr["nic"] not in members, "orphan private endpoint NIC")
+        return
+    endpoint = parse(run("az", "resource", "show", "--ids", acr["endpoint"],
+                         "--api-version", "2024-05-01", "-o", "json", "--only-show-errors"))
+    require(endpoint["id"] == acr["endpoint"]
+            and {i["id"] for i in endpoint["properties"]["networkInterfaces"]} == {acr["nic"]}
+            and [connection["properties"]["privateLinkServiceId"] for connection in
+                 endpoint["properties"].get("manualPrivateLinkServiceConnections", []) +
+                 endpoint["properties"].get("privateLinkServiceConnections", [])] == [acr["registry"]]
+            and acr["nic"] in members, "unverified private endpoint NIC")
+    groups = parse(run("az", "rest", "--method", "get", "--url",
+                       f"{acr['endpoint']}/privateDnsZoneGroups?api-version=2024-05-01", "-o", "json",
+                       "--only-show-errors"))
+    require(isinstance(groups["value"], list) and not groups.get("nextLink"), "unverified endpoint DNS zone group")
+    if not groups["value"] and not require_zone:
+        return
+    group, = groups["value"]
+    config, = group["properties"]["privateDnsZoneConfigs"]
+    require(group["name"] == "default"
+            and config["properties"]["privateDnsZoneId"] == acr["zone"], "unverified endpoint DNS zone group")
 
 def runtime(work, tfdir, args):
     require(tfdir.is_relative_to(work / "terraform") and (tfdir / ".terraform.lock.hcl").is_file())
@@ -429,6 +549,18 @@ def group_cleanup(s, original, own_id, tfdir, prepared):
     # cleanup must never be followed by CLI deletion. ACR uses prevent_destroy.
     require("group-cleanup" in s["operations"])
     allowed = set(s["prerequisites"]) if prepared else set()
+    acr = acr_layout(s)
+    if acr:
+        members = acr_current_ids(s, acr)
+        if own_id:
+            require(own_id == acr["registry"] and original and prepared
+                    and state_ids(tfdir) == {a: t["id"] for a, t in s["targets"].items()})
+            acr_nic(acr, members)
+            allowed.update((acr["registry"], acr["endpoint"], acr["nic"]))
+        require(members <= allowed, "unowned or unproven registry cleanup resource")
+        require(parse(run("az", "lock", "list", "-g", s["group"], "-o", "json", "--only-show-errors")) == [],
+                "remaining locks")
+        return
     if own_id:
         require(s["service"] == "container-registry" and "delete-registry" in s["operations"] and original)
         owned = state_ids(tfdir)
@@ -491,15 +623,36 @@ def decide(args, values, evidence):
     evidence["checks"] = ["authority", "dependency-inventory", "tool-and-policy-bytes"]
     if op == "preflight":
         require(not (work / "terraform").exists())
+        if acr_layout(s):
+            registration = run("az", "provider", "show", "--namespace", "Microsoft.Network", "--query",
+                               "registrationState", "-o", "tsv", "--only-show-errors")
+            require(registration.decode().strip() == "Registered", "Microsoft.Network is not registered")
         return base
     require(base == expected, "changed scope or dependencies")
     if op in ("delete-member", "delete-empty-group"):
-        members = current_ids(group)
+        acr = acr_layout(s)
+        members = acr_current_ids(s, acr) if acr else current_ids(group)
         allowed = set(s["prerequisites"])
         if service == "container-registry" and "delete-registry" in s["operations"]:
             allowed.update(t["id"] for t in s["targets"].values())
         if op == "delete-member":
-            require(own_id in members and members <= allowed)
+            if acr:
+                require(prepared and original and runtime(work, tfdir, variables) == prepared
+                        and file_hash(work / "plan.tfplan") == original
+                        and state_ids(tfdir) == {a: t["id"] for a, t in s["targets"].items()})
+                acr_nic(acr, members)
+                # Delete parents after their dependants. The endpoint and vnet
+                # own the NIC and subnet respectively; neither is a CLI target.
+                order = [acr[k] for k in ("endpoint", "registry", "link", "zone", "vnet")]
+                require(next((id_ for id_ in order if id_ in members), None) == own_id)
+                if own_id == acr["zone"]:
+                    acr_empty_zone(s, acr)
+                if own_id == acr["vnet"]:
+                    peerings = parse(run("az", "network", "vnet", "peering", "list", "-g", group, "--vnet-name",
+                                         acr["vnet"].rsplit("/", 1)[1], "-o", "json", "--only-show-errors"))
+                    require(peerings == [], "unexpected virtual network peerings")
+            else:
+                require(own_id in members and members <= allowed)
         else:
             require(not members and keep == "0" and "delete-group" in s["operations"])
         require(parse(run("az", "lock", "list", "-g", group, "-o", "json", "--only-show-errors")) == [])
@@ -507,7 +660,10 @@ def decide(args, values, evidence):
         evidence["checks"].append("owned-group-contents")
         return base
     if op == "prepare":
-        require(current_ids(group) == set(s["prerequisites"]))
+        acr = acr_layout(s)
+        require((acr_current_ids(s, acr) if acr else current_ids(group)) == set(s["prerequisites"]))
+        if acr:
+            acr_empty_zone(s, acr)
         require(not (tfdir / "terraform.tfstate").exists())
         return runtime(work, tfdir, variables)
     if prepared:
@@ -516,8 +672,12 @@ def decide(args, values, evidence):
         require(prepared and file_hash(work / "plan.tfplan") == original)
         owned = state_ids(tfdir)
         require(owned == {a: t["id"] for a, t in s["targets"].items()})
-        members = current_ids(group)
+        acr = acr_layout(s)
+        members = acr_current_ids(s, acr) if acr else current_ids(group)
         require(members <= set(s["temporary_ids"]))
+        if acr:
+            acr_nic(acr, members, require_zone=True)
+            require({acr["registry"], acr["endpoint"]} <= members)
         if service in LOCKED:
             actual = parse(run("az", "lock", "list", "-g", group, "-o", "json", "--only-show-errors"))
             primary = owned[s["drift_address"]]

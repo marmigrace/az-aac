@@ -628,6 +628,15 @@ def test_cli_delete_rechecks_authority_after_cleanup_approval(kit, service, oper
     assert state(kit)["group"] is True and state(kit)["res"] == remaining
 
 
+def test_registry_endpoint_mode_stops_before_network_setup_on_scope_hold(kit):
+    kit.env.update(AAC_ACR_PRIVATE_ENDPOINT="1", SC_HOLD="preflight")
+    done = run(kit, "container-registry")
+    assert done.returncode != 0 and "Nothing created" in done.stdout
+    log = calls(kit)
+    assert any(line.startswith("guard preflight ") for line in log)
+    assert not any(" create " in line or line.startswith("terraform ") for line in log)
+
+
 def test_changed_saved_plan_after_guard_stops_apply_retry_and_cleanup(kit):
     kit.env.update(SC_SWAP_AFTER_CHECK="create", PG_WAIT_INTERVAL="0")
     done = run(kit, PG)
@@ -1391,6 +1400,14 @@ def test_every_requirement_is_checked_or_has_a_reason(service):
 
 TAGS = {k: "test" for k in ("cost_centre", "owner", "environment", "data_classification")}
 BUILT = {
+    "event-hubs": {
+        "": {"tags": TAGS, "sku": {"name": "Standard"}, "properties": {
+            "publicNetworkAccess": "Disabled", "disableLocalAuth": True, "minimumTlsVersion": "1.2"}},
+        "/networkRuleSets/default": {"properties": {
+            "publicNetworkAccess": "Disabled", "trustedServiceAccessEnabled": False}},
+        "/providers/Microsoft.Authorization/locks": {"value": [
+            {"id": "{resource}/providers/Microsoft.Authorization/locks/lock", "properties": {"level": "CanNotDelete"}}]},
+    },
     "virtual-network": {"tags": TAGS, "properties": {"subnets": [{"properties": {
         "defaultOutboundAccess": False, "networkSecurityGroup": {"id": "/subscriptions/x/nsg"}}}]}},
     "container-registry": {"tags": TAGS, "sku": {"name": "Premium"}, "properties": {
@@ -1431,12 +1448,74 @@ BUILT = {
                                           "authConfig": {"activeDirectoryAuth": "Enabled", "passwordAuth": "Disabled"},
                                           "backup": {"backupRetentionDays": 7}}},
         "/firewallRules": {"value": []},
-        "/privateEndpointConnections": {"value": [
-            {"properties": {"privateLinkServiceConnectionState": {"status": "Approved"}}}]},
         "/configurations/require_secure_transport": {"properties": {"value": "on"}},
         "/configurations/ssl_min_protocol_version": {"properties": {"value": "TLSv1.2"}},
     },
 }
+
+DNS_CASES = {
+    "event-hubs": ("Microsoft.EventHub/namespaces", "servicebus.windows.net", ["example"]),
+    "key-vault": ("Microsoft.KeyVault/vaults", "vaultcore.azure.net", ["example"]),
+    PG: ("Microsoft.DBforPostgreSQL/flexibleServers", "postgres.database.azure.com", ["example"]),
+    "container-registry": ("Microsoft.ContainerRegistry/registries", "azurecr.io", ["example", "example.eastus.data"]),
+}
+
+
+def dns_documents(service, built):
+    kind, suffix, records = DNS_CASES[service]
+    group = f"/subscriptions/example/resourceGroups/{GROUP[service]}"
+    primary = f"{group}/providers/{kind}/example"
+    network = f"{group}/providers/Microsoft.Network"
+    endpoint, nic = f"{network}/privateEndpoints/pep-example", f"{network}/networkInterfaces/nic"
+    hostname_suffix = "vault.azure.net" if service == "key-vault" else suffix
+    zone = f"{network}/privateDnsZones/privatelink.{suffix}"
+    connections = [{"properties": {
+        "privateLinkServiceConnectionState": {"status": "Approved"}, "privateEndpoint": {"id": endpoint},
+    }}]
+    if service == "key-vault":
+        built["properties"]["privateEndpointConnections"] = connections
+    if service == PG:
+        built["/privateEndpointConnections"] = {"value": connections}
+    if service == "container-registry":
+        built["location"] = "eastus"
+
+    pages = {
+        endpoint: {"id": endpoint, "properties": {
+            "networkInterfaces": [{"id": nic}],
+            "privateLinkServiceConnections": [{"properties": {"privateLinkServiceId": primary}}],
+        }},
+        nic: {"id": nic, "properties": {
+            "privateEndpoint": {"id": endpoint},
+            "ipConfigurations": [
+                {"properties": {
+                    "privateIPAddress": f"192.0.2.{index}",
+                    "privateLinkConnectionProperties": {"fqdns": [f"{record}.{hostname_suffix}"]},
+                }}
+                for index, record in enumerate(records, start=4)
+            ],
+        }},
+    }
+    if service in ("event-hubs", "container-registry"):
+        pages["/privateEndpointConnections"] = {"value": connections}
+    for index, record in enumerate(records, start=4):
+        pages[f"{zone}/A/{record}"] = {"properties": {"aRecords": [{"ipv4Address": f"192.0.2.{index}"}]}}
+    # The fixture uses a placeholder for the lock ID in the root and child reads.
+    if service == "event-hubs":
+        built["/providers/Microsoft.Authorization/locks"]["value"][0]["id"] = f"{primary}/providers/Microsoft.Authorization/locks/lock"
+    if service == "key-vault":
+        built["value"][0]["id"] = f"{primary}/providers/Microsoft.Authorization/locks/lock"
+    return primary, pages
+
+
+def mapped_results(service, spec, standard, built, resource=None, dns_pages=None):
+    def get(path, version):
+        if dns_pages and path in dns_pages:
+            return dns_pages[path]
+        if service in (PG, MI, "event-hubs"):
+            return built[path]
+        return built
+
+    return check_as_built.results(spec, standard, get, resource=resource)
 
 
 @pytest.mark.parametrize("service,change,requirement", [
@@ -1489,15 +1568,38 @@ BUILT = {
 def test_as_built_passes_the_baseline_and_fails_a_change(service, change, requirement):
     spec, standard = mapping(service)
     built = json.loads(json.dumps(BUILT[service]))
+    resource, dns_pages = dns_documents(service, built) if service in DNS_CASES else (None, None)
+    if resource:
+        spec = check_as_built.fill(spec, resource)
 
     def failed():
-        outcomes = check_as_built.results(spec, standard, lambda read, version: built[read] if service in (PG, MI) else built)
+        outcomes = mapped_results(service, spec, standard, built, resource, dns_pages)
         return [r for r, o in outcomes.items() if o.startswith("failed")]
 
     assert failed() == []
     change(built)
     # PG-STD-012 to 014 repeat the reads under PG-STD-001, 003 and 004, so those changes fail both.
     assert failed() == ([requirement] if isinstance(requirement, str) else requirement)
+
+
+@pytest.mark.parametrize("service,requirement", [
+    ("event-hubs", "EH-STD-002"), ("key-vault", "KV-STD-002"),
+    (PG, "PG-STD-002"), ("container-registry", "ACR-STD-002"),
+])
+def test_as_built_dns_mapping_detects_a_wrong_address(service, requirement):
+    spec, standard = mapping(service)
+    built = json.loads(json.dumps(BUILT[service]))
+    resource, pages = dns_documents(service, built)
+    spec = check_as_built.fill(spec, resource)
+    assert mapped_results(service, spec, standard, built, resource, pages)[requirement].startswith("passed")
+
+    # For ACR, point the regional data hostname at the registry NIC IP.
+    name = "example.eastus.data" if service == "container-registry" else "example"
+    record = next(path for path in pages if path.endswith(f"/A/{name}"))
+    pages[record]["properties"]["aRecords"][0]["ipv4Address"] = (
+        "192.0.2.4" if service == "container-registry" else "192.0.2.5"
+    )
+    assert mapped_results(service, spec, standard, built, resource, pages)[requirement].startswith("failed:")
 
 
 # ---------------------------------------------------------------- setup-groups.sh

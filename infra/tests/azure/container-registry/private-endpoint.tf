@@ -12,21 +12,29 @@ variable "private_dns_zone_id" {
 }
 
 resource "azurerm_private_endpoint" "registry" {
-  name                = "pep-${var.name}"
-  resource_group_name = var.resource_group_name
-  location            = var.location
-  subnet_id           = var.private_endpoint_subnet_id
-  tags                = var.tags
+  depends_on = [module.registry]
+
+  name                          = "pep-${var.name}"
+  resource_group_name           = var.resource_group_name
+  location                      = var.location
+  subnet_id                     = var.private_endpoint_subnet_id
+  tags                          = var.tags
+  custom_network_interface_name = "nic-${var.name}"
 
   private_service_connection {
     name                           = "psc-${var.name}"
-    private_connection_resource_id = module.registry.id
+    private_connection_resource_id = "/subscriptions/${var.subscription_id}/resourceGroups/${var.resource_group_name}/providers/Microsoft.ContainerRegistry/registries/${var.name}"
     subresource_names              = ["registry"]
-    is_manual_connection           = false
+    is_manual_connection           = true
+    request_message                = "Review the disposable registry private endpoint."
   }
 
   private_dns_zone_group {
     name                 = "default"
     private_dns_zone_ids = [var.private_dns_zone_id]
   }
+}
+
+output "private_endpoint_id" {
+  value = azurerm_private_endpoint.registry.id
 }

@@ -49,6 +49,10 @@ location=$2
 suffix=$3
 expected=$4
 work_in=$5
+if [[ ${AAC_ACR_PRIVATE_ENDPOINT:-0} != 0 ]]; then
+  [[ $service == container-registry && $AAC_ACR_PRIVATE_ENDPOINT == 1 ]] ||
+    refuse "AAC_ACR_PRIVATE_ENDPOINT=1 applies only to the container registry kit."
+fi
 [[ $location =~ ^[a-z0-9]+$ ]] || refuse "location must be a region name such as the one in config.sh."
 [[ $suffix =~ ^[0-9]{3}$ ]] || refuse "suffix must be a three-digit instance such as 001."
 [[ -n ${expected// /} ]] || refuse "the subscription must not be blank."
@@ -221,7 +225,11 @@ as_built() { # output-file evidence-file
   if [[ -n ${AS_BUILT_COMMAND:-} ]]; then
     "$AS_BUILT_COMMAND" "$service" --terraform-dir "$TFDIR" --evidence "$2" >"$1" 2>&1
   else
-    "$PY" "$REPO/scripts/check_as_built.py" "$service" --terraform-dir "$TFDIR" --evidence "$2" >"$1" 2>&1
+    local options=()
+    if [[ $service == container-registry && ${AAC_ACR_PRIVATE_ENDPOINT:-0} == 0 ]]; then
+      options=(--registry-only)
+    fi
+    "$PY" "$REPO/scripts/check_as_built.py" "$service" --terraform-dir "$TFDIR" --evidence "$2" ${options[@]+"${options[@]}"} >"$1" 2>&1
   fi
 }
 
@@ -251,7 +259,12 @@ step1() {
     record 1 prerequisites FAIL "the script did not end with 'Prerequisites are ready.'"
     return 1
   fi
-  svc_check_prerequisites
+  if ! svc_check_prerequisites; then
+    if ((!FAILED)); then
+      record 1 prerequisites FAIL "the service prerequisites could not be prepared."
+    fi
+    return 1
+  fi
 }
 
 # ---------------------------------------------------------------- step 2
@@ -294,7 +307,10 @@ step2() {
     return 1
   fi
   export TF_VAR_subscription_id
-  svc_vars
+  if ! svc_vars; then
+    record 2 plan FAIL "test inputs could not be prepared."
+    return 1
+  fi
   if ! tfq "$WORK/step2-init.log" init -lockfile=readonly || ! grep -q 'successfully initialized' "$WORK/step2-init.log"; then
     show_tail "$WORK/step2-init.log"
     record 2 plan FAIL "terraform init did not report success."
@@ -419,6 +435,10 @@ step4() {
 
 # ---------------------------------------------------------------- step 5
 step5() {
+  if [[ $service == container-registry && ${AAC_ACR_PRIVATE_ENDPOINT:-0} == 1 ]]; then
+    svc_wait_endpoint_approval || return 1
+    before_change before-proof || return 1
+  fi
   if ! as_built "$WORK/step5-as-built.log" "$WORK/as-built.md"; then
     show_tail "$WORK/step5-as-built.log"
     record 5 as-built FAIL "check_as_built.py did not exit 0."
@@ -628,6 +648,11 @@ cleanup() {
     keep_args=()
     if ((keep_group)); then keep_args=(--keep-group); fi
     if [[ -n $OWN_ID ]]; then keep_args+=(--only "$OWN_ID"); fi
+    if [[ $service == container-registry && ${AAC_ACR_PRIVATE_ENDPOINT:-0} == 1 && -n $OWN_ID ]]; then
+      keep_args+=(--acr-receipts "$TFDIR" "$PREPARED" "$ORIGINAL")
+      local input
+      for input in "${VARS[@]}"; do keep_args+=(--guard-input "$input"); done
+    fi
     if ((HOLD)); then
       record 8d delete-group FAIL "Recovery hold. No automatic deletion."
       echo "Recovery hold. Preserve the private state and logs. Have the owner reconcile IDs, locks and charges before any manual action." >&2

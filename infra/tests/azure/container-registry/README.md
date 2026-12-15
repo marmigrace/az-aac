@@ -12,9 +12,8 @@ by hand, fixes it, and removes it.
 
 The module sets `prevent_destroy`, and the test does not switch it off. At the end,
 `teardown.sh` deletes the registry with the Azure CLI. It does so only when this
-run's Terraform state holds the registry, and it deletes only that ID. If the
-group holds anything else, it deletes nothing and the run fails. A run does not
-start while the group holds a resource.
+run's Terraform state holds the registry. The default run deletes only that ID
+and refuses a group with other resources. A run starts with an empty group.
 
 The registry example declares an empty remote `backend "azurerm"` block. The test
 has no storage account for state, so its copy of the example drops that block and
@@ -45,11 +44,30 @@ One registry, **Premium** tier. The module fixes Premium and ACR-STD-001 require
 it, because private endpoints need it. There is no cheaper choice. Premium is
 charged by the day, so check the current price and that teardown passed.
 
-Public network access is off. The kit makes a virtual network, a subnet and the
-`privatelink.azurecr.io` private DNS zone, and adds a private endpoint with a DNS
-zone group to its copy of the example (`private-endpoint.tf`). The test creates no
-role assignment and has no client, so nothing can push or pull. The as-built step
-reads the registry's A record back and compares it with the endpoint's address.
+Public network access is off. The default kit creates a registry and has no
+client or role assignment. It leaves private endpoint verification open.
+
+### Private endpoint mode
+
+Set `AAC_ACR_PRIVATE_ENDPOINT=1` for a local run with a separately approved
+Azure plan scope. The scope must include the `acr-private-endpoint` operation,
+the registry and `azurerm_private_endpoint.registry` targets, and the exact test
+VNet, subnet, private DNS zone and zone link as prerequisites. Include the
+Azure-created NIC in `temporary_ids` alongside those IDs. Its name is the
+registry name prefixed by `nic` and a hyphen.
+The guard checks the mode and scope before creating the group or its resources.
+Reserve the disposable group for one run and keep other writers out of it.
+Azure virtual network creation is a create-or-update operation. The kit checks
+the group again immediately before creating its network.
+After apply, the kit polls for the registry owner's
+[manual approval](../../../../architecture/patterns/networking/privatelink-standard.md)
+up to 30 times with ten seconds between pending responses.
+
+The as-built step matches the registry and home-region data A records to their
+separate NIC addresses. Cleanup verifies the same saved plan and owned targets
+before each deletion. It deletes the endpoint first, then the registry, zone
+link, zone and VNet. Azure removes the NIC and subnet with their parents.
+Foreign resources, locks, partial state or an orphan NIC stop cleanup.
 
 ## Diagnostics
 
@@ -59,6 +77,7 @@ logged, and the kit has no way to make a sign-in that is accepted. See the
 
 ## What is not checked
 
-[as-built.yaml](as-built.yaml) checks ACR-STD-001, 002, 003, 004, 005 and 008, and gives
-a reason for each requirement it does not check. The main gaps are resource logs (006), the delete lock (007) and image
-scanning (009). The module creates none of them.
+[as-built.yaml](as-built.yaml) checks ACR-STD-001, 003, 004, 005 and 008 in
+both modes. Private endpoint mode also reads back ACR-STD-002.
+Resource logs (006), the delete lock (007), image scanning (009) and DNS
+resolution from a client remain open.
