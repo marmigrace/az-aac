@@ -115,18 +115,64 @@ See the [guardrail register](../../standards/all-resources/coverage.yaml) for th
 
 | ID | Disposition | Reason |
 | --- | --- | --- |
-| APIM-STD-001 | Inherited | Restrict Developer to tests. The tier has no zones |
+| APIM-STD-001 | Inherited | Restrict Developer to tests. The module accepts only `dev` or `test` environment tags |
 | APIM-STD-002 | Inherited | Internal injection only. Independently test denial from outside |
 | APIM-STD-003 | Inherited | API owner enforces OAuth 2.0 and refuses key-only callers. No broad client keys |
 | APIM-STD-004 | Inherited | Authorise the system identity and attach a managed identity policy to each backend call |
-| APIM-STD-005 | Inherited | Use no inline secrets. Require Key Vault for secret values or future custom certificates, with applicable vault approvals |
-| APIM-STD-006 | Inherited | Disable legacy protocols and exposed weak ciphers. Require HTTPS and verify backend certificate chain and name |
-| APIM-STD-007 | Inherited | Route gateway logs to the workspace. Operators create and test capacity and request error alerts |
+| APIM-STD-005 | Inherited | API owner uses no inline secrets and keeps secret named values in Key Vault |
+| APIM-STD-006 | Inherited | The module turns off legacy protocols and the configurable weak ciphers |
+| APIM-STD-007 | Inherited | The module routes `GatewayLogs` to your workspace. Operators check that records arrive |
 | APIM-STD-008 | Inherited | Security enables Defender for APIs and onboards REST APIs in stages. No exemption assumed |
-| APIM-STD-009 | Inherited | Store releases in code. Back up more frequently than every 30 days and rehearse isolated restore on an agreed schedule |
+| APIM-STD-009 | Inherited | API owners keep releases and settings in source control |
 | APIM-STD-010 | Not applicable | Production is excluded from this test profile |
 | APIM-STD-011 | Inherited | Tag the instance. This profile has no private endpoint |
-| APIM-STD-012 | Inherited | Disable direct management and sign-up. Operator disables the portal separately and verifies both endpoints |
+| APIM-STD-012 | Inherited | The module turns tenant access off. Whether that is the direct management API was not confirmed |
+| APIM-STD-013 | Not applicable | This profile refuses production. A production design must meet this |
+| APIM-STD-014 | Not applicable | Developer offers no zone redundancy |
+| APIM-STD-015 | Not applicable | This profile is classic Developer, not a v2 tier |
+| APIM-STD-016 | Not applicable | Developer offers no zone redundancy, so none is turned on |
+| APIM-STD-017 | Not applicable | Classic internal injection has no private endpoint. A private endpoint design must meet this |
+| APIM-STD-018 | Not applicable | Classic internal injection has no private endpoint. A private endpoint design must meet this |
+| APIM-STD-019 | Not applicable | Classic internal injection has no private endpoint. A private endpoint design must meet this |
+| APIM-STD-020 | Inherited | The module injects the service into your subnet in internal mode. Network and backend owners prove routes and DNS to each private backend |
+| APIM-STD-021 | Inherited | The backend owner limits access to the gateway. The module changes no backend |
+| APIM-STD-022 | Not applicable | No internet client is allowed. An exception for internet clients must meet this |
+| APIM-STD-023 | Inherited | API and security owners keep the all-access key out of client apps |
+| APIM-STD-024 | Inherited | The API owner scopes each issued subscription to a product or an API |
+| APIM-STD-025 | Inherited | The module creates the system-assigned identity and no Key Vault grant. The API owner configures each reference to use it |
+| APIM-STD-026 | Inherited | The identity owner applies Conditional Access to administrators |
+| APIM-STD-027 | Inherited | The access administrator grants operator roles. The module grants none |
+| APIM-STD-028 | Inherited | The API owner rotates subscription keys at your interval |
+| APIM-STD-029 | Not applicable | The module configures no custom domain. A design that adds one must meet this |
+| APIM-STD-030 | Inherited | The API owner keeps secrets out of policy text |
+| APIM-STD-031 | Inherited | The API owner keeps certificate chain and name validation on for each backend |
+| APIM-STD-032 | Inherited | The API owner lists only `https` or `wss` on each API |
+| APIM-STD-033 | Not followed | The module configures no TLS 1.3 setting, and this pattern does not check it |
+| APIM-STD-034 | Inherited | Operators create and test the capacity alert. The module creates no alert |
+| APIM-STD-035 | Inherited | Operators create and test the request error alert. The module creates no alert |
+| APIM-STD-036 | Inherited | Operators create Resource Health and Service Health alerts |
+| APIM-STD-037 | Inherited | Security onboards APIs to Defender for APIs in stages |
+| APIM-STD-038 | Inherited | The API owner adds content and parameter validation |
+| APIM-STD-039 | Inherited | The API owner sets rate limits and quotas |
+| APIM-STD-040 | Inherited | The API owner keeps `<base />` in every policy section |
+| APIM-STD-041 | Not applicable | Production is excluded from this test profile |
+| APIM-STD-042 | Inherited | The recovery owner tests restore or redeploy at your interval. No test is recorded |
+| APIM-STD-043 | Inherited | Developer tier applies. The operator backs up more often than every 30 days. The module creates no backup |
+| APIM-STD-044 | Inherited | The runbook gives recovery steps. The service owner names who recovers or purges |
+| APIM-STD-045 | Not applicable | This profile creates no instance lock |
+| APIM-STD-046 | Not applicable | This profile has no private endpoint |
+| APIM-STD-047 | Inherited | Operator disables the portal (step 6). The module does not |
+| APIM-STD-048 | Inherited | The module turns on the sign-in redirect for anonymous visitors |
+| APIM-STD-049 | Inherited | The module turns sign-up off |
+| APIM-STD-050 | Not applicable | This profile treats the portal as unused and disables it. If you use it, meet this first |
+| APIM-STD-051 | Not applicable | This profile treats the portal as unused and disables it. If you use it, meet this |
+| APIM-STD-052 | Inherited | Operator confirms the platform version is `stv2`. The module does not set it |
+| APIM-STD-053 | Inherited | Operator confirms network line of sight, then sets the property. The module does not set it |
+| APIM-STD-054 | Inherited | The module sends gateway logs to Azure Monitor. Operators move any other reports there |
+| APIM-STD-055 | Inherited | Operator sets the minimum control plane API version. The module does not set it |
+| APIM-STD-056 | Inherited | The platform owner assigns the built-in definitions. This repository assigns none |
+| APIM-STD-057 | Inherited | Where teams share the gateway, the cost owner sets quotas and chargeback |
+| APIM-STD-058 | Not applicable | Production is excluded from this test profile |
 
 ## Run it
 

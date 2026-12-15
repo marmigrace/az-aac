@@ -311,7 +311,7 @@ A test of an exception path does not authorise its use.
 | ID | Disposition | Evidence and follow-up |
 | --- | --- | --- |
 | SB-STD-001 | Inherited | [`SB_STD_001_premium_tier`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl). Confirm the live result in check 001. |
-| SB-STD-002 | Inherited | [`SB_STD_002_trusted_service_bypass_off`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl). Confirm the live result in check 002. |
+| SB-STD-002 | Inherited | [`SB_STD_002_public_access_off`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl). Confirm the live result in check 002. |
 | SB-STD-003 | Inherited | [`SB_STD_003_private_endpoint_with_private_dns`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl). Confirm the live result in check 003. |
 | SB-STD-004 | Inherited | [`SB_STD_004_local_authentication_off`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl). Confirm the live result in check 004. |
 | SB-STD-005 | Inherited | [`SB_STD_005_only_sender_and_receiver_roles`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl). Confirm the live result in check 005. |
@@ -322,6 +322,34 @@ A test of an exception path does not authorise its use.
 | SB-STD-010 | Inherited | [`SB_STD_010_can_not_delete_lock`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl). Confirm the live result in check 010. |
 | SB-STD-011 | Inherited | [`SB_STD_011_namespace_and_private_endpoint_tagged`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl). Confirm the live result in check 011. |
 | SB-STD-012 | Inherited | [`SB_STD_012_auto_delete_on_idle_left_off`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl). Confirm the live result in check 012. |
+| SB-STD-013 | Inherited | The module turns the bypass off by default. Test [`SB_STD_002_trusted_service_bypass_off`](../../../infra/terraform/modules/integration/service-bus/tests/baseline.tftest.hcl) carries the version 1 ID. Keep it off without an approved exception. |
+| SB-STD-014 | Inherited | The module attaches your private DNS zone to the endpoint in a zone group. The network owner creates the zone and its links, and checks resolution. |
+| SB-STD-015 | Not applicable | The module turns local authentication off with no input and creates no shared access policy. |
+| SB-STD-016 | Inherited | The module takes roles at namespace, queue or topic scope only. The identity owner checks assignments made outside it. |
+| SB-STD-017 | Inherited | You supply `role_assignments` on a queue or topic. The module offers no subscription scope. |
+| SB-STD-018 | Inherited | The module sends `RuntimeAuditLogs` to your Log Analytics workspace. |
+| SB-STD-019 | Inherited | The module creates CPU and memory alerts. The thresholds are yours. |
+| SB-STD-020 | Not applicable | This component sets up no Geo-Replication. A design that adds it must meet this. |
+| SB-STD-021 | Inherited | The module sends each of its alerts to your action group. The operations owner checks that it reaches a responder. |
+| SB-STD-022 | Inherited | The module puts your `tags` on the private endpoint. |
+| SB-STD-023 | Not applicable | The module turns public network access off and has no input that opens a public path. A design that opens one must set this. |
+| SB-STD-024 | Not applicable | The module turns public network access off and passes no IP or virtual network rule. A design that opens a public path must add one. |
+| SB-STD-025 | Not followed | The module has no customer-managed key input. Where an obligation requires one, the security owner needs a separate design. |
+| SB-STD-026 | Not applicable | This component sets no customer-managed key, so it uses no key vault. A design that adds a key must meet this. |
+| SB-STD-027 | Inherited | The module has no Geo-Replication input. Where message data must survive a region failure, design the variant above separately. |
+| SB-STD-028 | Not followed | This pattern supplies no regional recovery runbook. With a regional recovery requirement, the service owner writes one. |
+| SB-STD-029 | Inherited | Where a regional recovery requirement exists, the operations owner rehearses promotion. No rehearsal is recorded. |
+| SB-STD-030 | Inherited | The operations owner creates the Service Health alert. The module creates none. |
+| SB-STD-031 | Not followed | The module sends only `OperationalLogs` and `RuntimeAuditLogs`. The operations owner can add `DiagnosticErrorLogs` separately. |
+| SB-STD-032 | Inherited | Where the organisation runs a SIEM, the security owner connects the workspace to it. The module does not. |
+| SB-STD-033 | Not applicable | The module leaves auto-delete on idle unset and offers no input. A design with an exception must add this alert. |
+| SB-STD-034 | Inherited | The integration service owner names who clears each dead-letter queue. No owner is appointed here. |
+| SB-STD-035 | Inherited | The module defaults `dead_lettering_on_message_expiration` to false. Set it to true where a lost expired message has a cost. |
+| SB-STD-036 | Inherited | The integration service owner removes unused entities. |
+| SB-STD-037 | Inherited | Keep your module inputs in version control. The module does not define subscription filters. |
+| SB-STD-038 | Inherited | The platform owner assigns the built-in definitions. This pattern assigns none. |
+| SB-STD-039 | Inherited | The cost owner sets budget alerts. The module creates none. |
+| SB-STD-040 | Not applicable | The module turns local authentication off, so it creates no keys to rotate. |
 
 ## Guardrail lifecycle mapping
 
