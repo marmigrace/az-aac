@@ -13,6 +13,11 @@ checks:
     any:
       path: properties.privateLinkServiceConnectionState.status
       equals: Approved
+  - requirement: KV-STD-002
+    path: properties.privateEndpointConnections
+    private_dns:
+      zone: "{group}/providers/Microsoft.Network/privateDnsZones/privatelink.vaultcore.azure.net"
+      records: ["{name}"]
   - requirement: KV-STD-003
     path: properties.networkAcls.bypass
     equals: None
@@ -39,7 +44,7 @@ checks:
     path: properties.softDeleteRetentionInDays
     equals: 7
 notes:
-  KV-STD-002: approved connection only, DNS resolution is not read back
+  KV-STD-002: approved connection, and the private DNS record set read back and compared with the endpoint address. Resolution from a client is not tested
   KV-STD-007: vault tags only, private endpoint tags are proved at plan time
   KV-STD-009: the test chooses 7 days, an adopter chooses its own period
 not_checked:

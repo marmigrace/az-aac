@@ -92,3 +92,68 @@ def test_evidence_never_holds_an_azure_id():
 
 def test_spec_must_cover_every_requirement():
     assert check.uncovered(SPEC, STANDARD) == ["X-STD-004"]
+
+
+GROUP = "/subscriptions/s/resourceGroups/rg"
+ZONE = f"{GROUP}/providers/Microsoft.Network/privateDnsZones/privatelink.example.net"
+DNS_SPEC = {
+    "api_version": "1",
+    "checks": [
+        {
+            "requirement": "X-STD-002",
+            "read": "/pec",
+            "path": "value",
+            "private_dns": {"zone": "{group}/providers/Microsoft.Network/privateDnsZones/privatelink.example.net", "records": ["{name}", "{name}.data"]},
+        }
+    ],
+}
+CONNECTION = {
+    "value": [
+        {
+            "properties": {
+                "privateLinkServiceConnectionState": {"status": "Approved"},
+                "privateEndpoint": {"id": f"{GROUP}/providers/Microsoft.Network/privateEndpoints/pe"},
+            }
+        }
+    ]
+}
+
+
+def dns_pages(first="10.0.0.4", second="10.0.0.5"):
+    return {
+        "/pec": CONNECTION,
+        f"{GROUP}/providers/Microsoft.Network/privateEndpoints/pe": {"properties": {"networkInterfaces": [{"id": "/nic"}]}},
+        "/nic": {
+            "properties": {
+                "ipConfigurations": [
+                    {"properties": {"privateIPAddress": "10.0.0.4"}},
+                    {"properties": {"privateIPAddress": "10.0.0.5"}},
+                ]
+            }
+        },
+        f"{ZONE}/A/t": {"properties": {"aRecords": [{"ipv4Address": first}]}},
+        f"{ZONE}/A/t.data": {"properties": {"aRecords": [{"ipv4Address": second}]}},
+    }
+
+
+def run_dns(pages):
+    spec = check.fill(DNS_SPEC, f"{GROUP}/providers/Microsoft.X/things/t")
+    standard = {"musts": [{"id": "X-STD-002"}]}
+    return check.results(spec, standard, lambda read, version: pages[read])["X-STD-002"]
+
+
+def test_dns_record_must_match_the_endpoint_address():
+    assert run_dns(dns_pages()) == "passed"
+    assert run_dns(dns_pages(first="10.9.9.9")) == "failed: private DNS record t points at an address that is not the private endpoint's"
+
+
+def test_dns_record_must_exist_with_an_address():
+    pages = dns_pages()
+    pages[f"{ZONE}/A/t.data"] = {"properties": {"aRecords": []}}
+    assert run_dns(pages) == "failed: private DNS record t.data has no address"
+
+
+def test_dns_needs_an_approved_endpoint():
+    pages = dns_pages()
+    pages["/pec"] = {"value": []}
+    assert run_dns(pages) == "failed: no approved private endpoint connection"

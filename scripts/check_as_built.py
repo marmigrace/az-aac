@@ -28,6 +28,9 @@ UNSAFE = re.compile(
     r"/subscriptions/|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I
 )
 MISSING = object()
+# Private endpoint, network interface and private DNS record set reads.
+NETWORK_API = "2024-05-01"
+DNS_API = "2024-06-01"
 
 
 def value(doc, path):
@@ -77,12 +80,50 @@ def holds(check, doc):
 
 
 def fill(spec, resource):
-    """Put the deployed resource ID where the mapping says {resource}."""
+    """Put the deployed resource ID where the mapping says {resource}, its name
+    where it says {name} and its resource group ID where it says {group}."""
     if isinstance(spec, dict):
         return {key: fill(item, resource) for key, item in spec.items()}
     if isinstance(spec, list):
         return [fill(item, resource) for item in spec]
-    return spec.replace("{resource}", resource) if isinstance(spec, str) else spec
+    if not isinstance(spec, str):
+        return spec
+    group = resource.split("/providers/")[0]
+    return spec.replace("{resource}", resource).replace("{name}", resource.rsplit("/", 1)[-1]).replace("{group}", group)
+
+
+def dns_reason(check, doc, get):
+    """None when each named A record holds only addresses of the approved private
+    endpoint's network interface, otherwise why not. The record sets are read from
+    the zone in the same resource group, not resolved from a client."""
+    connections = value(doc, check.get("path", ""))
+    if not isinstance(connections, list):
+        return "no private endpoint connections to read"
+    endpoints = [
+        c["properties"]["privateEndpoint"]["id"]
+        for c in connections
+        if value(c, "properties.privateLinkServiceConnectionState.status") == "Approved"
+        and value(c, "properties.privateEndpoint.id") is not MISSING
+    ]
+    if not endpoints:
+        return "no approved private endpoint connection"
+    addresses = set()
+    for endpoint in endpoints:
+        for nic in value(get(endpoint, NETWORK_API), "properties.networkInterfaces") or []:
+            for config in value(get(nic["id"], NETWORK_API), "properties.ipConfigurations") or []:
+                addresses.add(config.get("properties", {}).get("privateIPAddress"))
+    addresses.discard(None)
+    if not addresses:
+        return "the private endpoint has no network interface address"
+    zone = check["private_dns"]["zone"]
+    for record in check["private_dns"]["records"]:
+        recordset = get(f"{zone}/A/{record}", DNS_API)
+        found = {a.get("ipv4Address") for a in value(recordset, "properties.aRecords") or []}
+        if not found:
+            return f"private DNS record {record} has no address"
+        if not found <= addresses:
+            return f"private DNS record {record} points at an address that is not the private endpoint's"
+    return None
 
 
 def results(spec, standard, get):
@@ -94,7 +135,10 @@ def results(spec, standard, get):
         key = (check.get("read", ""), check.get("api_version", spec.get("api_version")))
         if key not in cache:
             cache[key] = get(*key)
-        reason = explain(check, cache[key])
+        if "private_dns" in check:
+            reason = dns_reason(check, cache[key], get)
+        else:
+            reason = explain(check, cache[key])
         if reason and not found.get(rid, "").startswith("failed"):
             found[rid] = f"failed: {reason}"
         found.setdefault(rid, "passed")
@@ -139,7 +183,8 @@ def main():
     resource = outputs[spec["resource_output"]]["value"]
 
     def get(read, api_version):
-        url = f"https://management.azure.com{resource}{read}?api-version={api_version}"
+        path = read if read.startswith("/subscriptions/") else f"{resource}{read}"
+        url = f"https://management.azure.com{path}?api-version={api_version}"
         return json.loads(run(["az", "rest", "--method", "get", "--url", url]))
 
     found = results(fill(spec, resource), standard, get)

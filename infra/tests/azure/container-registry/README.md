@@ -45,8 +45,11 @@ One registry, **Premium** tier. The module fixes Premium and ACR-STD-001 require
 it, because private endpoints need it. There is no cheaper choice. Premium is
 charged by the day, so check the current price and that teardown passed.
 
-Public network access is off. The test creates no private endpoint, DNS zone or
-role assignment, so nothing can push or pull.
+Public network access is off. The kit makes a virtual network, a subnet and the
+`privatelink.azurecr.io` private DNS zone, and adds a private endpoint with a DNS
+zone group to its copy of the example (`private-endpoint.tf`). The test creates no
+role assignment and has no client, so nothing can push or pull. The as-built step
+reads the registry's A record back and compares it with the endpoint's address.
 
 ## Diagnostics
 
@@ -56,7 +59,6 @@ logged, and the kit has no way to make a sign-in that is accepted. See the
 
 ## What is not checked
 
-[as-built.yaml](as-built.yaml) checks ACR-STD-001, 003, 004, 005 and 008, and gives
-a reason for each requirement it does not check. The main gaps are the private
-endpoint (ACR-STD-002), resource logs (006), the delete lock (007) and image
+[as-built.yaml](as-built.yaml) checks ACR-STD-001, 002, 003, 004, 005 and 008, and gives
+a reason for each requirement it does not check. The main gaps are resource logs (006), the delete lock (007) and image
 scanning (009). The module creates none of them.

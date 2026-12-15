@@ -8,6 +8,18 @@ checks:
   - requirement: ACR-STD-001
     path: sku.name
     equals: Premium
+  - requirement: ACR-STD-002
+    read: /privateEndpointConnections
+    path: value
+    any:
+      path: properties.privateLinkServiceConnectionState.status
+      equals: Approved
+  - requirement: ACR-STD-002
+    read: /privateEndpointConnections
+    path: value
+    private_dns:
+      zone: "{group}/providers/Microsoft.Network/privateDnsZones/privatelink.azurecr.io"
+      records: ["{name}"]
   - requirement: ACR-STD-003
     path: properties.publicNetworkAccess
     equals: Disabled
@@ -20,8 +32,9 @@ checks:
   - requirement: ACR-STD-008
     path: tags
     keys_not_empty: [cost_centre, owner, environment, data_classification]
+notes:
+  ACR-STD-002: the kit makes the private endpoint and DNS zone. Approved connection, and the registry's A record read back and compared with the endpoint address. The regional data endpoint record and resolution from a client are not checked
 not_checked:
-  ACR-STD-002: neither the module nor the example creates a private endpoint
   ACR-STD-006: the module creates no diagnostic setting and the test deploys no workspace
   ACR-STD-007: the module creates no lock, so the test cannot prove one
   ACR-STD-009: the test releases no image and runs no scan
@@ -32,7 +45,7 @@ not_checked:
   ACR-REQ-007: no demand criteria are agreed and the test runs no load
   ACR-REQ-010: the test pushes no image to lock
   ACR-REQ-011: there is no approved tag catalogue to compare
-  ACR-REQ-012: the test deploys no private endpoint, DNS or clients
+  ACR-REQ-012: the test deploys a private endpoint and DNS but no clients
   ACR-REQ-013: no minimum TLS setting is established for the registry
   ACR-REQ-014: the module creates no role assignments
   ACR-REQ-015: the test copies no image

@@ -20,6 +20,12 @@ checks:
     any:
       path: properties.privateLinkServiceConnectionState.status
       equals: Approved
+  - requirement: PG-STD-002
+    read: /privateEndpointConnections
+    path: value
+    private_dns:
+      zone: "{group}/providers/Microsoft.Network/privateDnsZones/privatelink.postgres.database.azure.com"
+      records: ["{name}"]
   - requirement: PG-STD-003
     read: /configurations/require_secure_transport
     path: properties.value
@@ -56,7 +62,7 @@ checks:
 notes:
   PG-STD-001: the firewall rule read here goes through the REST API. The CLI refuses to list rules on a server without public access, so run.sh step 6 cannot prove the list empty by that path
   PG-STD-004: the Microsoft Entra administrator name must be 63 characters or fewer. Observed in one run, not checked against Microsoft Learn. The kit refuses a longer name in step 1
-  PG-STD-002: approved connection only, DNS resolution from a client is not read back
+  PG-STD-002: approved connection, and the private DNS record set read back and compared with the endpoint address. Resolution from a client is not tested
   PG-STD-008: server tags only, private endpoint tags are proved at plan time
   PG-STD-010: the test chooses 7 days, the shortest. An adopter chooses its own period against its recovery target
 not_checked:
