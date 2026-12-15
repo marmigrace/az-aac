@@ -143,12 +143,12 @@ The programme is the set of platform and technology topics agreed for delivery o
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | App Service | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | Functions | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | 2026-12-15 |
-| Virtual Machines | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
-| VM Scale Sets | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Virtual Machines | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | 2026-12-15 | – |
+| VM Scale Sets | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | 2026-12-15 | – |
 | Virtual Desktop | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | Batch | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | 2026-12-15 |
-| Arc-enabled servers | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
-| VM Image Builder | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
+| Arc-enabled servers | ✓ | 1 | – | – | – | ✓ | – | ✓ | 2026-12-15 | – |
+| VM Image Builder | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | 2026-12-15 | – |
 | DevTest Labs | ✓ | 1 | component | offline | – | ✓ | – | ✓ | – | 2026-12-15 |
 
 ## Integration

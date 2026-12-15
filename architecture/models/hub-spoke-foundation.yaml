@@ -84,6 +84,8 @@ out_of_scope:
   HUB-STD-031: Path tests run after deployment. Nothing in this model deploys.
   HUB-STD-032: Drift review runs after deployment. Issue #79 covers it.
   VNET-STD-004: Flow logs need a storage account and network watcher this model does not include.
+  VNET-STD-007: Flow log storage needs a storage account and network watcher this model does not include.
+  VNET-STD-008: Flow log retention needs a storage account and network watcher this model does not include.
   VNET-STD-006: The model has no firewall or user-defined routes.
   VNET-REQ-001: Boundary choices beyond hub and spoke are the network owner's design input.
   VNET-REQ-007: Transport encryption is owned by each workload (GR-002).
