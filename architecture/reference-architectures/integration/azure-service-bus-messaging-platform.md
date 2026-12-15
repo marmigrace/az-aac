@@ -44,7 +44,8 @@ Start with the [Service Bus standard](../../standards/service-bus.md) and the
 The [Terraform example](../../../infra/terraform/examples/service-bus/README.md)
 configures a private Premium namespace. Its tests use mock providers. The
 [coverage register](../../resource-coverage.yaml) records no Azure test kit
-for Service Bus. A direct apply and destroy of the example on 2026-12-15 is its only deployment evidence.
+for Service Bus. A direct apply and destroy of the example on 2026-12-15 is its
+only deployment evidence.
 
 A namespace is the container for your queues and topics. Before you create one:
 

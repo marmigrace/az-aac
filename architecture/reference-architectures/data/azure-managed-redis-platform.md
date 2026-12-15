@@ -89,7 +89,7 @@ RD-D1–D7 are local recommendations, not ADRs (architecture decision records).
 | S-REQ-003 | Failure, protection and recovery. | RD-D5, RD-D6: availability and recovery. RD-T2, RD-T3. | RPO, RTO, failover and restore tests unverified. Service and data owners. |
 | S-REQ-004 | Capacity, performance and cost attribution. | RD-D1, RD-D7: capacity, performance and cost. | Load profile and benchmark absent. Platform and finance. |
 | S-REQ-005 | Operations, change and consumer lifecycle. | Operating model. | Runbooks, alerts and support unverified. Operations. |
-| S-REQ-006 | Pattern, implementation and controls before promotion. | Deployment and guardrails. | Candidate pattern, module, example and mock tests exist. No Azure proof or automated policy controls. Engineering and security. |
+| S-REQ-006 | Pattern, implementation and controls before promotion. | Deployment and guardrails. | Candidate pattern, module, example and mock tests exist. The example has a direct Azure apply, re-plan and destroy dated 2026-12-15. No automated policy controls. Engineering and security. |
 
 ## Data loss, irreversible choices and replacement
 
@@ -799,7 +799,8 @@ It deliberately selects `NoEviction`, rather than the product default discussed 
 The identity owner supplies data grants. The application owner tests bounded refill from its authoritative source.
 No export, persistence or geo-replication is configured. [Mock assertions](../../../infra/terraform/modules/data/managed-redis/tests/baseline.tftest.hcl) and [operator checks](../../runbooks/managed-redis-operations.md) do not establish runtime proof. The
 [coverage register](../../resource-coverage.yaml) has no Managed Redis test
-kit or Azure proof. A successful virtual network deployment would leave
+kit. Its only Azure proof is a
+[direct apply, re-plan and destroy on 2026-12-15](../../../infra/tests/azure/managed-redis/evidence-2026-12-15.md) of the example. A successful virtual network deployment would leave
 cache authorisation, shard access, export and restore untested.
 
 | Requirement and guardrail | Coverage | Owner |
@@ -854,5 +855,6 @@ Product statements rest on the Microsoft Learn pages linked beside them, with
 quotes recorded in `sources/claims/azure-managed-redis-platform.yaml`. Some
 statements added at review have no quote yet. That file lists them under
 `unverified`. An automated check on 2026-12-08 found every quote on its page.
-No person has reviewed the sources. No Azure deployment, test or independent
+No person has reviewed the sources. The only Azure evidence is a
+[direct apply, re-plan and destroy on 2026-12-15](../../../infra/tests/azure/managed-redis/evidence-2026-12-15.md) of the example. No other test or independent
 review is evidenced.

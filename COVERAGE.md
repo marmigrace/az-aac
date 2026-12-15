@@ -55,15 +55,15 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Priority | Topic | Domain | Deployable | Status |
 | --- | --- | --- | :-: | --- |
 | 1 | Hub-spoke platform | Networking | yes | tested in Azure 2026-12-11 |
-| 2 | Container Registry | Containers | yes | tested in Azure 2026-12-15 |
-| 3 | Event Hubs | Integration | yes | tested in Azure 2026-12-15 |
+| 2 | Container Registry | Containers | yes | tested in Azure 2026-12-11 |
+| 3 | Event Hubs | Integration | yes | tested in Azure 2026-12-11 |
 | 4 | Azure Monitor (incl. Application Insights) | Management | yes | tested in Azure 2026-12-15 |
-| 5 | Identity and access (incl. managed identities) | Security | yes | tested in Azure 2026-12-15 |
-| 6 | Secrets and keys (Key Vault) | Security | yes | tested in Azure 2026-12-15 |
+| 5 | Identity and access (incl. managed identities) | Security | yes | tested in Azure 2026-12-11 |
+| 6 | Secrets and keys (Key Vault) | Security | yes | tested in Azure 2026-12-11 |
 | 7 | Blob Storage | Data | yes | built, not tested in Azure |
 | 8 | Container Apps | Containers | yes | built, not tested in Azure |
-| 9 | Kubernetes Service (AKS) | Containers | yes | tested in Azure 2026-12-15 |
-| 10 | PostgreSQL | Data | yes | tested in Azure 2026-12-15 |
+| 9 | Kubernetes Service (AKS) | Containers | yes | tested in Azure 2026-12-11 |
+| 10 | PostgreSQL | Data | yes | tested in Azure 2026-12-11 |
 | 11 | Azure SQL (incl. Managed Instance) | Data | yes | tested in Azure 2026-12-15 |
 | 12 | Service Bus | Integration | yes | tested in Azure 2026-12-15 |
 | 13 | API Management | Integration | yes | built, not tested in Azure |
@@ -105,8 +105,8 @@ The programme is the set of platform and technology topics agreed for delivery o
 
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Container Registry | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | 2026-12-15 |
-| Kubernetes Service (AKS) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-15 |
+| Container Registry | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | 2026-12-11 |
+| Kubernetes Service (AKS) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
 | Container Apps | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
 | Container Instances | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | 2026-12-15 |
 | GitHub Container Registry | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
@@ -115,7 +115,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| PostgreSQL | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | 2026-12-15 |
+| PostgreSQL | ✓ | 1 | ✓ | ✓ | partial | ✓ | 1 | ✓ | – | 2026-12-11 |
 | Azure SQL (incl. Managed Instance) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-15 |
 | SQL Server and Oracle on VMs | ✓ | 1 | component | offline | – | ✓ | – | ✓ | – | – |
 | Oracle Database@Azure | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
@@ -153,7 +153,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Event Hubs | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-15 |
+| Event Hubs | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
 | Event Grid | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | 2026-12-15 |
 | Service Bus | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-15 |
 | API Management | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
@@ -176,8 +176,8 @@ The programme is the set of platform and technology topics agreed for delivery o
 
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Identity and access (incl. managed identities) | ✓ | 2 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-15 |
-| Secrets and keys (Key Vault) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-15 |
+| Identity and access (incl. managed identities) | ✓ | 2 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
+| Secrets and keys (Key Vault) | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
 | Defender for Cloud | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
 | Entra External ID | ✓ | 1 | – | – | – | ✓ | – | ✓ | – | – |
 
@@ -186,7 +186,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Azure Monitor (incl. Application Insights) | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | 2026-12-10 | 2026-12-15 |
-| Log Analytics workspace | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-15 |
+| Log Analytics workspace | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
 | Backup | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
 | Site Recovery | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | Network Watcher | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
