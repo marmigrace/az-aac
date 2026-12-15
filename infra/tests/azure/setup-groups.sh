@@ -6,6 +6,9 @@
 #     kit yet (ACCESS_ONLY), so the identity has access before a kit
 #     exists. The ACCESS_ONLY names are not runnable: run.sh, prerequisites.sh and teardown.sh
 #     refuse them as unknown services,
+#   - makes one empty group for each test group code in the register that has no
+#     kit or access-only service yet (test-groups.txt), so a new kit needs no setup
+#     change,
 #   - marks an existing group only if it holds no resources,
 #   - gives the test managed identity Contributor on each group,
 #   - for AKS, makes the cluster's own identity in the platform group, gives it
@@ -14,9 +17,9 @@
 #   - makes the custom role "AAC test group reader" if absent, and gives it to the
 #     test identity on the whole subscription. It allows one action: read resource
 #     groups, and
-#   - on a group where a test makes a delete lock, also gives it the existing
-#     custom role "AAC test lock operator", adding the group to the role's
-#     assignable scopes if needed, and
+#   - gives it the existing custom role "AAC test lock operator" once, on the whole
+#     subscription, adding the subscription to the role's assignable scopes if
+#     needed. No group gets its own lock assignment, and
 #   - makes the shared observability sink if absent: a Log Analytics workspace
 #     (daily cap and retention from config.sh) and a workspace-based Application
 #     Insights component linked to it, in the log-analytics group. It needs the
@@ -73,7 +76,6 @@ principal=$(az identity show -g "$IDENTITY_GROUP" -n "$IDENTITY" --query princip
 # What each kit needs, from its service.sh.
 groups=()
 markers=()
-locks=()
 cluster_identities=()
 providers=""
 for service in $SERVICES $ACCESS_ONLY; do
@@ -86,10 +88,20 @@ for service in $SERVICES $ACCESS_ONLY; do
   fi
   groups+=("$SVC_RG")
   markers+=("$SVC_MARKER")
-  locks+=("$SVC_HAS_LOCK")
   cluster_identities+=("$SVC_CLUSTER_IDENTITY")
   providers="$providers $SVC_PROVIDERS"
 done
+
+# A register test group code with no kit and no access-only service gets an empty
+# group of its own. A code that names a service is already covered above.
+# shellcheck disable=SC2154
+while read -r group_code covered_by _; do
+  [[ -z $group_code || $group_code == \#* || -n $covered_by ]] && continue
+  [[ $group_code =~ ^[a-z][a-z0-9]*$ ]] || die "test-groups.txt has an invalid code: $group_code."
+  groups+=("rg-${TEST_ORG}-${group_code}-test-${code}-${suffix}")
+  markers+=("aac-${group_code}-test")
+  cluster_identities+=("")
+done <"$KIT/test-groups.txt"
 total=${#groups[@]}
 
 # The shared observability sink (config.sh: LAW_*) goes in the group made for
@@ -224,17 +236,6 @@ for i in "${!groups[@]}"; do
   esac
   scope=$(group_id "$group")
   assign Contributor "$scope" "$group"
-  if ((locks[i])); then
-    # A scope above the group (the subscription) already covers it.
-    covered=$(jq --arg scope "$scope" '[.assignableScopes[] | ascii_downcase as $s | select(($scope | ascii_downcase) == $s or (($scope | ascii_downcase) | startswith($s + "/")))] | length' <<<"$role")
-    if [[ $covered == "0" ]]; then
-      role=$(jq -c --arg scope "$scope" '.assignableScopes += [$scope]' <<<"$role")
-      az role definition update --role-definition "$role" --only-show-errors -o none ||
-        die "could not add $group to the assignable scopes of '$LOCK_ROLE'."
-      echo "$group: added to the assignable scopes of '$LOCK_ROLE'."
-    fi
-    assign "$LOCK_ROLE" "$scope" "$group"
-  fi
   cluster=${cluster_identities[$i]}
   if [[ -n $cluster ]]; then
     if ! az identity show -g "$IDENTITY_GROUP" -n "$cluster" --query id -o tsv --only-show-errors >/dev/null 2>&1; then
@@ -256,6 +257,18 @@ if [[ $(jq 'length' <<<"$reader") == "0" ]]; then
   echo "$READER_ROLE: created."
 fi
 assign "$READER_ROLE" "$subscription_scope" subscription
+
+# The lock role goes on the whole subscription once, so no group needs its own
+# assignment and a new group needs no role step. Add the subscription to the
+# role's assignable scopes first, unless a scope already covers it.
+covered=$(jq --arg scope "$subscription_scope" '[.assignableScopes[] | ascii_downcase as $s | select(($scope | ascii_downcase) == $s)] | length' <<<"$role")
+if [[ $covered == "0" ]]; then
+  role=$(jq -c --arg scope "$subscription_scope" '.assignableScopes += [$scope]' <<<"$role")
+  az role definition update --role-definition "$role" --only-show-errors -o none ||
+    die "could not add the subscription to the assignable scopes of '$LOCK_ROLE'."
+  echo "subscription: added to the assignable scopes of '$LOCK_ROLE'."
+fi
+assign "$LOCK_ROLE" "$subscription_scope" subscription
 
 # The shared sink: a Log Analytics workspace and a workspace-based Application
 # Insights component linked to it. It is made once and never deleted by a test run.
@@ -312,13 +325,8 @@ for i in "${!groups[@]}"; do
   result=OK
   [[ $(az group show --name "$group" --query 'tags."created-by"' -o tsv --only-show-errors) == "${markers[$i]}" ]] || result="MISSING TAG"
   retry assigned Contributor "$scope" || result="MISSING Contributor"
-  roles=Contributor
-  if ((locks[i])); then
-    retry assigned "$LOCK_ROLE" "$scope" || result="MISSING $LOCK_ROLE"
-    roles="Contributor, $LOCK_ROLE"
-  fi
   [[ $result == "OK" ]] || failed=1
-  echo "  $result  $group  created-by=${markers[$i]}  roles: $roles"
+  echo "  $result  $group  created-by=${markers[$i]}  roles: Contributor"
 done
 result=OK
 retry assigned "$READER_ROLE" "$subscription_scope" || result="MISSING ASSIGNMENT"
@@ -327,6 +335,10 @@ reader_ready() { reader=$(reader_definition) && reads_groups_only "$reader"; }
 retry reader_ready || result="WRONG OR MISSING ROLE"
 [[ $result == "OK" ]] || failed=1
 echo "  $result  subscription  $READER_ROLE  allows only: $READER_ACTION"
+result=OK
+retry assigned "$LOCK_ROLE" "$subscription_scope" || result="MISSING ASSIGNMENT"
+[[ $result == "OK" ]] || failed=1
+echo "  $result  subscription  $LOCK_ROLE  assigned once for every group"
 
 # Read the sink back. Azure may store a value other than the one asked for.
 law=$(law_show) || law="{}"
@@ -345,5 +357,5 @@ result=OK
 echo "  $result  $LAW_APPINSIGHTS_NAME  linked to $LAW_NAME"
 ((failed == 0)) || die "something is missing. See the lines above."
 echo
-echo "It worked: $((total + 3)) lines above start with OK."
+echo "It worked: $((total + 4)) lines above start with OK."
 echo "To look again: az group list --query \"[?contains(name,'aactest') || contains(name,'aacaks')].{name:name,createdBy:tags.\\\"created-by\\\"}\" -o table"

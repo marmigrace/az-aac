@@ -1,0 +1,65 @@
+# One line per test group code in the register (architecture/resource-coverage.yaml),
+# in the order of its deployable rows. setup-groups.sh reads this list.
+#   <code>             a group with no kit yet. setup-groups.sh makes
+#                      rg-<org>-<code>-test-<region>-<suffix> and gives the test identity
+#                      Contributor on it.
+#   <code> <service>   the group already made for <service> (a name in SERVICES or
+#                      ACCESS_ONLY in lib.sh). setup-groups.sh makes no second group.
+# scripts/tests/test_test_groups.py fails when this list and the register differ.
+vnet virtual-network
+nsec
+pl
+hyb
+edge
+rtm
+acr container-registry
+aks kubernetes-service
+ca container-apps
+aci
+pg postgresql-flexible-server
+sql azure-sql
+sqlvm
+blob blob-storage
+files
+mysql
+redis
+dms
+adls
+adx
+dbx
+disk
+esan
+cstor
+anf
+lustre
+app app-service
+fn functions
+vm
+vmss
+avd
+batch
+imgb
+dtl
+eh event-hubs
+eg
+sb service-bus
+apim api-management
+apic
+appcfg
+foundry
+srch
+aigw
+ais
+mi managed-identity
+kv key-vault
+law log-analytics
+lawkit log-analytics-workspace
+bkp
+asr
+nw
+auto
+chaos
+bas
+nat
+vwan
+ddos
