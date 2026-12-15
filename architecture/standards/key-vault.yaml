@@ -233,7 +233,7 @@ requirements:
     source: https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/key-vault-security-baseline
     waf: ["SE:06"]
     set_by: infra/terraform/modules/security/key-vault
-    gap: The module takes a subnet and a private DNS zone as required inputs. No test reads the endpoint connection state or the name lookup after apply. Version 1 held this outcome in KV-STD-002.
+    gap: The module takes a subnet and a private DNS zone as required inputs. The Azure test reads the Approved endpoint connection and compares the private DNS A record with the endpoint address (15 December 2026, East US); both are mapped to KV-STD-002. Name resolution from a client in the network is not tested. Version 1 held this outcome in KV-STD-002.
 
   - id: KV-REQ-007
     topic: cost

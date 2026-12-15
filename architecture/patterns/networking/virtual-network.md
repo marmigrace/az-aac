@@ -139,6 +139,8 @@ Inherited requirements still need evidence from the owners listed here.
 | VNET-STD-002 | Inherited | Confirm the NSG reference on each eligible subnet. Check the four named exclusions in the standard. Inspect effective rules separately. |
 | VNET-STD-003 | Inherited | Check each planned and deployed subnet for disabled default outbound access. Reconcile any service-specific exception with the rule and the policy check. |
 | VNET-STD-004 | Inherited | The example makes flow logs optional. Supply the required destination, compare its region and retention, then find a fresh flow record. A missing input leaves this obligation open. |
+| VNET-STD-007 | Inherited | The module does not create the flow log or the storage account. The example root takes the account ID you supply. Nothing checks that the account is Standard, in the network region, or that flow logs resume after a key change. Check these yourself ([runbook](../../runbooks/virtual-network.md#turn-on-flow-logs)). |
+| VNET-STD-008 | Inherited | The retention period is your input and has no default. The example root passes it to the flow log. No test reads the retention rule back from the storage account. Check it yourself ([runbook](../../runbooks/virtual-network.md#turn-on-flow-logs)). |
 | VNET-STD-005 | Inherited | Check the four nonblank tag values on the planned and actual network. The tag catalogue check is separate. |
 | VNET-STD-006 | Inherited | For spoke traffic leaving Azure, route through the approved firewall or appliance using user-defined routes, or record the approved alternative. Match the effective next hop and the observed path. |
 | VNET-REQ-001 | Inherited | Match each hub and spoke to the approved workload, trust and environment boundaries. |
