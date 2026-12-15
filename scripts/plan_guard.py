@@ -6,6 +6,11 @@ from a plan, state, tag, demonstration exception or earlier decision. Missing
 inputs hold the run. See the synthetic scope in test_plan_decision.py. Optional
 AAC_PLAN_EVIDENCE and AAC_PLAN_ARCHIVES point to the separate review material
 used by dependency_inventory.py. A matching digest alone cannot clear gaps.
+
+The scope's accepted_gaps must equal the report's gaps, name for name. Accepted
+gaps mean unverified code runs on the operator's machine. Acceptance cannot
+cover the kit's own provider platforms or module content.
+plan_scope_template.py writes the list into a scope template.
 """
 import hashlib
 import json
@@ -27,6 +32,22 @@ FILES = {"create": {"plan"}, "retry": {"apply-retry"}, "repair": {"fix"}, "unloc
          "destroy": {"destroy", "destroy-unlocked"}, "destroy-retry": {"destroy-retry"}}
 CLEANUP = {"unlock", "destroy", "destroy-retry"}
 LOCKED = {"managed-identity", "event-hubs", "key-vault", "log-analytics-workspace"}
+# The Terraform each kit runs, under infra/terraform: its root, then every module
+# it calls. A test keeps this in step with service.sh and the sources.
+KITS = {
+    "container-registry": ("examples/container-registry", "containers/container-registry"),
+    "event-hubs": ("examples/event-hubs", "integration/event-hubs"),
+    "hub-spoke-platform": ("environments/reference-landing-zone", *("networking/" + name for name in (
+        "virtual-network", "firewall-policy", "azure-firewall", "route-table", "network-security-group",
+        "private-dns-zone", "private-endpoint"))),
+    "key-vault": ("examples/key-vault", "security/key-vault", "management/diagnostic-setting"),
+    "kubernetes-service": ("examples/kubernetes-service", "containers/kubernetes-service",
+                           "management/diagnostic-setting"),
+    "log-analytics-workspace": ("examples/log-analytics-workspace", "management/log-analytics-workspace"),
+    "managed-identity": ("examples/managed-identity", "security/managed-identity"),
+    "postgresql-flexible-server": ("examples/postgresql-flexible-server", "data/postgresql-flexible-server"),
+    "virtual-network": ("examples/virtual-network", "networking/virtual-network"),
+}
 PRECHECKS = {"preflight", "prepare", "before-proof", "before-drift", "delete-member", "delete-empty-group"}
 # Only the change made by each kit may be reversed. The exact instance is
 # separately pinned, including its module path and index.
@@ -74,7 +95,7 @@ def authority(work, service, group, sub, revision):
     require(sha256(data) == os.environ["AAC_PLAN_SCOPE_SHA256"])
     s = parse(data)
     require(set(s) == {"service", "group", "revision", "subscription_sha256", "inventory_sha256",
-                       "approved_by", "change", "expires", "operations", "targets", "temporary_ids",
+                       "accepted_gaps", "approved_by", "change", "expires", "operations", "targets", "temporary_ids",
                        "drift_address", "prerequisites"})
     require(service in DRIFT and s["service"] == service and s["group"] == group and s["revision"] == revision)
     require(sub and s["subscription_sha256"] == sha256(sub.encode()))
@@ -108,20 +129,43 @@ def mandatory(s, keep):
     require(kind(s["targets"][s["drift_address"]]) == DRIFT[s["service"]][0])
 
 
-def inventory(expected):
-    require(isinstance(expected, str) and re.fullmatch("[0-9a-f]{64}", expected))
+def inventory_command():
     command = [sys.executable, str(ROOT / "scripts/dependency_inventory.py")]
     for variable, flag in (("AAC_PLAN_EVIDENCE", "--evidence"), ("AAC_PLAN_ARCHIVES", "--archives")):
         if variable in os.environ:
             path = Path(os.environ[variable])
             require(path.is_absolute() and path == path.resolve() and not path.is_relative_to(ROOT))
             command.extend([flag, str(path)])
-    command.extend(["--expect-sha256", expected])
+    return command
+
+
+def unverified(data, service):
+    """Name what the kit's own code still lacks. Accepting a gap cannot cover it."""
+    root, *modules = KITS[service]
+    root = "infra/terraform/" + root
+    folders = tuple(path + "/" for path in [root, *("infra/terraform/modules/" + m for m in modules)])
+    rows = [r for r in data["terraform"]["roots"] if r["path"] == root]
+    missing = [] if len(rows) == 1 and rows[0]["providers"] else [root + ": no single root with providers"]
+    missing += [f"{root}: {p['source']}@{p['version']} platforms" for r in rows for p in r["providers"]
+                if set(p["platforms"].values()) != {"matched"}]
+    missing += [f"{m['path']}: {m['name']} module content" for m in data["terraform"]["modules"]
+                if m["path"].startswith(folders) and m["content"] != "matched"]
+    return missing
+
+
+def inventory(expected, accepted, service):
+    require(isinstance(expected, str) and re.fullmatch("[0-9a-f]{64}", expected))
+    require(service in KITS and isinstance(accepted, list), "unknown kit or no accepted list")
+    command = inventory_command() + ["--expect-sha256", expected]
     result = subprocess.run(command, capture_output=True, stdin=subprocess.DEVNULL)
     data = parse(result.stdout)
-    require(result.returncode == 0 and sha256(result.stdout) == expected
-            and data["schema"] == "az-aac/dependency-inventory/v1" and data["status"] == "complete"
-            and data["gaps"] == [] and data["errors"] == [] and data["inputs"], "inventory incomplete")
+    require(sha256(result.stdout) == expected and data["schema"] == "az-aac/dependency-inventory/v1"
+            and data["errors"] == [] and data["inputs"], "inventory incomplete")
+    # Exact names in report order. A new, changed or removed gap holds.
+    require(data["gaps"] == accepted, "unaccepted inventory gaps")
+    state = ("incomplete", 2) if accepted else ("complete", 0)
+    require((data["status"], result.returncode) == state, "inventory incomplete")
+    require(not unverified(data, service), "unverified kit code")
     inputs = data["inputs"]
     require(isinstance(inputs, dict) and all(
         path.strip() and not Path(path).is_absolute() and not {"", ".", ".."}.intersection(path.split("/"))
@@ -352,7 +396,7 @@ def runtime(work, tfdir, args):
 
 
 def baseline(s, checkov, keep):
-    inventory(s["inventory_sha256"])
+    inventory(s["inventory_sha256"], s["accepted_gaps"], s["service"])
     plan_targets.policy_contract(s["service"], s["targets"])
     mandatory(s, keep)
     tools = {}
