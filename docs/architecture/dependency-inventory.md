@@ -138,9 +138,45 @@ Record the approver, time and scope. Recreate the plan and policy decision. A ne
 2. Check the actual temporary working copy. The [harness](../../infra/tests/azure/run.sh) copies selected modules and may remove a backend.
    Verify those changes and the effective modules, plugins and executable bytes before trusting a plan.
 3. Regenerate immediately before each apply with the same evidence and `--expect-sha256` followed by the recorded digest.
-   Require both a zero exit and a complete report. A digest mismatch exits 1 even when the report describes the new inputs correctly.
-   Refuse missing or invalid reports, an unfamiliar schema, unresolved provenance, digest drift or a changed binding.
+   A digest mismatch exits 1 even when the report describes the new inputs correctly.
+   Refuse missing or invalid reports, any inventory error, an unfamiliar schema, digest drift or a changed binding.
+   Refuse any gap that the owner has not [accepted by exact name](#accept-gaps-for-a-test-kit-run).
    Re-evaluate every retry, repair and cleanup plan. Never reuse a prior decision.
+
+## Accept gaps for a test kit run
+
+**Accepted gaps mean unverified code runs on your machine, with your Azure sign-in.**
+This includes Python packages, command-line tools and code nested inside Azure Verified Modules.
+That code can change or delete anything your sign-in can reach. Use a test subscription that holds nothing else.
+Accepting a gap does not verify it.
+
+The repository owner approved this choice for [issue 342](https://github.com/marmigrace/az-aac/issues/342).
+The [plan verifier](../../scripts/plan_guard.py) allows a kit only when all these are true:
+
+- The private scope file's `accepted_gaps` list equals the report's `gaps` list, name for name and in order.
+  A new, changed, removed or unlisted gap holds the run. Patterns and wildcards match nothing.
+- The report has no errors, and its digest matches `inventory_sha256`.
+- Every provider in the kit's Terraform root is `matched` on all four platforms.
+- Every Azure Verified Module that the kit calls directly has `matched` content.
+
+The last two need [review evidence](#compare-separately-reviewed-evidence). Listing their gaps does not clear them.
+List every hash that any lock records for a provider release, including Windows hashes, after you verify it.
+A hash missing from your list is an error, and errors always hold.
+The [Azure test workflow](../../.github/workflows/azure-test.yml) supplies no scope file, so its runs stay held.
+
+To prepare a scope file:
+
+1. Activate the Python environment that has the [requirements](../../scripts/requirements.txt). Use a clean checkout.
+2. Set `AAC_PLAN_EVIDENCE`, and `AAC_PLAN_ARCHIVES` for module kits, to the absolute paths of your review material.
+3. Run `python3 scripts/plan_scope_template.py <kit> > /private/path/scope.json`, with a path outside the repository.
+   Exit 0 means the kit's own code is verified. Exit 2 lists what still holds the kit. Exit 1 writes no template.
+4. Read `accepted_gaps`. If you do not accept every entry, stop.
+5. Fill every blank field, including `approved_by`, yourself. The script approves nothing.
+6. Set `AAC_PLAN_SCOPE` to the file and `AAC_PLAN_SCOPE_SHA256` to its SHA-256.
+
+It worked when the harness passes preflight. After any change to the checkout or evidence, make a new template.
+
+## Pipeline changes
 
 [Issue 38](https://github.com/marmigrace/az-aac/issues/38) owns pipeline changes.
 The [validation workflow](../../.github/workflows/validate.yml) conditionally uses read-only locks for examples and omits environments.
