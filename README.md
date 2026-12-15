@@ -221,8 +221,9 @@ takes the suffix (a three-digit instance number) and the work directory (a
 folder outside the repository for state, plans and logs). A one-time setup
 creates the test groups and the identity's roles. The
 [Azure tests README](infra/tests/azure/README.md) covers setup, what each run
-deletes and which services have a kit. Each kit's own README says whether it
-has run in Azure.
+deletes and which services have a kit. It also describes the evidence report,
+JUnit results and the Azure Activity Log and cost queries. Each kit's own README
+says whether it has run in Azure.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/what-an-azure-test-does-dark.drawio.svg">

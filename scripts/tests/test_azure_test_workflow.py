@@ -126,3 +126,24 @@ def test_checks_install_exact_wheels_only():
     assert "--only-binary=:all:" in run
     pins = (ROOT / "scripts/requirements.txt").read_text(encoding="utf-8").split()
     assert pins and all("==" in pin for pin in pins)
+
+
+def test_evidence_summary_and_upload_run_after_the_backstop():
+    summary = step("Summarise test evidence")
+    assert summary["if"] == "always()"
+    assert "GITHUB_STEP_SUMMARY" in summary["run"] and "evidence.md" in summary["run"]
+    assert steps().index(summary) > steps().index(step("Remove anything the test left"))
+    artifact = next(s for s in steps() if s.get("uses", "").startswith("actions/upload-artifact@"))
+    assert artifact["if"] == "always()"
+    assert set(artifact["with"]["path"].splitlines()) == {
+        "${{ runner.temp }}/work/evidence.md",
+        "${{ runner.temp }}/work/junit.xml",
+        "${{ runner.temp }}/work/activity-log.json",
+    }
+
+
+def test_postgresql_admin_inputs_are_scoped_and_use_masked_identifiers():
+    env = step("Run the test")["env"]
+    for suffix, context in (("OBJECT_ID", "secrets"), ("NAME", "secrets"), ("TYPE", "vars")):
+        key = f"PG_ENTRA_ADMIN_{suffix}"
+        assert env[key] == "${{ matrix.service == 'postgresql-flexible-server' && " + f"{context}.{key} || ''" + " }}"

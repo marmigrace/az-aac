@@ -147,6 +147,10 @@ TFDIR="$WORK/terraform/$TF_COPY_PARENT/$service"
 OPA_DATA="$REPO/infra/policy-as-code/opa"
 
 RESULTS=""
+REPORT_CASES=()
+AZURE_EVIDENCE=""
+RUN_START=""
+OWNED_RUN=0
 FAILED=0
 FINDINGS=0
 CREATED=0
@@ -194,6 +198,7 @@ with path.open("rb") as stream:
 record() { # step name status note
   printf 'STEP %s %s: %s - %s\n' "$1" "$2" "$3" "$4"
   RESULTS="${RESULTS}| $1 | $2 | $3 | $4 |"$'\n'
+  REPORT_CASES+=("$1" "$2" "$3" "$4")
   case $3 in
     FAIL) FAILED=1 ;;
     FINDING) FINDINGS=1 ;;
@@ -227,6 +232,7 @@ step1() {
   # group made but this script unaware, so cleanup would skip teardown.sh.
   # teardown.sh exits 0 for a missing group and refuses one without the tag.
   CREATED=1
+  RUN_START=$(date -u +%Y-%m-%dT%H:%M:%SZ)
   out=$("$KIT/prerequisites.sh" "$service" "$location" "$suffix" "$expected" 2>"$log")
   rc=$?
   if ((rc != 0)); then
@@ -240,6 +246,7 @@ step1() {
     return 1
   fi
   eval "$out"
+  OWNED_RUN=1
   if ! grep -q 'Prerequisites are ready\.' "$log"; then
     record 1 prerequisites FAIL "the script did not end with 'Prerequisites are ready.'"
     return 1
@@ -580,6 +587,10 @@ write_evidence() {
     echo "| --- | --- | --- | --- |"
     printf '%s' "$RESULTS"
     echo
+    echo "## Azure Activity Log and cost"
+    echo
+    printf '%s\n' "$AZURE_EVIDENCE"
+    echo
     if [[ -s $WORK/decisions.jsonl ]]; then
       echo "## Saved plan decisions"
       echo
@@ -604,7 +615,7 @@ write_evidence() {
 }
 
 cleanup() {
-  local status=$? left code receipt
+  local status=$? left code receipt teardown_confirmed=0
   trap '' INT TERM HUP
   ((CLEANED)) && return
   CLEANED=1
@@ -631,6 +642,7 @@ cleanup() {
       left=$(az resource list -g "$RG_NAME" --query "length(@)" -o tsv --only-show-errors 2>/dev/null)
       if [[ $left == "0" ]]; then
         record 8d empty-group PASS "the group was kept and holds no resources."
+        teardown_confirmed=1
       else
         record 8d empty-group FAIL "the kept group $RG_NAME is not empty or cannot be read."
         echo "WARNING: $RG_NAME still holds resources. List them: az resource list -g $RG_NAME" >&2
@@ -643,6 +655,7 @@ cleanup() {
       :
     elif [[ $left == "false" ]]; then
       record 8d delete-group PASS "az group exists prints false."
+      teardown_confirmed=1
     else
       record 8d delete-group FAIL "the resource group $RG_NAME still exists."
       {
@@ -659,10 +672,24 @@ cleanup() {
         record 8e node-group PASS "the node resource group is gone."
       else
         record 8e node-group FAIL "the node resource group $SVC_NODE_GROUP still exists or cannot be checked."
+        teardown_confirmed=0
         echo "WARNING: $SVC_NODE_GROUP may still exist and cost money. The kit does not delete it. Check that the cluster is gone, then look at the group." >&2
       fi
     fi
   fi
+  if ((HOLD)); then
+    AZURE_EVIDENCE="Activity Log and cost unavailable during a recovery hold. Charges can continue."
+  elif ((OWNED_RUN)) && [[ -n $current_id && -n $RUN_START ]]; then
+    if ! AZURE_EVIDENCE=$("$PY" "$KIT/run_evidence.py" collect "$WORK" "$current_id" "$RG_NAME" "$RUN_START" "$keep_group"); then
+      AZURE_EVIDENCE="Activity Log and cost unavailable. Evidence collection stopped."
+    fi
+    if ((!teardown_confirmed)); then
+      AZURE_EVIDENCE+=$'\nTeardown was not confirmed. Charges can continue.'
+    fi
+  else
+    AZURE_EVIDENCE="Activity Log and cost unavailable. The run did not establish its Azure scope."
+  fi
+  printf '%s\n' "$AZURE_EVIDENCE"
   write_evidence
   code=0
   if ((FAILED)); then
@@ -672,6 +699,11 @@ cleanup() {
   fi
   if ((INTERRUPTED && code == 0)); then code=1; fi
   if ((status != 0 && code == 0 && !INTERRUPTED)); then code=1; fi
+  if ! printf '%s\0' ${REPORT_CASES[@]+"${REPORT_CASES[@]}"} |
+    "$PY" "$KIT/run_evidence.py" junit "$WORK" "$service" "$code"; then
+    echo "JUnit evidence could not be written." >&2
+    if ((code == 0)); then code=1; fi
+  fi
   if ((code == 0)); then
     echo "RESULT: PASS" >&2
   elif ((code == 3)); then
