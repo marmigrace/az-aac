@@ -208,6 +208,7 @@ if a[:3] == ["rest", "--method", "post"] and "api.loganalytics.io" in opt("--url
 # SC_POLICY_PREEXISTS (a definition of any name already exists), SC_POLICY_FOREIGN (the metadata is another run's)
 # and SC_POLICY_SCAN_HANGS (the scan never returns) change the answer.
 if a[:3] in (["policy", "definition", "list"], ["policy", "assignment", "list"]):
+    if os.environ.get("SC_POLICY_DEFLIST_FAILS") and a[1] == "definition": sys.exit(1)
     pre = "def:" if a[1] == "definition" else "asg:"
     names = [x[4:] for x in st.get("policy", []) if x.startswith(pre)]
     if os.environ.get("SC_POLICY_LIST_LEAK"): names.append("aactest-leak")
@@ -242,7 +243,9 @@ if a[:2] == ["policy", "definition"] or a[:2] == ["policy", "assignment"]:
     st["policy"] = [x for x in st.get("policy", []) if x != kind + name]; save(st); sys.exit(0)
 if a[:3] == ["policy", "state", "trigger-scan"]:
     if "--no-wait" in a: sys.exit(96)
-    if os.environ.get("SC_POLICY_SCAN_HANGS"): time.sleep(60)
+    if os.environ.get("SC_POLICY_SCAN_HANGS"):
+        open(os.path.join(D, "scan.pid"), "w").write(str(os.getpid()))
+        time.sleep(60)
     st["scanned"] = True; save(st); sys.exit(0)
 if a[:3] == ["policy", "state", "list"]:
     if os.environ.get("SC_POLICY_LIST_DENIED"):
@@ -2382,3 +2385,32 @@ def test_a_leftover_listed_by_this_runs_token_is_a_fail(kit):
     done = run(kit, "key-vault")
     assert done.returncode == 1, done.stdout + done.stderr
     assert "STEP 5c policy: FAIL - a policy assignment or definition could not be removed, is not ours, or is still listed" in done.stdout
+
+
+def test_a_failing_definition_list_fails_the_sweep_even_when_the_assignment_list_works(kit):
+    fast_policy(kit)
+    kit.env["SC_POLICY_DEFLIST_FAILS"] = "1"
+    done = run(kit, "key-vault")
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 5c policy: FAIL - a policy assignment or definition could not be removed, is not ours, or is still listed" in done.stdout
+
+
+@pytest.mark.parametrize("sig", [signal.SIGINT, signal.SIGTERM, signal.SIGHUP])
+def test_a_signal_during_the_scan_kills_the_scan_and_cleanup_still_runs(kit, sig):
+    fast_policy(kit, wait="120")
+    kit.env["SC_POLICY_SCAN_HANGS"] = "1"
+    process = subprocess.Popen(command(kit, "key-vault"), env=kit.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                               text=True, start_new_session=True)
+    pidfile = kit.stubs / "scan.pid"
+    deadline = time.time() + 90
+    while not pidfile.exists() and time.time() < deadline:
+        time.sleep(0.2)
+    assert pidfile.exists()
+    scan = int(pidfile.read_text())
+    # Only the runner is signalled, so the scan must be stopped by the runner itself.
+    os.kill(process.pid, sig)
+    process.communicate(timeout=120)
+    time.sleep(0.5)
+    with pytest.raises(ProcessLookupError):
+        os.kill(scan, 0)
+    assert state(kit)["policy"] == [] and state(kit)["group"] is False

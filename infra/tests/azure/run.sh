@@ -461,6 +461,7 @@ step5() {
 # unless AAC_POLICY_RUN=1, because it writes at subscription scope, which the
 # test identity cannot do and must not be given. The owner runs it.
 POLICY_MADE=()
+SCAN_PID=""
 POLICY_WAIT=${POLICY_WAIT:-900}
 POLICY_POLL=${POLICY_POLL:-15}
 # Every name carries this run's token, so a result can only come from this run's
@@ -504,14 +505,23 @@ policy_cleanup() {
   fi
   if ((${#POLICY_MADE[@]})); then
     if ! leftover=$(
-      az policy definition list --subscription "$current_id" --query "[?metadata.aac_run=='$POLICY_TOKEN'].name" -o tsv --only-show-errors 2>&1
-      az policy assignment list --subscription "$current_id" --scope "$scope" --query "[?metadata.aac_run=='$POLICY_TOKEN'].name" -o tsv --only-show-errors 2>&1
+      az policy definition list --subscription "$current_id" --query "[?metadata.aac_run=='$POLICY_TOKEN'].name" -o tsv --only-show-errors 2>&1 || exit 1
+      az policy assignment list --subscription "$current_id" --scope "$scope" --query "[?metadata.aac_run=='$POLICY_TOKEN'].name" -o tsv --only-show-errors 2>&1 || exit 1
     ) || [[ -n $leftover ]]; then
       echo "Policy items may remain for token $POLICY_TOKEN: $(tr '\n' ' ' <<<"$leftover" | scrub)" >&2
       return 1
     fi
   fi
   POLICY_MADE=()
+}
+
+# Stop a scan still running in the background. Safe to call when there is none.
+policy_stop_scan() {
+  if [[ -n $SCAN_PID ]]; then
+    kill "$SCAN_PID" 2>/dev/null
+    wait "$SCAN_PID" 2>/dev/null
+    SCAN_PID=""
+  fi
 }
 
 # One read of the states for an assignment. Prints "<count> <state>" lines.
@@ -530,7 +540,7 @@ step_policy() {
     return 0
   fi
   local file gr name scope="/subscriptions/$current_id/resourceGroups/$RG_NAME" start waited out files
-  local line states results="" bad=0 made=0 note pid total rows=0 rc settled mode
+  local line states results="" bad=0 made=0 note total rows=0 rc settled mode
   files=("$REPO/infra/policy-as-code/azure-policy/$SVC_POLICY_DIR"/GR-*.json)
   if [[ ! -e ${files[0]} ]]; then
     record 5c policy FAIL "no definitions found in $SVC_POLICY_DIR."
@@ -584,18 +594,20 @@ step_policy() {
   # Wait for the scan to finish before reading anything, and stop it at the deadline.
   start=$(date +%s)
   az policy state trigger-scan --subscription "$current_id" --resource-group "$RG_NAME" --only-show-errors >"$WORK/policy-scan.log" 2>&1 &
-  pid=$!
-  while kill -0 "$pid" 2>/dev/null; do
+  SCAN_PID=$!
+  while kill -0 "$SCAN_PID" 2>/dev/null; do
     if (($(date +%s) - start >= POLICY_WAIT)); then
-      kill "$pid" 2>/dev/null
-      wait "$pid" 2>/dev/null
+      policy_stop_scan
       record 5c policy FAIL "the policy scan did not finish in ${POLICY_WAIT}s."
       policy_cleanup
       return 1
     fi
     sleep 1
   done
-  if ! wait "$pid"; then
+  wait "$SCAN_PID"
+  rc=$?
+  SCAN_PID=""
+  if ((rc)); then
     show_tail "$WORK/policy-scan.log"
     record 5c policy FAIL "the policy scan failed."
     policy_cleanup
@@ -856,6 +868,7 @@ cleanup() {
   CLEANED=1
   if ((CREATED)); then
     echo "Teardown starts." >&2
+    policy_stop_scan
     if ((${#POLICY_MADE[@]})) && ! policy_cleanup; then
       record 8f policy-cleanup FAIL "a policy assignment or definition may remain. Check the subscription."
     fi
