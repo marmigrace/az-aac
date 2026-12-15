@@ -452,6 +452,90 @@ step5() {
   record 5 as-built PASS "every as-built check it covers passed. See the evidence below for any not checked."
 }
 
+# ---------------------------------------------------------------- policy step
+# A kit with SVC_POLICY_DIR set (a folder under infra/policy-as-code/azure-policy)
+# makes each definition in it, assigns it to the kit's group only, starts one scan
+# and reads what Azure says about the kit's resources. A resource Azure calls
+# NonCompliant is a FINDING. The assignments and definitions are removed before
+# the next step, and again on exit if the run stops part way.
+POLICY_MADE=()
+POLICY_WAIT=${POLICY_WAIT:-900}
+POLICY_POLL=${POLICY_POLL:-15}
+
+policy_cleanup() {
+  local made left=0 scope="/subscriptions/$current_id/resourceGroups/$RG_NAME"
+  for made in ${POLICY_MADE[@]+"${POLICY_MADE[@]}"}; do
+    az policy assignment delete --name "$made" --scope "$scope" --only-show-errors >/dev/null 2>&1 || left=1
+  done
+  for made in ${POLICY_MADE[@]+"${POLICY_MADE[@]}"}; do
+    az policy definition delete --name "$made" --only-show-errors >/dev/null 2>&1 || left=1
+  done
+  if ((left)); then return 1; fi
+  POLICY_MADE=()
+}
+
+step_policy() {
+  [[ -n ${SVC_POLICY_DIR:-} ]] || return 0
+  local file gr name scope="/subscriptions/$current_id/resourceGroups/$RG_NAME" start waited
+  local states results="" bad=0 made=0 note
+  start=$(date +%s)
+  for file in "$REPO/infra/policy-as-code/azure-policy/$SVC_POLICY_DIR"/GR-*.json; do
+    gr=$(basename "$file" | cut -d- -f1-2)
+    name="aactest-$service-$gr-$suffix"
+    jq -c '.properties.policyRule' "$file" >"$WORK/policy-rule.json"
+    jq -c '.properties.parameters // {}' "$file" >"$WORK/policy-params.json"
+    POLICY_MADE+=("$name")
+    if ! az policy definition create --name "$name" --mode "$(jq -r '.properties.mode' "$file")" \
+      --rules "$WORK/policy-rule.json" --params "$WORK/policy-params.json" --only-show-errors >"$WORK/policy-$gr.log" 2>&1 ||
+      ! az policy assignment create --name "$name" --policy "$name" --scope "$scope" --only-show-errors >>"$WORK/policy-$gr.log" 2>&1; then
+      show_tail "$WORK/policy-$gr.log"
+      record 5c policy FAIL "$gr could not be defined or assigned to the kit's group."
+      policy_cleanup
+      return 1
+    fi
+    made=$((made + 1))
+  done
+  if ((!made)); then
+    record 5c policy FAIL "no definitions found in $SVC_POLICY_DIR."
+    return 1
+  fi
+  if ! az policy state trigger-scan --resource-group "$RG_NAME" --no-wait --only-show-errors >"$WORK/policy-scan.log" 2>&1; then
+    show_tail "$WORK/policy-scan.log"
+    record 5c policy FAIL "the policy scan could not be started."
+    policy_cleanup
+    return 1
+  fi
+  for name in "${POLICY_MADE[@]}"; do
+    while :; do
+      states=$(az policy state list --resource-group "$RG_NAME" --filter "policyAssignmentName eq '$name'" \
+        --query "[].complianceState" -o tsv --only-show-errors 2>/dev/null | sort | uniq -c | tr -s ' \n' ' ')
+      [[ -n $states ]] && break
+      waited=$(($(date +%s) - start))
+      if ((waited >= POLICY_WAIT)); then break; fi
+      sleep "$POLICY_POLL"
+    done
+    waited=$(($(date +%s) - start))
+    case $states in
+      "") results+="$name: no result after ${waited}s; "; bad=2 ;;
+      *NonCompliant*) results+="$name:$states(${waited}s); "; if ((bad == 0)); then bad=1; fi ;;
+      *) results+="$name:$states(${waited}s); " ;;
+    esac
+  done
+  if ! policy_cleanup; then
+    record 5c policy FAIL "a policy assignment or definition could not be removed. Check the subscription."
+    return 1
+  fi
+  note="Azure evaluated $made definitions on this group. ${results%; }."
+  case $bad in
+    0) record 5c policy PASS "$note Every resource it covers is Compliant. The wrong-resource half is not run here." ;;
+    1) record 5c policy FINDING "$note The definition or the example is wrong." ;;
+    *)
+      record 5c policy FAIL "$note"
+      return 1
+      ;;
+  esac
+}
+
 # ---------------------------------------------------------------- step 6
 # svc_step6 in <service>/service.sh.
 
@@ -641,6 +725,9 @@ cleanup() {
   CLEANED=1
   if ((CREATED)); then
     echo "Teardown starts." >&2
+    if ((${#POLICY_MADE[@]})) && ! policy_cleanup; then
+      record 8f policy-cleanup FAIL "a policy assignment or definition may remain. Check the subscription."
+    fi
     if ((APPLIED && !HOLD)) && ! terraform_teardown; then HOLD=1; fi
     if ((!HOLD)); then
       if ! receipt=$(guard group-cleanup) || [[ ! $receipt =~ ^[a-f0-9]{64}$ ]]; then HOLD=1; fi
@@ -757,5 +844,5 @@ before_change() {
   fi
 }
 step1 && step2 && step3 && step4 && step5 && svc_diagnostics &&
-  before_change before-proof && svc_step6 && before_change before-drift && step7
+  before_change before-proof && step_policy && svc_step6 && before_change before-drift && step7
 exit 0

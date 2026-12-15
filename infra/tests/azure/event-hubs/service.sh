@@ -5,6 +5,7 @@
 
 SVC_TITLE="Event Hubs"
 SVC_RG="rg-aactest-evh-test-${code}-${suffix}"
+SVC_POLICY_DIR=event-hubs
 SVC_MARKER=aac-event-hubs-test
 SVC_PROVIDERS="Microsoft.EventHub Microsoft.Network Microsoft.Authorization"
 SVC_MODULE=integration/event-hubs

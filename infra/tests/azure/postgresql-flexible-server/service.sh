@@ -10,6 +10,7 @@
 
 SVC_TITLE="PostgreSQL"
 SVC_RG="rg-aactest-postgresql-test-${code}-${suffix}"
+SVC_POLICY_DIR=postgresql
 SVC_MARKER=aac-postgresql-test
 SVC_PROVIDERS="Microsoft.DBforPostgreSQL Microsoft.Network Microsoft.Authorization"
 SVC_MODULE=data/postgresql-flexible-server
