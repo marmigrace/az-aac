@@ -240,6 +240,73 @@ run "BLOB_STD_011_defender_off_for_accepted_non_production_risk" {
   }
 }
 
+# Requirements added for traceability. Each run reads the planned resource.
+
+run "BLOB_STD_012_private_endpoint_for_blob_clients" {
+  command = apply
+  assert {
+    condition     = contains(azurerm_private_endpoint.blob.private_service_connection[0].subresource_names, "blob") && azurerm_private_endpoint.blob.private_service_connection[0].private_connection_resource_id == azurerm_storage_account.this.id
+    error_message = "BLOB-STD-012: a private endpoint with sub-resource blob must connect to the storage account."
+  }
+  assert {
+    condition     = azurerm_private_endpoint.blob.subnet_id == var.private_endpoint_subnet_id
+    error_message = "BLOB-STD-012: the private endpoint must be in the client subnet supplied."
+  }
+  assert {
+    condition     = length(azurerm_private_endpoint.blob.private_dns_zone_group) == 1 && contains(azurerm_private_endpoint.blob.private_dns_zone_group[0].private_dns_zone_ids, var.private_dns_zone_id)
+    error_message = "BLOB-STD-012: the private DNS zone group must be set."
+  }
+}
+
+run "BLOB_STD_013_anonymous_read_off" {
+  command = apply
+  assert {
+    condition     = azurerm_storage_account.this.allow_nested_items_to_be_public == false
+    error_message = "BLOB-STD-013: anonymous read access to containers and blobs must be off."
+  }
+}
+
+run "BLOB_STD_014_minimum_tls_1_2" {
+  command = apply
+  assert {
+    condition     = azurerm_storage_account.this.min_tls_version == "TLS1_2"
+    error_message = "BLOB-STD-014: the minimum TLS version must be TLS1_2."
+  }
+}
+
+run "BLOB_STD_015_container_soft_delete_at_least_seven_days" {
+  command = apply
+  assert {
+    condition     = azurerm_storage_account.this.blob_properties[0].container_delete_retention_policy[0].days >= 7
+    error_message = "BLOB-STD-015: container soft delete must keep containers for at least 7 days."
+  }
+  assert {
+    condition     = azurerm_storage_account.this.blob_properties[0].container_delete_retention_policy[0].days <= azurerm_storage_account.this.blob_properties[0].delete_retention_policy[0].days
+    error_message = "BLOB-STD-015: container retention must not be longer than blob soft delete retention."
+  }
+}
+
+run "BLOB_STD_015_container_soft_delete_follows_input" {
+  command = apply
+  variables { soft_delete_retention_days = 14 }
+  assert {
+    condition     = azurerm_storage_account.this.blob_properties[0].container_delete_retention_policy[0].days == 14
+    error_message = "BLOB-STD-015: container retention must follow the input."
+  }
+}
+
+run "BLOB_STD_017_lifecycle_rule_deletes_old_versions" {
+  command = apply
+  assert {
+    condition     = azurerm_storage_management_policy.this.storage_account_id == azurerm_storage_account.this.id && length(azurerm_storage_management_policy.this.rule) == 1
+    error_message = "BLOB-STD-017: the account needs a management policy with a rule."
+  }
+  assert {
+    condition     = alltrue([for rule in azurerm_storage_management_policy.this.rule : rule.enabled == true && length(rule.actions[0].version) == 1 && rule.actions[0].version[0].delete_after_days_since_creation == 90])
+    error_message = "BLOB-STD-017: an enabled rule must delete versions after 90 days."
+  }
+}
+
 # Input rules.
 
 run "name_with_hyphen_rejected" {
