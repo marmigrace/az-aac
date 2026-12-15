@@ -2667,11 +2667,11 @@
     "ACI-STD-016": "e9ff55f0a9cd"
   },
   "infra/terraform/modules/containers/container-registry": {
-    "ACR-STD-001": "01fc14e645fc",
-    "ACR-STD-003": "205d682ca14c",
-    "ACR-STD-004": "12503ac92415",
-    "ACR-STD-005": "b158948972e2",
-    "ACR-STD-008": "e69defab879a"
+    "ACR-STD-001": "b11d0fcb502e",
+    "ACR-STD-003": "57558c5ee033",
+    "ACR-STD-004": "f298f5887d17",
+    "ACR-STD-005": "00c7a3eb9a90",
+    "ACR-STD-008": "15830ba69bf3"
   },
   "infra/terraform/modules/containers/kubernetes-service": {
     "AKS-STD-001": "67eef86cd7d1",
@@ -2840,20 +2840,20 @@
     "CHAOS-STD-009": "f9c2c6f76f19"
   },
   "infra/terraform/modules/management/diagnostic-setting": {
-    "AZMON-STD-006": "4c726fa408fc"
+    "AZMON-STD-006": "e1461ed9d225"
   },
   "infra/terraform/modules/management/log-analytics-workspace": {
-    "LAW-STD-002": "a6da888e0cb9",
-    "LAW-STD-003": "6a1806edce2c",
-    "LAW-STD-005": "dbd33c3dec36",
-    "LAW-STD-006": "7323e365d970",
-    "LAW-STD-010": "28ad76a2d137",
-    "LAW-STD-016": "b5522f620665",
-    "LAW-STD-017": "361413ad2f4d",
-    "LAW-STD-018": "5f6d1220c97e",
-    "LAW-STD-023": "c84a33d2c99b",
-    "LAW-STD-024": "8b1d6732217c",
-    "LAW-STD-027": "c9641d3979ec"
+    "LAW-STD-002": "7e5abd2bd9ee",
+    "LAW-STD-003": "f3a57a38684d",
+    "LAW-STD-005": "294423221844",
+    "LAW-STD-006": "046ef730c384",
+    "LAW-STD-010": "9d65027f6aed",
+    "LAW-STD-016": "d93b922ca0ad",
+    "LAW-STD-017": "30f0e665e713",
+    "LAW-STD-018": "6eba62e639ad",
+    "LAW-STD-023": "6434629d3622",
+    "LAW-STD-024": "01f57b751f83",
+    "LAW-STD-027": "163b15eaa130"
   },
   "infra/terraform/modules/management/network-watcher": {
     "NW-STD-002": "fa56d6405f29"
