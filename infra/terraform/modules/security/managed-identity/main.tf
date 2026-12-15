@@ -32,6 +32,6 @@ resource "azurerm_management_lock" "this" {
   # Made after the last federated credential, so on a full destroy only,
   # Terraform removes the lock before it removes any credential. Removing one
   # credential while the lock is on may be blocked, because the lock is on the
-  # parent identity. That single-credential case is unverified.
+  # parent identity. One Azure CLI run in East US refused deleting a federated credential under the lock (ScopeLocked) and allowed creating one; the Terraform path (delete through a plan) was not tested.
   depends_on = [azurerm_federated_identity_credential.slot_20]
 }
