@@ -1,0 +1,62 @@
+# What a by-ID as-built check reads back from Azure for the Azure Monitor diagnostic
+# setting. Every requirement in the standard is either checked here or listed under
+# not_checked with the reason. {resource} is the ID of the monitored resource (the
+# test used a Key Vault), not of the setting. Run it with
+#   python scripts/check_as_built_by_id.py azure-monitor --as-built <this file> --resource-id <monitored resource ID>
+# The mapping holds the values of the test deployment: the setting name and the
+# category. A real deployment copies the file and puts its own values in.
+# The check reads with GET only and needs the Reader role on the monitored resource.
+standard: architecture/standards/azure-monitor.yaml
+api_version: "2021-05-01-preview"
+checks:
+  - requirement: AZMON-STD-006
+    read: /providers/Microsoft.Insights/diagnosticSettings/diag-aactest-kv
+    path: properties.workspaceId
+    starts_with: /subscriptions/
+  - requirement: AZMON-STD-007
+    read: /providers/Microsoft.Insights/diagnosticSettings/diag-aactest-kv
+    path: properties.logAnalyticsDestinationType
+    equals: Dedicated
+  - requirement: AZMON-STD-008
+    read: /providers/Microsoft.Insights/diagnosticSettings/diag-aactest-kv
+    path: properties.logs
+    any:
+      all:
+        - path: category
+          equals: AuditEvent
+        - path: enabled
+          equals: true
+  - requirement: AZMON-STD-020
+    read: /providers/Microsoft.Insights/diagnosticSettings/diag-aactest-kv
+    path: name
+    equals: diag-aactest-kv
+notes:
+  AZMON-STD-006: the setting exists and names a workspace. The check cannot tell which workspace is the central one, because the mapping holds no workspace ID
+  AZMON-STD-007: the setting sends to resource-specific tables (Dedicated). The test resource supports them
+  AZMON-STD-008: the AuditEvent category, the one Key Vault category the test asked for, is enabled
+  AZMON-STD-020: the test setting has the name the test gave it. Azure cannot show that the name stayed fixed over time
+not_checked:
+  AZMON-STD-001: the test destination is a workspace, not a Storage or Event Hubs destination behind a firewall
+  AZMON-STD-002: the test assigns no role and has no operator group
+  AZMON-STD-003: a region failure plan is a procedure
+  AZMON-STD-004: no alert rule or action group code exists to read back
+  AZMON-STD-005: a recreation rehearsal is a procedure
+  AZMON-STD-009: no alert rule or action group exists
+  AZMON-STD-010: an alert owner and response are records
+  AZMON-STD-011: no stopped-source alert exists
+  AZMON-STD-012: no action group exists
+  AZMON-STD-013: a source record is a document
+  AZMON-STD-014: a reason for a second workspace is a record, and the test has one workspace
+  AZMON-STD-015: a delete order is a procedure
+  AZMON-STD-016: an approval is a procedure
+  AZMON-STD-017: no alert rule exists
+  AZMON-STD-018: a retired sender record is a document
+  AZMON-STD-019: review of code is a procedure, not read back from Azure
+  AZMON-STD-021: no action group or alert rule exists to test
+  AZMON-STD-022: a drift review interval is a procedure. This check is one way to carry it out
+  AZMON-STD-023: a charge allocation record is a document
+  AZMON-STD-024: no alert processing rule exists
+  AZMON-STD-025: no log search alert rule exists
+  AZMON-STD-026: no Application Insights resource exists in the test
+  AZMON-STD-027: no Application Insights resource exists in the test
+  AZMON-STD-028: the test destination is a workspace, which has no same-region rule on the cited page
