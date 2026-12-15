@@ -262,6 +262,8 @@ component.
 
 ```mermaid
 flowchart LR
+  accTitle: Foundry Tools account and access flows
+  accDescr: The application calls the account through a private endpoint. Operators use a management path. Storage and key access are optional.
   subgraph consumer["Consumer boundary"]
     app["External: consumer application with managed identity"]
   end
@@ -278,12 +280,16 @@ flowchart LR
 
   app -->|"resolve endpoint name"| dns
   app -->|"get token"| entra
-  app -->|"content to analyse"| pe
+  app -->|"API request with content"| pe
   pe -->|"private connection"| account
+  account -->|"API response"| pe
+  pe -->|"Analysis result"| app
   operators -->|"manage account, network rules and roles"| account
   account -.->|"use encryption key"| kv
+  kv -.->|"key response"| account
   account -->|"resource logs"| logs
-  account -.->|"read data, outbound path unverified"| data
+  account -.->|"Request input data; path unverified"| data
+  data -.->|"Training or input files"| account
 ```
 
 Text view:
@@ -301,7 +307,7 @@ Sharing one account between consumers is not isolation between them.
 
 This view shows the private API route for an eligible client, independent account management and optional training or input data access. Authentication and outbound support must be verified for each API.
 
-![Foundry Tools access and boundaries. This view shows the private API route for an eligible client, independent account management and optional training or input data access. Authentication and outbound support must be verified for each API.](../../diagrams/azure-ai-services-platform-deployment.drawio.svg)
+![Foundry Tools private API, account-management and optional storage paths. Verify authentication and outbound support for each API.](../../diagrams/azure-ai-services-platform-deployment.drawio.svg)
 
 The managed account remains outside the client subnet. Choose API-specific endpoints and keyless authentication where supported. If foundation models or projects are required, assess those dependencies under the Microsoft Foundry design. A lack of deployments alone does not prove no model use.
 

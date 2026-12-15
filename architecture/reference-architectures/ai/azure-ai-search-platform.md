@@ -152,6 +152,7 @@ Acceptance criteria and tests are missing unless stated.
 | SEA-SRC-010 | [Document-level access control](https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview), [security filters](https://learn.microsoft.com/en-us/azure/search/search-security-trimming-for-azure-search) | Checked 2026-12-08: restricting results to permitted documents |
 | SEA-SRC-011 | [Enable diagnostic logging](https://learn.microsoft.com/en-us/azure/search/search-monitor-enable-logging), [log data reference](https://learn.microsoft.com/en-us/azure/search/monitor-azure-cognitive-search-data-reference), [service management](https://learn.microsoft.com/en-us/azure/search/search-manage) | Checked 2026-12-08: log categories and contents |
 | SEA-SRC-012 | [Plan and manage costs](https://learn.microsoft.com/en-us/azure/search/search-sku-manage-costs) | Checked 2026-12-08: billing units and premium features |
+| SEA-SRC-013 | [Data import and ingestion](https://learn.microsoft.com/en-us/azure/search/search-what-is-data-import) | Checked 2026-12-15: push uses Search APIs to upload documents into an index. Pull uses indexers |
 
 Validate the required capabilities, API version and region before recommending
 classic search or agentic retrieval (SEA-SRC-003).
@@ -183,6 +184,8 @@ Solid arrows are required in this view. Dashed paths are conditional.
 
 ```mermaid
 flowchart LR
+  accTitle: AI Search indexing and query flows
+  accDescr: A trusted app queries Search. A producer pushes documents or an indexer pulls records. Knowledge-base dependencies are optional.
   user["External: requesting user"]
   app["External: trusted query application"]
   entra["External: Microsoft Entra ID"]
@@ -193,6 +196,7 @@ flowchart LR
     kb["Optional: knowledge base"]
   end
   source["External: source data"]
+  producer["External: producer application"]
   models["Optional: model and skill endpoints"]
   remote["Optional: remote knowledge source"]
   ops["External: operator"]
@@ -200,19 +204,28 @@ flowchart LR
   user -->|"Request with user identity"| app
   app -->|"Obtain Search token"| entra
   app -->|"Query and delegated user token"| query
+  query -->|"Search results"| app
+  app -->|"Authorised results"| user
   query -->|"Evaluate supported permissions"| index
-  source -.->|"Trusted push ingestion if selected"| index
-  indexer -.->|"Pull from source if selected"| source
+  index -->|"Matching documents"| query
+  source -.->|"Provide records if selected"| producer
+  producer -.->|"Push documents through Search API"| index
+  indexer -.->|"Pull records from source if selected"| source
+  source -.->|"Return records if selected"| indexer
   indexer -.->|"Populate index and permissions"| index
   app -.->|"Retrieve if selected"| kb
   kb -.->|"Query indexed content"| index
+  index -.->|"Matching documents"| kb
   kb -.->|"Call approved model"| models
+  models -.->|"Model response"| kb
   kb -.->|"Retrieve from approved remote source"| remote
+  remote -.->|"Retrieved content"| kb
+  kb -.->|"Grounded response"| app
   ops -->|"Manage definitions and access"| search
   query -->|"Approved metadata"| logs
 ```
 
-The trusted application authorises the Search request and supplies a delegated user token where supported native filtering requires it. Ingestion preserves source permissions, and optional retrieval dependencies have separate access rules.
+The trusted application authorises Search requests and supplies a delegated user token where supported native filtering requires it. A producer application pushes documents through the Search API, or an indexer pulls records from an agreed source. Ingestion preserves source permissions, and optional retrieval dependencies have separate access rules.
 
 Recommended flows:
 
@@ -231,7 +244,7 @@ existing baseline and target deployment are unknown.
 
 This view distinguishes the caller's private ingress, outbound indexing paths and optional query-time retrieval. Confirm tier, target, runtime and source permission support before use.
 
-![AI Search retrieval network paths. This view distinguishes the caller's private ingress, outbound indexing paths and optional query-time retrieval. Confirm tier, target, runtime and source permission support before use.](../../diagrams/azure-ai-search-platform-deployment.drawio.svg)
+![AI Search private query path, optional indexer access to source storage, and optional knowledge-base model or remote-source paths.](../../diagrams/azure-ai-search-platform-deployment.drawio.svg)
 
 Search remains outside the customer subnet. Target-owner approval and eligible private execution are needed for shared private links. Model calls and remote sources must be checked separately. The logical view describes the delegated user permission contract.
 

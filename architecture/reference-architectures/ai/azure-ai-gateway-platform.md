@@ -154,6 +154,8 @@ owner unassigned. Editable source:
 
 ```mermaid
 flowchart LR
+    accTitle: AI gateway request and response flows
+    accDescr: Consumer requests pass through APIM to a provider, and responses return through APIM. Identity, operator configuration and telemetry are separate.
     consumer["Consumer application (external)"]
     operator["Gateway operator"]
     identity["Enterprise identity (external)"]
@@ -166,6 +168,8 @@ flowchart LR
     consumer -->|"1. Model request"| profile
     consumer -->|"Request token"| identity
     profile -->|"2. Call as gateway identity"| provider
+    provider -->|"3. Model response"| profile
+    profile -->|"4. Model response"| consumer
     operator -->|"Configure routing"| profile
     profile -->|"Permitted signals only"| monitor
 ```
@@ -190,7 +194,7 @@ visual inspection and configuration evidence remain open ([AIG-O05](#open-items)
 
 This view shows a candidate private ingress and approved provider route, separate from administrative changes and operational metering. Network support is tier- and provider-specific.
 
-![AI gateway enforcement paths. This view shows a candidate private ingress and approved provider route, separate from administrative changes and operational metering. Network support is tier- and provider-specific.](../../diagrams/azure-ai-gateway-platform-deployment.drawio.svg)
+![AI gateway paths for private ingress, provider routing, optional fallback and usage reporting. Tier and provider support remain unverified.](../../diagrams/azure-ai-gateway-platform-deployment.drawio.svg)
 
 Authenticate the consumer and derive its counter key at the gateway. Provider-side permissions and network rules deny bypass. Do not silently substitute a model or fall back to a different data boundary. Provider usage remains the billing reference.
 

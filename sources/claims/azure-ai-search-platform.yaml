@@ -136,3 +136,7 @@ claims:
     claim: "SharePoint, ADLS Gen2 and standard Blob permission filtering are generally available in the 2026-10-01 data plane REST API."
     url: https://learn.microsoft.com/azure/search/search-query-access-control-rbac-enforcement
     quote: "SharePoint ACL permission filtering, ADLS Gen2 ACL/RBAC filtering, standard Blob container RBAC filtering, and elevated read are generally available with the 2026-10-01 data plane REST API."
+  - id: C34
+    claim: "Push ingestion uploads JSON documents to an existing index through Search APIs."
+    url: https://learn.microsoft.com/azure/search/search-what-is-data-import
+    quote: "The push model uses APIs to upload documents to an existing search index."

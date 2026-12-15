@@ -1,4 +1,6 @@
 flowchart LR
+  accTitle: Foundry Tools account and access flows
+  accDescr: The application calls the account through a private endpoint. Operators use a management path. Storage and key access are optional.
   subgraph consumer["Consumer boundary"]
     app["External: consumer application with managed identity"]
   end
@@ -15,9 +17,13 @@ flowchart LR
 
   app -->|"resolve endpoint name"| dns
   app -->|"get token"| entra
-  app -->|"content to analyse"| pe
+  app -->|"API request with content"| pe
   pe -->|"private connection"| account
+  account -->|"API response"| pe
+  pe -->|"Analysis result"| app
   operators -->|"manage account, network rules and roles"| account
   account -.->|"use encryption key"| kv
+  kv -.->|"key response"| account
   account -->|"resource logs"| logs
-  account -.->|"read data, outbound path unverified"| data
+  account -.->|"Request input data; path unverified"| data
+  data -.->|"Training or input files"| account

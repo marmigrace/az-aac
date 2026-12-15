@@ -1,4 +1,6 @@
 flowchart LR
+    accTitle: AI gateway request and response flows
+    accDescr: Consumer requests pass through APIM to a provider, and responses return through APIM. Identity, operator configuration and telemetry are separate.
     consumer["Consumer application (external)"]
     operator["Gateway operator"]
     identity["Enterprise identity (external)"]
@@ -11,5 +13,7 @@ flowchart LR
     consumer -->|"1. Model request"| profile
     consumer -->|"Request token"| identity
     profile -->|"2. Call as gateway identity"| provider
+    provider -->|"3. Model response"| profile
+    profile -->|"4. Model response"| consumer
     operator -->|"Configure routing"| profile
     profile -->|"Permitted signals only"| monitor
