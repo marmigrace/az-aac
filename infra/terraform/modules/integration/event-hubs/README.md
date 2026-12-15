@@ -11,8 +11,8 @@ zone and the namespace's tags, shared access signature (SAS) authentication
 disabled so that clients use Microsoft Entra ID, minimum TLS 1.2, and a
 CanNotDelete lock on the namespace (EH-STD-009). Telemetry is off by default.
 
-The EH-STD-009 production lock check requires a resolved namespace ID and a matching CanNotDelete lock scope.
-A new plan can leave these values unknown. The policy denies that plan until the binding can be verified.
+The EH-STD-009 production lock check requires a CanNotDelete lock whose scope matches the namespace ID. On a creation plan, where both IDs are still unknown, the check instead requires the lock's configured `scope` to reference this module's own namespace `id` and nothing else. It reads references only, so a template, a conditional with a literal fallback or a function round that reference also passes.
+A new plan can leave these values unknown. The policy then accepts the lock only if its configured `scope` references this namespace's `id`, and denies it otherwise.
 A null lock is not proof of an approved exception.
 
 ## Resources created
