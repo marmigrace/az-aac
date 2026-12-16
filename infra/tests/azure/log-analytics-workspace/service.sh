@@ -33,6 +33,21 @@ SVC_DRIFT_VALUE=false
 SVC_DRIFT_ATTRIBUTE=disableLocalAuth
 SVC_DRIFT_REQUIREMENT=LAW-STD-003
 
+# The plan guard only proves the lock's parent and the sharedKeys resource_id mention the
+# workspace, because both are unknown until apply. After apply, read them from state:
+# the lock's real parent_id and the keys action's resource_id must equal the workspace ID.
+# Only IDs are read, so the sharedKeys output never reaches a log.
+SVC_EVERY_FAILURE="the lock or the workspace keys are not tied to the workspace that was made."
+svc_check_every() {
+  tf show -json | jq -e '
+    [.values.root_module | .. | .resources? // empty | .[]] as $r
+    | [$r[] | select(.type == "azapi_resource" and .name == "this") | .values.id] as $p
+    | [$r[] | select(.type == "azapi_resource" and .name == "lock") | .values.parent_id] as $l
+    | [$r[] | select(.type == "azapi_resource_action" and .name == "shared_keys") | .values.resource_id] as $k
+    | ($p | length == 1) and (($p[0] // "") != "") and ($l | length >= 1) and ($l | all(. == $p[0]))
+      and ($k | length == 1) and $k[0] == $p[0]' >/dev/null
+}
+
 # The workspace needs nothing first, so only the group is made.
 svc_prerequisites() { :; }
 
