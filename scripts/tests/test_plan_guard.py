@@ -454,3 +454,26 @@ def test_a_scope_that_still_has_the_review_list_is_refused(tmp_path, monkeypatch
         else:
             with pytest.raises(ValueError):
                 g.authority(tmp_path / "work", "managed-identity", GROUP, SUB, "a" * 40)
+
+
+PG_SERVER = BASE + "Microsoft.DBforPostgreSQL/flexibleServers/pg"
+PG_CONFIG = PG_SERVER + "/configurations/require_secure_transport"
+PG_LOCK = PG_SERVER + "/providers/Microsoft.Authorization/locks/hold"
+
+
+def postgresql_scope():
+    targets = {"azurerm_postgresql_flexible_server.this": PG_SERVER,
+               "azurerm_postgresql_flexible_server_configuration.drift": PG_CONFIG,
+               "azurerm_management_lock.this": PG_LOCK}
+    return dict(scope(), service="postgresql-flexible-server", drift_address="azurerm_postgresql_flexible_server_configuration.drift",
+                temporary_ids=list(targets.values()),
+                targets={k: {"type": k.split(".")[0], "name": v.split("/")[-1], "id": v} for k, v in targets.items()})
+
+
+def test_the_postgresql_lock_must_protect_the_server_not_the_setting_the_drift_step_changes():
+    target = postgresql_scope()["targets"]["azurerm_management_lock.this"]
+    values = {"scope": PG_SERVER, "lock_level": "CanNotDelete"}
+    g.approved_lock(postgresql_scope(), target, values)
+    for bad in (dict(values, scope=PG_CONFIG), dict(values, lock_level="ReadOnly")):
+        with pytest.raises(ValueError):
+            g.approved_lock(postgresql_scope(), target, bad)

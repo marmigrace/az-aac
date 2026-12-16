@@ -32,7 +32,10 @@ FILES = {"create": {"plan"}, "retry": {"apply-retry"}, "repair": {"fix"}, "unloc
          "destroy": {"destroy", "destroy-unlocked"}, "destroy-retry": {"destroy-retry"}}
 CLEANUP = {"unlock", "destroy", "destroy-retry"}
 MAX_SCOPE_SECONDS = 24 * 60 * 60
-LOCKED = {"managed-identity", "event-hubs", "key-vault", "log-analytics-workspace"}
+LOCKED = {"managed-identity", "event-hubs", "key-vault", "log-analytics-workspace", "postgresql-flexible-server"}
+# The resource a lock protects. It is the drift target unless the kit changes a
+# setting of the resource, as the PostgreSQL kit changes a server configuration.
+LOCK_PRIMARY = {"postgresql-flexible-server": "azurerm_postgresql_flexible_server"}
 REGISTRY = "azurerm_container_registry"
 PRIVATE_ENDPOINT = "azurerm_private_endpoint"
 PRECHECKS = {"preflight", "prepare", "before-proof", "before-drift", "delete-member", "delete-empty-group"}
@@ -266,8 +269,16 @@ def assert_repair(service, address, t, before, after):
     require(canonical(restored) == canonical(after), "unexpected drift change")
 
 
+def primary_id(s):
+    wanted = LOCK_PRIMARY.get(s["service"])
+    if wanted is None:
+        return s["targets"][s["drift_address"]]["id"]
+    primary, = [t["id"] for t in s["targets"].values() if kind(t) == wanted]
+    return primary
+
+
 def approved_lock(s, t, values):
-    primary = s["targets"][s["drift_address"]]["id"]
+    primary = primary_id(s)
     if t["type"] == "azurerm_management_lock":
         require(values.get("scope") == primary and values.get("lock_level") == "CanNotDelete")
     else:
@@ -680,7 +691,7 @@ def decide(args, values, evidence):
             require({acr["registry"], acr["endpoint"]} <= members)
         if service in LOCKED:
             actual = parse(run("az", "lock", "list", "-g", group, "-o", "json", "--only-show-errors"))
-            primary = owned[s["drift_address"]]
+            primary = primary_id(s)
             require(primary in members and len(actual) == 1 and actual[0]["level"] == "CanNotDelete")
             require(actual[0]["id"].lower().startswith(primary.lower() + "/providers/microsoft.authorization/locks/"))
             require({actual[0]["id"]} == {t["id"] for t in s["targets"].values() if lock(t)})

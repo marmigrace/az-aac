@@ -14,7 +14,9 @@ SVC_POLICY_DIR=postgresql
 SVC_MARKER=aac-postgresql-test
 SVC_PROVIDERS="Microsoft.DBforPostgreSQL Microsoft.Network Microsoft.Authorization"
 SVC_MODULE=data/postgresql-flexible-server
-SVC_PLAN_TYPES="azurerm_postgresql_flexible_server azurerm_postgresql_flexible_server_configuration azurerm_postgresql_flexible_server_active_directory_administrator azurerm_private_endpoint"
+# The example also calls the diagnostic-setting module (PG-STD-006).
+SVC_EXTRA_MODULES=management/diagnostic-setting
+SVC_PLAN_TYPES="azurerm_postgresql_flexible_server azurerm_postgresql_flexible_server_configuration azurerm_postgresql_flexible_server_active_directory_administrator azurerm_private_endpoint azurerm_management_lock azurerm_monitor_diagnostic_setting"
 SVC_OUTPUTS="id name fqdn"
 # One resource at a time. The module makes several server configuration
 # resources, and a server takes one change at a time. A first real run applied
@@ -25,8 +27,9 @@ SVC_PRIMARY_TYPE=Microsoft.DBforPostgreSQL/flexibleServers
 SVC_PRIMARY_LABEL="PostgreSQL server"
 SVC_OTHER_TYPES="microsoft.network/virtualnetworks microsoft.network/privatednszones microsoft.network/privatednszones/virtualnetworklinks microsoft.network/privateendpoints microsoft.network/networkinterfaces"
 SVC_DELETE_ORDER="Microsoft.Network/privateEndpoints Microsoft.Network/privateDnsZones/virtualNetworkLinks Microsoft.Network/privateDnsZones Microsoft.Network/virtualNetworks"
-# The PostgreSQL standard requires a CanNotDelete lock (PG-STD-007), the module leaves it off by default, and this kit does not yet make or test one.
-SVC_HAS_LOCK=0
+# The kit makes the CanNotDelete lock (PG-STD-007). run.sh removes it with its own
+# plan before the destroy, because a locked server cannot be destroyed.
+SVC_HAS_LOCK=1
 SVC_TF_DESTROY=1
 SVC_FOREIGN_LOCK=", not on a PostgreSQL server"
 SVC_DRIFT_WHAT="turn off required secure transport"
@@ -94,7 +97,9 @@ svc_check_prerequisites() {
     record 1 prerequisites FAIL "the subnet or DNS zone ID does not end as expected."
     return 1
   fi
-  record 1 prerequisites PASS "resource group, network, subnet and DNS zone are ready."
+  # The shared workspace is read, never changed.
+  require_diagnostic_workspace || return 1
+  record 1 prerequisites PASS "resource group, network, subnet, DNS zone and the shared workspace are ready."
 }
 
 # A new name each run: eight random hex characters, 23 characters in all. With
@@ -223,3 +228,30 @@ svc_drift_change() {
 }
 
 svc_destroy_proof() { :; }
+
+# Step 5b. Server logs reach the shared workspace (issue 156, PG-STD-006). An idle
+# server wrote no row on 12 and 15 December 2026, so the kit makes one
+# management-plane event after the setting exists: a restart, then a wait for
+# Ready. The kit has no client and no database role, so it makes no connection.
+# The poll reads PGSQLServerLogs and, in case the setting did not use resource-specific tables,
+# AzureDiagnostics with Category PostgreSQLLogs. The event is repeated only every
+# DIAG_RESEND_SECONDS (default 600), because each restart takes minutes. The wait is
+# DIAG_WAIT_SECONDS (default 1200). The shared diagnostics_wait_for_rows in lib.sh does the waiting.
+pg_restart_event() {
+  az postgres flexible-server restart --resource-group "$RG_NAME" --name "$PG_NAME" --only-show-errors -o none 2>>"$WORK/step5b-event.log" || return 1
+  pg_wait_ready 5b diagnostics
+}
+
+svc_diagnostics() {
+  local server_id
+  if ! server_id=$(tf output -raw id 2>"$WORK/step5b.log") || [[ -z $server_id ]]; then
+    record 5b diagnostics FAIL "terraform output did not give the server ID."
+    return 1
+  fi
+  DIAG_WAIT_SECONDS=${DIAG_WAIT_SECONDS:-1200} DIAG_RESEND_SECONDS=${DIAG_RESEND_SECONDS:-600} \
+    diagnostics_wait_for_rows "union isfuzzy=true PGSQLServerLogs, AzureDiagnostics" \
+    "_ResourceId =~ '$server_id' and (Type == 'PGSQLServerLogs' or column_ifexists('Category', '') == 'PostgreSQLLogs')" \
+    "the restart" pg_restart_event \
+    "The event was a server restart, because the kit gives no client or database role." \
+    PGSQLServerLogs
+}

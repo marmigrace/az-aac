@@ -40,6 +40,16 @@ checks:
   - requirement: PG-STD-004
     path: properties.authConfig.passwordAuth
     equals: Disabled
+  - requirement: PG-STD-007
+    read: /providers/Microsoft.Authorization/locks
+    api_version: "2020-05-01"
+    path: value
+    any:
+      all:
+        - path: properties.level
+          equals: CanNotDelete
+        - path: id
+          starts_with: "{resource}/providers/Microsoft.Authorization/locks/"
   - requirement: PG-STD-008
     path: tags
     keys_not_empty: [cost_centre, owner, environment, data_classification]
@@ -67,8 +77,7 @@ notes:
   PG-STD-010: the test chooses 7 days, the shortest. An adopter chooses its own period against its recovery target
 not_checked:
   PG-STD-005: the test runs no high availability, to keep the cost down, so zone-redundant high availability is not read back
-  PG-STD-006: the test deploys no log destination or diagnostic setting
-  PG-STD-007: the kit makes no lock and does not test lock behaviour. The module leaves the lock off by default
+  PG-STD-006: the kit sends PostgreSQLLogs to the shared workspace, and run.sh step 5b proves a row arrives. It is not read back here
   PG-STD-009: the support window for a major version changes with time, so a person compares the version with Microsoft's version policy
   PG-STD-011: Defender for open-source relational databases is a subscription plan, which the test does not change
   PG-STD-015: the kit creates no storage alert rule, and no read is defined for one
