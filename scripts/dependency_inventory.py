@@ -23,6 +23,7 @@ SETUP = {
 ACTION_PATHS = set(SETUP) | {
     "actions/checkout", "actions/upload-artifact", "azure/login",
     "DavidAnson/markdownlint-cli2-action", "lycheeverse/lychee-action",
+    "ossf/scorecard-action", "github/codeql-action/upload-sarif",
     "marmigrace/engineering-standards", "marmigrace/engineering-standards/actions/linked-issue",
 }
 
