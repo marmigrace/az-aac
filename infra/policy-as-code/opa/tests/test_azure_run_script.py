@@ -16,6 +16,7 @@ import signal
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from xml.etree import ElementTree
@@ -267,7 +268,13 @@ if a[:2] == ["identity", "delete"]:
     sys.stderr.write("(ScopeLocked) locked\\n"); sys.exit(1)
 if a[:2] == ["aks", "update"]:
     stored(opt("--auto-upgrade-channel"))
+# SC_PG_RESTART_FAILS, SC_PG_RESTART_HANGS, and SC_PG_BUSY_AT_RESTART_2=N (N busy reads after the second restart).
 if a[:3] == ["postgres", "flexible-server", "restart"]:
+    st["restarts"] = st.get("restarts", 0) + 1
+    if st["restarts"] == 2: st["busy"] = int(os.environ.get("SC_PG_BUSY_AT_RESTART_2", "0"))
+    save(st)
+    if os.environ.get("SC_PG_RESTART_HANGS"): import time; time.sleep(30)
+    if os.environ.get("SC_PG_RESTART_FAILS"): sys.stderr.write("(InternalServerError) restart failed\\n"); sys.exit(1)
     sys.exit(0)
 if a[:3] == ["postgres", "flexible-server", "parameter"]:
     stored(opt("--value"))
@@ -464,7 +471,9 @@ if sub == "apply":
             save(st)
         say("Destroy complete! Resources: 3 destroyed.", "apply"); sys.exit(0)
 if sub == "output":
-    if "-raw" in a: print("id:law" if service == "log-analytics-workspace" and a[-1] == "id" else "name-under-test"); sys.exit(0)
+    if "-raw" in a:
+        ids = {"log-analytics-workspace": "id:law", "postgresql-flexible-server": "id:pg-server-under-test"}
+        print(ids.get(service, "name-under-test") if a[-1] == "id" else "name-under-test"); sys.exit(0)
     names = {"event-hubs": ["event_hub_ids", "id", "name"], "virtual-network": ["id", "name", "subnet_ids"],
              "container-registry": ["login_server", "registry_id"], "key-vault": ["id", "name", "uri"],
              "kubernetes-service": ["id", "private_fqdn"], "postgresql-flexible-server": ["id", "name", "fqdn"],
@@ -963,7 +972,8 @@ def test_the_postgresql_kit_reads_both_log_tables_for_this_server_only(kit):
     done = run(kit, PG)
     assert done.returncode == 0, done.stdout + done.stderr
     query = next(x for x in calls(kit) if "api.loganalytics.io" in x)
-    assert "PGSQLServerLogs" in query and "AzureDiagnostics" in query and "PostgreSQLLogs" in query and "_ResourceId" in query
+    assert "PGSQLServerLogs" in query and "AzureDiagnostics" in query and "PostgreSQLLogs" in query
+    assert "_ResourceId =~ 'id:pg-server-under-test'" in query
 
 
 def test_the_postgresql_kit_waits_for_the_server_to_be_ready_after_the_restart(kit):
@@ -1005,6 +1015,74 @@ def test_postgresql_teardown_removes_the_kit_lock_before_the_server(kit):
     unlock = next(i for i, x in enumerate(log) if x.startswith("az lock delete"))
     server = next(i for i, x in enumerate(log) if x.startswith("az resource delete --ids id:pg "))
     assert unlock < server and state(kit)["locks"] == []
+
+
+def diagnostics_lines(done):
+    return [x for x in done.stdout.splitlines() if x.startswith("STEP 5b diagnostics:")]
+
+
+def restarts(kit):
+    return sum(x.startswith("az postgres flexible-server restart") for x in calls(kit))
+
+
+def test_the_postgresql_kit_does_not_restart_a_server_that_is_not_ready(kit):
+    fast_diagnostics(kit)
+    kit.env.update(SC_PG_BUSY="100000", PG_WAIT_INTERVAL="0", PG_WAIT_SECONDS="1")
+    done = run(kit, PG)
+    assert restarts(kit) == 0
+    assert len(diagnostics_lines(done)) == 1 and "FAIL - the server was not Ready" in diagnostics_lines(done)[0]
+
+
+def test_a_postgresql_restart_that_fails_is_one_fail_record_with_no_audit_wording(kit):
+    fast_diagnostics(kit)
+    kit.env["SC_PG_RESTART_FAILS"] = "1"
+    done = run(kit, PG)
+    assert done.returncode == 1
+    assert diagnostics_lines(done) == ["STEP 5b diagnostics: FAIL - the event could not be made."]
+
+
+def test_a_later_postgresql_restart_that_never_gets_ready_does_not_add_a_fail_to_a_pass(kit):
+    fast_diagnostics(kit, wait="20")
+    kit.env.update(DIAG_RESEND_SECONDS="0", SC_AUDIT_ROWS_AFTER="3", SC_PG_BUSY_AT_RESTART_2="1",
+                   PG_WAIT_INTERVAL="0", PG_WAIT_SECONDS="0")
+    done = run(kit, PG)
+    assert restarts(kit) == 2
+    assert len(diagnostics_lines(done)) == 1 and "PASS" in diagnostics_lines(done)[0]
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+def test_the_postgresql_kit_restarts_at_most_twice(kit):
+    fast_diagnostics(kit, wait="5")
+    kit.env.update(DIAG_RESEND_SECONDS="0", SC_NO_AUDIT_ROWS="1")
+    done = run(kit, PG)
+    assert restarts(kit) == 2
+    assert "(2 events sent)" in diagnostics_lines(done)[0] and "audit" not in diagnostics_lines(done)[0]
+
+
+def test_the_postgresql_kit_does_not_restart_after_the_deadline(kit):
+    fast_diagnostics(kit, wait="1", poll="2")
+    kit.env.update(DIAG_RESEND_SECONDS="0", SC_NO_AUDIT_ROWS="1")
+    run(kit, PG)
+    assert restarts(kit) == 1
+
+
+def test_a_postgresql_restart_that_hangs_is_cut_off(kit):
+    fast_diagnostics(kit)
+    kit.env.update(SC_PG_RESTART_HANGS="1", PG_AZ_TIMEOUT="1")
+    started = time.monotonic()
+    done = run(kit, PG)
+    assert time.monotonic() - started < 25
+    assert len(diagnostics_lines(done)) == 1 and "FAIL" in diagnostics_lines(done)[0]
+
+
+def test_the_postgresql_query_reads_only_rows_logged_after_the_restart(kit):
+    fast_diagnostics(kit)
+    before = datetime.now(timezone.utc).replace(microsecond=0)
+    done = run(kit, PG)
+    assert done.returncode == 0, done.stdout + done.stderr
+    query = next(x for x in calls(kit) if "api.loganalytics.io" in x)
+    stamp = re.search(r"TimeGenerated >= datetime\((\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)\)", query).group(1)
+    assert before <= datetime.fromisoformat(stamp.replace("Z", "+00:00")) <= datetime.now(timezone.utc)
 
 
 def test_the_log_query_lives_in_lib_sh_only():

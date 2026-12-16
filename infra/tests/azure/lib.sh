@@ -101,7 +101,7 @@ diagnostics_wait_for_rows() {
     : >"$WORK/step5b-event.log"
     if ! "$event"; then
       show_tail "$WORK/step5b-event.log"
-      record 5b diagnostics FAIL "the audit event could not be made."
+      record 5b diagnostics FAIL "the event could not be made.${DIAG_EVENT_ERROR:+ $DIAG_EVENT_ERROR}"
       return 1
     fi
     sent=1
@@ -123,13 +123,14 @@ diagnostics_wait_for_rows() {
     fi
     if ((elapsed >= wait)); then
       tail -n 5 "$WORK/step5b.log" | scrub >&2
-      record 5b diagnostics FAIL "no $label row arrived within $elapsed seconds${event:+ ($sent audit events sent)}. The setting may be wrong, the table may be late, or the query may lack rights."
+      record 5b diagnostics FAIL "no $label row arrived within $elapsed seconds${event:+ ($sent events sent)}. The setting may be wrong, the table may be late, or the query may lack rights."
       return 1
     fi
     sleep "$poll"
     if [[ -n $event ]]; then
       now=$(date +%s)
-      if ((now - last_event >= resend)); then
+      # No event once the wait is over: it could not be read back.
+      if ((now - last_event >= resend && now - start < wait)); then
         "$event" && sent=$((sent + 1))
         last_event=$now
       fi

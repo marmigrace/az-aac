@@ -32,6 +32,8 @@ FILES = {"create": {"plan"}, "retry": {"apply-retry"}, "repair": {"fix"}, "unloc
          "destroy": {"destroy", "destroy-unlocked"}, "destroy-retry": {"destroy-retry"}}
 CLEANUP = {"unlock", "destroy", "destroy-retry"}
 MAX_SCOPE_SECONDS = 24 * 60 * 60
+DIAGNOSTIC = "azurerm_monitor_diagnostic_setting"
+PG_ADMINISTRATOR = "azurerm_postgresql_flexible_server_active_directory_administrator"
 LOCKED = {"managed-identity", "event-hubs", "key-vault", "log-analytics-workspace", "postgresql-flexible-server"}
 # The resource a lock protects. It is the drift target unless the kit changes a
 # setting of the resource, as the PostgreSQL kit changes a server configuration.
@@ -137,11 +139,18 @@ def authority(work, service, group, sub, revision):
         ids.append(acr["nic"])
     prefix = f"/subscriptions/{sub}/resourceGroups/{group}/providers/"
     require(len(ids) == len(set(i.lower() for i in ids)) and set(ids) == set(s["temporary_ids"]))
+    # azurerm names a diagnostic setting "<resource ID>|<name>". No other ID holds a "|".
+    diagnostic = {t["id"]: t["name"] for t in s["targets"].values() if t["type"] == DIAGNOSTIC}
     for i in ids:
-        require(i.lower().startswith(prefix.lower()) and re.fullmatch(r"[a-zA-Z0-9_./-]+", i)
-                and not {"..", ".", ""}.intersection(i[1:].split("/")))
+        path = i
+        if i in diagnostic:
+            path, separator, name = i.rpartition("|")
+            require(separator and name == diagnostic[i] and re.fullmatch(r"[a-zA-Z0-9_.-]+", name))
+        require(path.lower().startswith(prefix.lower()) and re.fullmatch(r"[a-zA-Z0-9_./-]+", path)
+                and not {"..", ".", ""}.intersection(path[1:].split("/")))
     for target in s["targets"].values():
-        require(target["name"] and target["id"].split("/")[-1].lower() == target["name"].lower())
+        separator = "|" if target["type"] == DIAGNOSTIC else "/"
+        require(target["name"] and target["id"].split(separator)[-1].lower() == target["name"].lower())
     return s
 
 
@@ -287,10 +296,15 @@ def approved_lock(s, t, values):
     require(t["id"].lower() == (primary + "/providers/Microsoft.Authorization/locks/" + t["name"]).lower())
 
 
+def azure_name(t, values):
+    """The last segment of the Azure ID. An administrator has no name argument, only its object ID."""
+    return values["object_id"] if t["type"] == PG_ADMINISTRATOR else values["name"]
+
+
 def scoped_values(s, t, after, unknown):
     acr_endpoint = s["service"] == "container-registry" and t["type"] == PRIVATE_ENDPOINT
     require(plan_targets.known_inputs(unknown, registry_endpoint=acr_endpoint))
-    require(after["name"] == t["name"] and after.get("id") in (None, t["id"]))
+    require(azure_name(t, after) == t["name"] and after.get("id") in (None, t["id"]))
     ids = {target["id"] for target in s["targets"].values()}
     if lock(t):
         approved_lock(s, t, after)
@@ -308,7 +322,10 @@ def scoped_values(s, t, after, unknown):
                "azurerm_postgresql_flexible_server_configuration": "server_id"}
     if t["type"] in parents:
         parent = after.get(parents[t["type"]])
-        require(parent in ids and t["id"].startswith(parent + "/"))
+        if t["type"] == DIAGNOSTIC:
+            require(parent in ids and t["id"] == parent + "|" + t["name"])
+        else:
+            require(parent in ids and t["id"].startswith(parent + "/"))
     else:
         require(after.get("resource_group_name") == s["group"])
     if "resource_group_name" in after:
@@ -398,7 +415,7 @@ def validate_plan(op, plan, s, owned, initial=None):
         if action == "create":
             require(before is None and op in ("create", "retry"))
         else:
-            require(address in owned and before["id"] == t["id"] and before["name"] == t["name"])
+            require(address in owned and before["id"] == t["id"] and azure_name(t, before) == t["name"])
             if t["type"].startswith("azapi_"):
                 require(before["type"] == t["arm_type"])
         if action == "delete":

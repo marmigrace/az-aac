@@ -110,14 +110,21 @@ connect to the server.
 ## Diagnostics
 
 Step 5b sends `PostgreSQLLogs` to the shared workspace (resource-specific table
-`PGSQLServerLogs`) and restarts the server once the setting exists, then waits for
-Ready. It polls `PGSQLServerLogs`, and `AzureDiagnostics` where `Category` is
-`PostgreSQLLogs`, for up to `DIAG_WAIT_SECONDS` (default 1200 here), and repeats the
-restart every `DIAG_RESEND_SECONDS` (default 600). The kit adds no client, no
+`PGSQLServerLogs`), waits for Ready, then restarts the server and waits for Ready
+again. It polls `PGSQLServerLogs`, and `AzureDiagnostics` where `Category` is
+`PostgreSQLLogs`, for rows from this server logged after the first restart was asked
+for. The wait is `DIAG_WAIT_SECONDS` (default 1200 here). One more restart follows
+after `DIAG_RESEND_SECONDS` (default 600): at most two, and none after the wait ends.
+Each `az` restart or state read is cut off after `PG_AZ_TIMEOUT` seconds (default 600). The kit adds no client, no
 database role and no firewall rule. Earlier idle runs wrote no row
 ([12 December](evidence-2026-12-12-diagnostics.md),
 [15 December](evidence-2026-12-15-diagnostics.md)), so a FAIL here is a
 possible result, not a kit fault. No evidence of a passing run exists yet.
+
+A run cannot get this far today. The plan guard refuses a create plan whose
+`server_id`, lock `scope` or `target_resource_id` is unknown, and the server name is
+random on each run, so a scope cannot name it in advance. Only a real plan can show
+what else the guard refuses.
 
 ## What is not checked
 

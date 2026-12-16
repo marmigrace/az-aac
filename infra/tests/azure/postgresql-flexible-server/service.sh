@@ -162,16 +162,28 @@ svc_vars() {
 # and records a FAIL for step $1 (default 6) if the server is not Ready in time.
 # It never reports success without reading Ready.
 pg_wait_ready() {
-  local step=${1:-6} name=${2:-public-access-disabled}
+  pg_state_wait && return 0
+  record "${1:-6}" "${2:-public-access-disabled}" FAIL "$PG_NOT_READY"
+  return 1
+}
+
+# The same bounded wait with no record. On failure PG_NOT_READY says why.
+pg_state_wait() {
   local limit=${PG_WAIT_SECONDS:-600} every=${PG_WAIT_INTERVAL:-15} start=$SECONDS state=""
   while :; do
-    state=$(az postgres flexible-server show --resource-group "$RG_NAME" --name "$PG_NAME" --query state -o tsv --only-show-errors 2>/dev/null) || state=""
+    state=$(pg_bounded az postgres flexible-server show --resource-group "$RG_NAME" --name "$PG_NAME" --query state -o tsv --only-show-errors 2>/dev/null) || state=""
     [[ $state == "Ready" ]] && return 0
     ((SECONDS - start >= limit)) && break
     sleep "$every"
   done
-  record "$step" "$name" FAIL "the server was not Ready after $limit seconds (last state: ${state:-unreadable})."
+  PG_NOT_READY="the server was not Ready after $limit seconds (last state: ${state:-unreadable})."
   return 1
+}
+
+# Run a command, cut off after PG_AZ_TIMEOUT seconds (default 600). az has no
+# timeout option, and macOS has no timeout command.
+pg_bounded() {
+  perl -e 'alarm shift; exec @ARGV or exit 127' "${PG_AZ_TIMEOUT:-600}" "$@"
 }
 
 # run.sh calls this before the destroy and again if the destroy fails. A run whose
@@ -236,21 +248,30 @@ svc_destroy_proof() { :; }
 # The poll reads PGSQLServerLogs and, in case the setting did not use resource-specific tables,
 # AzureDiagnostics with Category PostgreSQLLogs. The event is repeated only every
 # DIAG_RESEND_SECONDS (default 600), because each restart takes minutes. The wait is
-# DIAG_WAIT_SECONDS (default 1200). The shared diagnostics_wait_for_rows in lib.sh does the waiting.
+# DIAG_WAIT_SECONDS (default 1200). At most two restarts, and none after the wait ends. The query
+# counts only rows from after the first restart was asked for. The shared
+# diagnostics_wait_for_rows in lib.sh does the waiting and records the one result.
 pg_restart_event() {
-  az postgres flexible-server restart --resource-group "$RG_NAME" --name "$PG_NAME" --only-show-errors -o none 2>>"$WORK/step5b-event.log" || return 1
-  pg_wait_ready 5b diagnostics
+  DIAG_EVENT_ERROR=""
+  ((PG_RESTARTS < 2)) || return 1
+  if ! pg_state_wait; then DIAG_EVENT_ERROR=$PG_NOT_READY; return 1; fi
+  PG_RESTARTS=$((PG_RESTARTS + 1))
+  pg_bounded az postgres flexible-server restart --resource-group "$RG_NAME" --name "$PG_NAME" --only-show-errors -o none 2>>"$WORK/step5b-event.log" || return 1
+  if ! pg_state_wait; then DIAG_EVENT_ERROR=$PG_NOT_READY; return 1; fi
 }
 
 svc_diagnostics() {
-  local server_id
+  local server_id since
   if ! server_id=$(tf output -raw id 2>"$WORK/step5b.log") || [[ -z $server_id ]]; then
     record 5b diagnostics FAIL "terraform output did not give the server ID."
     return 1
   fi
+  pg_wait_ready 5b diagnostics || return 1
+  PG_RESTARTS=0
+  since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
   DIAG_WAIT_SECONDS=${DIAG_WAIT_SECONDS:-1200} DIAG_RESEND_SECONDS=${DIAG_RESEND_SECONDS:-600} \
     diagnostics_wait_for_rows "union isfuzzy=true PGSQLServerLogs, AzureDiagnostics" \
-    "_ResourceId =~ '$server_id' and (Type == 'PGSQLServerLogs' or column_ifexists('Category', '') == 'PostgreSQLLogs')" \
+    "_ResourceId =~ '$server_id' and TimeGenerated >= datetime($since) and (Type == 'PGSQLServerLogs' or column_ifexists('Category', '') == 'PostgreSQLLogs')" \
     "the restart" pg_restart_event \
     "The event was a server restart, because the kit gives no client or database role." \
     PGSQLServerLogs
