@@ -68,13 +68,12 @@ law_new_name() {
   printf 'log-%s-test-%s-%s' "aac$token" "$code" "$suffix"
 }
 
-# A reviewed run can fix the name with AAC_WORKSPACE_NAME, so a plan scope written
-# beforehand can match it. Unset or empty keeps the random name. A fixed name must
-# look like log-aactest-lawkit-test-eus-001 (aactest, then a workload, test, the
-# region code, the suffix) and be at most 63 characters, or the run stops. The same name within 14 days meets the
-# soft-deleted workspace.
+# AAC_WORKSPACE_NAME fixes the name for a reviewed run, so a plan scope written
+# beforehand can match it. Unset or empty keeps the random name. It must look like
+# log-aactest-lawkit-test-eus-001 and be at most 63 characters, or svc_vars fails.
+# The (log) group only keeps check_names.py from reading the regex as a name.
 law_fixed_name() {
-  [[ ${#AAC_WORKSPACE_NAME} -le 63 && $AAC_WORKSPACE_NAME =~ ^(log)-aactest-[a-z0-9]+(-[a-z0-9]+)*-test-${code}-${suffix}$ ]] && printf '%s' "$AAC_WORKSPACE_NAME"
+  [[ ${#AAC_WORKSPACE_NAME} -le 63 && $AAC_WORKSPACE_NAME =~ ^(log)-aactest-[a-z0-9]+(-[a-z0-9]+)*-test-"$code"-"$suffix"$ ]] && printf '%s' "$AAC_WORKSPACE_NAME"
 }
 
 svc_vars() {
