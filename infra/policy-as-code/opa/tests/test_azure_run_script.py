@@ -631,7 +631,7 @@ def test_real_preflight_refuses_missing_authority_before_creating_anything(kit):
     git = kit.stubs / "git"
     git.write_text(f"""#!/bin/sh
 case "$3" in
-    rev-parse) echo {"a" * 38} ;;
+    rev-parse) echo {"a" * 40} ;;
     status) exit 0 ;;
     *) exit 1 ;;
 esac
@@ -642,7 +642,7 @@ esac
     record = (kit.work / "decisions.jsonl").read_text()
     decision = json.loads(record)
     assert decision["operation"] == "preflight" and decision["outcome"] == "hold"
-    assert decision["revision"] == "a" * 38 and decision["checks"] == []
+    assert decision["revision"] == "a" * 40 and decision["checks"] == []
     assert "00000000-0000" not in record and "stub-subscription" not in record
     assert all(line.startswith(("az account show ", "az group exists ")) for line in calls(kit))
 
