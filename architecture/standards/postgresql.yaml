@@ -184,6 +184,11 @@ requirements:
       category group only; `allLogs` and `PGSQLServerLogs` come from the monitoring page.
       Generate separate server and audit events and match both at the destination;
       a diagnostic setting or one event cannot prove both paths.
+      A second Australia East run on 2026-12-15 restarted the server after
+      the setting existed and no row arrived in 17 minutes
+      (infra/tests/azure/postgresql-flexible-server/evidence-2026-12-15-diagnostics.md).
+      Neither run had a client or a database role. The requirement is not met
+      by any proof here: the work is parked (#41) and no exception is approved.
     proven_by:
       - infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md
 
@@ -210,6 +215,11 @@ requirements:
       on restoring a deleted server. Backup immutability (preview) keeps backups
       after the server is deleted, but is chosen at creation and cannot be turned
       off (see PG-STD-010).
+      A change that adds a lock and a restart to the test kit was built and is
+      not merged. From reading the code, the plan guard is expected to refuse it
+      (the server ID is unknown at create, the server name is random and the
+      unlock comparison differs). This has not been observed on a real plan. The
+      work is parked (#41) and no exception is approved.
 
   - id: PG-STD-008
     topic: cost
