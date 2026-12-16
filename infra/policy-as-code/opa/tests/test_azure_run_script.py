@@ -208,6 +208,7 @@ if a[:3] == ["rest", "--method", "post"] and "api.loganalytics.io" in opt("--url
 # SC_POLICY_PREEXISTS (a definition of any name already exists), SC_POLICY_FOREIGN (the metadata is another run's)
 # and SC_POLICY_SCAN_HANGS (the scan never returns) change the answer.
 if a[:3] in (["policy", "definition", "list"], ["policy", "assignment", "list"]):
+    if os.environ.get("SC_POLICY_DEFLIST_FAILS") and a[1] == "definition": sys.exit(1)
     pre = "def:" if a[1] == "definition" else "asg:"
     names = [x[4:] for x in st.get("policy", []) if x.startswith(pre)]
     if os.environ.get("SC_POLICY_LIST_LEAK"): names.append("aactest-leak")
@@ -242,7 +243,12 @@ if a[:2] == ["policy", "definition"] or a[:2] == ["policy", "assignment"]:
     st["policy"] = [x for x in st.get("policy", []) if x != kind + name]; save(st); sys.exit(0)
 if a[:3] == ["policy", "state", "trigger-scan"]:
     if "--no-wait" in a: sys.exit(96)
-    if os.environ.get("SC_POLICY_SCAN_HANGS"): time.sleep(60)
+    if os.environ.get("SC_POLICY_SCAN_HANGS"):
+        open(os.path.join(D, "scan.pid"), "w").write(str(os.getpid()))
+        if os.environ.get("SC_POLICY_SCAN_IGNORES_TERM"):
+            import signal
+            signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        time.sleep(60)
     st["scanned"] = True; save(st); sys.exit(0)
 if a[:3] == ["policy", "state", "list"]:
     if os.environ.get("SC_POLICY_LIST_DENIED"):
@@ -410,6 +416,19 @@ if sub == "plan":
 if sub == "show":
     if a[-1] == "-json":
         mine = [{"mode": "managed", "type": TYPES[0][0], "values": {"id": "id:" + MADE[0]}}] if owned() and MADE[0] in st["res"] else []
+        if service == "log-analytics-workspace" and mine:
+            mismatch = os.environ.get("SC_LAW_MISMATCH", "")
+            mine += [{"mode": "managed", "type": "azapi_resource", "name": "lock", "values": {"parent_id": "id:other" if mismatch == "lock" else "id:law"}},
+                     {"mode": "managed", "type": "azapi_resource_action", "name": "shared_keys", "values": {"resource_id": "id:other" if mismatch == "keys" else "id:law"}}]
+            mine[0]["name"] = "this"
+            # noprimary: no workspace, lock parent and keys id null. emptyid: all three empty. twoprimaries: workspace twice.
+            if mismatch == "noprimary":
+                mine = [dict(mine[1], values={"parent_id": None}), dict(mine[2], values={"resource_id": None})]
+            if mismatch == "emptyid":
+                for item in mine:
+                    item["values"] = {k: "" for k in item["values"]}
+            if mismatch == "twoprimaries":
+                mine.append(dict(mine[0]))
         print(json.dumps({"values": {"root_module": {"child_modules": [{"resources": mine}]}}})); sys.exit(0)
     kind = open(a[-1]).read()
     action = ["delete"] if kind == "destroy" else ["create"]
@@ -1402,20 +1421,25 @@ def test_the_workspace_name_is_random_unless_a_fixed_name_is_set():
 def test_a_fixed_workspace_name_is_used_as_given():
     name = "log-aactest-lawkit-test-eus-001"
     assert workspace_vars(name)[:2] == (0, name)
+    assert len(LONG) == 63 and workspace_vars(LONG)[:2] == (0, LONG)
     assert check_names.wrong(name) == []
+
+
+LONG = "log-aactest-" + "a" * 38 + "-test-eus-001"  # 63 characters
 
 
 @pytest.mark.parametrize("bad", [
     "log-lawkit-test-eus-001",                 # not aactest
-    "log-aac1a2b3c4d-test-eus-001",            # the random shape is not aactest
+    "log-aacprod-lawkit-test-eus-001",         # aac prefix, not aactest
+    "xlog-aactest-lawkit-test-eus-001",        # bad prefix, valid tail
+    "log-aac1a2b3c4d-test-eus-001",            # the random shape
     "log-aactest-lawkit-test-wus-001",         # wrong region code
     "log-aactest-lawkit-test-eus-002",         # wrong suffix
     "log-aactest-lawkit-prod-eus-001",         # wrong environment
     "log-aactest-LawKit-test-eus-001",         # upper case
-    "log-aactest-law_kit-test-eus-001",        # bad character
     "log-aactest--test-eus-001",               # empty workload
-    "log-aactest-" + "a" * 60 + "-test-eus-001",  # over 63 characters
     "log-aactest-lawkit-test-eus-001\nx",      # trailing line
+    LONG.replace("-test-", "a-test-"),         # 64 characters
 ])
 def test_an_invalid_or_non_aactest_workspace_name_is_refused(bad):
     status, name, err = workspace_vars(bad)
@@ -1436,6 +1460,37 @@ def test_the_workspace_delete_goes_through_az_rest_so_the_azure_error_code_is_ke
     deletes = [c for c in calls(kit) if c.startswith("az rest --method delete")]
     assert len(deletes) == 1 and "id:law?api-version=" in deletes[0]
     assert not any(c.startswith("az resource delete --ids id:law") for c in calls(kit))
+
+
+def test_a_lock_whose_real_parent_is_not_the_workspace_fails_the_run_and_still_tears_down(kit):
+    kit.env["SC_LAW_MISMATCH"] = "lock"
+    done = run(kit, LAW)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 5 as-built: FAIL - the lock or the workspace keys are not tied to the workspace that was made." in done.stdout
+    assert state(kit)["group"] is False
+
+
+def test_keys_for_another_resource_fail_the_run_and_still_tear_down(kit):
+    kit.env["SC_LAW_MISMATCH"] = "keys"
+    done = run(kit, LAW)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 5 as-built: FAIL - the lock or the workspace keys are not tied to the workspace that was made." in done.stdout
+    assert state(kit)["group"] is False
+
+
+@pytest.mark.parametrize("mode", ["noprimary", "emptyid", "twoprimaries"])
+def test_a_missing_empty_or_doubled_workspace_fails_the_run_and_still_tears_down(kit, mode):
+    kit.env["SC_LAW_MISMATCH"] = mode
+    done = run(kit, LAW)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 5 as-built: FAIL - the lock or the workspace keys are not tied to the workspace that was made." in done.stdout
+    assert state(kit)["group"] is False
+
+
+def test_a_lock_and_keys_tied_to_the_workspace_pass_step_5(kit):
+    done = run(kit, LAW)
+    assert "STEP 5 as-built: PASS" in done.stdout, done.stdout + done.stderr
+    assert any(c.startswith("terraform show -json") or " show -json" in c for c in calls(kit))
 
 
 def test_a_workspace_delete_that_the_lock_does_not_refuse_is_a_finding(kit):
@@ -2425,3 +2480,52 @@ def test_a_leftover_listed_by_this_runs_token_is_a_fail(kit):
     done = run(kit, "key-vault")
     assert done.returncode == 1, done.stdout + done.stderr
     assert "STEP 5c policy: FAIL - a policy assignment or definition could not be removed, is not ours, or is still listed" in done.stdout
+
+
+def test_a_failing_definition_list_fails_the_sweep_even_when_the_assignment_list_works(kit):
+    fast_policy(kit)
+    kit.env["SC_POLICY_DEFLIST_FAILS"] = "1"
+    done = run(kit, "key-vault")
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "STEP 5c policy: FAIL - a policy assignment or definition could not be removed, is not ours, or is still listed" in done.stdout
+
+
+@pytest.mark.parametrize("sig", [signal.SIGINT, signal.SIGTERM, signal.SIGHUP])
+def test_a_signal_during_the_scan_kills_the_scan_and_cleanup_still_runs(kit, sig):
+    fast_policy(kit, wait="120")
+    kit.env["SC_POLICY_SCAN_HANGS"] = "1"
+    process = subprocess.Popen(command(kit, "key-vault"), env=kit.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                               text=True, start_new_session=True)
+    pidfile = kit.stubs / "scan.pid"
+    deadline = time.time() + 90
+    while not pidfile.exists() and time.time() < deadline:
+        time.sleep(0.2)
+    assert pidfile.exists()
+    scan = int(pidfile.read_text())
+    # Only the runner is signalled, so the scan must be stopped by the runner itself.
+    os.kill(process.pid, sig)
+    process.communicate(timeout=120)
+    gone = False
+    for _ in range(25):
+        try:
+            os.kill(scan, 0)
+        except ProcessLookupError:
+            gone = True
+            break
+        time.sleep(0.2)
+    assert gone
+    assert state(kit)["policy"] == [] and state(kit)["group"] is False
+
+
+def test_a_scan_that_ignores_sigterm_is_still_gone_after_cleanup(kit):
+    fast_policy(kit, wait="3")
+    kit.env.update(SC_POLICY_SCAN_HANGS="1", SC_POLICY_SCAN_IGNORES_TERM="1")
+    start = time.time()
+    done = run(kit, "key-vault")
+    assert time.time() - start < 40
+    assert done.returncode == 1, done.stdout + done.stderr
+    scan = int((kit.stubs / "scan.pid").read_text())
+    with pytest.raises(ProcessLookupError):
+        os.kill(scan, 0)
+    assert "had to be killed" in done.stderr
+    assert state(kit)["policy"] == [] and state(kit)["group"] is False

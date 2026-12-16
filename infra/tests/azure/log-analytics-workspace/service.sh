@@ -33,6 +33,21 @@ SVC_DRIFT_VALUE=false
 SVC_DRIFT_ATTRIBUTE=disableLocalAuth
 SVC_DRIFT_REQUIREMENT=LAW-STD-003
 
+# The plan guard only proves the lock's parent and the sharedKeys resource_id mention the
+# workspace, because both are unknown until apply. After apply, read them from state:
+# the lock's real parent_id and the keys action's resource_id must equal the workspace ID.
+# Only IDs are read, so the sharedKeys output never reaches a log.
+SVC_EVERY_FAILURE="the lock or the workspace keys are not tied to the workspace that was made."
+svc_check_every() {
+  tf show -json | jq -e '
+    [.values.root_module | .. | .resources? // empty | .[]] as $r
+    | [$r[] | select(.type == "azapi_resource" and .name == "this") | .values.id] as $p
+    | [$r[] | select(.type == "azapi_resource" and .name == "lock") | .values.parent_id] as $l
+    | [$r[] | select(.type == "azapi_resource_action" and .name == "shared_keys") | .values.resource_id] as $k
+    | ($p | length == 1) and (($p[0] // "") != "") and ($l | length >= 1) and ($l | all(. == $p[0]))
+      and ($k | length == 1) and $k[0] == $p[0]' >/dev/null
+}
+
 # The workspace needs nothing first, so only the group is made.
 svc_prerequisites() { :; }
 
@@ -53,13 +68,12 @@ law_new_name() {
   printf 'log-%s-test-%s-%s' "aac$token" "$code" "$suffix"
 }
 
-# A reviewed run can fix the name with AAC_WORKSPACE_NAME, so a plan scope written
-# beforehand can match it. Unset or empty keeps the random name. A fixed name must
-# look like log-aactest-lawkit-test-eus-001 (aactest, then a workload, test, the
-# region code, the suffix) and be at most 63 characters, or the run stops. The same name within 14 days meets the
-# soft-deleted workspace.
+# AAC_WORKSPACE_NAME fixes the name for a reviewed run, so a plan scope written
+# beforehand can match it. Unset or empty keeps the random name. It must look like
+# log-aactest-lawkit-test-eus-001 and be at most 63 characters, or svc_vars fails.
+# The (log) group only keeps check_names.py from reading the regex as a name.
 law_fixed_name() {
-  [[ ${#AAC_WORKSPACE_NAME} -le 63 && $AAC_WORKSPACE_NAME =~ ^(log)-aactest-[a-z0-9]+(-[a-z0-9]+)*-test-${code}-${suffix}$ ]] && printf '%s' "$AAC_WORKSPACE_NAME"
+  [[ ${#AAC_WORKSPACE_NAME} -le 63 && $AAC_WORKSPACE_NAME =~ ^(log)-aactest-[a-z0-9]+(-[a-z0-9]+)*-test-"$code"-"$suffix"$ ]] && printf '%s' "$AAC_WORKSPACE_NAME"
 }
 
 svc_vars() {

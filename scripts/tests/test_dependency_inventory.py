@@ -260,3 +260,30 @@ def test_missing_download_hash_is_never_replaced_with_a_guessed_value(repo):
     path = repo / FLOW
     path.write_text(path.read_text() + "      - run: curl https://example.invalid/tool\n")
     assert inventory.automation(repo)["errors"]
+
+
+def _add_install(repo, command):
+    path = repo / FLOW
+    path.write_text(path.read_text() + f"      - run: \"{command}\"\n")
+    return inventory.automation(repo)
+
+
+def test_exact_pins_matching_requirements_are_accepted_wheels_only(repo):
+    rows = _add_install(repo, "pip install --only-binary=:all: pyyaml==6.0.4")
+    assert not rows["errors"]
+    assert [i["wheels_only"] for i in rows["python"]["installs"]] == [True, True]
+
+
+@pytest.mark.parametrize("command", [
+    "pip install --only-binary=:all: pyyaml",
+    "pip install --only-binary=:all: pyyaml>=6.0.4",
+    "pip install --only-binary=:all: pyyaml==6.0.*",
+    "pip install --only-binary=:all: pyyaml==6.0.3",
+    "pip install --only-binary=:all: requests==2.0.0",
+    "pip install pyyaml==6.0.4",
+    "pip install --only-binary=:all: pyyaml==6.0.4 git+https://example.invalid/x.git",
+    "pip install --only-binary=:all: pyyaml==6.0.4 --index-url https://example.invalid/simple",
+    "pip install --only-binary=:all: pyyaml==6.0.4; echo x",
+])
+def test_unpinned_unknown_or_unreviewed_pip_installs_still_fail(repo, command):
+    assert _add_install(repo, command)["errors"]

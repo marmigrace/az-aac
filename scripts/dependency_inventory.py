@@ -23,6 +23,7 @@ SETUP = {
 ACTION_PATHS = set(SETUP) | {
     "actions/checkout", "actions/upload-artifact", "azure/login",
     "DavidAnson/markdownlint-cli2-action", "lycheeverse/lychee-action",
+    "ossf/scorecard-action", "github/codeql-action/upload-sarif",
     "marmigrace/engineering-standards", "marmigrace/engineering-standards/actions/linked-issue",
 }
 
@@ -126,6 +127,19 @@ def action(step, where, report):
         report["tools"].append({"at": where, "name": tool, "version": version, "source": source})
 
 
+def pinned_install(line, report):
+    """Exact name==version wheels, each one already pinned in scripts/requirements.txt."""
+    match = re.fullmatch(r"pip install --only-binary=:all: ((?:[\w.-]+==" + VERSION + r"(?: |$))+)", line, re.ASCII)
+    if not match:
+        return False
+    direct = {(row["name"], row["version"]) for row in report["python"]["direct"]}
+    for pin in match[1].split():
+        name, _, version = pin.partition("==")
+        if (re.sub("[-_.]+", "-", name.lower()), version) not in direct:
+            return False
+    return True
+
+
 def installations(run, where, report):
     """Extract the install forms in this project's workflows. Never run the shell."""
     errors, gaps = report["errors"], report["gaps"]
@@ -135,7 +149,8 @@ def installations(run, where, report):
         if not line or line.startswith("#"):
             continue
         if re.search(r"\bpip3?\b.*\binstall\b", line):
-            if not re.fullmatch(r"pip install (?:--only-binary=:all: )?-r scripts/requirements\.txt", line):
+            if not re.fullmatch(r"pip install (?:--only-binary=:all: )?-r scripts/requirements\.txt", line) \
+                    and not pinned_install(line, report):
                 errors.append(f"{where} unsupported pip install")
             report["python"]["installs"].append({"at": where, "wheels_only": "--only-binary=:all:" in line})
         if re.search(r"\baz\s+extension\s+(?:add|update)\b", line):

@@ -131,5 +131,6 @@ possible, a check.
 | `scripts/tests/test_templates.py` | Template front matter, headings and one-way choice sections |
 | `actionlint` in `.github/workflows/validate.yml` | Workflow syntax, expressions and which contexts each key may read |
 | `.github/workflows/docs-lint.yml` | Markdown lint, diagrams, offline links |
+| `.github/workflows/scorecard.yml` | OpenSSF Scorecard of this repository's security practices, weekly and on each push to `main`. Results go to code scanning and are published to the Scorecard API with OIDC, so it needs no secret. The score is a prompt for review, not a gate |
 
 Agent front matter, tool grants and action pinning are checked in review only.

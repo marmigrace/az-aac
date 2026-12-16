@@ -11,6 +11,12 @@ The scope's accepted_gaps must equal the report's gaps, name for name. Accepted
 gaps mean unverified code runs on the operator's machine, including module code.
 Acceptance cannot cover the provider platforms in the kit's Terraform root.
 plan_scope_template.py lists the gaps for review. It accepts none of them.
+
+A create plan for a kit listed in HELPERS may also hold that kit's fixed helper resources
+(exact addresses, types, providers and inputs, none missing, none extra). For the
+Log Analytics kit this includes the sharedKeys action, so the workspace keys are held in the
+run's private state. A create-time lock may have an unknown parent_id only when its
+configuration references the primary resource created in the same plan.
 """
 import hashlib
 import json
@@ -266,30 +272,35 @@ def assert_repair(service, address, t, before, after):
     require(canonical(restored) == canonical(after), "unexpected drift change")
 
 
-def approved_lock(s, t, values):
+def approved_lock(s, t, values, parent_derived=False):
     primary = s["targets"][s["drift_address"]]["id"]
     if t["type"] == "azurerm_management_lock":
         require(values.get("scope") == primary and values.get("lock_level") == "CanNotDelete")
     else:
-        require(values.get("parent_id") == primary and
-                values["body"]["properties"].get("level") == "CanNotDelete")
+        # parent_derived: create_allowances proved the parent is the primary created in this plan.
+        require((values.get("parent_id") == primary or (parent_derived and values.get("parent_id") is None))
+                and values["body"]["properties"].get("level") == "CanNotDelete")
     require(t["id"].lower() == (primary + "/providers/Microsoft.Authorization/locks/" + t["name"]).lower())
 
 
-def scoped_values(s, t, after, unknown):
+def scoped_values(s, t, after, unknown, derived=frozenset()):
     acr_endpoint = s["service"] == "container-registry" and t["type"] == PRIVATE_ENDPOINT
-    require(plan_targets.known_inputs(unknown, registry_endpoint=acr_endpoint))
+    require(plan_targets.known_inputs(unknown, registry_endpoint=acr_endpoint, derived=derived))
     require(after["name"] == t["name"] and after.get("id") in (None, t["id"]))
     ids = {target["id"] for target in s["targets"].values()}
+    if "parent_id" in derived and after.get("parent_id") is None:
+        require(lock(t) and unknown.get("parent_id") is True)
     if lock(t):
-        approved_lock(s, t, after)
+        approved_lock(s, t, after, "parent_id" in derived)
     if t["type"].startswith("azapi_"):
         require(after["type"] == t["arm_type"])
         if t["type"] == "azapi_update_resource":
             require(after["resource_id"] == t["id"])
         else:
-            parent = after["parent_id"]
+            parent = after.get("parent_id")
             group = t["id"].split("/providers/", 1)[0]
+            if parent is None and "parent_id" in derived:
+                return  # approved_lock already tied the lock's own ID to the primary.
             require((parent == group or parent in ids) and t["id"].startswith(parent + "/"))
         return
     parents = {"azurerm_management_lock": "scope", "azurerm_federated_identity_credential": "parent_id",
@@ -321,6 +332,120 @@ def scoped_values(s, t, after, unknown):
                     and zone["name"] == "default" and zone["private_dns_zone_ids"] == [acr["zone"]]
                     and all(isinstance(tags.get(k), str) and tags[k].strip()
                             for k in ("cost_centre", "owner", "environment", "data_classification")))
+
+
+# Fixed resources the module creates beside the targets. They have no Azure ID of their own, so
+# they are not scope targets. Only a create plan may carry them, with exactly this set.
+HELPERS = {
+    "log-analytics-workspace": {
+        "time_sleep.lock_removal[0]": ("time_sleep", "registry.terraform.io/hashicorp/time"),
+        "time_sleep.wait_for_ampls_update": ("time_sleep", "registry.terraform.io/hashicorp/time"),
+        "azapi_resource_action.shared_keys": ("azapi_resource_action", "registry.terraform.io/azure/azapi"),
+    },
+}
+SELF_ID = ["azapi_resource.this.id", "azapi_resource.this"]
+HELPER_INPUTS = {
+    "time_sleep": {"create_duration", "destroy_duration"},
+    "azapi_resource_action": {"action", "method", "type", "when", "sensitive_response_export_values"},
+}
+# Unknown-flag names per helper type. The export lists must be fully known; triggers (the lock
+# sleep carries the workspace id) may only be {"workspace_id": True}; every other flag must be True.
+HELPER_UNKNOWN = {
+    "time_sleep": {"id", "triggers"},
+    "azapi_resource_action": {"id", "exist", "output", "resource_id", "sensitive_output",
+                              "response_export_values", "sensitive_response_export_values"},
+}
+KNOWN_LISTS = {"response_export_values", "sensitive_response_export_values"}
+
+
+def config_expressions(module, prefix=""):
+    """Expressions by full address, from real module levels only."""
+    for r in module.get("resources", []):
+        if r.get("mode") == "managed":
+            yield prefix + r["address"], r.get("expressions", {})
+    for name, call in module.get("module_calls", {}).items():
+        yield from config_expressions(call["module"], prefix + "module." + name + ".")
+
+
+def primary_prefix(s):
+    primary = s["drift_address"]
+    require(re.fullmatch(r"(?:module\.[^.]+\.)*azapi_resource\.this", primary)
+            and s["targets"][primary]["type"] == "azapi_resource")
+    return primary[:-len("azapi_resource.this")]
+
+
+def helper_set(op, s):
+    if op != "create" or s["service"] not in HELPERS:
+        return {}
+    prefix = primary_prefix(s)
+    return {prefix + suffix: spec for suffix, spec in HELPERS[s["service"]].items()}
+
+
+def create_allowances(op, plan, s):
+    """Return (helper addresses, {lock address: frozenset of derived input names}). Both are empty unless the
+    plan is a create for a kit with fixed helpers and every proof below holds."""
+    helpers = helper_set(op, s)
+    if not helpers:
+        return set(), {}
+    prefix, primary = primary_prefix(s), s["drift_address"]
+    expressions = dict(config_expressions(plan["configuration"]["root_module"]))
+    lock_config = prefix + "azapi_resource.lock"
+    require(prefix + "azapi_resource_action.shared_keys" in expressions and primary in expressions)
+    # Terraform's plan JSON keeps only the referenced names, not the expression text, so this proves
+    # the expression mentions the primary and nothing more. The real control is the signed scope's
+    # revision pin plus the Terraform file fingerprint in the baseline: they fix the module code.
+    require(expressions[prefix + "azapi_resource_action.shared_keys"].get("resource_id", {}).get("references") == SELF_ID)
+    derived_by_address = {}
+    for address, t in s["targets"].items():
+        if not (lock(t) and t["type"] == "azapi_resource"):
+            continue
+        require(address.split("[")[0] == lock_config)
+        # Same limit as above: the references prove a mention of the primary, not how it is used.
+        require(expressions.get(lock_config, {}).get("parent_id", {}).get("references") == SELF_ID)
+        # The primary's ID is a function of known, pinned values, and the lock's ID is tied to it.
+        changes = [r["change"] for r in plan["resource_changes"] if r["address"] == primary]
+        require(len(changes) == 1)
+        after, target = changes[0].get("after"), s["targets"][primary]
+        require(changes[0].get("actions") == ["create"] and isinstance(after, dict)
+                and after.get("parent_id") == target["id"].split("/providers/", 1)[0]
+                and after.get("name") == target["name"] and after.get("type") == target["arm_type"])
+        derived_by_address[address] = frozenset({"parent_id"})
+    return set(helpers), derived_by_address
+
+
+def helper_values(s, address, r, ch, afters):
+    kind, provider = helper_set("create", s)[address]
+    require(r["type"] == kind and r["provider_name"] == provider and ch["actions"] == ["create"]
+            and ch["before"] is None)
+    after, unknown = ch["after"], ch["after_unknown"]
+    require(isinstance(after, dict) and isinstance(unknown, dict) and set(unknown) <= HELPER_UNKNOWN[kind])
+    for name, flag in unknown.items():
+        require(plan_targets.known(flag) if name in KNOWN_LISTS
+                else flag == {"workspace_id": True} if name == "triggers" else flag is True)
+    require(canonical(afters[address]["values"]) == canonical(after))
+    # The real plan lists every provider attribute, most of them null, so an exact key set is not usable.
+    set_inputs = {k: v for k, v in after.items() if v not in (None, [], {})}
+    require(set(set_inputs) <= HELPER_INPUTS[kind])
+    if kind == "time_sleep":
+        require(all(v == "30s" for v in set_inputs.values()))
+        require(not after.get("triggers"))
+        return
+    primary = s["targets"][s["drift_address"]]
+    require(set_inputs.get("action") == "sharedKeys" and set_inputs.get("method") == "POST"
+            and set_inputs.get("type") == primary["arm_type"] and set_inputs.get("when", "apply") == "apply"
+            and after.get("sensitive_response_export_values") == ["primarySharedKey", "secondarySharedKey"]
+            and not after.get("body") and not after.get("sensitive_body"))
+    # resource_id is not an allowed input: it must be absent and still unknown (computed from the
+    # primary's id at apply). The signed scope's revision pin and the baseline's file fingerprint fix the module code that binds it.
+    require(after.get("resource_id") is None and unknown.get("resource_id") is True)
+
+
+def assert_plain_change(r, ch, address):
+    suffix = r["type"] + "." + r["name"]
+    module = r.get("module_address", "")
+    require(re.fullmatch(re.escape((module + "." if module else "") + suffix) + r'(?:\[(?:\d+|"[^"]+")\])?', address))
+    require(not any(k in r for k in ("deposed", "previous_address")) and not any(
+        k in ch for k in ("importing", "generated_config")) and not ch.get("replace_paths"))
 
 
 def acr_endpoint_inputs(values):
@@ -359,22 +484,25 @@ def validate_plan(op, plan, s, owned, initial=None):
     afters = managed(plan["planned_values"]["root_module"])
     prior = {} if initial is None else managed(initial["planned_values"]["root_module"])
     require((op == "create" and not prior) or (op != "create" and prior.keys() == targets.keys()))
+    helpers, derived_by_address = create_allowances(op, plan, s)
     seen, changed, remaining = set(), set(), set()
     for r in plan["resource_changes"]:
         ch, address = r["change"], r["address"]
         if r["mode"] == "data":
             require(ch["actions"] in (["read"], ["no-op"]))
             continue
+        if address in helpers:
+            require(r["mode"] == "managed" and address not in seen and address not in targets)
+            assert_plain_change(r, ch, address)
+            helper_values(s, address, r, ch, afters)
+            seen.add(address)
+            continue
         require(r["mode"] == "managed" and address in expected and address not in seen)
         seen.add(address)
         t = targets[address]
         provider = "azure/azapi" if t["type"].startswith("azapi_") else "hashicorp/azurerm"
         require(r["type"] == t["type"] and r["provider_name"] == "registry.terraform.io/" + provider)
-        suffix = r["type"] + "." + r["name"]
-        module = r.get("module_address", "")
-        require(re.fullmatch(re.escape((module + "." if module else "") + suffix) + r'(?:\[(?:\d+|"[^"]+")\])?', address))
-        require(not any(k in r for k in ("deposed", "previous_address")) and not any(
-            k in ch for k in ("importing", "generated_config")) and not ch.get("replace_paths"))
+        assert_plain_change(r, ch, address)
         before, after = ch["before"], ch["after"]
         action = "create" if address not in owned else "no-op"
         if op == "repair" and address == s["drift_address"]:
@@ -402,7 +530,7 @@ def validate_plan(op, plan, s, owned, initial=None):
         resource = afters.get(address)
         require(resource and all(resource[k] == r[k] for k in ("name", "provider_name", "type")))
         require(isinstance(after, dict) and canonical(resource["values"]) == canonical(after))
-        scoped_values(s, t, after, ch["after_unknown"])
+        scoped_values(s, t, after, ch["after_unknown"], derived_by_address.get(address, frozenset()))
         if action == "no-op":
             require(canonical(before) == canonical(after))
         if action == "update":
@@ -419,7 +547,7 @@ def validate_plan(op, plan, s, owned, initial=None):
             if s["service"] == "container-registry" and t["type"] == PRIVATE_ENDPOINT:
                 original, resolved = acr_endpoint_inputs(original), acr_endpoint_inputs(resolved)
             require(canonical(original) == canonical(resolved), "different desired configuration")
-    require(seen == expected and remaining == afters.keys() and changed)
+    require(seen == expected | helpers and remaining | helpers == afters.keys() and changed)
     if op == "repair":
         require(changed == {s["drift_address"]})
     if op == "unlock":
@@ -719,7 +847,9 @@ def decide(args, values, evidence):
         if op in CLEANUP:
             checked = deletion_checks(op, plan, s, snapshot)
         else:
-            checked = plan_targets.evaluate(service, plan, snapshot, s["targets"], checkov)
+            helpers, derived_by_address = create_allowances(op, plan, s)
+            extra = {"helpers": helpers, "derived_by_address": derived_by_address} if helpers else {}
+            checked = plan_targets.evaluate(service, plan, snapshot, s["targets"], checkov, **extra)
         require(checked and file_hash(snapshot) == sha256(data))
     evidence["checks"].extend(checked)
     # Retain no reusable allow token. Re-read the protected inputs after the
