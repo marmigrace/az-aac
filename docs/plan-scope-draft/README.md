@@ -45,7 +45,7 @@ The guard has no field for region, tags or budget. Read this table as a checklis
 | 41 | `virtual-network` | `rg-aactest-network-test-eus-001` | none |
 | 41 | `container-registry` | `rg-aactest-acr-test-eus-001` | `delete-registry` in place of `destroy`; `acr-private-endpoint` only with `AAC_ACR_PRIVATE_ENDPOINT=1` |
 | 41 | `key-vault` | `rg-aactest-kv-test-eus-001` | `unlock`, `delete-probe` |
-| 41 | `postgresql-flexible-server` | `rg-aactest-postgresql-test-eus-001` | none now. If issue 41 adds the delete lock the standard requires, add `unlock` and `delete-probe` (the guard asks for both only for the services in its `LOCKED` set, which does not list PostgreSQL, so that change may need a guard change too) |
+| 41 | `postgresql-flexible-server` | `rg-aactest-postgresql-test-eus-001` | `unlock`, `delete-probe`. The kit now sets the delete lock and the guard lists PostgreSQL in `LOCKED`. The lock must protect the server (`azurerm_postgresql_flexible_server`), and `drift_address` stays the `require_secure_transport` configuration |
 
 Each kit needs its own scope file. Copy the draft, change `service`, `group`, `operations`, `targets`, `temporary_ids` and `drift_address`. Take the addresses and IDs from the kit's own saved plan. Issue 42 is closed. Its diagnostics proof runs in the existing `key-vault` kit, so issue 59 needs no extra kit beyond issue 43's.
 
