@@ -344,3 +344,199 @@ def test_evaluator_refuses_a_helper_address_of_another_type(tmp_path, monkeypatc
         plan_targets.evaluate(s["service"], plan, snapshot, s["targets"], "checkov", helpers=helpers,
                               derived_by_address=derived_by_address)
     assert str(error.value) == "target policy evaluation failed"
+
+
+ALL_HELPERS = {KEYS, SLEEP_LOCK, SLEEP_AMPLS}
+CLOUD = {WS: WS_ID, LOCK: LOCK_ID}
+
+
+def applied():
+    """The create plan's resources as Terraform state holds them after apply."""
+    rows = {a: copy.deepcopy(r) for a, r in planned(document()).items()}
+    values = {a: r["values"] for a, r in rows.items()}
+    values[WS]["id"] = WS_ID
+    values[LOCK].update(id=LOCK_ID, parent_id=WS_ID)
+    values[KEYS].update(id=WS_ID, resource_id=WS_ID, response_export_values=[], body=None, output={})
+    values[SLEEP_LOCK].update(id="2026-01-01T00:00:00Z", triggers={"workspace_id": WS_ID}, create_duration=None)
+    values[SLEEP_AMPLS].update(id="2026-01-01T00:00:01Z", triggers=None)
+    return rows
+
+
+def use_state(monkeypatch, rows):
+    root = {"child_modules": [{"address": "module.law", "child_modules": [
+        {"address": "module.law.module.workspace", "resources": list(rows.values())}]}]}
+    monkeypatch.setattr(g, "run", lambda *args: g.canonical({"values": {"root_module": root}}))
+
+
+def later(op, survivors=None):
+    """A saved plan of a later operation over the surviving state."""
+    rows = {a: r for a, r in applied().items() if survivors is None or a in survivors}
+    resources, result = [], []
+    for address, row in rows.items():
+        gone = op.startswith("destroy") or (op == "unlock" and address in (LOCK, SLEEP_LOCK))
+        before = row["values"]
+        after = None if gone else copy.deepcopy(before)
+        action_ = "delete" if gone else "no-op"
+        if op == "repair" and address == WS:
+            action_ = "update"
+            before = copy.deepcopy(before)
+            before["body"]["properties"]["features"] = {"disableLocalAuth": False}
+            after["body"]["properties"]["features"] = {"disableLocalAuth": True}
+        meta = {k: v for k, v in row.items() if k != "values"}
+        result.append(dict(meta, change={"before": before, "after": after, "actions": [action_], "after_unknown": {}}))
+        if after:
+            resources.append(dict(meta, values=after))
+    plan = document()
+    plan["resource_changes"] = result
+    plan["planned_values"]["root_module"]["child_modules"][0]["child_modules"][0]["resources"] = resources
+    owned = {a: i for a, i in CLOUD.items() if a in rows}
+    return plan, owned, ALL_HELPERS & rows.keys()
+
+
+def original_plan():
+    plan = document()
+    values = {a: r["values"] for a, r in planned(plan).items()}
+    values[WS]["body"]["properties"]["features"] = {"disableLocalAuth": True}
+    values[LOCK]["parent_id"] = WS_ID
+    return plan
+
+
+def check_later(op, plan, owned, held, initial=None):
+    s = dict(scope(), operations=scope()["operations"] + ["repair"])
+    initial = initial or original_plan()
+    initial["variables"]["lock"] = {"value": {"kind": "CanNotDelete"}}
+    plan["variables"]["lock"] = {"value": None} if op == "unlock" else initial["variables"]["lock"]
+    if op != "repair":
+        # Only the repair plan changes the workspace, so other plans keep the original body.
+        planned(initial)[WS]["values"]["body"]["properties"].pop("features")
+    g.validate_plan(op, plan, s, owned, initial, held)
+
+
+def test_state_with_the_fixed_helpers_matches_the_signed_targets(monkeypatch):
+    use_state(monkeypatch, applied())
+    assert g.owned_state(Path("synthetic"), scope()) == (CLOUD, ALL_HELPERS)
+
+
+def test_other_services_get_no_state_allowance(monkeypatch):
+    use_state(monkeypatch, applied())
+    owned, held = g.owned_state(Path("synthetic"), dict(scope(), service="key-vault"))
+    assert not held and ALL_HELPERS <= owned.keys()
+
+
+@pytest.mark.parametrize("kind,name,provider", [
+    ("azapi_resource", "extra", AZAPI), ("azapi_resource_action", "other", AZAPI), ("time_sleep", "extra", TIME),
+])
+def test_an_unsigned_resource_in_state_stays_in_the_owned_set(monkeypatch, kind, name, provider):
+    rows, address = applied(), MODULE + f"{kind}.{name}"
+    rows[address] = resource(address, kind, name, provider, {"id": "x"}, {})[1]
+    use_state(monkeypatch, rows)
+    owned, held = g.owned_state(Path("synthetic"), scope())
+    assert address in owned and address not in held
+
+
+BAD_HELPERS = [
+    (KEYS, "action", "regenerateSharedKey"), (KEYS, "method", "DELETE"), (KEYS, "when", "destroy"),
+    (KEYS, "resource_id", WS_ID + "x"), (KEYS, "type", LOCK_TYPE), (KEYS, "body", {"x": 1}),
+    (KEYS, "response_export_values", ["*"]), (KEYS, "headers", {"a": "b"}),
+    (SLEEP_LOCK, "triggers", {"workspace_id": WS_ID + "x"}), (SLEEP_LOCK, "destroy_duration", "1h"),
+    (SLEEP_AMPLS, "triggers", {"a": "b"}),
+]
+
+
+@pytest.mark.parametrize("address,field,value", BAD_HELPERS)
+def test_a_changed_helper_is_refused_in_state_and_in_cleanup(monkeypatch, address, field, value):
+    rows = applied()
+    rows[address]["values"][field] = value
+    use_state(monkeypatch, rows)
+    with pytest.raises(ValueError):
+        g.owned_state(Path("synthetic"), scope())
+    plan, owned, held = later("destroy")
+    changes(plan)[address]["before"][field] = value
+    with pytest.raises(ValueError):
+        check_later("destroy", plan, owned, held)
+
+
+@pytest.mark.parametrize("field,value", [("type", "null_resource"), ("provider_name", "registry.terraform.io/x/y")])
+def test_a_helper_of_another_type_or_provider_is_refused_in_state(monkeypatch, field, value):
+    rows = applied()
+    rows[KEYS][field] = value
+    use_state(monkeypatch, rows)
+    with pytest.raises(ValueError):
+        g.owned_state(Path("synthetic"), scope())
+
+
+@pytest.mark.parametrize("op", ["repair", "unlock", "destroy", "destroy-retry"])
+def test_later_operations_accept_the_verified_helpers(op):
+    check_later(op, *later(op))
+
+
+@pytest.mark.parametrize("survivors", [{SLEEP_AMPLS}, {WS, SLEEP_AMPLS}, {WS, KEYS}])
+def test_cleanup_can_finish_from_partial_state(survivors):
+    check_later("destroy-retry", *later("destroy-retry", survivors))
+
+
+@pytest.mark.parametrize("fault", ["not in state", "not in the original plan", "unsigned", "replaced", "missing"])
+def test_later_plan_helpers_must_match_state_and_the_original_plan(fault):
+    plan, owned, held = later("destroy")
+    initial = original_plan()
+    if fault == "not in state":
+        held = held - {KEYS}
+    elif fault == "not in the original plan":
+        rows = initial["planned_values"]["root_module"]["child_modules"][0]["child_modules"][0]["resources"]
+        rows[:] = [r for r in rows if r["address"] != KEYS]
+    elif fault == "unsigned":
+        extra = copy.deepcopy(plan["resource_changes"][-1])
+        extra.update(address=MODULE + "time_sleep.extra", name="extra")
+        plan["resource_changes"].append(extra)
+    elif fault == "replaced":
+        changes(plan)[KEYS]["actions"] = ["delete", "create"]
+    else:
+        plan["resource_changes"] = [r for r in plan["resource_changes"] if r["address"] != KEYS]
+    with pytest.raises(ValueError):
+        check_later("destroy", plan, owned, held, initial)
+
+
+def test_retry_with_helpers_still_holds():
+    with pytest.raises(ValueError):
+        check_later("retry", *later("retry"))
+
+
+@pytest.mark.parametrize("fault", [None, "missing helper", "unsigned", "changed helper"])
+def test_before_proof_decision_with_helper_resources_in_state(tmp_path, monkeypatch, fault):
+    rows, work = applied(), tmp_path.resolve()
+    work.chmod(0o700)
+    if fault == "missing helper":
+        del rows[KEYS]
+    elif fault == "unsigned":
+        address = MODULE + "azapi_resource.extra"
+        rows[address] = resource(address, "azapi_resource", "extra", AZAPI, {"id": WS_ID + "x"}, {})[1]
+    elif fault == "changed helper":
+        rows[KEYS]["values"]["resource_id"] = WS_ID + "x"
+    root = {"child_modules": [{"address": "module.law", "child_modules": [
+        {"address": "module.law.module.workspace", "resources": list(rows.values())}]}]}
+
+    def read(*args):
+        if args[:3] == ("az", "account", "show"):
+            return SUB.encode()
+        if args[0] == "terraform":
+            return g.canonical({"values": {"root_module": root}})
+        if args[:3] == ("az", "resource", "list"):
+            return g.canonical([WS_ID])
+        assert args[:3] == ("az", "lock", "list")
+        return g.canonical([{"id": LOCK_ID, "level": "CanNotDelete"}])
+
+    monkeypatch.delenv("ARM_SUBSCRIPTION_ID", raising=False)
+    monkeypatch.setenv("TF_VAR_subscription_id", SUB)
+    monkeypatch.setattr(g, "run", read)
+    monkeypatch.setattr(g, "revision", lambda: "a" * 40)
+    monkeypatch.setattr(g, "authority", lambda *a: scope())
+    monkeypatch.setattr(g, "baseline", lambda *a: "base")
+    monkeypatch.setattr(g, "runtime", lambda *a: "prepared")
+    monkeypatch.setattr(g, "file_hash", lambda path: "original")
+    args = ["before-proof", "log-analytics-workspace", str(work), str(work / "terraform/root"), GROUP,
+            "checkov", "base", "prepared", "original", "0", ""]
+    if fault is None:
+        assert g.decide(args, [SUB, ""], {}) == "base"
+    else:
+        with pytest.raises(ValueError):
+            g.decide(args, [SUB, ""], {})
