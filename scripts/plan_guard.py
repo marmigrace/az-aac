@@ -17,6 +17,10 @@ A create plan for a kit listed in HELPERS may also hold that kit's fixed helper 
 Log Analytics kit this includes the sharedKeys action, so the workspace keys are held in the
 run's private state. A create-time lock may have an unknown parent_id only when its
 configuration references the primary resource created in the same plan.
+
+After apply, those helpers in state or in a repair, unlock or destroy plan are not targets. Each
+is accepted only at its fixed address, with its fixed inputs tied to the signed primary ID, and in
+a saved plan only if state and the original create plan hold it too. Proof steps need all of them.
 """
 import hashlib
 import json
@@ -374,8 +378,8 @@ def primary_prefix(s):
     return primary[:-len("azapi_resource.this")]
 
 
-def helper_set(op, s):
-    if op != "create" or s["service"] not in HELPERS:
+def helper_set(s):
+    if s["service"] not in HELPERS:
         return {}
     prefix = primary_prefix(s)
     return {prefix + suffix: spec for suffix, spec in HELPERS[s["service"]].items()}
@@ -384,7 +388,7 @@ def helper_set(op, s):
 def create_allowances(op, plan, s):
     """Return (helper addresses, {lock address: frozenset of derived input names}). Both are empty unless the
     plan is a create for a kit with fixed helpers and every proof below holds."""
-    helpers = helper_set(op, s)
+    helpers = helper_set(s) if op == "create" else {}
     if not helpers:
         return set(), {}
     prefix, primary = primary_prefix(s), s["drift_address"]
@@ -414,7 +418,7 @@ def create_allowances(op, plan, s):
 
 
 def helper_values(s, address, r, ch, afters):
-    kind, provider = helper_set("create", s)[address]
+    kind, provider = helper_set(s)[address]
     require(r["type"] == kind and r["provider_name"] == provider and ch["actions"] == ["create"]
             and ch["before"] is None)
     after, unknown = ch["after"], ch["after_unknown"]
@@ -440,6 +444,27 @@ def helper_values(s, address, r, ch, afters):
     require(after.get("resource_id") is None and unknown.get("resource_id") is True)
 
 
+def assert_applied_helper(s, address, r, values):
+    """A helper after apply, from state or a later plan's before. Every value is known by now."""
+    kind, provider = helper_set(s)[address]
+    require(r["type"] == kind and r["provider_name"] == provider and isinstance(values, dict))
+    primary = s["targets"][s["drift_address"]]
+    set_inputs = {k: v for k, v in values.items() if v not in (None, [], {})}
+    if kind == "time_sleep":
+        require(set(set_inputs) <= HELPER_INPUTS[kind] | {"id", "triggers"})
+        require(all(set_inputs[k] == "30s" for k in HELPER_INPUTS[kind] & set(set_inputs)))
+        triggers = {"workspace_id": primary["id"]} if ".lock_removal[" in address else None
+        require((values.get("triggers") or None) == triggers)
+        return
+    require(set(set_inputs) <= HELPER_INPUTS[kind] | {"id", "exist", "output", "resource_id", "sensitive_output",
+                                                      "response_export_values"})
+    require(set_inputs.get("action") == "sharedKeys" and set_inputs.get("method") == "POST"
+            and set_inputs.get("type") == primary["arm_type"] and set_inputs.get("when", "apply") == "apply"
+            and values.get("resource_id") == primary["id"]
+            and values.get("sensitive_response_export_values") == ["primarySharedKey", "secondarySharedKey"]
+            and not values.get("response_export_values"))
+
+
 def assert_plain_change(r, ch, address):
     suffix = r["type"] + "." + r["name"]
     module = r.get("module_address", "")
@@ -459,7 +484,7 @@ def acr_endpoint_inputs(values):
     return values
 
 
-def validate_plan(op, plan, s, owned, initial=None):
+def validate_plan(op, plan, s, owned, initial=None, held=frozenset()):
     """Require an exact set for deployment. Cleanup can use only surviving state."""
     require(op in FILES and op in s["operations"])
     require(plan["format_version"] == "1.2" and plan["complete"] is True and plan["errored"] is False
@@ -480,12 +505,15 @@ def validate_plan(op, plan, s, owned, initial=None):
     require(targets and set(owned) <= targets.keys())
     require(all(targets[a]["id"] == i and i in s["temporary_ids"] for a, i in owned.items()))
     expected = set(owned) if op in CLEANUP else set(targets)
-    require(expected and (op != "create" or not owned))
+    # held: verified helpers in state. A retry with helpers is not supported and holds.
+    require(not held or (op in CLEANUP | {"repair"} and held <= helper_set(s).keys()))
+    require((expected or held) and (op != "create" or not owned))
     afters = managed(plan["planned_values"]["root_module"])
     prior = {} if initial is None else managed(initial["planned_values"]["root_module"])
-    require((op == "create" and not prior) or (op != "create" and prior.keys() == targets.keys()))
     helpers, derived_by_address = create_allowances(op, plan, s)
-    seen, changed, remaining = set(), set(), set()
+    require((op == "create" and not prior) or (op != "create" and held <= prior.keys()
+            and prior.keys() - helper_set(s).keys() == targets.keys()))
+    seen, changed, remaining, removed = set(), set(), set(), set()
     for r in plan["resource_changes"]:
         ch, address = r["change"], r["address"]
         if r["mode"] == "data":
@@ -496,6 +524,22 @@ def validate_plan(op, plan, s, owned, initial=None):
             assert_plain_change(r, ch, address)
             helper_values(s, address, r, ch, afters)
             seen.add(address)
+            continue
+        if address in held:
+            require(r["mode"] == "managed" and address not in seen and address not in targets)
+            assert_plain_change(r, ch, address)
+            seen.add(address)
+            assert_applied_helper(s, address, r, ch["before"])
+            # Unlock sets lock to null, which removes only the pause that follows the lock.
+            gone = op in ("destroy", "destroy-retry") or (op == "unlock" and ".lock_removal[" in address)
+            require(ch["actions"] == ["delete" if gone else "no-op"])
+            if gone:
+                require(ch["after"] is None)
+                removed.add(address)
+            else:
+                require(canonical(ch["before"]) == canonical(ch["after"])
+                        and canonical(afters[address]["values"]) == canonical(ch["after"]))
+                remaining.add(address)
             continue
         require(r["mode"] == "managed" and address in expected and address not in seen)
         seen.add(address)
@@ -547,7 +591,7 @@ def validate_plan(op, plan, s, owned, initial=None):
             if s["service"] == "container-registry" and t["type"] == PRIVATE_ENDPOINT:
                 original, resolved = acr_endpoint_inputs(original), acr_endpoint_inputs(resolved)
             require(canonical(original) == canonical(resolved), "different desired configuration")
-    require(seen == expected | helpers and remaining | helpers == afters.keys() and changed)
+    require(seen == expected | helpers | held and remaining | helpers == afters.keys() and (changed or removed))
     if op == "repair":
         require(changed == {s["drift_address"]})
     if op == "unlock":
@@ -663,9 +707,22 @@ def baseline(s, checkov, keep):
                              files(ROOT / "infra/policy-as-code"), files(ROOT / "infra/tests/azure")]))
 
 
-def state_ids(tfdir):
+def state_resources(tfdir):
     state = parse(run("terraform", "-chdir=" + str(tfdir), "show", "-json"))
-    return {a: r["values"]["id"] for a, r in managed(state["values"]["root_module"]).items()}
+    return managed(state["values"]["root_module"])
+
+
+def state_ids(tfdir):
+    return {a: r["values"]["id"] for a, r in state_resources(tfdir).items()}
+
+
+def owned_state(tfdir, s):
+    """Split state into resource IDs to match against targets, and verified helper addresses."""
+    resources = state_resources(tfdir)
+    held = resources.keys() & helper_set(s).keys() if s["service"] in HELPERS else set()
+    for address in held:
+        assert_applied_helper(s, address, resources[address], resources[address]["values"])
+    return {a: r["values"]["id"] for a, r in resources.items() if a not in held}, held
 
 
 def render(tfdir, plan):
@@ -798,8 +855,9 @@ def decide(args, values, evidence):
         require(runtime(work, tfdir, variables) == prepared, "changed inputs")
     if op in ("before-proof", "before-drift"):
         require(prepared and file_hash(work / "plan.tfplan") == original)
-        owned = state_ids(tfdir)
+        owned, held = owned_state(tfdir, s)
         require(owned == {a: t["id"] for a, t in s["targets"].items()})
+        require(s["service"] not in HELPERS or held == helper_set(s).keys())
         acr = acr_layout(s)
         members = acr_current_ids(s, acr) if acr else current_ids(group)
         require(members <= set(s["temporary_ids"]))
@@ -828,18 +886,18 @@ def decide(args, values, evidence):
     require(path.stat().st_size > 0)
     digest = file_hash(path)
     initial = None
-    owned = {}
+    owned, held = {}, set()
     if op == "create":
         require(not original and not (tfdir / "terraform.tfstate").exists())
     else:
         first = work / "plan.tfplan"
         require(file_hash(first) == original)
         initial = render(tfdir, first)
-        owned = state_ids(tfdir)
+        owned, held = owned_state(tfdir, s)
     plan = render(tfdir, path)
     if op == "create":
         require(canonical(parse((work / "plan.json").read_bytes())) == canonical(plan))
-    validate_plan(op, plan, s, owned, initial)
+    validate_plan(op, plan, s, owned, initial, held)
     with tempfile.TemporaryDirectory(dir=work) as tmp:
         snapshot = Path(tmp) / "plan.json"
         data = canonical(plan)
@@ -848,7 +906,7 @@ def decide(args, values, evidence):
             checked = deletion_checks(op, plan, s, snapshot)
         else:
             helpers, derived_by_address = create_allowances(op, plan, s)
-            extra = {"helpers": helpers, "derived_by_address": derived_by_address} if helpers else {}
+            extra = {"helpers": helpers | held, "derived_by_address": derived_by_address} if helpers or held else {}
             checked = plan_targets.evaluate(service, plan, snapshot, s["targets"], checkov, **extra)
         require(checked and file_hash(snapshot) == sha256(data))
     evidence["checks"].extend(checked)
@@ -857,7 +915,7 @@ def decide(args, values, evidence):
     require(revision() == evidence["revision"] and baseline(s, checkov, keep == "1") == base)
     require(runtime(work, tfdir, variables) == prepared)
     if initial is not None:
-        require(file_hash(first) == original and state_ids(tfdir) == owned)
+        require(file_hash(first) == original and owned_state(tfdir, s) == (owned, held))
     else:
         require(not (tfdir / "terraform.tfstate").exists())
         require(canonical(parse((work / "plan.json").read_bytes())) == data)
