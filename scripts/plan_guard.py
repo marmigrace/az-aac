@@ -512,7 +512,7 @@ def validate_plan(op, plan, s, owned, initial=None, held=frozenset()):
     prior = {} if initial is None else managed(initial["planned_values"]["root_module"])
     helpers, derived_by_address = create_allowances(op, plan, s)
     require((op == "create" and not prior) or (op != "create" and held <= prior.keys()
-            and prior.keys() - (helper_set(s).keys() if held else set()) == targets.keys()))
+            and prior.keys() - helper_set(s).keys() == targets.keys()))
     seen, changed, remaining, removed = set(), set(), set(), set()
     for r in plan["resource_changes"]:
         ch, address = r["change"], r["address"]

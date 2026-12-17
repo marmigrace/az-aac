@@ -496,6 +496,18 @@ def test_later_plan_helpers_must_match_state_and_the_original_plan(fault):
         check_later("destroy", plan, owned, held, initial)
 
 
+@pytest.mark.parametrize("op", ["destroy", "destroy-retry"])
+@pytest.mark.parametrize("survivors", [{WS}, {WS, LOCK}], ids=["ws", "ws-lock"])
+def test_cleanup_can_finish_when_no_helper_is_left(op, survivors):
+    check_later(op, *later(op, survivors))
+
+
+def test_a_lock_without_its_workspace_still_holds():
+    # Terraform removes the lock first, so this state is not expected. The lock delete rule needs the workspace.
+    with pytest.raises(ValueError):
+        check_later("destroy-retry", *later("destroy-retry", {LOCK}))
+
+
 def test_retry_with_helpers_still_holds():
     with pytest.raises(ValueError):
         check_later("retry", *later("retry"))
