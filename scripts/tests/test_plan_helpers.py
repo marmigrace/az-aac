@@ -552,3 +552,75 @@ def test_before_proof_decision_with_helper_resources_in_state(tmp_path, monkeypa
     else:
         with pytest.raises(ValueError):
             g.decide(args, [SUB, ""], {})
+
+
+def repair_case():
+    """A saved create plan, then the repair plan after the drift: the lock now shows its parent and an empty output."""
+    initial = document()
+    ws_body = {"properties": {"retentionInDays": 30, "features": {"disableLocalAuth": True}}}
+    changes(initial)[WS]["after"]["body"] = ws_body
+    planned(initial)[WS]["values"]["body"] = copy.deepcopy(ws_body)
+    plan, s = document(), scope()
+    s["operations"].append("repair")
+    owned = {WS: WS_ID, LOCK: LOCK_ID}
+    plan["resource_changes"] = []
+    resources = []
+    for row in initial["resource_changes"]:
+        address, change = row["address"], row["change"]
+        values = copy.deepcopy(change["after"])
+        if address == WS:
+            values.update(id=WS_ID)
+            before = copy.deepcopy(values)
+            before["body"]["properties"]["features"]["disableLocalAuth"] = False
+            new = dict(actions=["update"], before=before, after=values, after_unknown={})
+        elif address == LOCK:
+            values.update(id=LOCK_ID, parent_id=WS_ID, output={})
+            new = dict(actions=["no-op"], before=copy.deepcopy(values), after=values, after_unknown={})
+        else:
+            values.update(id="helper")
+            if address == KEYS:
+                values.update(resource_id=WS_ID, sensitive_response_export_values=["primarySharedKey", "secondarySharedKey"])
+            if address == SLEEP_LOCK:
+                values.update(triggers={"workspace_id": WS_ID})
+            new = dict(actions=["no-op"], before=copy.deepcopy(values), after=values, after_unknown={})
+        plan["resource_changes"].append(dict(row, change=new))
+        resources.append({k: v for k, v in row.items() if k != "change"} | {"values": copy.deepcopy(new["after"])})
+    plan["planned_values"]["root_module"]["child_modules"][0]["child_modules"][0]["resources"] = resources
+    return initial, plan, s, owned
+
+
+def repair(initial, plan, s, owned):
+    g.validate_plan("repair", plan, s, owned, initial, frozenset(g.helper_set(s)))
+
+
+def test_repair_plan_with_an_assigned_lock_parent_is_accepted():
+    repair(*repair_case())
+
+
+@pytest.mark.parametrize("name,mutate", [
+    ("parent changed to another resource", lambda p: edit(LOCK, "parent_id", GROUP_ID, "after")(p)),
+    ("parent was already set at create", None),
+    ("extra attribute changed on the lock", lambda p: edit(LOCK, "ignore_missing_property", False, "after")(p)),
+    ("output carries a value", lambda p: edit(LOCK, "output", {"a": 1}, "after")(p)),
+    ("lock level changed", lambda p: (edit(LOCK, "body", {"properties": {"level": "ReadOnly"}}, "after")(p),
+                                      edit(LOCK, "body", {"properties": {"level": "ReadOnly"}}, "before")(p))),
+])
+def test_repair_still_refuses_other_lock_changes(name, mutate):
+    initial, plan, s, owned = repair_case()
+    if mutate is None:
+        changes(initial)[LOCK]["after"]["parent_id"] = GROUP_ID
+        planned(initial)[LOCK]["values"]["parent_id"] = GROUP_ID
+    else:
+        mutate(plan)
+        if name == "extra attribute changed on the lock" or name == "output carries a value":
+            changes(plan)[LOCK]["before"] = copy.deepcopy(changes(plan)[LOCK]["after"])
+    with pytest.raises(ValueError):
+        repair(initial, plan, s, owned)
+
+
+def test_repair_still_refuses_a_changed_parent_on_a_non_lock_target():
+    initial, plan, s, owned = repair_case()
+    changes(initial)[WS]["after"]["parent_id"] = None
+    planned(initial)[WS]["values"]["parent_id"] = None
+    with pytest.raises(ValueError):
+        repair(initial, plan, s, owned)
