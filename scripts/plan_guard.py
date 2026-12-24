@@ -484,6 +484,21 @@ def acr_endpoint_inputs(values):
     return values
 
 
+def lock_inputs(s, original, resolved):
+    """A lock created in the same plan as its parent has no parent_id and no output yet. A later plan
+    shows the primary's ID as parent_id and an empty output. Drop each from both sides only when the
+    original lacked it and the later value is exactly that. Anything else still compares."""
+    original, resolved = dict(original), dict(resolved)
+    primary = s["targets"][s["drift_address"]]["id"]
+    if original.get("parent_id") is None and resolved.get("parent_id") == primary:
+        original.pop("parent_id", None)
+        resolved.pop("parent_id")
+    if original.get("output") in (None, {}) and resolved.get("output") in (None, {}):
+        original.pop("output", None)
+        resolved.pop("output", None)
+    return original, resolved
+
+
 def validate_plan(op, plan, s, owned, initial=None, held=frozenset()):
     """Require an exact set for deployment. Cleanup can use only surviving state."""
     require(op in FILES and op in s["operations"])
@@ -588,6 +603,8 @@ def validate_plan(op, plan, s, owned, initial=None, held=frozenset()):
                 resolved.pop("id")
                 if "id" in original:
                     resolved["id"] = None
+            if lock(t) and t["type"] == "azapi_resource":
+                original, resolved = lock_inputs(s, original, resolved)
             if s["service"] == "container-registry" and t["type"] == PRIVATE_ENDPOINT:
                 original, resolved = acr_endpoint_inputs(original), acr_endpoint_inputs(resolved)
             require(canonical(original) == canonical(resolved), "different desired configuration")
