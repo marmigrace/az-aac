@@ -169,6 +169,8 @@ FIELDS = {
     "namespace_id", "namespace_name", "eventhub_name", "log_analytics_workspace_id", "private_dns_zone_group",
     "private_connection_resource_id", "private_dns_zone_ids", "user_assigned_identity_id", "identity", "identity_ids",
     "custom_network_interface_name", "subresource_names", "is_manual_connection", "request_message",
+    "authentication", "delegated_subnet_id", "create_mode", "customer_managed_key",
+    "storage_account_id", "eventhub_authorization_rule_id", "partner_solution_id",
 }
 
 
@@ -181,17 +183,28 @@ def known(flag):
     return flag is False
 
 
-def known_inputs(unknown, *, registry_endpoint=False, derived=frozenset()):
-    """derived: input names the caller proved are computed from pinned, known values."""
+CONNECTION_ID = "private_connection_resource_id"
+
+
+def endpoint_outputs(service, kind):
+    """Kits whose private endpoint may hold the two values Azure assigns inside its blocks."""
+    return kind == "azurerm_private_endpoint" and service in ("container-registry", "postgresql-flexible-server")
+
+
+def known_inputs(unknown, *, assigned_outputs=False, derived=frozenset()):
+    """derived: input names the caller proved are computed from pinned, known values.
+    assigned_outputs: drop the two values Azure assigns inside a private endpoint's blocks."""
     if not isinstance(unknown, dict):
         return False
     flags = {key: unknown[key] for key in (unknown.keys() & FIELDS) - derived}
-    if registry_endpoint:
-        for block, output in (("private_service_connection", "private_ip_address"),
-                              ("private_dns_zone_group", "id")):
-            entries = flags.get(block)
-            if isinstance(entries, list) and all(isinstance(entry, dict) for entry in entries):
-                flags[block] = [{key: item for key, item in entry.items() if key != output} for entry in entries]
+    dropped = {"private_service_connection": {CONNECTION_ID} & derived, "private_dns_zone_group": set()}
+    if assigned_outputs:
+        dropped["private_service_connection"] = dropped["private_service_connection"] | {"private_ip_address"}
+        dropped["private_dns_zone_group"] = {"id"}
+    for block, names in dropped.items():
+        entries = flags.get(block)
+        if names and isinstance(entries, list) and all(isinstance(entry, dict) for entry in entries):
+            flags[block] = [{key: item for key, item in entry.items() if key not in names} for entry in entries]
     return known(flags)
 
 
@@ -299,9 +312,8 @@ def evaluate(service, plan, snapshot, targets, checkov, *, helpers=frozenset(), 
             change = resource["change"]
             seen[address] = change["after"]
             unknown = change["after_unknown"]
-            _require(known_inputs(unknown, registry_endpoint=(
-                service == "container-registry" and target["type"] == "azurerm_private_endpoint"
-            ), derived=derived_by_address.get(address, frozenset())))
+            _require(known_inputs(unknown, assigned_outputs=endpoint_outputs(service, target["type"]),
+                                  derived=derived_by_address.get(address, frozenset())))
             if service == "container-registry" and target["type"] == "azurerm_container_registry":
                 _require(change["after"]["anonymous_pull_enabled"] is False)
             if resource["type"].startswith("azapi_"):

@@ -121,11 +121,24 @@ database role and no firewall rule. Earlier idle runs wrote no row
 [15 December](evidence-2026-12-15-diagnostics.md)), so a FAIL here is a
 possible result, not a kit fault. No evidence of a passing run exists yet.
 
-A run cannot get this far today. The plan guard refuses a create plan whose
-`server_id`, lock `scope` or `target_resource_id` is unknown, and the server name is
-random on each run, so a scope cannot name it in advance. Only a real plan can show
-what else the guard refuses. A refused plan stops the automatic teardown, so the
-group, network and DNS zone stay until you run `teardown.sh`.
+A reviewed run needs a server name the plan scope can hold. Set `AAC_PG_SERVER_NAME`,
+for example `pg-aactest-review1-test-001`, before you write the scope. Server names are
+unique across Azure, so use a new word each time. Without it the kit makes a random
+name and the plan guard refuses the plan.
+
+The guard accepts a create plan where the only unknown input is the server's ID, on a
+resource that refers straight to the server created in the same plan. A plan captured
+from the test subscription on 26 December 2026 passes. It was never applied. A refused
+plan stops the automatic teardown, so the group, network and DNS zone stay until you
+run `teardown.sh`.
+
+The scope's `temporary_ids` must hold the subnet and the private DNS zone. The guard
+refuses an endpoint that uses any other.
+
+Azure chooses the server's availability zone, so the guard ignores it when the create plan
+left it empty. This applies to the repair and unlock plans, because the kit repairs its
+hand change before it unlocks. No real repair or unlock plan has been tested. If the guard refuses one,
+the server stays up, locked and billed. Remove it with `teardown.sh --remove-leftovers`.
 
 If step 7 fails before it repairs the hand change, the unlock plan also holds that
 change and the guard refuses it. The server then stays up, locked and billed. Remove

@@ -536,19 +536,21 @@ def test_a_pipe_is_accepted_only_as_the_diagnostic_setting_separator(tmp_path, m
 
 
 PG_SUBNET = BASE + "Microsoft.Network/virtualNetworks/vnet/subnets/snet"
+PG_ZONE = BASE + "Microsoft.Network/privateDnsZones/privatelink.postgres.database.azure.com"
 
 
 def postgresql_saved(operation):
     """A create plan, or the unlock plan over state holding the provider's ID formats."""
     s = postgresql_scope()
-    s["temporary_ids"] = s["temporary_ids"] + [PG_SUBNET]
+    s["temporary_ids"] = s["temporary_ids"] + [PG_SUBNET, PG_ZONE]
     group = {"resource_group_name": GROUP}
     desired = {
         "azurerm_postgresql_flexible_server": dict(group, name="pg"),
         "azurerm_postgresql_flexible_server_configuration": {"name": "require_secure_transport", "server_id": PG_SERVER, "value": "on"},
         "azurerm_postgresql_flexible_server_active_directory_administrator": dict(group, server_name="pg", object_id=PG_OBJECT),
         "azurerm_private_endpoint": dict(group, name="pep-pg", subnet_id=PG_SUBNET,
-                                         private_service_connection=[{"private_connection_resource_id": PG_SERVER}]),
+                                         private_service_connection=[{"private_connection_resource_id": PG_SERVER}],
+                                         private_dns_zone_group=[{"name": "default", "private_dns_zone_ids": [PG_ZONE]}]),
         "azurerm_management_lock": {"name": "lock-CanNotDelete", "scope": PG_SERVER, "lock_level": "CanNotDelete"},
         "azurerm_monitor_diagnostic_setting": {"name": "diag-pg", "target_resource_id": PG_SERVER},
     }
@@ -640,3 +642,262 @@ def test_a_diagnostic_setting_name_with_a_slash_is_refused(tmp_path, monkeypatch
     s["temporary_ids"].append(target["id"])
     with pytest.raises(ValueError):
         authorise(tmp_path, monkeypatch, s)
+
+
+PG_KIND = "azurerm_postgresql_flexible_server"
+PG_SELF = {"references": [PG_KIND + ".this.id", PG_KIND + ".this"]}
+PG_ENDPOINT = "azurerm_private_endpoint"
+
+
+def real_shape(operation):
+    """The saved plans as Terraform writes them. The create plan's unknowns match a plan captured from the
+    test subscription on 26 December 2026: each child lacks the server's ID, and the endpoint has two outputs."""
+    s, plan, owned = postgresql_saved(operation)
+    s = copy.deepcopy(s)
+    config = []
+    for r in plan["resource_changes"]:
+        field, change = g.PG_SERVER_INPUT.get(r["type"]), r["change"]
+        expression = {field: PG_SELF} if field else {}
+        if r["type"] == PG_ENDPOINT:
+            expression = {"private_service_connection": [{field: PG_SELF}]}
+        config.append({"mode": "managed", "address": r["address"], "expressions": expression})
+        values = change["after"] or change["before"]
+        if r["type"] == PG_ENDPOINT:
+            connection, = values["private_service_connection"]
+            if operation == "create":
+                connection.pop(field)
+                change["after_unknown"] = {"id": True, "network_interface": True,
+                                           "private_dns_zone_group": [{"id": True, "private_dns_zone_ids": [False]}],
+                                           "private_service_connection": [{field: True, "private_ip_address": True}]}
+            else:
+                connection["private_ip_address"] = "198.51.100.4"
+                values["private_dns_zone_group"][0]["id"] = "zone-group"
+                values["network_interface"] = [{"id": "nic", "name": "nic"}]
+                change["before"] = copy.deepcopy(values)
+        elif operation == "create":
+            change["after_unknown"] = {"id": True, **({field: True} if field else {})}
+            if field:
+                values.pop(field)
+    plan["configuration"] = {"root_module": {"resources": config}}
+    return s, plan, owned
+
+
+def of_type(items, kind):
+    item, = [r for r in items if (r.get("type") or r["address"].split(".")[0]) == kind]
+    return item
+
+
+def test_the_real_postgresql_create_plan_passes_with_only_the_server_id_unknown():
+    s, plan, _ = real_shape("create")
+    g.validate_plan("create", plan, s, {})
+    _, derived = g.create_allowances("create", plan, s)
+    assert {a.split(".")[0]: set(f) for a, f in derived.items()} == {k: {v} for k, v in g.PG_SERVER_INPUT.items()}
+
+
+def test_the_real_postgresql_unlock_plan_passes_against_its_create_plan():
+    s, plan, owned = real_shape("unlock")
+    g.validate_plan("unlock", plan, s, owned, real_shape("create")[1])
+
+
+@pytest.mark.parametrize("kind", list(g.PG_SERVER_INPUT))
+@pytest.mark.parametrize("references", [None, ["var.other"], [PG_KIND + ".other.id", PG_KIND + ".other"],
+                                        PG_SELF["references"] + ["var.other"]])
+def test_an_unknown_server_id_needs_a_direct_reference_to_the_new_server(kind, references):
+    s, plan, _ = real_shape("create")
+    expressions = of_type(plan["configuration"]["root_module"]["resources"], kind)["expressions"]
+    field = g.PG_SERVER_INPUT[kind]
+    bad = {} if references is None else {field: {"references": references}}
+    expressions.clear()
+    expressions.update({"private_service_connection": [bad]} if kind == PG_ENDPOINT else bad)
+    with pytest.raises(ValueError):
+        g.validate_plan("create", plan, s, {})
+
+
+@pytest.mark.parametrize("kind,field", [
+    ("azurerm_management_lock", "lock_level"), ("azurerm_monitor_diagnostic_setting", "log_analytics_workspace_id"),
+    ("azurerm_postgresql_flexible_server_configuration", "value"), (PG_ENDPOINT, "subnet_id"),
+    (g.PG_ADMINISTRATOR, "resource_group_name"),
+])
+def test_no_other_postgresql_input_may_be_unknown(kind, field):
+    s, plan, _ = real_shape("create")
+    of_type(plan["resource_changes"], kind)["change"]["after_unknown"][field] = True
+    with pytest.raises(ValueError):
+        g.validate_plan("create", plan, s, {})
+
+
+@pytest.mark.parametrize("field", ["is_manual_connection", "subresource_names"])
+def test_no_other_endpoint_connection_input_may_be_unknown(field):
+    s, plan, _ = real_shape("create")
+    of_type(plan["resource_changes"], PG_ENDPOINT)["change"]["after_unknown"]["private_service_connection"][0][field] = True
+    with pytest.raises(ValueError):
+        g.validate_plan("create", plan, s, {})
+
+
+@pytest.mark.parametrize("field,value", [("name", "other"), ("resource_group_name", "other")])
+def test_an_unknown_server_id_needs_the_signed_server_in_the_same_plan(field, value):
+    s, plan, _ = real_shape("create")
+    of_type(plan["resource_changes"], PG_KIND)["change"]["after"][field] = value
+    with pytest.raises(ValueError):
+        g.postgresql_allowances(plan, s)
+
+
+@pytest.mark.parametrize("address", [PG_DRIFT, "azurerm_management_lock.this", "azurerm_monitor_diagnostic_setting.this"])
+def test_a_child_with_an_unknown_server_must_have_a_signed_id_on_that_server(address):
+    s, plan, _ = real_shape("create")
+    target = s["targets"][address]
+    target["id"] = target["id"].replace("/flexibleServers/pg", "/flexibleServers/shared")
+    with pytest.raises(ValueError):
+        g.validate_plan("create", plan, s, {})
+
+
+def test_a_known_endpoint_target_must_be_the_signed_server():
+    s, plan, _ = postgresql_saved("create")
+    g.validate_plan("create", plan, s, {})
+    change = of_type(plan["resource_changes"], PG_ENDPOINT)["change"]
+    change["after"]["private_service_connection"][0]["private_connection_resource_id"] = PG_CONFIG
+    with pytest.raises(ValueError):
+        g.validate_plan("create", plan, s, {})
+
+
+def test_an_unlock_refuses_a_value_that_was_known_at_create_and_has_changed():
+    s, plan, owned = real_shape("unlock")
+    change = of_type(plan["resource_changes"], PG_ENDPOINT)["change"]
+    for side in ("before", "after"):
+        change[side]["private_dns_zone_group"][0]["name"] = "other"
+    with pytest.raises(ValueError, match="different desired configuration"):
+        g.validate_plan("unlock", plan, s, owned, real_shape("create")[1])
+
+
+def test_a_value_the_create_plan_knew_is_never_dropped():
+    with pytest.raises(ValueError):
+        g.drop_assigned({"zone": "1"}, {"zone": "2"}, {"zone": True})
+    assert g.drop_assigned({"zone": None}, {"zone": "2"}, {}) == ({"zone": None}, {"zone": "2"})
+    assert g.drop_assigned({"a": [{}]}, {"a": [{"b": 1}, {"b": 2}]}, {"a": [{"b": True}]})[1] == {"a": [{"b": 1}, {"b": 2}]}
+
+
+def test_the_second_gate_accepts_and_refuses_the_same_endpoint_unknowns():
+    unknown = real_shape("create")[1]
+    unknown = of_type(unknown["resource_changes"], PG_ENDPOINT)["change"]["after_unknown"]
+    known = g.plan_targets.known_inputs
+    assert known(unknown, assigned_outputs=True, derived=frozenset({g.CONNECTION_ID}))
+    assert not known(unknown, assigned_outputs=True)
+    assert not known(unknown, derived=frozenset({g.CONNECTION_ID}))
+
+
+@pytest.mark.parametrize("kind,created,later,accepted", [
+    (PG_KIND, None, "2", True),
+    (PG_KIND, "1", "2", False),          # a zone we chose must not change
+    (PG_ENDPOINT, None, "2", False),     # only the server's zone is Azure's to pick
+])
+def test_an_unlock_ignores_only_a_server_zone_that_azure_chose(kind, created, later, accepted):
+    s, plan, owned = real_shape("unlock")
+    first = real_shape("create")[1]
+    of_type(first["resource_changes"], kind)["change"]["after"]["zone"] = created
+    change = of_type(plan["resource_changes"], kind)["change"]
+    change["before"]["zone"] = change["after"]["zone"] = later
+    if accepted:
+        g.validate_plan("unlock", plan, s, owned, first)
+    else:
+        with pytest.raises(ValueError, match="different desired configuration"):
+            g.validate_plan("unlock", plan, s, owned, first)
+
+
+def test_an_unlock_refuses_any_other_server_difference():
+    s, plan, owned = real_shape("unlock")
+    first = real_shape("create")[1]
+    of_type(first["resource_changes"], PG_KIND)["change"]["after"]["public_network_access_enabled"] = False
+    change = of_type(plan["resource_changes"], PG_KIND)["change"]
+    change["before"]["public_network_access_enabled"] = change["after"]["public_network_access_enabled"] = True
+    with pytest.raises(ValueError, match="different desired configuration"):
+        g.validate_plan("unlock", plan, s, owned, first)
+
+
+def test_a_real_postgresql_repair_passes_and_still_refuses_another_change():
+    """The kit repairs the hand change before it unlocks, so a repair needs the same comparison rules."""
+    def repair():
+        s, plan, owned = real_shape("unlock")
+        plan["variables"]["lock"] = {"value": "hold"}
+        lock = of_type(plan["resource_changes"], "azurerm_management_lock")
+        lock["change"].update(actions=["no-op"], after=lock["change"]["before"])
+        plan["planned_values"]["root_module"]["resources"].append(
+            {**{k: lock[k] for k in ("mode", "address", "provider_name", "type", "name")}, "values": lock["change"]["after"]})
+        drift, = [r["change"] for r in plan["resource_changes"] if r["address"] == PG_DRIFT]
+        drift.update(actions=["update"], before=dict(drift["after"], value="off"))
+        return s, plan, owned
+    s, plan, owned = repair()
+    g.validate_plan("repair", plan, s, owned, real_shape("create")[1])
+    server = of_type(plan["resource_changes"], PG_KIND)["change"]
+    for side in ("before", "after"):
+        server[side]["public_network_access_enabled"] = True
+    with pytest.raises(ValueError, match="different desired configuration"):
+        g.validate_plan("repair", plan, s, owned, real_shape("create")[1])
+
+
+@pytest.mark.parametrize("zones", [[], ["/subscriptions/other/zone"], [PG_ZONE, "/subscriptions/other/zone"]])
+def test_the_postgresql_endpoint_may_use_only_the_signed_dns_zone(zones):
+    s, plan, _ = real_shape("create")
+    of_type(plan["resource_changes"], PG_ENDPOINT)["change"]["after"]["private_dns_zone_group"][0]["private_dns_zone_ids"] = zones
+    with pytest.raises(ValueError):
+        g.validate_plan("create", plan, s, {})
+
+
+@pytest.mark.parametrize("kind,field", [
+    (PG_KIND, "authentication"), (PG_KIND, "delegated_subnet_id"), (PG_KIND, "create_mode"), (PG_KIND, "customer_managed_key"),
+    (g.DIAGNOSTIC, "storage_account_id"), (g.DIAGNOSTIC, "eventhub_authorization_rule_id"), (g.DIAGNOSTIC, "partner_solution_id"),
+])
+def test_a_security_input_or_log_destination_may_not_be_unknown(kind, field):
+    s, plan, _ = real_shape("create")
+    of_type(plan["resource_changes"], kind)["change"]["after_unknown"][field] = True
+    with pytest.raises(ValueError):
+        g.validate_plan("create", plan, s, {})
+
+
+@pytest.mark.parametrize("kind", list(g.PG_SERVER_INPUT))
+def test_a_missing_server_id_must_be_marked_unknown(kind):
+    s, plan, _ = real_shape("create")
+    unknown = of_type(plan["resource_changes"], kind)["change"]["after_unknown"]
+    if kind == PG_ENDPOINT:
+        unknown, = unknown["private_service_connection"]
+    unknown.pop(g.PG_SERVER_INPUT[kind])
+    with pytest.raises((ValueError, KeyError)):
+        g.validate_plan("create", plan, s, {})
+
+
+def test_a_child_must_be_in_the_same_module_as_the_server():
+    s, plan, _ = real_shape("create")
+    old = "azurerm_management_lock.this"
+    new = "module.other." + old
+    s["targets"][new] = s["targets"].pop(old)
+    of_type(plan["resource_changes"], "azurerm_management_lock")["address"] = new
+    plan["configuration"]["root_module"]["module_calls"] = {"other": {"module": {"resources": [
+        {"mode": "managed", "address": old, "expressions": {"scope": PG_SELF}}]}}}
+    with pytest.raises(ValueError):
+        g.postgresql_allowances(plan, s)
+
+
+def test_only_a_create_plan_may_leave_the_server_id_unknown():
+    s, plan, _ = real_shape("create")
+    assert g.create_allowances("create", plan, s)[1]
+    assert g.create_allowances("retry", plan, s) == (set(), {})
+
+
+def test_the_second_gate_accepts_the_real_postgresql_plan_only_with_the_proven_list(tmp_path, monkeypatch):
+    s, plan, _ = real_shape("create")
+    snapshot = tmp_path / "plan.json"
+    snapshot.write_bytes(g.canonical(plan))
+    monkeypatch.setattr(g.plan_targets, "policy_contract", lambda *_: ("postgresql", ["GR-001"], {}, []))
+    monkeypatch.setattr(g.plan_targets, "_opa", lambda *_: None)
+    monkeypatch.setattr(g.plan_targets, "_checkov", lambda *_: [])
+    _, derived = g.create_allowances("create", plan, s)
+    def run(**extra):
+        return g.plan_targets.evaluate(s["service"], plan, snapshot, s["targets"], "checkov", **extra)
+    assert run(derived_by_address=derived) == ["GR-001"]
+    with pytest.raises(ValueError):
+        run()
+
+
+@pytest.mark.parametrize("service,allowed", [("postgresql-flexible-server", True), ("container-registry", True),
+                                             ("key-vault", False), ("azure-kubernetes-service", False)])
+def test_only_two_kits_may_have_unknown_endpoint_outputs(service, allowed):
+    assert g.plan_targets.endpoint_outputs(service, PG_ENDPOINT) is allowed
+    assert not g.plan_targets.endpoint_outputs(service, PG_KIND)

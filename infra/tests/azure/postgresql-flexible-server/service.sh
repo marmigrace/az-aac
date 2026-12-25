@@ -14,8 +14,6 @@ SVC_POLICY_DIR=postgresql
 SVC_MARKER=aac-postgresql-test
 SVC_PROVIDERS="Microsoft.DBforPostgreSQL Microsoft.Network Microsoft.Authorization"
 SVC_MODULE=data/postgresql-flexible-server
-# The example also calls the diagnostic-setting module (PG-STD-006).
-SVC_EXTRA_MODULES=management/diagnostic-setting
 SVC_PLAN_TYPES="azurerm_postgresql_flexible_server azurerm_postgresql_flexible_server_configuration azurerm_postgresql_flexible_server_active_directory_administrator azurerm_private_endpoint azurerm_management_lock azurerm_monitor_diagnostic_setting"
 SVC_OUTPUTS="id name fqdn"
 # One resource at a time. The module makes several server configuration
@@ -137,8 +135,28 @@ pg_entra_administrator() {
     '{tenant_id: $t, object_id: $o, principal_name: $n, principal_type: $y}'
 }
 
+# AAC_PG_SERVER_NAME fixes the name for a reviewed run, so a plan scope written
+# beforehand can match it. Unset or empty keeps the random name, which the plan
+# guard refuses. It must look like pg-aactest-<word>-test-001. Server names are
+# unique across Azure, so choose a new word for each reviewed run.
+pg_fixed_name() {
+  [[ ${#AAC_PG_SERVER_NAME} -le 58 && $AAC_PG_SERVER_NAME =~ ^(pg)-aactest-[a-z0-9]+(-[a-z0-9]+)*-test-"$suffix"$ ]] && printf '%s' "$AAC_PG_SERVER_NAME"
+}
+
 svc_vars() {
-  PG_NAME=$(pg_new_name) || PG_NAME=""
+  if [[ -n ${AAC_PG_SERVER_NAME:-} ]]; then
+    PG_NAME=$(pg_fixed_name) || {
+      echo "AAC_PG_SERVER_NAME must look like pg-aactest-<word>-test-$suffix (lower case, at most 58 characters)." >&2
+      return 1
+    }
+  else
+    PG_NAME=$(pg_new_name) || PG_NAME=""
+  fi
+  # The module's own setting points straight at the server, which the plan guard can prove.
+  # Server logs only, to a resource-specific table. The workspace ID stays in the environment.
+  TF_VAR_diagnostic_settings=$(jq -cn --arg n "diag-$PG_NAME" \
+    '(env.WORKSPACE_ID // "") as $w | if $w == "" then {} else {server_logs: {name: $n, log_categories: ["PostgreSQLLogs"], log_groups: [], metric_categories: [], workspace_resource_id: $w}} end')
+  export TF_VAR_diagnostic_settings
   if TF_VAR_entra_administrator=$(pg_entra_administrator); then
     export TF_VAR_entra_administrator
   else

@@ -937,7 +937,7 @@ def test_a_logging_kit_keeps_the_workspace_id_out_of_command_lines_and_evidence(
     assert not ANY_GUID.search((kit.work / "evidence.md").read_text())
 
 
-@LOGGED
+@pytest.mark.parametrize("service", ["key-vault", AKS])
 def test_a_logging_kit_copies_the_diagnostic_setting_module_for_the_example(kit, service):
     done = run(kit, service)
     assert done.returncode == 0, done.stdout + done.stderr
@@ -1552,6 +1552,46 @@ def workspace_vars(fixed):
         env["AAC_WORKSPACE_NAME"] = fixed
     done = subprocess.run(["bash", "-c", script], capture_output=True, text=True, timeout=30, env=env)
     return done.returncode, done.stdout.strip(), done.stderr
+
+
+def postgresql_vars(fixed=None, workspace="/workspace"):
+    """Run the PostgreSQL kit's svc_vars. Returns (status, name, diagnostic settings, stderr)."""
+    script = (
+        f'KIT="{KIT}"; . "$KIT/lib.sh"; service={PG}; location=eastus; suffix=001; code=eus; RG_NAME=rg; '
+        'load_service; pg_entra_administrator() { echo "{}"; }; '
+        'if svc_vars; then echo "$PG_NAME"; echo "$TF_VAR_diagnostic_settings"; else exit 3; fi'
+    )
+    env = {k: v for k, v in os.environ.items() if k != "AAC_PG_SERVER_NAME"}
+    env.update(AAC_TEST_CONFIG_LOADED="", WORKSPACE_ID=workspace, SUBNET_ID="subnet", DNS_ZONE_ID="zone")
+    if fixed is not None:
+        env["AAC_PG_SERVER_NAME"] = fixed
+    done = subprocess.run(["bash", "-c", script], capture_output=True, text=True, timeout=30, env=env)
+    name, settings = (done.stdout.splitlines() + ["", ""])[:2]
+    return done.returncode, name, settings, done.stderr
+
+
+def test_the_postgresql_server_name_is_random_unless_a_fixed_name_is_set():
+    assert re.fullmatch(r"pg-aac[0-9a-f]{8}-test-001", postgresql_vars()[1])
+    status, name, settings, _ = postgresql_vars("pg-aactest-review1-test-001")
+    assert (status, name) == (0, "pg-aactest-review1-test-001")
+    assert json.loads(settings) == {"server_logs": {
+        "name": "diag-" + name, "log_categories": ["PostgreSQLLogs"], "log_groups": [], "metric_categories": [],
+        "workspace_resource_id": "/workspace"}}
+    assert json.loads(postgresql_vars(workspace="")[2]) == {}
+
+
+def test_the_postgresql_kit_keeps_the_workspace_id_off_the_jq_command_line():
+    source = (KIT / PG / "service.sh").read_text()
+    assert "env.WORKSPACE_ID" in source and "$WORKSPACE_ID" not in source and "${WORKSPACE_ID" not in source
+
+
+@pytest.mark.parametrize("bad", [
+    "pg-review1-test-001", "pg-aac1a2b3c4d-test-001", "xpg-aactest-a-test-001", "pg-aactest-A-test-001",
+    "pg-aactest-a-prod-001", "pg-aactest-a-test-002", "pg-aactest-a-test-001\nx", "pg-aactest-" + "a" * 40 + "-test-001",
+])
+def test_an_invalid_postgresql_server_name_is_refused(bad):
+    status, name, _, err = postgresql_vars(bad)
+    assert status == 3 and name == "" and "AAC_PG_SERVER_NAME" in err
 
 
 def test_the_workspace_name_is_random_unless_a_fixed_name_is_set():
