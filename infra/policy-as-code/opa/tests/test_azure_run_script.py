@@ -776,7 +776,8 @@ def test_retry_and_destroy_retry_check_their_own_saved_plans(kit):
     kit.env.update(SC_APPLY_BUSY_ONCE="1", SC_DESTROY_FAILS_ONCE="1", PG_WAIT_INTERVAL="0")
     done = run(kit, PG)
     assert done.returncode == 0, done.stdout + done.stderr
-    assert_guarded_applies(kit, ["plan.tfplan", "apply-retry.tfplan", "fix.tfplan", "destroy.tfplan", "destroy-retry.tfplan"])
+    assert_guarded_applies(kit, ["plan.tfplan", "apply-retry.tfplan", "fix.tfplan", "unlock.tfplan",
+                                 "destroy-unlocked.tfplan", "destroy-retry.tfplan"])
 
 
 def test_existing_group_is_kept_even_without_keep_flag(kit):
@@ -912,7 +913,7 @@ def test_a_logging_kit_fails_when_no_row_arrives_and_still_tears_down(kit, servi
     kit.env["SC_NO_AUDIT_ROWS"] = "1"
     done = run(kit, service)
     assert done.returncode == 1, done.stdout + done.stderr
-    assert "STEP 5b diagnostics: FAIL" in done.stdout and "no %s row" % DIAGNOSTICS[service] in done.stdout
+    assert "STEP 5b diagnostics: FAIL" in done.stdout and re.search(r"no [^\n]*\b%s\b[^\n]* row" % DIAGNOSTICS[service], done.stdout)
     assert "STEP 6 " not in done.stdout and "STEP 7 " not in done.stdout
     assert "STEP 8d delete-group: PASS" in done.stdout and state(kit)["group"] is False
 
