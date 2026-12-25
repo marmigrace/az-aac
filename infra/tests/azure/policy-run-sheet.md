@@ -71,7 +71,8 @@ The wrong ones are empty, hold no data and are deleted in step 5. A name ending 
 `002` is the wrong one. Make the group, then run your part's block only.
 
 ```sh
-az group create --name "$RG" --location "$TEST_LOCATION" --tags $TAGS -o none
+echo "$TOKEN"   # note it down. Step 5 needs it if this shell closes
+az group create --name "$RG" --location "$TEST_LOCATION" --tags $TAGS aac_run="$TOKEN" -o none
 ```
 
 ### Part A: Key Vault and Event Hubs
@@ -93,6 +94,8 @@ az eventhubs namespace network-rule-set update -g "$RG" --namespace-name "$EH_OK
   --public-network-access Disabled -o none
 az eventhubs namespace create -g "$RG" -n "$EH_BAD" --location "$TEST_LOCATION" --sku Standard \
   --public-network-access Enabled --disable-local-auth false --minimum-tls-version 1.2 -o none
+az eventhubs namespace authorization-rule create -g "$RG" --namespace-name "$EH_BAD" --name extra \
+  --rights Listen -o none
 ```
 
 ### Part B: Container Registry
@@ -186,13 +189,16 @@ az policy state list --resource-group "$RG" -o json |
 ```
 
 The output holds resource names and states, no IDs. Results can arrive 5 to 15 minutes after the scan, so read
-again until two reads agree and all the part's definitions appear. The filter hides PostgreSQL settings that the
+again until two reads agree and both lines below hold, or an hour has passed. The filter hides PostgreSQL settings that the
 definitions do not check.
 
 It worked when:
 
-- every row for a `001` resource, and for anything under it, is `Compliant`, and
-- each definition has a `NonCompliant` row for its service's `002` resource, or for something under it.
+- each definition has at least one `Compliant` row for its service's `001` resource, or for something under it, and
+  no `NonCompliant` one, and
+- each definition has at least one `NonCompliant` row for its service's `002` resource, or for something under it.
+
+A definition with no `001` row has not passed. Azure did not evaluate the right resource.
 
 For PostgreSQL, also look for these rows. GR-001 should have two `NonCompliant` rows: the `002` server and its
 firewall rule. GR-002 is about settings, so its rows end `require_secure_transport` or `ssl_min_protocol_version`.
@@ -202,14 +208,25 @@ Anything else is a finding. Post the rows on #108 either way, with the date and 
 
 ## 5. Clean up
 
-Run this even if an earlier step failed.
+Run this even if an earlier step failed. It deletes the group only if this run made it. If the shell closed, run
+the step 1 block again without its `TOKEN=` line, set `TOKEN` to the value you noted, and
+set `SCOPE` and `NAMES`. This time it is right for the group to exist:
+
+```sh
+SCOPE=$(az group show --name "$RG" --query id -o tsv)
+NAMES=$(az policy definition list --query "[?ends_with(name, '-$TOKEN')].name" -o tsv)
+```
 
 ```sh
 for name in $NAMES; do
   az policy assignment delete --name "$name" --scope "$SCOPE"
   az policy definition delete --name "$name"
 done
-az group delete --name "$RG" --yes
+if [ "$(az group show --name "$RG" --query tags.aac_run -o tsv)" = "$TOKEN" ]; then
+  az group delete --name "$RG" --yes
+else
+  echo "STOP: $RG is not from this run. Nothing in it was deleted."
+fi
 
 az group exists --name "$RG"   # false
 az group list --query "[?starts_with(name, '$RG')].name" -o tsv   # no output (part D node groups)
@@ -222,5 +239,8 @@ Part A: the two vaults stay soft-deleted for 7 days, which is expected and costs
 
 - PostgreSQL GR-003 on a private endpoint, and GR-002 on a low `ssl_min_protocol_version`. The wrong server breaks
   `require_secure_transport` only.
+- Private endpoint connections, for Key Vault GR-003 and Event Hubs GR-003.
+- Event Hubs GR-002 on a low TLS version, and on a rule made on a single event hub. The wrong namespace breaks local
+  sign-in and has one extra namespace rule.
 - A tag that is present but blank. The wrong resources have no tags at all.
 - The `Deny` effect. The definitions run with their default, `Audit`.
