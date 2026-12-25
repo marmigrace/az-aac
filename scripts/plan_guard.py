@@ -18,6 +18,11 @@ Log Analytics kit this includes the sharedKeys action, so the workspace keys are
 run's private state. A create-time lock may have an unknown parent_id only when its
 configuration references the primary resource created in the same plan.
 
+A PostgreSQL create plan may leave the server's ID unknown in one named input of each child
+(PG_SERVER_INPUT), only when its configuration refers straight to the server created in the same
+plan and the child's signed ID sits on that server. The unlock plan is compared with the create
+plan after dropping only the values the create plan marked unknown.
+
 After apply, those helpers in state or in a repair, unlock or destroy plan are not targets. Each
 is accepted only at its fixed address, with its fixed inputs tied to the signed primary ID, and in
 a saved plan only if state and the original create plan hold it too. Proof steps need all of them.
@@ -50,6 +55,10 @@ LOCKED = {"managed-identity", "event-hubs", "key-vault", "log-analytics-workspac
 LOCK_PRIMARY = {"postgresql-flexible-server": "azurerm_postgresql_flexible_server"}
 REGISTRY = "azurerm_container_registry"
 PRIVATE_ENDPOINT = "azurerm_private_endpoint"
+CONNECTION_ID = plan_targets.CONNECTION_ID
+# The one input of each PostgreSQL child that holds the server's ID, which Azure assigns at create.
+PG_SERVER_INPUT = {"azurerm_management_lock": "scope", "azurerm_monitor_diagnostic_setting": "target_resource_id",
+                   "azurerm_postgresql_flexible_server_configuration": "server_id", PRIVATE_ENDPOINT: CONNECTION_ID}
 PRECHECKS = {"preflight", "prepare", "before-proof", "before-drift", "delete-member", "delete-empty-group"}
 # Only the change made by each kit may be reversed. The exact instance is
 # separately pinned, including its module path and index.
@@ -308,7 +317,8 @@ def primary_id(s):
 def approved_lock(s, t, values, parent_derived=False):
     primary = primary_id(s)
     if t["type"] == "azurerm_management_lock":
-        require(values.get("scope") == primary and values.get("lock_level") == "CanNotDelete")
+        require((values.get("scope") == primary or (parent_derived and values.get("scope") is None))
+                and values.get("lock_level") == "CanNotDelete")
     else:
         # parent_derived: create_allowances proved the parent is the primary created in this plan.
         require((values.get("parent_id") == primary or (parent_derived and values.get("parent_id") is None))
@@ -322,14 +332,18 @@ def azure_name(t, values):
 
 
 def scoped_values(s, t, after, unknown, derived=frozenset()):
-    acr_endpoint = s["service"] == "container-registry" and t["type"] == PRIVATE_ENDPOINT
-    require(plan_targets.known_inputs(unknown, registry_endpoint=acr_endpoint, derived=derived))
+    if CONNECTION_ID in derived:
+        flags, = unknown["private_service_connection"]
+        connection, = after["private_service_connection"]
+        require(flags.get(CONNECTION_ID) is True and connection.get(CONNECTION_ID) is None)
+    require(plan_targets.known_inputs(unknown, assigned_outputs=plan_targets.endpoint_outputs(s["service"], t["type"]),
+                                      derived=derived))
     require(azure_name(t, after) == t["name"] and after.get("id") in (None, t["id"]))
     ids = {target["id"] for target in s["targets"].values()}
     if "parent_id" in derived and after.get("parent_id") is None:
         require(lock(t) and unknown.get("parent_id") is True)
     if lock(t):
-        approved_lock(s, t, after, "parent_id" in derived)
+        approved_lock(s, t, after, bool({"parent_id", "scope"} & derived))
     if t["type"].startswith("azapi_"):
         require(after["type"] == t["arm_type"])
         if t["type"] == "azapi_update_resource":
@@ -345,7 +359,12 @@ def scoped_values(s, t, after, unknown, derived=frozenset()):
                "azurerm_monitor_diagnostic_setting": "target_resource_id", "azurerm_eventhub": "namespace_id",
                "azurerm_postgresql_flexible_server_configuration": "server_id"}
     if t["type"] in parents:
-        parent = after.get(parents[t["type"]])
+        field = parents[t["type"]]
+        parent = after.get(field)
+        if field in derived:
+            # postgresql_allowances proved the reference. The signed ID below must sit on that server.
+            require(parent is None and unknown.get(field) is True)
+            parent = primary_id(s)
         if t["type"] == DIAGNOSTIC:
             require(parent in ids and t["id"] == parent + "|" + t["name"])
         else:
@@ -363,7 +382,10 @@ def scoped_values(s, t, after, unknown, derived=frozenset()):
                 t["id"].rsplit("/", 2)[0] in ids and after["virtual_network_name"] == t["id"].split("/")[-3])
     if t["type"] == "azurerm_private_endpoint":
         connection, = after["private_service_connection"]
-        require(connection["private_connection_resource_id"] in ids and after["subnet_id"] in s["temporary_ids"])
+        target = primary_id(s) if CONNECTION_ID in derived else connection[CONNECTION_ID]
+        require(target in ids and after["subnet_id"] in s["temporary_ids"])
+        if s["service"] == "postgresql-flexible-server":
+            require(target == primary_id(s))
         acr = acr_layout(s)
         if acr:
             zone, = after["private_dns_zone_group"]
@@ -426,9 +448,44 @@ def helper_set(s):
     return {prefix + suffix: spec for suffix, spec in HELPERS[s["service"]].items()}
 
 
+def postgresql_allowances(plan, s):
+    """{child address: the one input that may be unknown}, for children created with their server.
+    The references prove a mention of the server and nothing more. As for the workspace lock below,
+    the signed scope's revision pin and the file fingerprint fix the module code."""
+    kind_, suffix = LOCK_PRIMARY[s["service"]], LOCK_PRIMARY[s["service"]] + ".this"
+    primary, = [a for a, t in s["targets"].items() if t["type"] == kind_]
+    require(re.fullmatch(r"(?:module\.[^.\[\]]+\.)*" + re.escape(suffix), primary))
+    prefix, target = primary[:-len(suffix)], s["targets"][primary]
+    change, = [r["change"] for r in plan["resource_changes"] if r["address"] == primary]
+    after = change["after"]
+    require(change["actions"] == ["create"] and after["name"] == target["name"]
+            and after["resource_group_name"] == s["group"])
+    expressions = dict(config_expressions(plan["configuration"]["root_module"]))
+    derived = {}
+    for r in plan["resource_changes"]:
+        address, field = r["address"], PG_SERVER_INPUT.get(r["type"])
+        if field is None or address not in s["targets"]:
+            continue
+        inputs, unknown = r["change"]["after"], r["change"]["after_unknown"]
+        config = address.split("[")[0]
+        expression = expressions.get(config, {})
+        if field == CONNECTION_ID:
+            inputs, = inputs["private_service_connection"]
+            unknown, = unknown.get("private_service_connection") or [{}]
+            expression, = expression.get("private_service_connection") or [{}]
+        if inputs.get(field) is not None or not unknown.get(field):
+            continue  # Known: scoped_values compares it with the signed ID as usual.
+        require(config.startswith(prefix + r["type"] + ".")
+                and expression.get(field, {}).get("references") == [suffix + ".id", suffix])
+        derived[address] = frozenset({field})
+    return derived
+
+
 def create_allowances(op, plan, s):
     """Return (helper addresses, {lock address: frozenset of derived input names}). Both are empty unless the
     plan is a create for a kit with fixed helpers and every proof below holds."""
+    if op == "create" and s["service"] == "postgresql-flexible-server":
+        return set(), postgresql_allowances(plan, s)
     helpers = helper_set(s) if op == "create" else {}
     if not helpers:
         return set(), {}
@@ -523,6 +580,24 @@ def acr_endpoint_inputs(values):
                           ("private_dns_zone_group", "id")):
         values[field] = [{k: v for k, v in item.items() if k != output} for item in values[field]]
     return values
+
+
+def drop_assigned(original, resolved, unknown):
+    """Drop from both sides each value the create plan marked unknown and left empty. scoped_values has
+    already compared every ID among them with the signed scope. Any other difference still fails."""
+    if isinstance(unknown, dict) and isinstance(original, dict) and isinstance(resolved, dict):
+        original, resolved = dict(original), dict(resolved)
+        for key, flag in unknown.items():
+            if flag is True:
+                require(original.pop(key, None) is None)
+                resolved.pop(key, None)
+            elif key in original and key in resolved:
+                original[key], resolved[key] = drop_assigned(original[key], resolved[key], flag)
+    elif isinstance(unknown, list) and isinstance(original, list) and isinstance(resolved, list):
+        if len(unknown) == len(original) == len(resolved):
+            pairs = [drop_assigned(*item) for item in zip(original, resolved, unknown)]
+            original, resolved = [p[0] for p in pairs], [p[1] for p in pairs]
+    return original, resolved
 
 
 def lock_inputs(s, original, resolved):
@@ -650,6 +725,9 @@ def validate_plan(op, plan, s, owned, initial=None, held=frozenset()):
                 original, resolved = lock_inputs(s, original, resolved)
             if s["service"] == "container-registry" and t["type"] == PRIVATE_ENDPOINT:
                 original, resolved = acr_endpoint_inputs(original), acr_endpoint_inputs(resolved)
+            if s["service"] == "postgresql-flexible-server":
+                first, = [r["change"]["after_unknown"] for r in initial["resource_changes"] if r["address"] == address]
+                original, resolved = drop_assigned(original, resolved, first)
             require(canonical(original) == canonical(resolved), "different desired configuration")
     require(seen == expected | helpers | held and remaining | helpers == afters.keys() and (changed or removed))
     if op == "repair":
@@ -966,7 +1044,7 @@ def decide(args, values, evidence):
             checked = deletion_checks(op, plan, s, snapshot)
         else:
             helpers, derived_by_address = create_allowances(op, plan, s)
-            extra = {"helpers": helpers | held, "derived_by_address": derived_by_address} if helpers or held else {}
+            extra = {"helpers": helpers | held, "derived_by_address": derived_by_address} if helpers or held or derived_by_address else {}
             checked = plan_targets.evaluate(service, plan, snapshot, s["targets"], checkov, **extra)
         require(checked and file_hash(snapshot) == sha256(data))
     evidence["checks"].extend(checked)

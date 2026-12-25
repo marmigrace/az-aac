@@ -21,7 +21,6 @@ gives the Microsoft sources. Decide each one for production.
 | `storage_autogrow_enabled` | Off (Azure default) | A full server goes read-only. Use autogrow or a storage alert. Read the [replacement warning](../../modules/data/postgresql-flexible-server/README.md#before-you-turn-on-storage-autogrow) first |
 | `ssl_min_protocol_version` | `TLSv1.2` (Azure default) | `TLSv1.3` is recommended if all clients support it. Encrypted connections are always required |
 | `diagnostic_settings` | None | Supply a Log Analytics workspace |
-| `log_analytics_workspace_id` | None | Sends `PostgreSQLLogs` to a resource-specific table (`PGSQLServerLogs`). Do not also set `diagnostic_settings` |
 | `lock` | None | `{}` adds a CanNotDelete lock |
 | `enable_telemetry` | Off | Azure Verified Module usage telemetry |
 

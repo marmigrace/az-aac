@@ -102,16 +102,6 @@ variable "maintenance_window" {
   default = null
 }
 
-variable "log_analytics_workspace_id" {
-  description = "Resource ID of the Log Analytics workspace that receives PostgreSQLLogs, in a resource-specific table (PGSQLServerLogs). Null creates no diagnostic setting. Do not also set diagnostic_settings, so one server does not get two settings."
-  type        = string
-  default     = null
-  validation {
-    condition     = var.log_analytics_workspace_id == null || length(var.diagnostic_settings) == 0
-    error_message = "Set log_analytics_workspace_id or diagnostic_settings, not both, so one server does not get two diagnostic settings."
-  }
-}
-
 variable "diagnostic_settings" {
   type = map(object({
     name                        = optional(string)

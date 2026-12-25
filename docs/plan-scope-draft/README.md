@@ -45,7 +45,7 @@ The guard has no field for region, tags or budget. Read this table as a checklis
 | 41 | `virtual-network` | `rg-aactest-network-test-eus-001` | none |
 | 41 | `container-registry` | `rg-aactest-acr-test-eus-001` | `delete-registry` in place of `destroy`; `acr-private-endpoint` only with `AAC_ACR_PRIVATE_ENDPOINT=1` |
 | 41 | `key-vault` | `rg-aactest-kv-test-eus-001` | `unlock`, `delete-probe` |
-| 41 | `postgresql-flexible-server` | `rg-aactest-postgresql-test-eus-001` | `unlock`, `delete-probe`. The kit now sets the delete lock and the guard lists PostgreSQL in `LOCKED`. The lock must protect the server (`azurerm_postgresql_flexible_server`), and `drift_address` stays the `require_secure_transport` configuration. **A scope file is not enough to run this kit yet:** the guard refuses its create plan ([why](../../infra/tests/azure/postgresql-flexible-server/README.md#diagnostics)) |
+| 41 | `postgresql-flexible-server` | `rg-aactest-postgresql-test-eus-001` | `unlock`, `delete-probe`. The kit now sets the delete lock and the guard lists PostgreSQL in `LOCKED`. The lock must protect the server (`azurerm_postgresql_flexible_server`), and `drift_address` stays the `require_secure_transport` configuration. Export `AAC_PG_SERVER_NAME` and use the same name in the scope. **The unlock plan may still be refused** ([why](../../infra/tests/azure/postgresql-flexible-server/README.md#diagnostics)) |
 
 Each kit needs its own scope file. Copy the draft, change `service`, `group`, `operations`, `targets`, `temporary_ids` and `drift_address`. Take the addresses and IDs from the kit's own saved plan. Issue 42 is closed. Its diagnostics proof runs in the existing `key-vault` kit, so issue 59 needs no extra kit beyond issue 43's.
 
