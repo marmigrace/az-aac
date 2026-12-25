@@ -781,3 +781,31 @@ def test_the_second_gate_accepts_and_refuses_the_same_endpoint_unknowns():
     assert known(unknown, assigned_outputs=True, derived=frozenset({g.CONNECTION_ID}))
     assert not known(unknown, assigned_outputs=True)
     assert not known(unknown, derived=frozenset({g.CONNECTION_ID}))
+
+
+@pytest.mark.parametrize("kind,created,later,accepted", [
+    (PG_KIND, None, "2", True),
+    (PG_KIND, "1", "2", False),          # a zone we chose must not change
+    (PG_ENDPOINT, None, "2", False),     # only the server's zone is Azure's to pick
+])
+def test_an_unlock_ignores_only_a_server_zone_that_azure_chose(kind, created, later, accepted):
+    s, plan, owned = real_shape("unlock")
+    first = real_shape("create")[1]
+    of_type(first["resource_changes"], kind)["change"]["after"]["zone"] = created
+    change = of_type(plan["resource_changes"], kind)["change"]
+    change["before"]["zone"] = change["after"]["zone"] = later
+    if accepted:
+        g.validate_plan("unlock", plan, s, owned, first)
+    else:
+        with pytest.raises(ValueError, match="different desired configuration"):
+            g.validate_plan("unlock", plan, s, owned, first)
+
+
+def test_an_unlock_refuses_any_other_server_difference():
+    s, plan, owned = real_shape("unlock")
+    first = real_shape("create")[1]
+    of_type(first["resource_changes"], PG_KIND)["change"]["after"]["public_network_access_enabled"] = False
+    change = of_type(plan["resource_changes"], PG_KIND)["change"]
+    change["before"]["public_network_access_enabled"] = change["after"]["public_network_access_enabled"] = True
+    with pytest.raises(ValueError, match="different desired configuration"):
+        g.validate_plan("unlock", plan, s, owned, first)

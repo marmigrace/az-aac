@@ -132,10 +132,9 @@ from the test subscription on 26 December 2026 passes. It was never applied. A r
 plan stops the automatic teardown, so the group, network and DNS zone stay until you
 run `teardown.sh`.
 
-**The unlock plan may still be refused.** Azure chooses the server's availability zone.
-The create plan leaves `zone` empty without marking it unknown, and the guard compares
-it. If Azure returns a zone, the guard refuses the unlock and the server stays up,
-locked and billed. Remove it with `teardown.sh --remove-leftovers`.
+Azure chooses the server's availability zone, so the guard ignores it at unlock when the
+create plan left it empty. No real unlock plan has been tested. If the guard refuses one,
+the server stays up, locked and billed. Remove it with `teardown.sh --remove-leftovers`.
 
 If step 7 fails before it repairs the hand change, the unlock plan also holds that
 change and the guard refuses it. The server then stays up, locked and billed. Remove

@@ -21,7 +21,8 @@ configuration references the primary resource created in the same plan.
 A PostgreSQL create plan may leave the server's ID unknown in one named input of each child
 (PG_SERVER_INPUT), only when its configuration refers straight to the server created in the same
 plan and the child's signed ID sits on that server. The unlock plan is compared with the create
-plan after dropping only the values the create plan marked unknown.
+plan after dropping only the values the create plan marked unknown, and the server's zone when
+the create plan left it empty.
 
 After apply, those helpers in state or in a repair, unlock or destroy plan are not targets. Each
 is accepted only at its fixed address, with its fixed inputs tied to the signed primary ID, and in
@@ -727,6 +728,9 @@ def validate_plan(op, plan, s, owned, initial=None, held=frozenset()):
                 original, resolved = acr_endpoint_inputs(original), acr_endpoint_inputs(resolved)
             if s["service"] == "postgresql-flexible-server":
                 first, = [r["change"]["after_unknown"] for r in initial["resource_changes"] if r["address"] == address]
+                if t["type"] == LOCK_PRIMARY[s["service"]] and original.get("zone") is None:
+                    # Azure picks the zone, but the provider does not mark it unknown. A zone we chose still compares.
+                    first = dict(first, zone=True)
                 original, resolved = drop_assigned(original, resolved, first)
             require(canonical(original) == canonical(resolved), "different desired configuration")
     require(seen == expected | helpers | held and remaining | helpers == afters.keys() and (changed or removed))
