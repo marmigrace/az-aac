@@ -129,10 +129,19 @@ pg_create() {   # name, public access, then any tags
     --microsoft-entra-auth Enabled --password-auth Disabled --admin-type User \
     --admin-object-id "$ADMIN_ID" --admin-display-name "$ADMIN_NAME" "${@:3}" -o none
 }
+pg_change() {   # a new server can refuse a change with ServerIsBusy, so try for up to 10 minutes
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    "$@" && return
+    sleep 60
+  done
+  echo "FAILED: go to step 5"
+}
 pg_create "$PG_OK" Disabled --tags $TAGS
-pg_create "$PG_BAD" 192.0.2.1   # public access, with one firewall rule for this address
+pg_create "$PG_BAD" Enabled
 
-az postgres flexible-server parameter set -g "$RG" --server-name "$PG_BAD" \
+pg_change az postgres flexible-server firewall-rule create -g "$RG" --server-name "$PG_BAD" --name documentation \
+  --start-ip-address 192.0.2.1 --end-ip-address 192.0.2.1 -o none
+pg_change az postgres flexible-server parameter set -g "$RG" --server-name "$PG_BAD" \
   --name require_secure_transport --value OFF -o none
 ```
 
