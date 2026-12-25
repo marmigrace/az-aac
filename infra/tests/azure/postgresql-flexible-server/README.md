@@ -10,11 +10,28 @@ after earlier failed runs (including two East US attempts where PostgreSQL
 provisioning was restricted on the test subscription). On 12 December 2026 a
 separate [diagnostics run](evidence-2026-12-12-diagnostics.md) applied a
 diagnostic setting, with no database log row observed during
-the 923-second check. The kit now sets a delete lock (PG-STD-007) and wires the
-diagnostic setting with a restart event and a log query (step 5b). That code has
-not yet run on real Azure, so neither is proven. The kit makes no high availability,
+the 923-second check. On 25 December 2026 Azure refused to delete a locked server
+in a [test run by hand](evidence-2026-12-25-lock.md) (PG-STD-007). The kit now sets
+that lock too, and wires the diagnostic setting with a restart event and a log
+query (step 5b). That kit code has not yet run on real Azure. The kit makes no high availability,
 and it does not exercise Defender, DNS resolution or a client connection. The
 restore procedure was not run.
+
+**Do not run this kit yet.** See the known faults.
+
+## Known faults
+
+An offline check on 26 December 2026 used the plan guard's own code and simulated
+Azure answers. It found that a run cannot finish:
+
+1. The guard refuses at its `prepare` check, before the server exists. The scope must
+   hold the subnet, but the Azure resource list the guard compares it with leaves
+   subnets out. The network and DNS zone stay behind.
+2. If that is fixed, the guard refuses at its `before-proof` check, after the server
+   exists. Azure names the private endpoint's network interface, so the scope cannot
+   hold it. Automatic teardown stops, and **the server stays up, locked and billed**.
+
+The kit also needs the shared Log Analytics workspace in the test region.
 
 ## What this deletes, and what stays
 

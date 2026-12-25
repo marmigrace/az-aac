@@ -16,7 +16,9 @@ deployed the server and private endpoint, verified public access was disabled,
 detected a change to TLS enforcement and removed the resources. It used no HA
 or delete lock. The [12 December diagnostics run](../../../infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md)
 applied a diagnostic setting in Australia East. No database log row arrived
-during the 923-second check. Private client access, audit delivery, HA,
+during the 923-second check. On 25 December Azure
+[refused to delete a locked server](../../../infra/tests/azure/postgresql-flexible-server/evidence-2026-12-25-lock.md)
+made by hand. Private client access, audit delivery, HA,
 failover and restore remain unverified.
 
 **Before you build, read "Decide before you create it" below.** Deleting the
@@ -274,8 +276,9 @@ still need verification. The operator supplies the state backend.
    [Azure test kit](../../../infra/tests/azure/postgresql-flexible-server/README.md)
    builds the root, reads it back, changes one server setting by hand, fixes it
    and deletes the resources. The 11 December run passed. The diagnostics
-   run on 12 December left log delivery unverified. HA (PG-STD-005), audit
-   logging (PG-STD-006) and the delete lock (PG-STD-007) still need testing.
+   run on 12 December left log delivery unverified. HA (PG-STD-005) and audit
+   logging (PG-STD-006) still need testing. **Do not run the kit until its
+   [known faults](../../../infra/tests/azure/postgresql-flexible-server/README.md#known-faults) are fixed.**
    Follow the kit README for setup and the command. It worked if the run ends `RESULT: PASS` and the group is empty.
 5. **Apply that file** once your change approval allows it. It worked if the
    apply finishes without errors. If it fails in a region with blocked
@@ -392,7 +395,7 @@ checks any of them.
 | PG-STD-004 | Inherited | Set by module, you verify. The module turns Microsoft Entra on and password authentication off. You confirm it (steps 6 and 9). |
 | PG-STD-005 | Inherited | Set by module, you verify. The module defaults to `ZoneRedundant`. You check the region (step 1), read the mode back (step 6) and rehearse failover (step 10). The test kit runs no high availability, so Azure has not confirmed it. |
 | PG-STD-006 | Inherited | Module does not set it. You close it: steps 3 and 7. The module creates no diagnostic setting unless you set `diagnostic_settings`. |
-| PG-STD-007 | Inherited | Module does not set it. You close it: steps 3 and 6. The module creates no lock unless you set `lock`, and lock behaviour is not tested: the test kit sets one, but has not yet run with it. |
+| PG-STD-007 | Inherited | Module does not set it. You close it: steps 3 and 6. The module creates no lock unless you set `lock`, and that input has not run in Azure. A lock made by hand [blocked a delete](../../../infra/tests/azure/postgresql-flexible-server/evidence-2026-12-25-lock.md). |
 | PG-STD-008 | Inherited | Set by module, you verify. The module rejects blank required tags and passes them to the server and private endpoint. |
 | PG-STD-009 | Inherited | Module does not set it. You close it: step 1 and [Run it](#run-it). The module rejects versions below 15, which is not a support check. |
 | PG-STD-010 | Inherited | Module does not set it. You close it: steps 1, 3 and 6. The module rejects retention outside 7 to 35 days and defaults to 7. Geo-redundant backup is yours to decide before creation. |
