@@ -15,6 +15,10 @@ from check_names import wrong  # noqa: E402
     "vnet-aactest-evh-test-$code-$suffix",
     "rg-aactest-evh-test-<code>-<suffix>",
     "kv-orders-test-001",
+    "rg-${TEST_ORG}-${group_code}-test-${code}-${suffix}",
+    "rg-<org>-<code>-test-<region>-<suffix>",
+    "rg-aactest-<group_code>-test-<code>-<suffix>",
+    "pep-${var.name}",
     "rg-aactest-platform-test-001",
     "id-aactest-github-test-australiaeast-001",
     "id-aactest-owner-test-australiaeast-001",
@@ -26,6 +30,9 @@ def test_follows_the_convention(name):
 
 @pytest.mark.parametrize("name", [
     "rg-aactest-evh-test-ci",
+    "rg-${TEST_ORG}-${group_code}-${code}-${suffix}",
+    "rg-<org>-<code>-test-<suffix>",
+    "pep-${var",
     "rg-aactest-evh-test-001",
     "evh-aactest-test-$suffix",
     "evhns-aactest-australiaeast-001",

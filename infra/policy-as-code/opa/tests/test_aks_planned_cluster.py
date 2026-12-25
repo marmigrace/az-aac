@@ -167,6 +167,31 @@ def test_aks_std_009_no_pool_gives_nodes_a_public_ip(changes):
         assert pool["enableNodePublicIP"] is False
 
 
+def test_aks_std_013_local_accounts_are_disabled(changes):
+    assert cluster(changes)["body"]["properties"]["disableLocalAccounts"] is True
+
+
+def test_aks_std_017_the_system_pool_has_the_critical_addons_taint(changes):
+    for pool in system_pool(changes):
+        assert "CriticalAddonsOnly=true:NoSchedule" in pool["nodeTaints"]
+
+
+def test_aks_std_022_networking_is_azure_cni_overlay_not_kubenet(changes):
+    network = cluster(changes)["body"]["properties"]["networkProfile"]
+    assert network["networkPlugin"] == "azure"
+    assert network["networkPluginMode"] == "overlay"
+
+
+def test_aks_std_025_oidc_issuer_and_workload_identity_are_on(changes):
+    properties = cluster(changes)["body"]["properties"]
+    assert properties["oidcIssuerProfile"]["enabled"] is True
+    assert properties["securityProfile"]["workloadIdentity"]["enabled"] is True
+
+
+def test_aks_std_036_a_network_policy_engine_is_set(changes):
+    assert cluster(changes)["body"]["properties"]["networkProfile"]["networkPolicy"] == "cilium"
+
+
 def test_the_policy_checks_accept_what_the_module_plans(changes, tmp_path):
     """OPA and Checkov run on the planned resources, not on a saved fixture."""
     if shutil.which("opa") is None:

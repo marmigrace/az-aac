@@ -145,3 +145,18 @@ def test_pg_std_005_zone_redundant_high_availability_on_general_purpose(plans):
 def test_pg_std_008_server_tagged(plans):
     tags = server(plans).get("tags") or {}
     assert all(str(tags.get(k, "")).strip() for k in ("cost_centre", "owner", "environment", "data_classification")), tags
+
+
+def test_pg_std_012_no_firewall_rules(plans):
+    for run in plans:
+        assert "azurerm_postgresql_flexible_server_firewall_rule" not in plans[run]
+
+
+def test_pg_std_013_minimum_tls_version_is_1_2_or_later(plans):
+    for run in plans:
+        assert parameters(plans, run)["ssl_min_protocol_version"] in ("TLSv1.2", "TLSv1.3")
+
+
+def test_pg_std_014_password_authentication_is_off(plans):
+    for run in plans:
+        assert server(plans, run)["authentication"][0]["password_auth_enabled"] is False

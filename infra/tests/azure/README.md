@@ -138,7 +138,7 @@ list is `ACCESS_ONLY` in `lib.sh`. These names are not runnable. `run.sh`,
 
 Every row in `architecture/resource-coverage.yaml` with `deployable: true` has a
 `test_group` code. [test-groups.txt](test-groups.txt) lists the codes in register
-order. `setup-groups.sh` makes one empty group, `rg-aactest-<group code>-test-<code>-<suffix>`,
+order. `setup-groups.sh` makes one empty group, `rg-aactest-<group_code>-test-<code>-<suffix>`,
 for each code that no kit or access-only service above already covers (41 today),
 and gives the identity **Contributor** on it. An empty group costs nothing.
 `scripts/tests/test_test_groups.py` fails when the list and the register differ, or

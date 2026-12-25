@@ -30,6 +30,15 @@ KEY_VAULT = re.compile(r"kv(-[a-z0-9]+)+-(dev|test|prod)-\d{3}")  # 24 character
 
 # "log-analytics" and "log-analytics-workspace" are service names in the test kits, not resource names.
 NOT_NAMES = {"id-token", "log-analytics", "log-analytics-workspace"}
+# A private endpoint named after the resource it serves. The dot ends a token, so it is matched whole.
+ENDPOINT = "pep-${var.name}"
+# Parts of a name template, each filled with a sample so the rest of the name is still checked.
+SAMPLES = {
+    r"\$\{TEST_ORG\}|<org>": "org",
+    r"\$\{group_code\}|<group_code>": "grp",
+    r"\$\{?code\}?|<code>|<region>": "eus",
+    r"\$\{?suffix\}?|<suffix>": "001",
+}
 # A name that already exists in Azure and cannot change without rebuilding it.
 EXCEPTIONS = {
     "rg-aactest-platform-test-001": "holds the Terraform state and the GitHub identity",
@@ -47,11 +56,12 @@ def wrong(text):
     """(line number, name) for each name that breaks the convention."""
     found = []
     for number, line in enumerate(text.splitlines(), 1):
-        for name in TOKEN.findall(line):
+        for name in TOKEN.findall(line.replace(ENDPOINT, "")):
             if name in NOT_NAMES or name in EXCEPTIONS:
                 continue
-            filled = re.sub(r"\$\{?code\}?|<code>", "eus", name)
-            filled = re.sub(r"\$\{?suffix\}?|<suffix>", "001", filled)
+            filled = name
+            for placeholder, sample in SAMPLES.items():
+                filled = re.sub(placeholder, sample, filled)
             if not (FULL.fullmatch(filled) or KEY_VAULT.fullmatch(filled)):
                 found.append((number, name))
     return found

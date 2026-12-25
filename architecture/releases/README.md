@@ -26,7 +26,7 @@ presence and three as Azure tested from earlier kit runs. It called two
 buildable and six guidance. Of the 25 assigned requirements, the review found
 11 with tests, eight implemented and six guidance. None has a current passing
 run. The [manifest](azure-foundation/manifest.json) retains the historical
-references. The model lists 24 exclusions separately. The synthetic
+references. The model lists 26 exclusions separately. The synthetic
 organisation rule also sits outside these counts. No historical result changed.
 
 A missing result means there is no matching run. Unknown means the evidence

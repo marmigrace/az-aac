@@ -4,7 +4,7 @@
   "metadata": [
     {
       "generated_by": "scripts/check_overlay.py",
-      "model_sha256": "f6840c035acf8398b6f92b48f4c6b0c3a28c9bffd7d408e48e1e599796d7da51"
+      "model_sha256": "1c52a261cb7735ca895d11eab39192e42d450dc3f4e7fbefd27143383cb3dcf3"
     }
   ],
   "name": "Hub-spoke network foundation (effective design)",

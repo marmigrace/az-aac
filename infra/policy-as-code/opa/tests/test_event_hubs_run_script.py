@@ -321,10 +321,12 @@ def test_happy_path_runs_every_step_in_order_and_tears_down_once(kit):
     steps = [line.split(":")[0] for line in done.stdout.splitlines() if line.startswith("STEP")]
     assert steps == [
         "STEP 1 prerequisites", "STEP 2 plan", "STEP 3 policy-checks", "STEP 4 apply", "STEP 5 as-built",
+        "STEP 5c policy",
         "STEP 6 lock-refuses-delete", "STEP 7 drift", "STEP 8a destroy-plan-denied", "STEP 8b approved-removal",
         "STEP 8c destroy", "STEP 8d delete-group",
     ]
     assert "FAIL" not in done.stdout and "FINDING" not in done.stdout
+    assert "STEP 5c policy: SKIP" in done.stdout
     assert "removed the lock, then terraform destroyed everything" in done.stdout
     log = calls(kit)
     assert sum("group delete" in line for line in log) == 1
