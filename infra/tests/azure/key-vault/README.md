@@ -83,6 +83,46 @@ workspace for `AZKVAuditLogs` rows for this vault.
 It worked when the step line reads `STEP 5b diagnostics: PASS` and says how many
 rows it saw.
 
+## Certificate rotation test
+
+[rotation.py](rotation.py) rehearses a certificate rotation (KV-REQ-009). **It has
+not run in Azure yet.** Its offline tests use a stand-in for the Azure CLI.
+
+`run.sh` does not call it. That test's vault takes no traffic from outside its
+network, so nothing on your machine could read a certificate from it. This one
+makes a separate group and vault, and leaves the first vault's settings alone.
+
+```sh
+export AZURE_CONFIG_DIR=<your profile directory for the test subscription>
+python3 infra/tests/azure/key-vault/rotation.py "<subscription name or ID>"
+```
+
+Sign in as yourself, as Owner of the test subscription. The script gives you two
+data roles, on its own vault only.
+
+1. It creates a self-signed certificate with an owner and a rotation interval, and
+   serves TLS with it from your machine.
+2. It creates a second version and checks that the consumer still works.
+3. It reloads the consumer and checks that clients get the new version.
+4. It disables the old version and checks that the vault refuses it, and that the
+   consumer still works.
+5. It deletes the group. The vault stays soft-deleted for 7 days, at no cost.
+
+It worked when it prints six `PASS` lines and `RESULT: PASS`. If it prints a
+warning that the group may still exist, delete `rg-aactest-kvrot-test-<code>-<suffix>`
+by hand.
+
+**Cost:** at most about 3 US dollars. Azure
+[charges 3 US dollars for each certificate renewal](https://azure.microsoft.com/en-us/pricing/details/key-vault/)
+(read 26 December 2026). The page does not say whether a second version made on
+request counts as one. If it does not, the run costs less than one US cent.
+
+**Limits.** The vault accepts traffic from any network while the test runs, and
+only its data roles protect it. It holds nothing but the test certificate. The
+consumer is a small local server, so this does not show how an Azure service picks
+up a new version. It does not test automatic renewal, a certificate authority, or
+rotating a secret or a key.
+
 ## What is not checked
 
 [as-built.yaml](as-built.yaml) checks KV-STD-002, 003, 004, 005, 007, 008 and

@@ -57,7 +57,7 @@ not_checked:
   KV-STD-012: KV-STD-002 checks the approved connection and A record. The kit does not verify the intended subnet or resolve the name from a client
   KV-REQ-007: the check reads the vault only, private endpoint tags are checked on the plan
   KV-REQ-008: the module creates no role assignments
-  KV-REQ-009: the test stores no secret, key or certificate
+  KV-REQ-009: this test stores no secret, key or certificate. rotation.py rehearses a certificate rotation in its own vault, and has not run in Azure yet
   KV-REQ-010: the test rehearses no recovery and never recovers a vault
   KV-REQ-011: the test runs no consumer or load
   KV-REQ-012: no recovery targets are agreed
