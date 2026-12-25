@@ -454,3 +454,146 @@ def test_a_scope_that_still_has_the_review_list_is_refused(tmp_path, monkeypatch
         else:
             with pytest.raises(ValueError):
                 g.authority(tmp_path / "work", "managed-identity", GROUP, SUB, "a" * 40)
+
+
+PG_SERVER = BASE + "Microsoft.DBforPostgreSQL/flexibleServers/pg"
+PG_CONFIG = PG_SERVER + "/configurations/require_secure_transport"
+PG_LOCK = PG_SERVER + "/providers/Microsoft.Authorization/locks/lock-CanNotDelete"
+PG_OBJECT = "00000000-0000-0000-0000-000000000003"
+PG_DRIFT = "azurerm_postgresql_flexible_server_configuration.drift"
+# Every resource the PostgreSQL kit plans, with the ID formats the pinned provider documents.
+# A diagnostic setting ID is "<resource ID>|<name>". An administrator has no name argument.
+PG_TARGETS = {
+    "azurerm_postgresql_flexible_server.this": ("pg", PG_SERVER),
+    PG_DRIFT: ("require_secure_transport", PG_CONFIG),
+    "azurerm_postgresql_flexible_server_active_directory_administrator.this": (PG_OBJECT, PG_SERVER + "/administrators/" + PG_OBJECT),
+    "azurerm_private_endpoint.this": ("pep-pg", BASE + "Microsoft.Network/privateEndpoints/pep-pg"),
+    "azurerm_management_lock.this": ("lock-CanNotDelete", PG_LOCK),
+    "azurerm_monitor_diagnostic_setting.this": ("diag-pg", PG_SERVER + "|diag-pg"),
+}
+
+
+def postgresql_scope():
+    ids = [resource_id for _, resource_id in PG_TARGETS.values()]
+    return dict(scope(), service="postgresql-flexible-server", drift_address=PG_DRIFT, temporary_ids=ids,
+                targets={k: {"type": k.split(".")[0], "name": n, "id": v} for k, (n, v) in PG_TARGETS.items()})
+
+
+def test_the_full_postgresql_target_set_has_a_policy_contract_and_a_lifecycle():
+    s = postgresql_scope()
+    directory, policies, selected, checks = g.plan_targets.policy_contract(s["service"], s["targets"])
+    assert directory == "postgresql" and checks
+    assert not any(a.startswith(("azurerm_management_lock", "azurerm_monitor")) for a, _ in checks)
+    g.mandatory(s, True)
+
+
+@pytest.mark.parametrize("missing", ["unlock", "delete-probe", "lock"])
+def test_a_postgresql_scope_without_lock_authority_is_refused(missing):
+    s = postgresql_scope()
+    if missing == "lock":
+        del s["targets"]["azurerm_management_lock.this"]
+    else:
+        s["operations"] = [x for x in s["operations"] if x != missing]
+    with pytest.raises(ValueError):
+        g.mandatory(s, True)
+
+
+def test_the_postgresql_lock_must_protect_the_server_not_the_setting_the_drift_step_changes():
+    target = postgresql_scope()["targets"]["azurerm_management_lock.this"]
+    values = {"scope": PG_SERVER, "lock_level": "CanNotDelete"}
+    g.approved_lock(postgresql_scope(), target, values)
+    for bad in (dict(values, scope=PG_CONFIG), dict(values, lock_level="ReadOnly")):
+        with pytest.raises(ValueError):
+            g.approved_lock(postgresql_scope(), target, bad)
+
+
+def authorise(tmp_path, monkeypatch, s):
+    file = tmp_path / "scope.json"
+    file.write_text(json.dumps(dict(s, expires=1900000100)))
+    monkeypatch.setenv("AAC_PLAN_SCOPE", str(file))
+    monkeypatch.setenv("AAC_PLAN_SCOPE_SHA256", g.sha256(file.read_bytes()))
+    monkeypatch.setattr(g.time, "time", lambda: 1900000000)
+    return g.authority(tmp_path / "work", s["service"], GROUP, SUB, "a" * 40)
+
+
+def test_a_scope_may_name_a_diagnostic_setting_by_the_providers_resource_and_name_id(tmp_path, monkeypatch):
+    authorise(tmp_path, monkeypatch, postgresql_scope())
+
+
+@pytest.mark.parametrize("address,bad", [
+    ("azurerm_monitor_diagnostic_setting.this", PG_SERVER + "/diag-pg"),
+    ("azurerm_monitor_diagnostic_setting.this", PG_SERVER + "|x|diag-pg"),
+    ("azurerm_monitor_diagnostic_setting.this", PG_SERVER + "/..|diag-pg"),
+    ("azurerm_monitor_diagnostic_setting.this", PG_SERVER + "|other"),
+    ("azurerm_private_endpoint.this", BASE + "Microsoft.Network/privateEndpoints|pep-pg"),
+])
+def test_a_pipe_is_accepted_only_as_the_diagnostic_setting_separator(tmp_path, monkeypatch, address, bad):
+    s = postgresql_scope()
+    s["temporary_ids"] = [bad if i == s["targets"][address]["id"] else i for i in s["temporary_ids"]]
+    s["targets"][address]["id"] = bad
+    with pytest.raises(ValueError):
+        authorise(tmp_path, monkeypatch, s)
+
+
+PG_SUBNET = BASE + "Microsoft.Network/virtualNetworks/vnet/subnets/snet"
+
+
+def postgresql_saved(operation):
+    """A create plan, or the unlock plan over state holding the provider's ID formats."""
+    s = postgresql_scope()
+    s["temporary_ids"] = s["temporary_ids"] + [PG_SUBNET]
+    group = {"resource_group_name": GROUP}
+    desired = {
+        "azurerm_postgresql_flexible_server": dict(group, name="pg"),
+        "azurerm_postgresql_flexible_server_configuration": {"name": "require_secure_transport", "server_id": PG_SERVER, "value": "on"},
+        "azurerm_postgresql_flexible_server_active_directory_administrator": dict(group, server_name="pg", object_id=PG_OBJECT),
+        "azurerm_private_endpoint": dict(group, name="pep-pg", subnet_id=PG_SUBNET,
+                                         private_service_connection=[{"private_connection_resource_id": PG_SERVER}]),
+        "azurerm_management_lock": {"name": "lock-CanNotDelete", "scope": PG_SERVER, "lock_level": "CanNotDelete"},
+        "azurerm_monitor_diagnostic_setting": {"name": "diag-pg", "target_resource_id": PG_SERVER},
+    }
+    resources, changes, owned = [], [], {}
+    for address, (_, resource_id) in PG_TARGETS.items():
+        kind, name = address.split(".")
+        meta = {"mode": "managed", "address": address, "provider_name": PROVIDER, "type": kind, "name": name}
+        values, before, action = dict(desired[kind]), None, "create"
+        if operation == "unlock":
+            values["id"] = owned[address] = resource_id
+            before = copy.deepcopy(values)
+            action = "delete" if kind == "azurerm_management_lock" else "no-op"
+        after = None if action == "delete" else values
+        if after:
+            resources.append(dict(meta, values=after))
+        changes.append(dict(meta, change={"before": before, "after": after, "actions": [action], "after_unknown": {}}))
+    return s, {"format_version": "1.2", "applyable": True, "complete": True, "errored": False,
+               "variables": {"subscription_id": {"value": SUB}, "lock": {"value": None if operation == "unlock" else "hold"}},
+               "configuration": {"root_module": {}}, "planned_values": {"root_module": {"resources": resources}},
+               "resource_changes": changes}, owned
+
+
+def test_a_locked_postgresql_server_can_be_unlocked_from_the_providers_state_ids():
+    s, plan, owned = postgresql_saved("unlock")
+    g.validate_plan("unlock", plan, s, owned, postgresql_saved("create")[1])
+
+
+@pytest.mark.parametrize("resource,field,value", [
+    ("azurerm_monitor_diagnostic_setting", "target_resource_id", BASE + "Microsoft.DBforPostgreSQL/flexibleServers/shared"),
+    ("azurerm_monitor_diagnostic_setting", "name", "other"),
+    ("azurerm_postgresql_flexible_server_active_directory_administrator", "object_id", "00000000-0000-0000-0000-000000000009"),
+    ("azurerm_management_lock", "scope", PG_CONFIG),
+])
+def test_postgresql_unlock_refuses_a_resource_outside_the_approved_set(resource, field, value):
+    s, plan, owned = postgresql_saved("unlock")
+    change, = [r["change"] for r in plan["resource_changes"] if r["type"] == resource]
+    change["before"][field] = value
+    if change["after"]:
+        change["after"][field] = value
+    with pytest.raises(ValueError):
+        g.validate_plan("unlock", plan, s, owned, postgresql_saved("create")[1])
+
+
+def test_a_diagnostic_setting_must_sit_on_the_exact_resource_it_names():
+    s = postgresql_scope()
+    target = dict(s["targets"]["azurerm_monitor_diagnostic_setting.this"], id=PG_CONFIG + "|diag-pg")
+    with pytest.raises(ValueError):
+        g.scoped_values(s, target, {"name": "diag-pg", "target_resource_id": PG_SERVER}, {})

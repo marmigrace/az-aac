@@ -250,7 +250,7 @@ and logs with real resource IDs. Do not copy them into this repository.
 | 3 | policy-checks | The expected resource types are in the plan, OPA denies nothing and Checkov passes. Otherwise nothing is applied |
 | 4 | apply | The saved plan applies as planned |
 | 5 | as-built | Azure's settings match the requirements in `<service>/as-built.yaml` |
-| 5b | diagnostics | Key Vault and Kubernetes Service only: rows for the resource reach the shared workspace within 15 minutes (`AZKVAuditLogs`, `AKSAuditAdmin`). The other kits have no such step, see [Diagnostics by kit](#diagnostics-by-kit) |
+| 5b | diagnostics | Key Vault, Kubernetes Service and PostgreSQL only: rows for the resource reach the shared workspace within 15 minutes, or 20 for PostgreSQL (`AZKVAuditLogs`, `AKSAuditAdmin`, `PGSQLServerLogs`). The other kits have no such step, see [Diagnostics by kit](#diagnostics-by-kit) |
 | 5c | policy | Owner-run only, skipped by default. Azure evaluates the kit's Azure Policy definitions on the kit's group and calls the right resources Compliant, see [Policy step](#policy-step-5c) |
 | 6 | per service | A delete is refused (Event Hubs, Container Registry, Key Vault, managed identity, Log Analytics workspace), a local administrator credential is refused (AKS), or public network access reads Disabled and no firewall rule is listed (PostgreSQL) |
 | 7 | drift | A hand change is caught by plan and as-built, then fixed |
@@ -297,7 +297,7 @@ supported-logs reference, read 12 December 2026, gives the category for each kit
 | Key Vault | `AuditEvent` | `AZKVAuditLogs` | Step 5b, proved on 11 December 2026 |
 | Container Registry | `ContainerRegistryLoginEvents` | `ContainerRegistryLoginEvents` | Not wired. See its [evidence](container-registry/evidence-2026-12-12-diagnostics.md) |
 | Kubernetes Service | `kube-audit-admin` | `AKSAuditAdmin` | Wired. PASS, 68 seconds. See its [evidence](kubernetes-service/evidence-2026-12-12-diagnostics.md) |
-| PostgreSQL | `PostgreSQLLogs` | `PGSQLServerLogs` | Not wired. See its [evidence](postgresql-flexible-server/evidence-2026-12-12-diagnostics.md) |
+| PostgreSQL | `PostgreSQLLogs` | `PGSQLServerLogs` | Wired, with a server restart as the event. Not yet run on real Azure. Earlier idle runs wrote no row. See its [evidence](postgresql-flexible-server/evidence-2026-12-15-diagnostics.md) |
 | Event Hubs | `RuntimeAuditLogs` | `AZMSRuntimeAuditLogs` | Not wired. See its [evidence](event-hubs/evidence-2026-12-12-diagnostics.md) |
 | Virtual Network, Hub-spoke platform | `VMProtectionAlerts` | `AzureDiagnostics` | Not proven. The category records DDoS alerts only, so rows may never arrive. They return when a category that produces rows exists |
 | Managed identity | None | None | Unsupported. Azure Monitor's supported-logs and supported-metrics reference has no page for `Microsoft.ManagedIdentity/userAssignedIdentities`, so there is no category to send. Checked 12 December 2026 |

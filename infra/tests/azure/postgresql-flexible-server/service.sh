@@ -14,7 +14,9 @@ SVC_POLICY_DIR=postgresql
 SVC_MARKER=aac-postgresql-test
 SVC_PROVIDERS="Microsoft.DBforPostgreSQL Microsoft.Network Microsoft.Authorization"
 SVC_MODULE=data/postgresql-flexible-server
-SVC_PLAN_TYPES="azurerm_postgresql_flexible_server azurerm_postgresql_flexible_server_configuration azurerm_postgresql_flexible_server_active_directory_administrator azurerm_private_endpoint"
+# The example also calls the diagnostic-setting module (PG-STD-006).
+SVC_EXTRA_MODULES=management/diagnostic-setting
+SVC_PLAN_TYPES="azurerm_postgresql_flexible_server azurerm_postgresql_flexible_server_configuration azurerm_postgresql_flexible_server_active_directory_administrator azurerm_private_endpoint azurerm_management_lock azurerm_monitor_diagnostic_setting"
 SVC_OUTPUTS="id name fqdn"
 # One resource at a time. The module makes several server configuration
 # resources, and a server takes one change at a time. A first real run applied
@@ -25,8 +27,9 @@ SVC_PRIMARY_TYPE=Microsoft.DBforPostgreSQL/flexibleServers
 SVC_PRIMARY_LABEL="PostgreSQL server"
 SVC_OTHER_TYPES="microsoft.network/virtualnetworks microsoft.network/privatednszones microsoft.network/privatednszones/virtualnetworklinks microsoft.network/privateendpoints microsoft.network/networkinterfaces"
 SVC_DELETE_ORDER="Microsoft.Network/privateEndpoints Microsoft.Network/privateDnsZones/virtualNetworkLinks Microsoft.Network/privateDnsZones Microsoft.Network/virtualNetworks"
-# The PostgreSQL standard requires a CanNotDelete lock (PG-STD-007), the module leaves it off by default, and this kit does not yet make or test one.
-SVC_HAS_LOCK=0
+# The kit makes the CanNotDelete lock (PG-STD-007). run.sh removes it with its own
+# plan before the destroy, because a locked server cannot be destroyed.
+SVC_HAS_LOCK=1
 SVC_TF_DESTROY=1
 SVC_FOREIGN_LOCK=", not on a PostgreSQL server"
 SVC_DRIFT_WHAT="turn off required secure transport"
@@ -94,7 +97,9 @@ svc_check_prerequisites() {
     record 1 prerequisites FAIL "the subnet or DNS zone ID does not end as expected."
     return 1
   fi
-  record 1 prerequisites PASS "resource group, network, subnet and DNS zone are ready."
+  # The shared workspace is read, never changed.
+  require_diagnostic_workspace || return 1
+  record 1 prerequisites PASS "resource group, network, subnet, DNS zone and the shared workspace are ready."
 }
 
 # A new name each run: eight random hex characters, 23 characters in all. With
@@ -157,16 +162,28 @@ svc_vars() {
 # and records a FAIL for step $1 (default 6) if the server is not Ready in time.
 # It never reports success without reading Ready.
 pg_wait_ready() {
-  local step=${1:-6} name=${2:-public-access-disabled}
+  pg_state_wait && return 0
+  record "${1:-6}" "${2:-public-access-disabled}" FAIL "$PG_NOT_READY"
+  return 1
+}
+
+# The same bounded wait with no record. On failure PG_NOT_READY says why.
+pg_state_wait() {
   local limit=${PG_WAIT_SECONDS:-600} every=${PG_WAIT_INTERVAL:-15} start=$SECONDS state=""
   while :; do
-    state=$(az postgres flexible-server show --resource-group "$RG_NAME" --name "$PG_NAME" --query state -o tsv --only-show-errors 2>/dev/null) || state=""
+    state=$(pg_bounded az postgres flexible-server show --resource-group "$RG_NAME" --name "$PG_NAME" --query state -o tsv --only-show-errors 2>/dev/null) || state=""
     [[ $state == "Ready" ]] && return 0
     ((SECONDS - start >= limit)) && break
     sleep "$every"
   done
-  record "$step" "$name" FAIL "the server was not Ready after $limit seconds (last state: ${state:-unreadable})."
+  PG_NOT_READY="the server was not Ready after $limit seconds (last state: ${state:-unreadable})."
   return 1
+}
+
+# Run a command, cut off after PG_AZ_TIMEOUT seconds (default 600). az has no
+# timeout option, and macOS has no timeout command.
+pg_bounded() {
+  perl -e 'alarm shift; exec @ARGV or exit 127' "${PG_AZ_TIMEOUT:-600}" "$@"
 }
 
 # run.sh calls this before the destroy and again if the destroy fails. A run whose
@@ -223,3 +240,39 @@ svc_drift_change() {
 }
 
 svc_destroy_proof() { :; }
+
+# Step 5b. Server logs reach the shared workspace (issue 156, PG-STD-006). An idle
+# server wrote no row on 12 and 15 December 2026, so the kit makes one
+# management-plane event after the setting exists: a restart, then a wait for
+# Ready. The kit has no client and no database role, so it makes no connection.
+# The poll reads PGSQLServerLogs and, in case the setting did not use resource-specific tables,
+# AzureDiagnostics with Category PostgreSQLLogs. The event is repeated only every
+# DIAG_RESEND_SECONDS (default 600), because each restart takes minutes. The wait is
+# DIAG_WAIT_SECONDS (default 1200). At most two restarts, and none after the wait ends. The query
+# counts only rows from after the first restart was asked for. The shared
+# diagnostics_wait_for_rows in lib.sh does the waiting and records the one result.
+pg_restart_event() {
+  DIAG_EVENT_ERROR=""
+  ((PG_RESTARTS < 2)) || return 1
+  if ! pg_state_wait; then DIAG_EVENT_ERROR=$PG_NOT_READY; return 1; fi
+  PG_RESTARTS=$((PG_RESTARTS + 1))
+  pg_bounded az postgres flexible-server restart --resource-group "$RG_NAME" --name "$PG_NAME" --only-show-errors -o none 2>>"$WORK/step5b-event.log" || return 1
+  if ! pg_state_wait; then DIAG_EVENT_ERROR=$PG_NOT_READY; return 1; fi
+}
+
+svc_diagnostics() {
+  local server_id since
+  if ! server_id=$(tf output -raw id 2>"$WORK/step5b.log") || [[ -z $server_id ]]; then
+    record 5b diagnostics FAIL "terraform output did not give the server ID."
+    return 1
+  fi
+  pg_wait_ready 5b diagnostics || return 1
+  PG_RESTARTS=0
+  since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  DIAG_WAIT_SECONDS=${DIAG_WAIT_SECONDS:-1200} DIAG_RESEND_SECONDS=${DIAG_RESEND_SECONDS:-600} \
+    diagnostics_wait_for_rows "union isfuzzy=true PGSQLServerLogs, AzureDiagnostics" \
+    "_ResourceId =~ '$server_id' and TimeGenerated >= datetime($since) and (Type == 'PGSQLServerLogs' or column_ifexists('Category', '') == 'PostgreSQLLogs')" \
+    "the restart" pg_restart_event \
+    "The event was a server restart, because the kit gives no client or database role." \
+    PGSQLServerLogs
+}

@@ -44,3 +44,17 @@ module "postgresql" {
   lock                         = var.lock
   enable_telemetry             = var.enable_telemetry
 }
+
+# The server log setting (PG-STD-006). It is created only when a workspace is given,
+# and it sends PostgreSQLLogs to a resource-specific table (PGSQLServerLogs).
+module "diagnostic_setting" {
+  count  = var.log_analytics_workspace_id == null ? 0 : 1
+  source = "../../modules/management/diagnostic-setting"
+
+  enabled                        = true
+  name                           = "diag-${var.name}"
+  resource_id                    = module.postgresql.id
+  workspace_id                   = var.log_analytics_workspace_id
+  log_categories                 = ["PostgreSQLLogs"]
+  log_analytics_destination_type = "Dedicated"
+}

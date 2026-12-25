@@ -46,6 +46,7 @@ PROFILES = {
         "azurerm_postgresql_flexible_server": ("servers taggable", [1, 3]),
         "azurerm_postgresql_flexible_server_configuration": ("configurations", [2]),
         "azurerm_private_endpoint": ("taggable", [3]),
+        DELETE_LOCK: ("", []),
     }),
     "key-vault": ("key-vault", "KV", GR13 + " KV-STD-003 KV-STD-004 KV-STD-005", {
         "microsoft.keyvault/vaults": ("vaults taggable", [1, 3]),
@@ -66,7 +67,8 @@ PROFILES = {
 }
 SUPPORT = {
     "container-registry": {"azurerm_private_endpoint"},
-    "postgresql-flexible-server": {"azurerm_postgresql_flexible_server_active_directory_administrator"},
+    "postgresql-flexible-server": {"azurerm_postgresql_flexible_server_active_directory_administrator",
+                                   "azurerm_monitor_diagnostic_setting"},
     "virtual-network": {"azurerm_network_security_group"},
     "key-vault": {LOCK, "microsoft.network/privateendpoints/privatednszonegroups",
                   "azurerm_monitor_diagnostic_setting"},
