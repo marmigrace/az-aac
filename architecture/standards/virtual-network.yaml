@@ -271,7 +271,7 @@ requirements:
     waf: ["OE:07", "RE:10"]
     proven_by:
       - architecture/runbooks/virtual-network.md
-    gap: The monitoring procedure needs agreed intervals, alert routing and a live exercise.
+    gap: The monitoring procedure needs agreed intervals, alert routing and a live exercise. Test kit exception, accepted by the repository owner on 26 December 2026. A throwaway test group cannot prove a procedure that the network owner holds and exercises. The requirement still applies to adopters.
 
   - id: VNET-REQ-011
     topic: network
@@ -346,7 +346,7 @@ requirements:
     waf: ["OE:02"]
     proven_by:
       - architecture/runbooks/virtual-network.md
-    gap: The dependency change procedure and rollback checks have not been rehearsed.
+    gap: The dependency change procedure and rollback checks have not been rehearsed. Test kit exception, accepted by the repository owner on 26 December 2026. A throwaway test group cannot prove a procedure that the network owner holds. The requirement still applies to adopters.
 
   - id: VNET-REQ-018
     topic: change
@@ -359,7 +359,7 @@ requirements:
     waf: ["SE:01", "OE:02"]
     proven_by:
       - architecture/runbooks/virtual-network.md
-    gap: The dependency drift review remains untested. The kit checked drift on one subnet only.
+    gap: The dependency drift review remains untested. The kit checked drift on one subnet only. Test kit exception, accepted by the repository owner on 26 December 2026. A throwaway test group has no review interval or approved design to compare. The requirement still applies to adopters.
 
   - id: VNET-REQ-019
     topic: recovery
@@ -372,7 +372,7 @@ requirements:
     waf: ["RE:09"]
     proven_by:
       - architecture/runbooks/virtual-network.md
-    gap: The restoration procedure needs agreed objectives and a timed recovery exercise. The requirement does not ask for the procedure to be tested, so the fit is partial.
+    gap: The restoration procedure needs agreed objectives and a timed recovery exercise. The requirement does not ask for the procedure to be tested, so the fit is partial. Test kit exception, accepted by the repository owner on 26 December 2026. A throwaway test group has no agreed recovery objectives to time an exercise against. The requirement still applies to adopters.
 microsoft:
   source_url: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/virtual-network
   recommendations:

@@ -500,7 +500,7 @@ requirements:
   - "SE:07"
   proven_by:
   - architecture/runbooks/acr.md
-  gap: "The transport check is untested. The baseline and negotiated TLS version remain unverified. The minimum TLS version for ACR is unverified. ACR supports access over HTTPS, but no minimum TLS setting or service baseline is established."
+  gap: "The transport check is untested. The baseline and negotiated TLS version remain unverified. The minimum TLS version for ACR is unverified. ACR supports access over HTTPS, but no minimum TLS setting or service baseline is established. Test kit exception, accepted by the repository owner on 26 December 2026. No approved transport baseline exists for the kit to test against. The requirement still applies to adopters."
 - id: ACR-REQ-014
   topic: identity
   level: must
@@ -557,7 +557,7 @@ requirements:
   source: "https://learn.microsoft.com/en-us/azure/container-registry/container-registry-retention-policy"
   proven_by:
   - architecture/runbooks/acr.md
-  gap: "The release inventory and purge review require an agreed period and a test against protected content. No retention period is agreed or tested here. Qualification: the Microsoft retention policy is a Premium preview that deletes untagged manifests without recovery, Microsoft says not to set it where systems pull by digest, it does not cover OCI manifests, and it cannot be enabled with soft delete."
+  gap: "The release inventory and purge review require an agreed period and a test against protected content. No retention period is agreed or tested here. Qualification: the Microsoft retention policy is a Premium preview that deletes untagged manifests without recovery, Microsoft says not to set it where systems pull by digest, it does not cover OCI manifests, and it cannot be enabled with soft delete. Test kit exception, accepted by the repository owner on 26 December 2026. The adopter sets the retention period, so the kit has no value to test. The requirement still applies to adopters."
 - id: ACR-REQ-018
   topic: recovery
   level: must
@@ -569,7 +569,7 @@ requirements:
   - "RE:09"
   proven_by:
   - architecture/runbooks/acr.md
-  gap: "The recovery exercise needs an independent copy, agreed objectives and a timed private pull. It has not run, and no recovery design or test exists. Microsoft advises copying critical images to another registry, but ACR Transfer is not supported on ABAC-mode registries."
+  gap: "The recovery exercise needs an independent copy, agreed objectives and a timed private pull. It has not run, and no recovery design or test exists. Microsoft advises copying critical images to another registry, but ACR Transfer is not supported on ABAC-mode registries. Test kit exception, accepted by the repository owner on 26 December 2026. A throwaway registry has no release images, agreed objectives or rehearsal interval. The requirement still applies to adopters."
 - id: ACR-REQ-019
   topic: cost
   level: must

@@ -311,7 +311,7 @@ requirements:
     waf: ["RE:09", "RE:04"]
     proven_by:
       - architecture/runbooks/key-vault.md
-    gap: Targets are not set and nothing has been exercised. Object backup restores only inside the same subscription and geography.
+    gap: Targets are not set and nothing has been exercised. Object backup restores only inside the same subscription and geography. Test kit exception, accepted by the repository owner on 26 December 2026. A throwaway vault has no agreed recovery targets to test against. The requirement still applies to adopters.
 
   - id: KV-REQ-013
     topic: monitoring
