@@ -1,6 +1,6 @@
 # Resource coverage
 
-Generated from [architecture/resource-coverage.yaml](architecture/resource-coverage.yaml) by `python scripts/check_resource_coverage.py --write`. Do not edit by hand.
+Generated from [architecture/resource-coverage.yaml](architecture/resource-coverage.yaml) by `python3 scripts/check_resource_coverage.py --write`. Do not edit by hand.
 
 ✓ present, ○ outline only, – none. Present does not mean complete, reviewed or approved. A `composition` is an existing deployment root and adds no module to the count. Each `component` counts as a module. Its `offline` example covers only that component. Charts count each resource once per layer, even if it has several modules. `partial` policy checks are listed in [guardrail coverage](architecture/standards/all-resources/coverage.yaml). Standard is the [resource standard](architecture/standards/README.md): what you must have and, where compared, what Microsoft also advises. Ownership and approval are the adopting organisation's, so they are not tracked here.
 

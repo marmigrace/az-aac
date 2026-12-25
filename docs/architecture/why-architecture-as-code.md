@@ -40,6 +40,37 @@ These examples cover different services. [Coverage](../../COVERAGE.md) shows how
 
 **Evidence has a date and a cost.** An Azure test evidence file records what passed, what was changed by hand, how long it took and an estimate of what it cost. The Event Hubs run on 11 December 2026 took about 14 minutes and cost an estimated under A$1, not read from a bill. A service counts as tested only when such a record exists.
 
+## What each piece is for
+
+| Piece | Question it answers | Where it lives |
+| --- | --- | --- |
+| Source register | Which Microsoft Learn pages support the design? | [`sources/`](../../sources/README.md) |
+| [Reference architecture](../../architecture/reference-architectures/README.md) | What should we use, and why? What is hard to undo? | `architecture/reference-architectures/` |
+| [Decision record](../../architecture/standards/decisions/README.md) | Why did we pick one option where the choice was debatable? | `architecture/standards/decisions/` |
+| [Resource standard](../../architecture/standards/README.md) | Which requirements, defaults and exceptions apply? | `architecture/standards/<service>.yaml`, with a generated `.md` page |
+| [Guardrail](../../architecture/standards/README.md#for-every-resource) | Which shared rules apply and what do their checks cover? | [Control coverage](../../architecture/standards/all-resources/coverage.yaml) |
+| [Pattern](../../architecture/pattern-catalogue.md) | Which exact configuration do I build, and how does it treat each requirement? | `architecture/patterns/` |
+| Terraform module | What builds it, and which test proves each setting? | `infra/terraform/modules/<domain>/<service>/` |
+| [Policy as code](../../infra/policy-as-code/README.md) | Which settings can we check in code, in a plan or in Azure? | `infra/policy-as-code/` |
+| [Azure test](../../infra/tests/azure/README.md) | Which deployed settings did this run check, and what passed? | `infra/tests/azure/<service>/` |
+| [Runbook](../../architecture/runbooks/README.md) | How does an operator change it, check it and recover it? | `architecture/runbooks/<service>.md` |
+
+Each requirement can name the code that sets it, the check that tests it and the evidence or runbook to consult.
+Use the [guardrail register](../../architecture/standards/all-resources/coverage.yaml) to find gaps in automation. A document's `sources_checked` date records a source review. Only a person can approve a source.
+
+- A reference architecture is advice for people. No script checks it against a
+  deployed resource. It states data loss and one-way choices before the design
+  detail.
+- A pattern records each requirement as Inherited, Not applicable, Excepted or
+  Not followed, with a reason. It can be stricter than the standard, never
+  looser. [Start here](../../START-HERE.md#how-standards-and-patterns-fit-together)
+  explains each word.
+- Terraform modules are flat and grouped by technical domain. They prefer pinned Azure Verified Modules, which often use `azapi`, and use `azurerm` for resources written here.
+  Only the
+  [reference landing zone](../../infra/terraform/environments/reference-landing-zone/README.md)
+  composes repository modules across domains. Modules never call sibling modules.
+- Where no code exists yet, the runbook says so. An operator then does the step by hand and records a change.
+
 ## One requirement, end to end
 
 `EH-STD-004` in the [Event Hubs standard](../../architecture/standards/event-hubs.md) says to disable shared access signature (SAS) authentication so clients use Microsoft Entra ID. The line cites its Microsoft Learn source and the Well-Architected recommendations SE:05 and SE:08. It names the module that sets it and guardrail `GR-004`. That guardrail has a Checkov check, an OPA policy, their tests and an Azure Policy definition.
