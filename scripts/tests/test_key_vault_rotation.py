@@ -4,6 +4,7 @@ The stand-in makes real certificates with openssl, so the TLS half is real. It
 shows nothing about Azure itself.
 """
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -42,7 +43,7 @@ elif verb == "group delete":
         (state / "group").unlink()
 elif verb == "keyvault create":
     if fault == "no-vault":
-        fail("could not create /subscriptions/GUID/x")
+        fail("The client 'person@example.com' could not create /subscriptions/GUID/x")
     print("/subscriptions/GUID/vault")
 elif verb == "ad signed-in-user show":
     print("GUID")
@@ -72,6 +73,9 @@ elif verb == "keyvault certificate set-attributes":
         (state / (opt("--version") + ".disabled")).touch()
 elif verb == "keyvault secret download":
     v = opt("--version", versions[-1].stem)
+    if fault == "slow-read-role" and not (state / "read").exists():
+        (state / "read").touch()
+        fail("(Forbidden) Caller is not authorized. oid=GUID")
     if fault == "stale-vault":
         v = "v1"
     if (state / (v + ".disabled")).exists():
@@ -99,6 +103,7 @@ def kit(tmp_path):
         done = subprocess.run([sys.executable, str(SCRIPT), subscription], capture_output=True, text=True, timeout=60,
                               env={**env, "STUB_FAULT": fault, **extra})
         assert GUID not in done.stdout + done.stderr
+        assert "@" not in done.stdout + done.stderr
         assert list((tmp_path / "tmp").iterdir()) == [], "a private key was left behind"
         return done
 
@@ -112,12 +117,12 @@ def calls(kit):
     return path.read_text() if path.exists() else ""
 
 
-@pytest.mark.parametrize("fault", ["", "slow-role"])
+@pytest.mark.parametrize("fault", ["", "slow-role", "slow-read-role"])
 def test_a_rotation_passes_and_leaves_no_group(kit, fault):
     done = kit(fault)
     assert done.returncode == 0, done.stdout + done.stderr
     assert done.stdout.count("PASS - ") == 6
-    assert "RESULT: PASS" in done.stdout
+    assert re.search(r"RESULT: PASS on \d{4}-\d\d-\d\d", done.stdout)
     assert not (kit.state / "group").exists()
     # The roles stay on the one vault, and nothing is purged.
     assert calls(kit).count("--scope /subscriptions/" + GUID + "/vault") == 2

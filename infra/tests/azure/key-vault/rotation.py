@@ -34,6 +34,7 @@ from run_evidence import AZURE_ID  # noqa: E402
 
 CERT = "rotation-test"
 HOST = "rotation.example.com"
+DISABLED = re.compile("disabled secret|SecretDisabled")
 ROLES = ("Key Vault Certificates Officer", "Key Vault Secrets User")
 # Azure can take several minutes to apply a new role assignment.
 ROLE_WAIT = int(os.environ.get("ROLE_WAIT", "900"))
@@ -60,6 +61,11 @@ class AzError(StepFailed):
     """The Azure CLI returned an error. IDs are removed from the text."""
 
 
+def scrub(text):
+    """Remove Azure IDs and sign-in names."""
+    return re.sub(r"[^\s'\"]+@[^\s'\"]+", "[redacted]", AZURE_ID.sub("[redacted]", text))
+
+
 def passed(step, note):
     print(f"STEP {step}: PASS - {note}", flush=True)
 
@@ -70,7 +76,7 @@ def az(*args, subscription=None):
         command += ["--subscription", subscription]
     done = subprocess.run(command, capture_output=True, text=True)
     if done.returncode:
-        raise AzError(AZURE_ID.sub("[redacted]", done.stderr.strip())[:600] or "the Azure CLI failed")
+        raise AzError(scrub(done.stderr.strip())[:600] or "the Azure CLI failed")
     return done.stdout.strip()
 
 
@@ -142,21 +148,24 @@ class Rehearsal:
     def az(self, *args):
         return az(*args, subscription=self.subscription)
 
-    def new_version(self):
-        """Create a version, waiting while Azure applies the new role. Returns its ID part."""
-        policy = self.work / "policy.json"
-        policy.write_text(json.dumps(POLICY))
+    def vault_az(self, kind, verb, *args):
+        """Call the vault, waiting while Azure applies the new roles. A disabled version is not waited for."""
         deadline = time.monotonic() + ROLE_WAIT
         while True:
             try:
-                self.az("keyvault", "certificate", "create", "--vault-name", self.vault, "--name", CERT,
-                        "--policy", f"@{policy}", "--tags", "owner=test", "rotation_interval_days=30", "-o", "none")
-                break
+                return self.az("keyvault", kind, verb, "--vault-name", self.vault, "--name", CERT, *args)
             except AzError as error:
-                if "Forbidden" not in str(error) or time.monotonic() >= deadline:
+                if "Forbidden" not in str(error) or DISABLED.search(str(error)) or time.monotonic() >= deadline:
                     raise
                 time.sleep(ROLE_POLL)
-        shown = json.loads(self.az("keyvault", "certificate", "show", "--vault-name", self.vault, "--name", CERT, "-o", "json"))
+
+    def new_version(self):
+        """Create a version. Returns the version part of its ID."""
+        policy = self.work / "policy.json"
+        policy.write_text(json.dumps(POLICY))
+        self.vault_az("certificate", "create", "--policy", f"@{policy}",
+                      "--tags", "owner=test", "rotation_interval_days=30", "-o", "none")
+        shown = json.loads(self.vault_az("certificate", "show", "-o", "json"))
         expect(shown["attributes"]["enabled"], "the new certificate version is not enabled.")
         expect((shown.get("tags") or {}).get("owner") == "test" and shown["tags"].get("rotation_interval_days") == "30",
                "the certificate does not carry its owner and rotation interval.")
@@ -165,7 +174,7 @@ class Rehearsal:
     def download(self, name, version=None):
         path = self.work / name
         chosen = ["--version", version] if version else []
-        self.az("keyvault", "secret", "download", "--vault-name", self.vault, "--name", CERT, "--file", str(path), *chosen)
+        self.vault_az("secret", "download", "--file", str(path), *chosen)
         return path
 
     def build(self):
@@ -198,15 +207,14 @@ class Rehearsal:
             passed("3 rotate", "the vault returns a new version, and the consumer still works on the old one.")
 
             consumer.load(new)
-            expect(served(consumer.port, old, new) == thumbprint(new), "the consumer does not serve the new version.")
+            expect(served(consumer.port, new, old) == thumbprint(new), "the consumer does not serve the new version.")
             passed("4 reload", "the consumer serves the new version to a client that trusts both.")
 
-            self.az("keyvault", "certificate", "set-attributes", "--vault-name", self.vault, "--name", CERT,
-                    "--version", first, "--enabled", "false", "-o", "none")
+            self.vault_az("certificate", "set-attributes", "--version", first, "--enabled", "false", "-o", "none")
             try:
                 self.download("refused.pem", first)
             except AzError as error:
-                expect(re.search(r"disabled secret|SecretDisabled", str(error)), f"the old version was refused for another reason: {error}")
+                expect(DISABLED.search(str(error)), f"the old version was refused for another reason: {error}")
             else:
                 raise StepFailed("the vault still hands out the old version after it was disabled.")
             consumer.load(self.download("again.pem"))
@@ -282,12 +290,12 @@ def main(argv):
         except KeyboardInterrupt:
             print("Interrupted. Cleaning up.", flush=True)
         except (StepFailed, OSError, KeyError, ValueError) as error:
-            print(f"STEP failed: {AZURE_ID.sub('[redacted]', str(error))}", flush=True)
+            print(f"STEP failed: {scrub(str(error))}", flush=True)
         finally:
             for name in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
                 signal.signal(name, signal.SIG_IGN)
             ok = run.clean() and ok
-    print(f"RESULT: {'PASS' if ok else 'FAIL'}", flush=True)
+    print(f"RESULT: {'PASS' if ok else 'FAIL'} on {time.strftime('%Y-%m-%d %H:%M', time.gmtime())} UTC", flush=True)
     return 0 if ok else 1
 
 
