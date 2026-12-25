@@ -1,15 +1,15 @@
 name: drift
 
-# DRAFT for issues #79 and #38. Weekly, read-only drift check of one long-lived
-# deployment: scripts/check_as_built_by_id.py reads the resource by its ID with
-# GET calls only, so the Reader role is enough. It records pass or fail per
-# requirement and no Azure IDs. A failing run fails the workflow and opens or
-# updates one issue. Nothing is changed in Azure.
+# Weekly, read-only drift check of one long-lived deployment (issue #79):
+# scripts/check_as_built_by_id.py reads the resource by its ID with GET calls
+# only, so the Reader role is enough. It records pass or fail per requirement and
+# no Azure IDs. A failed requirement fails the run and opens or updates one
+# issue. A read or sign-in error only fails the run. Nothing is changed in Azure.
 #
-# Off until the owner wires it. The job runs only when the repository variable
-# AAC_DRIFT_SERVICE is set (for example managed-identity). Still to do, by the
-# owner: a read-only federated identity with the Reader role on the one resource,
-# its sign-in step, and the secret AAC_DRIFT_RESOURCE_ID. See the marked step.
+# Off until the owner wires it. The job runs only from main and only when the
+# repository variable AAC_DRIFT_SERVICE is set (for example managed-identity).
+# It signs in over OIDC, in the GitHub environment azure-drift, as an identity
+# that only reads. Setup: docs/standards/set-up-the-drift-check.md.
 on:
   schedule:
     - cron: "0 6 * * 1"
@@ -24,15 +24,20 @@ concurrency:
 
 jobs:
   drift:
-    if: vars.AAC_DRIFT_SERVICE != ''
+    if: vars.AAC_DRIFT_SERVICE != '' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
+      id-token: write
       issues: write
     runs-on: ubuntu-24.04
+    environment: azure-drift
     timeout-minutes: 10
     env:
       SERVICE: ${{ vars.AAC_DRIFT_SERVICE }}
     steps:
+      # Keep the Azure CLI sign-in in this job's temporary folder.
+      - name: Use a job-only Azure CLI folder
+        run: echo "AZURE_CONFIG_DIR=$RUNNER_TEMP/azprofile" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -41,12 +46,41 @@ jobs:
           python-version: "3.12"
       # Only what the drift script imports, at the versions in scripts/requirements.txt.
       - run: "pip install --only-binary=:all: jsonschema==4.26.0 pyyaml==6.0.4"
-      # OWNER DECISION, NOT DRAFTED: sign in with azure/login under the read-only
-      # identity here (needs id-token: write on this job and an environment or
-      # branch subject on the federated credential). Left out on purpose.
+      - name: Check the drift secrets are set
+        id: config
+        env:
+          AAC_DRIFT_CLIENT_ID: ${{ secrets.AAC_DRIFT_CLIENT_ID }}
+          AAC_DRIFT_TENANT_ID: ${{ secrets.AAC_DRIFT_TENANT_ID }}
+          AAC_DRIFT_SUBSCRIPTION_ID: ${{ secrets.AAC_DRIFT_SUBSCRIPTION_ID }}
+          AAC_DRIFT_RESOURCE_ID: ${{ secrets.AAC_DRIFT_RESOURCE_ID }}
+        # None set: not wired yet, so skip with a warning. Some set: a mistake, so fail.
+        run: |
+          set -u
+          names="AAC_DRIFT_CLIENT_ID AAC_DRIFT_TENANT_ID AAC_DRIFT_SUBSCRIPTION_ID AAC_DRIFT_RESOURCE_ID"
+          missing=""
+          for name in $names; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -z "$missing" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [ "$missing" = " $names" ]; then
+            echo "::warning::The drift secrets are not set. Nothing was checked."
+            echo "Nothing was checked: the drift secrets are not set." >> "$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Drift secrets missing:$missing"
+            exit 1
+          fi
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        if: steps.config.outputs.ready == 'true'
+        with:
+          client-id: ${{ secrets.AAC_DRIFT_CLIENT_ID }}
+          tenant-id: ${{ secrets.AAC_DRIFT_TENANT_ID }}
+          subscription-id: ${{ secrets.AAC_DRIFT_SUBSCRIPTION_ID }}
       # Exit 0 passed, 1 drift, 2 the resource could not be read or the input was bad.
       - name: Check the deployed resource
         id: drift
+        if: steps.config.outputs.ready == 'true'
         env:
           AAC_RESOURCE_ID: ${{ secrets.AAC_DRIFT_RESOURCE_ID }}
         run: |
@@ -82,5 +116,5 @@ jobs:
           fi
       # Drift or a read error both fail the run. Only drift opens an issue.
       - name: Fail the run unless the check passed
-        if: always() && steps.drift.outputs.code != '0'
+        if: always() && steps.config.outputs.ready == 'true' && steps.drift.outputs.code != '0'
         run: exit 1
