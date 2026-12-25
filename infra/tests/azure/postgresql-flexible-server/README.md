@@ -132,8 +132,12 @@ from the test subscription on 26 December 2026 passes. It was never applied. A r
 plan stops the automatic teardown, so the group, network and DNS zone stay until you
 run `teardown.sh`.
 
-Azure chooses the server's availability zone, so the guard ignores it at unlock when the
-create plan left it empty. No real unlock plan has been tested. If the guard refuses one,
+The scope's `temporary_ids` must hold the subnet and the private DNS zone. The guard
+refuses an endpoint that uses any other.
+
+Azure chooses the server's availability zone, so the guard ignores it when the create plan
+left it empty. This applies to the repair and unlock plans, because the kit repairs its
+hand change before it unlocks. No real repair or unlock plan has been tested. If the guard refuses one,
 the server stays up, locked and billed. Remove it with `teardown.sh --remove-leftovers`.
 
 If step 7 fails before it repairs the hand change, the unlock plan also holds that

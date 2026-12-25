@@ -100,7 +100,7 @@ class Scenario:
             raise ValueError("inventory changed")
         return expected
 
-    def evaluate(self, service, plan, snapshot, targets, checkov):
+    def evaluate(self, service, plan, snapshot, targets, checkov, *, helpers, derived_by_address):
         assert service == SERVICE and g.parse(snapshot.read_bytes()) == plan == document()
         assert targets == self.scope["targets"] and checkov == "checkov"
         self.evaluations += 1

@@ -169,6 +169,8 @@ FIELDS = {
     "namespace_id", "namespace_name", "eventhub_name", "log_analytics_workspace_id", "private_dns_zone_group",
     "private_connection_resource_id", "private_dns_zone_ids", "user_assigned_identity_id", "identity", "identity_ids",
     "custom_network_interface_name", "subresource_names", "is_manual_connection", "request_message",
+    "authentication", "delegated_subnet_id", "create_mode", "customer_managed_key",
+    "storage_account_id", "eventhub_authorization_rule_id", "partner_solution_id",
 }
 
 

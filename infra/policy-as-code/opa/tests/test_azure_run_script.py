@@ -1580,6 +1580,11 @@ def test_the_postgresql_server_name_is_random_unless_a_fixed_name_is_set():
     assert json.loads(postgresql_vars(workspace="")[2]) == {}
 
 
+def test_the_postgresql_kit_keeps_the_workspace_id_off_the_jq_command_line():
+    source = (KIT / PG / "service.sh").read_text()
+    assert "env.WORKSPACE_ID" in source and "$WORKSPACE_ID" not in source and "${WORKSPACE_ID" not in source
+
+
 @pytest.mark.parametrize("bad", [
     "pg-review1-test-001", "pg-aac1a2b3c4d-test-001", "xpg-aactest-a-test-001", "pg-aactest-A-test-001",
     "pg-aactest-a-prod-001", "pg-aactest-a-test-002", "pg-aactest-a-test-001\nx", "pg-aactest-" + "a" * 40 + "-test-001",

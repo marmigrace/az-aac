@@ -20,7 +20,7 @@ configuration references the primary resource created in the same plan.
 
 A PostgreSQL create plan may leave the server's ID unknown in one named input of each child
 (PG_SERVER_INPUT), only when its configuration refers straight to the server created in the same
-plan and the child's signed ID sits on that server. The unlock plan is compared with the create
+plan and the child's signed ID sits on that server. Repair and unlock plans are compared with the create
 plan after dropping only the values the create plan marked unknown, and the server's zone when
 the create plan left it empty.
 
@@ -386,7 +386,10 @@ def scoped_values(s, t, after, unknown, derived=frozenset()):
         target = primary_id(s) if CONNECTION_ID in derived else connection[CONNECTION_ID]
         require(target in ids and after["subnet_id"] in s["temporary_ids"])
         if s["service"] == "postgresql-flexible-server":
-            require(target == primary_id(s))
+            # The subnet is checked above. The endpoint writes a record into its zone, so the zone must be signed too.
+            zones, = after["private_dns_zone_group"]
+            require(target == primary_id(s) and zones["private_dns_zone_ids"]
+                    and set(zones["private_dns_zone_ids"]) <= set(s["temporary_ids"]))
         acr = acr_layout(s)
         if acr:
             zone, = after["private_dns_zone_group"]
@@ -584,8 +587,10 @@ def acr_endpoint_inputs(values):
 
 
 def drop_assigned(original, resolved, unknown):
-    """Drop from both sides each value the create plan marked unknown and left empty. scoped_values has
-    already compared every ID among them with the signed scope. Any other difference still fails."""
+    """Drop from both sides each value the create plan marked unknown and left empty. known_inputs lets
+    only the server's ID and values Azure assigns be unknown among the inputs it lists, and scoped_values
+    compares the server's ID. Assigned outputs, such as the endpoint's network interface, are not
+    compared. Any other difference still fails."""
     if isinstance(unknown, dict) and isinstance(original, dict) and isinstance(resolved, dict):
         original, resolved = dict(original), dict(resolved)
         for key, flag in unknown.items():
@@ -1048,8 +1053,8 @@ def decide(args, values, evidence):
             checked = deletion_checks(op, plan, s, snapshot)
         else:
             helpers, derived_by_address = create_allowances(op, plan, s)
-            extra = {"helpers": helpers | held, "derived_by_address": derived_by_address} if helpers or held or derived_by_address else {}
-            checked = plan_targets.evaluate(service, plan, snapshot, s["targets"], checkov, **extra)
+            checked = plan_targets.evaluate(service, plan, snapshot, s["targets"], checkov,
+                                            helpers=helpers | held, derived_by_address=derived_by_address)
         require(checked and file_hash(snapshot) == sha256(data))
     evidence["checks"].extend(checked)
     # Retain no reusable allow token. Re-read the protected inputs after the
