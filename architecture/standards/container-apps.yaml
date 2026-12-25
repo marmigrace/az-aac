@@ -719,7 +719,6 @@ requirements:
     basis: microsoft-recommends
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-container-apps
     waf: ["OE:05", "OE:10"]
-    set_by: infra/terraform/modules/containers/container-apps
     gap: A Container Apps module and one example define a private HTTP app, proven only by a mock plan test. No deployment pipeline runs here. Terraform provider coverage of each setting beyond the module's attributes is unverified. Source control of the code cannot be tested by a plan, so the baseline test is not credited.
 
   - id: CONTAINERAPPS-STD-014

@@ -69,6 +69,7 @@ Record each result, or why the check does not apply.
 | CONTAINERAPPS-STD-043 | The app holds data it cannot recreate | Workload owner: it is in an external store or zone-redundant file share. |
 | CONTAINERAPPS-STD-044 | Always | Platform operator: a dated rebuild rehearsal inside your interval records its result. |
 | CONTAINERAPPS-STD-045 | Always | Platform owner: a budget with alerts covers the environment resource group and its managed resource group. |
+| CONTAINERAPPS-STD-046 | Always | Platform owner: the environment and apps are defined in source control, and a pipeline run applied them. |
 | CONTAINERAPPS-STD-048 | Before release | Workload owner: a dated test removes replicas, fails a health endpoint and records the removal time. |
 | CONTAINERAPPS-STD-049 | A private endpoint or internal environment | Network owner: the private DNS zone is linked to every network that connects. |
 
