@@ -124,14 +124,19 @@ possible result, not a kit fault. No evidence of a passing run exists yet.
 A run cannot get this far today. The plan guard refuses a create plan whose
 `server_id`, lock `scope` or `target_resource_id` is unknown, and the server name is
 random on each run, so a scope cannot name it in advance. Only a real plan can show
-what else the guard refuses.
+what else the guard refuses. A refused plan stops the automatic teardown, so the
+group, network and DNS zone stay until you run `teardown.sh`.
+
+If step 7 fails before it repairs the hand change, the unlock plan also holds that
+change and the guard refuses it. The server then stays up, locked and billed. Remove
+it with `teardown.sh --remove-leftovers`.
 
 ## What is not checked
 
 [as-built.yaml](as-built.yaml) checks PG-STD-001, 002, 003, 004, 007, 008 and 010,
 and gives a reason for each requirement it does not check. The gaps are
-zone-redundant high availability (PG-STD-005), diagnostic settings (006, proved
-by step 5b instead), the major version's support window (009) and Defender (011).
+zone-redundant high availability (PG-STD-005), audit logs (006, because step 5b covers
+server logs only and has not yet run), the major version's support window (009) and Defender (011).
 It also does not check DNS resolution or a connection from a client.
 
 The CLI commands, API paths and `as-built.yaml` reads ran in the

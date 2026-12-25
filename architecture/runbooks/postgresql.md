@@ -15,7 +15,7 @@ ran in the [11 December 2026 run](../../infra/tests/azure/postgresql-flexible-se
 (`RESULT: PASS` in `australiaeast` under the current kit names, after earlier
 failed runs). The [12 December 2026 diagnostics run](../../infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md)
 also applied a diagnostic setting in `australiaeast`, with no database log row
-observed during the 923-second check. The kit makes no lock and no high
+observed during the 923-second check. Neither run had a delete lock or high
 availability. Rehearse this runbook outside production before relying on it.
 
 ## Scope
@@ -198,7 +198,7 @@ Microsoft statements, and do not rely on the [deleted server restore](#deleted-s
 3. Manual check, no command. Get agreement from the data owner and approver. Keep
    the original until then.
 4. Remove its lock, retire it through its own state, and record the decision. Lock
-   removal is not tested here (the test kit makes no lock). Find the lock, then
+   removal is not tested here (the test kit sets and removes one, but has not yet run with it). Find the lock, then
    delete it by ID. The `az lock delete --ids` form is the one the test kit's
    teardown script uses for locks it finds. It worked if the list is empty.
 

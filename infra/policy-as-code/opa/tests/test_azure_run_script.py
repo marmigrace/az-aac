@@ -1015,8 +1015,8 @@ def test_the_postgresql_kit_sets_a_delete_lock_and_removes_it_with_its_own_plan_
     assert json.loads((KIT / PG / "postgresql-flexible-server.tfvars.json").read_text())["lock"] == {}
 
 
-def test_a_postgresql_destroy_that_the_lock_refuses_is_never_forced(kit):
-    # If the unlock plan were skipped, Azure refuses the delete (ScopeLocked) and nothing is removed by hand.
+def test_a_refused_postgresql_unlock_stops_teardown_and_deletes_nothing(kit):
+    # The guard refuses the unlock plan. Nothing is destroyed or removed by hand, and the lock stays.
     kit.env["SC_HOLD"] = "unlock"
     done = run(kit, PG)
     assert done.returncode != 0
@@ -1094,7 +1094,7 @@ def test_a_postgresql_restart_that_hangs_is_cut_off(kit):
     assert len(diagnostics_lines(done)) == 1 and "FAIL" in diagnostics_lines(done)[0]
 
 
-def test_the_postgresql_query_reads_only_rows_logged_after_the_restart(kit):
+def test_the_postgresql_query_has_a_start_time_from_this_run(kit):
     fast_diagnostics(kit)
     before = datetime.now(timezone.utc).replace(microsecond=0)
     done = run(kit, PG)

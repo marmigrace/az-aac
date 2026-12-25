@@ -257,7 +257,7 @@ and logs with real resource IDs. Do not copy them into this repository.
 | 8 | destroy and clean up | Nothing is left behind. For AKS, 8e shows the node group has gone |
 
 Teardown runs on a normal finish, a failure, Ctrl-C, TERM or HUP, and ignores a
-second signal while it runs. For Event Hubs it first removes the delete lock with
+second signal while it runs. For a kit with a delete lock it first removes the lock with
 `lock=null`, because Azure refuses to delete child resources that inherit it.
 
 ## Policy step (5c)

@@ -16,8 +16,8 @@
 #                 from the run's Terraform state. It refuses before any delete if
 #                 the group holds anything else.
 #   --remove-leftovers  For a lost or cancelled run. First delete each lock the
-#                 kit made (on an Event Hubs namespace or a key vault), then the
-#                 service's own resource, then the rest. It prints each thing it
+#                 kit made (for example on a key vault or a PostgreSQL server),
+#                 then the service's own resource, then the rest. It prints each thing it
 #                 removes. A lock on the group itself, or on any other resource,
 #                 is not the kit's: the script refuses and leaves it. Every other
 #                 guard still applies. Use it when terraform destroy cannot run,

@@ -445,6 +445,21 @@ def test_postgresql_example_passes_every_module_input():
     )
 
 
+def test_postgresql_example_sends_server_logs_to_the_given_workspace():
+    # The example's own test sees only the name output, which is set even when nothing is made.
+    calls, _ = module_calls_and_locals("examples/postgresql-flexible-server")
+    assert calls["diagnostic_setting"] == {
+        "count": "var.log_analytics_workspace_id == null ? 0 : 1",
+        "source": '"../../modules/management/diagnostic-setting"',
+        "enabled": "true",
+        "name": '"diag-${var.name}"',
+        "resource_id": "module.postgresql.id",
+        "workspace_id": "var.log_analytics_workspace_id",
+        "log_categories": '[ "PostgreSQLLogs" ]',
+        "log_analytics_destination_type": '"Dedicated"',
+    }
+
+
 def test_event_hubs_example_passes_every_module_input():
     assert_example_passes_every_input(
         "event-hubs", "modules/integration/event-hubs", {}

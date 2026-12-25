@@ -597,3 +597,46 @@ def test_a_diagnostic_setting_must_sit_on_the_exact_resource_it_names():
     target = dict(s["targets"]["azurerm_monitor_diagnostic_setting.this"], id=PG_CONFIG + "|diag-pg")
     with pytest.raises(ValueError):
         g.scoped_values(s, target, {"name": "diag-pg", "target_resource_id": PG_SERVER}, {})
+
+
+@pytest.mark.parametrize("field,value", [
+    ("server_name", "someone-elses-server"), ("server_name", None), ("object_id", "00000000-0000-0000-0000-000000000009"),
+])
+def test_a_postgresql_create_refuses_an_administrator_outside_the_signed_server(field, value):
+    s, plan, _ = postgresql_saved("create")
+    # Create is the first operation, so nothing is owned yet. The unchanged plan passes.
+    g.validate_plan("create", plan, s, {})
+    # planned_values and the change share one dictionary, so both hold the bad value.
+    change, = [r["change"] for r in plan["resource_changes"] if r["type"] == g.PG_ADMINISTRATOR]
+    change["after"][field] = value
+    with pytest.raises(ValueError):
+        g.validate_plan("create", plan, s, {})
+
+
+def test_the_postgresql_administrator_id_must_sit_under_the_signed_server():
+    s = postgresql_scope()
+    target = s["targets"]["azurerm_postgresql_flexible_server_active_directory_administrator.this"]
+    after = {"object_id": PG_OBJECT, "server_name": "pg", "resource_group_name": GROUP}
+    g.scoped_values(s, target, after, {})
+    with pytest.raises(ValueError):
+        g.scoped_values(s, dict(target, id=PG_SERVER + "2/administrators/" + PG_OBJECT), after, {})
+
+
+@pytest.mark.parametrize("count", [0, 2])
+def test_the_locked_postgresql_server_must_be_the_only_one(count):
+    s = postgresql_scope()
+    server = s["targets"].pop("azurerm_postgresql_flexible_server.this")
+    for n in range(count):
+        s["targets"]["azurerm_postgresql_flexible_server.s%d" % n] = server
+    with pytest.raises(ValueError):
+        g.primary_id(s)
+
+
+def test_a_diagnostic_setting_name_with_a_slash_is_refused(tmp_path, monkeypatch):
+    s = postgresql_scope()
+    target = s["targets"]["azurerm_monitor_diagnostic_setting.this"]
+    s["temporary_ids"].remove(target["id"])
+    target.update(name="diag/pg", id=PG_SERVER + "|diag/pg")
+    s["temporary_ids"].append(target["id"])
+    with pytest.raises(ValueError):
+        authorise(tmp_path, monkeypatch, s)

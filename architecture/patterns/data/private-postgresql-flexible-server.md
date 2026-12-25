@@ -106,7 +106,7 @@ no one is appointed.
 | `ssl_min_protocol_version` | `TLSv1.2` (default) or `TLSv1.3` | Workload owner |
 | `maintenance_window` | Default null, which keeps Azure's [system-managed schedule](https://learn.microsoft.com/azure/postgresql/configure-maintain/concepts-maintenance). Microsoft says to use a custom schedule for production. Day, start hour and minute in UTC | Operations owner |
 | `diagnostic_settings` | Default empty, which collects no logs. Set a Log Analytics workspace (step 3) | Monitoring owner |
-| `lock` | Default null, which creates no lock. Set `{}` (step 3). Lock behaviour is not tested: the Azure test kit makes no lock | Platform operator |
+| `lock` | Default null, which creates no lock. Set `{}` (step 3). Lock behaviour is not tested: the Azure test kit sets a lock, but has not yet run with it | Platform operator |
 | `enable_telemetry` | Default false. Azure Verified Module usage telemetry | Platform operator |
 | Deployer identity | Rights to create the resources. A lock needs [`Microsoft.Authorization/locks/*`](https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources#who-can-create-or-delete-locks). Other rights are not defined here | Identity and security owner |
 | State backend | An approved remote backend, with separate state for each server. Not defined here | Platform operator |
@@ -392,7 +392,7 @@ checks any of them.
 | PG-STD-004 | Inherited | Set by module, you verify. The module turns Microsoft Entra on and password authentication off. You confirm it (steps 6 and 9). |
 | PG-STD-005 | Inherited | Set by module, you verify. The module defaults to `ZoneRedundant`. You check the region (step 1), read the mode back (step 6) and rehearse failover (step 10). The test kit runs no high availability, so Azure has not confirmed it. |
 | PG-STD-006 | Inherited | Module does not set it. You close it: steps 3 and 7. The module creates no diagnostic setting unless you set `diagnostic_settings`. |
-| PG-STD-007 | Inherited | Module does not set it. You close it: steps 3 and 6. The module creates no lock unless you set `lock`, and lock behaviour is not tested: the test kit makes none. |
+| PG-STD-007 | Inherited | Module does not set it. You close it: steps 3 and 6. The module creates no lock unless you set `lock`, and lock behaviour is not tested: the test kit sets one, but has not yet run with it. |
 | PG-STD-008 | Inherited | Set by module, you verify. The module rejects blank required tags and passes them to the server and private endpoint. |
 | PG-STD-009 | Inherited | Module does not set it. You close it: step 1 and [Run it](#run-it). The module rejects versions below 15, which is not a support check. |
 | PG-STD-010 | Inherited | Module does not set it. You close it: steps 1, 3 and 6. The module rejects retention outside 7 to 35 days and defaults to 7. Geo-redundant backup is yours to decide before creation. |

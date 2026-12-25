@@ -354,6 +354,10 @@ def scoped_values(s, t, after, unknown, derived=frozenset()):
         require(after.get("resource_group_name") == s["group"])
     if "resource_group_name" in after:
         require(after["resource_group_name"] == s["group"])
+    if t["type"] == PG_ADMINISTRATOR:
+        primary = primary_id(s)
+        require(after["server_name"] == primary.rsplit("/", 1)[-1] and
+                t["id"].lower() == (primary + "/administrators/" + t["name"]).lower())
     if t["type"] == "azurerm_virtual_network_peering":
         require(after["remote_virtual_network_id"] in ids and
                 t["id"].rsplit("/", 2)[0] in ids and after["virtual_network_name"] == t["id"].split("/")[-3])

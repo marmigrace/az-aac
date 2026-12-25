@@ -272,7 +272,7 @@ svc_diagnostics() {
   DIAG_WAIT_SECONDS=${DIAG_WAIT_SECONDS:-1200} DIAG_RESEND_SECONDS=${DIAG_RESEND_SECONDS:-600} \
     diagnostics_wait_for_rows "union isfuzzy=true PGSQLServerLogs, AzureDiagnostics" \
     "_ResourceId =~ '$server_id' and TimeGenerated >= datetime($since) and (Type == 'PGSQLServerLogs' or column_ifexists('Category', '') == 'PostgreSQLLogs')" \
-    "the restart" pg_restart_event \
+    "the server was Ready after the restart" pg_restart_event \
     "The event was a server restart, because the kit gives no client or database role." \
-    PGSQLServerLogs
+    "PostgreSQL server log (PGSQLServerLogs or AzureDiagnostics)"
 }
