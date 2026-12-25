@@ -259,7 +259,13 @@ def lock(t):
     return kind(t) in ("azurerm_management_lock", "microsoft.authorization/locks")
 
 
-def assert_repair(service, address, t, before, after):
+def recomputed_output(t, unknown, after):
+    """An azapi update re-reads the response, so Terraform marks the top-level output unknown and omits it
+    from the planned values. Only that one field may be unknown, and only for an azapi resource."""
+    return t["type"].startswith("azapi_") and unknown.get("output") is True and "output" not in after
+
+
+def assert_repair(service, address, t, before, after, ignore_output=False):
     target, path, old, new = DRIFT[service]
     require(kind(t) == target)
     if service == "postgresql-flexible-server":
@@ -267,6 +273,9 @@ def assert_repair(service, address, t, before, after):
     if service == "hub-spoke-platform":
         require(address.endswith('azurerm_virtual_network_peering.hub_to_spoke["spoke1"]'))
     restored = parse(canonical(before))
+    if ignore_output:
+        require("output" in restored)
+        del restored["output"]
     field = restored
     *parts, key = path.split(".")
     for part in parts:
@@ -593,8 +602,10 @@ def validate_plan(op, plan, s, owned, initial=None, held=frozenset()):
         if action == "no-op":
             require(canonical(before) == canonical(after))
         if action == "update":
-            require(plan_targets.known(ch["after_unknown"]))
-            assert_repair(s["service"], address, t, before, after)
+            unknown = ch["after_unknown"]
+            output = recomputed_output(t, unknown, after)
+            require(plan_targets.known({k: v for k, v in unknown.items() if not (output and k == "output")}))
+            assert_repair(s["service"], address, t, before, after, output)
         if prior:
             # Tolerate only an assigned ID where the original create had none.
             original = prior[address]["values"]

@@ -597,6 +597,56 @@ def test_repair_plan_with_an_assigned_lock_parent_is_accepted():
     repair(*repair_case())
 
 
+def recomputed_output_case():
+    """The real repair plan: the update makes the workspace output unknown and drops it from the planned values."""
+    initial, plan, s, owned = repair_case()
+    change = changes(plan)[WS]
+    change["before"]["output"] = {"example": "value"}
+    change["after_unknown"] = {"output": True}
+    return initial, plan, s, owned, change
+
+
+def test_repair_plan_with_a_recomputed_workspace_output_is_accepted():
+    initial, plan, s, owned, change = recomputed_output_case()
+    planned_ws = [r for r in plan["planned_values"]["root_module"]["child_modules"][0]["child_modules"][0]["resources"]
+                  if r["address"] == WS][0]
+    assert "output" not in change["after"] and "output" not in planned_ws["values"]
+    repair(initial, plan, s, owned)
+
+
+@pytest.mark.parametrize("name", [
+    "another field is unknown", "output is kept but unknown", "the unknown output hides a changed field",
+    "the drift is not reversed"])
+def test_repair_still_refuses_unsafe_output_changes(name):
+    initial, plan, s, owned, change = recomputed_output_case()
+    if name == "another field is unknown":
+        change["after_unknown"]["location"] = True
+    elif name == "output is kept but unknown":
+        change["after"]["output"] = {"example": "value"}
+        planned_ws = [r for r in plan["planned_values"]["root_module"]["child_modules"][0]["child_modules"][0]["resources"]
+                      if r["address"] == WS][0]
+        planned_ws["values"]["output"] = {"example": "value"}
+    elif name == "the unknown output hides a changed field":
+        change["after"]["tags"] = {"environment": "another"}
+        for r in plan["planned_values"]["root_module"]["child_modules"][0]["child_modules"][0]["resources"]:
+            if r["address"] == WS:
+                r["values"]["tags"] = {"environment": "another"}
+    else:
+        change["after"]["body"]["properties"]["features"]["disableLocalAuth"] = False
+        for r in plan["planned_values"]["root_module"]["child_modules"][0]["child_modules"][0]["resources"]:
+            if r["address"] == WS:
+                r["values"]["body"]["properties"]["features"]["disableLocalAuth"] = False
+    with pytest.raises(ValueError):
+        repair(initial, plan, s, owned)
+
+
+def test_repair_refuses_other_unknown_fields_beside_the_output():
+    initial, plan, s, owned, change = recomputed_output_case()
+    change["after_unknown"]["response_export_values"] = True
+    with pytest.raises(ValueError):
+        repair(initial, plan, s, owned)
+
+
 @pytest.mark.parametrize("name,mutate", [
     ("parent changed to another resource", lambda p: edit(LOCK, "parent_id", GROUP_ID, "after")(p)),
     ("parent was already set at create", None),
