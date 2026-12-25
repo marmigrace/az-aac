@@ -640,10 +640,9 @@ def test_repair_still_refuses_unsafe_output_changes(name):
         repair(initial, plan, s, owned)
 
 
-def test_repair_refuses_an_unknown_output_on_a_non_azapi_target():
+def test_repair_refuses_other_unknown_fields_beside_the_output():
     initial, plan, s, owned, change = recomputed_output_case()
-    g_target = s["targets"][WS]
-    s["targets"][WS] = dict(g_target, type="azurerm_example")
+    change["after_unknown"]["response_export_values"] = True
     with pytest.raises(ValueError):
         repair(initial, plan, s, owned)
 
