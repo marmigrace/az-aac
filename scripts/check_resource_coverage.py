@@ -248,9 +248,10 @@ def summary_block(cells, as_of):
             "| " + " | ".join(v.center(w) for v, w in zip(values, widths)) + " |",
             "",
             f"<sub>Counts as of {when}, generated from [Coverage](COVERAGE.md) by "
-            "`python scripts/check_resource_coverage.py --write`. Present does not mean "
+            "`python3 scripts/check_resource_coverage.py --write`. Present does not mean "
             "complete, reviewed or approved. Only the Tested in Azure column comes from a "
-            "recorded Azure test run.</sub>",
+            "recorded Azure test run, and [Coverage](COVERAGE.md) says which of those runs "
+            "included drift checks.</sub>",
             SUMMARY_END,
         ]
     )
@@ -337,7 +338,7 @@ def render(register, coverage, root):
         "# Resource coverage",
         "",
         f"Generated from [{REGISTER}]({REGISTER}) by "
-        "`python scripts/check_resource_coverage.py --write`. Do not edit by hand.",
+        "`python3 scripts/check_resource_coverage.py --write`. Do not edit by hand.",
         "",
         "✓ present, ○ outline only, – none. Present does not mean complete, reviewed or "
         "approved. A `composition` is an existing deployment root and adds no module to the count. "
