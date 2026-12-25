@@ -7,7 +7,7 @@
       "category": "PostgreSQL",
       "guardrail": "GR-001",
       "requirementIds": ["PG-STD-001"],
-      "aliasStatus": "unverified: not checked against Microsoft's alias list or evaluated in Azure"
+      "aliasStatus": "Evaluated in Azure on 25 December 2026 with the Audit effect. Deny not tested."
     },
     "parameters": {
       "effect": {

@@ -14,7 +14,10 @@ GR-001 and tags under GR-003. ACR-STD-004 checks the administrator account.
 ACR-STD-005 checks anonymous pulls. The legacy GR-002 administrator rule
 runs alongside ACR-STD-004 and provides no encryption or TLS evidence.
 Operators still verify private paths, DNS, encryption, TLS and approved
-tag values. The Azure definitions remain unassigned and unverified.
+tag values. None of the Azure definitions
+is left assigned. GR-001 to GR-003 were
+[evaluated in Azure](../tests/azure/evidence-2026-12-25-policy.md). The
+ACR-STD-004 and ACR-STD-005 definitions were not.
 
 [AKS](AKS.md), [PostgreSQL](PostgreSQL.md), [Event Hubs](EventHubs.md),
 [Service Bus](ServiceBus.md), [virtual networks](VNet.md),

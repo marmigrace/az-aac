@@ -63,17 +63,16 @@ is a gap.
 | `GR-003-postgresql-tags.json` | Tag fields, and the private endpoint `groupIds` alias used by Microsoft built-in private DNS policies. |
 
 The GR-002 definition evaluates the configuration child resources directly.
-Whether a compliance scan lists existing configurations this way is not
-verified. For audit of existing servers, consider assigning the two built-ins
-above, which use `AuditIfNotExists` from the server. The GR-003 definition
+A compliance scan lists existing configurations this way, as
+[seen in Azure on 25 December 2026](../tests/azure/evidence-2026-12-25-policy.md). The GR-003 definition
 does not cover manual private endpoint connections, whose alias was not
 verified, and does not reject whitespace-only values. All three definitions
 default to `Audit`, which does not prevent creation.
 
-**The aliases in all three definitions are unverified.** None was checked
-against Microsoft's alias list, and no definition has been evaluated in Azure.
-Each file says so in its `aliasStatus` metadata. Verify the aliases and assign
-the definitions before relying on them.
+Azure evaluated all three definitions with the `Audit` effect in that run, and
+each told a right server from a wrong one. `Deny`, private endpoint tags and a
+wrong `ssl_min_protocol_version` were not tested. The definitions are not left
+assigned, so assign them before relying on them.
 
 ## Test fixtures and local checks
 

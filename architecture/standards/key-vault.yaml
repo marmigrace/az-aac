@@ -272,7 +272,7 @@ requirements:
     waf: ["SE:09"]
     proven_by:
       - architecture/runbooks/key-vault.md
-    gap: No rotation exercise has been run.
+    gap: One certificate rotation was rehearsed in a throwaway vault on 25 December 2026, with a small local server as the consumer. No secret or key rotation, automatic renewal or real workload has been tested.
 
   - id: KV-REQ-010
     topic: recovery
@@ -516,7 +516,7 @@ microsoft:
     answer: you-do-it
     evidence:
     - infra/policy-as-code/KeyVault.md
-    note: Definitions for public network access and tags exist, default to Audit and are not assigned or evaluated. You verify the aliases and assign them. Built-in definitions are listed by Microsoft; their effects were not checked.
+    note: Definitions for public network access and tags exist, default to Audit and were evaluated in Azure with that effect. None is left assigned. You assign them. Built-in definitions are listed by Microsoft; their effects were not checked.
   - id: KV-MS-018
     pillar: security
     section: checklist

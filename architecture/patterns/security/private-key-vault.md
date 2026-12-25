@@ -474,8 +474,9 @@ Who may lift the lock is your input. For recovery, use the
   Defender or a plan that deletes the vault. Vaults declared with `azurerm`,
   `azapi_update_resource` or other tools are not matched.
 - **Azure Policy:** the four definitions (GR-001, GR-003, GR-005 and GR-006)
-  default to `Audit`, which does not stop creation. Their aliases are not
-  verified, and none is assigned or evaluated.
+  default to `Audit`, which does not stop creation. Azure
+  [evaluated all four](../../../infra/tests/azure/evidence-2026-12-25-policy.md)
+  with that effect. None is left assigned, and `Deny` was not tested.
   Microsoft also publishes
   [built-in definitions](https://learn.microsoft.com/en-us/azure/key-vault/policy-reference),
   whose effects were not checked.

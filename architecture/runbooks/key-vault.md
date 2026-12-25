@@ -14,8 +14,10 @@ verified the vault settings, an approved private endpoint connection, delete
 lock enforcement and correction of firewall bypass drift. The
 [diagnostics run](../../infra/tests/azure/key-vault/evidence-2026-12-11-diagnostics.md)
 found 14 `AZKVAuditLogs` rows for the test vault. It used the subscription
-owner's access. Private client DNS, consumer permissions, alert delivery,
-rotation and recovery still need separate tests.
+owner's access. One certificate rotation was
+[rehearsed](../../infra/tests/azure/key-vault/evidence-2026-12-25-rotation.md) on 25 December 2026 in a throwaway vault.
+Private client DNS, consumer permissions, alert delivery, secret and key
+rotation, and recovery still need separate tests.
 
 ## Scope
 

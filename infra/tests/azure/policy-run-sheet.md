@@ -12,13 +12,9 @@ Do one part at a time, from step 1 to step 5. Each part uses the same group name
 | C | `postgresql` | 3 | 40 to 60 minutes | Under US$0.60 an hour for two servers |
 | D | `aks` | 2 | 45 to 70 minutes | About US$0.50 an hour for two clusters, plus node disks |
 
-Times and costs are estimates from [PRICING.md](PRICING.md) and the 15 December 2026 scan, not from a run of
-this sheet. The Basic registry and the Burstable servers have no price recorded there, so part C uses the price of
-the larger server the kit builds. Run step 5 as soon as you
-have the result, because parts C and D cost money every hour.
-
-No command here has been run as written. The same method worked for Key Vault on
-[15 December 2026](key-vault/evidence-2026-12-15-policy.md). The other four services have no result yet.
+The times and costs are estimates. All four parts ran on [25 December 2026](evidence-2026-12-25-policy.md) and each
+was quicker than this table says. Run step 5 as soon as you have the result, because parts C and D cost money
+every hour.
 
 ## Why this does not use `run.sh`
 
@@ -34,7 +30,7 @@ resources are not built by the kits' Terraform. Both stay open on #108.
 ## Before you start
 
 - Sign in as yourself to the test subscription, not as the test identity. You need Owner there.
-- `az`, `jq` and `openssl` are installed.
+- `az`, `jq` and `openssl` are installed. Part C is written for Azure CLI 2.86. See its comment for newer versions.
 - `Microsoft.PolicyInsights` and the part's own provider are registered
   (`az provider show --namespace <name> --query registrationState -o tsv`): `Microsoft.KeyVault` and
   `Microsoft.EventHub` (A), `Microsoft.ContainerRegistry` (B), `Microsoft.DBforPostgreSQL` (C),

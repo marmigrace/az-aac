@@ -482,7 +482,8 @@ Who may lift the lock is your input. For recovery, use the
   the lock, diagnostics, retention or a plan that deletes the server. Resources
   declared with `azapi` or other tools are not matched.
 - **Azure Policy.** The three definitions default to `Audit`, which does not stop
-  creation. Their aliases are unverified, and none is assigned or evaluated.
+  creation. Azure [evaluated all three](../../../infra/tests/azure/evidence-2026-12-25-policy.md)
+  with that effect. None is left assigned, and `Deny` was not tested.
 - **No regional recovery design.** Zone redundancy does not protect against a
   regional outage or data errors. Cross-region read replicas are asynchronous,
   promotion is manual, and a forced promotion can lose data. Replicas have no
