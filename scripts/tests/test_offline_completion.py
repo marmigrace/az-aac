@@ -50,7 +50,7 @@ def test_actual_synthetic_release_and_inventory():
     report = pilot.pilot(pilot.FIXTURE_DATE, {})
     assert len(report["resources"]) == 74
     assert len(report["requirements"]) == 25
-    assert len(report["excluded"]) == 24
+    assert len(report["excluded"]) == 26
     assert len(report["additional"]) == 1
     assert report["offline_passes"] == 0
     rows = {r["id"]: r for r in report["requirements"]}

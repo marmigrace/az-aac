@@ -6,7 +6,7 @@ Issue #156. A second attempt, with a client inside the network, to produce a `PG
 
 `BLOCKED`. The apply failed at server creation and built no server, so no log row was possible. Subscription, tenant and object IDs are not recorded.
 
-The plan was clean (6 to add) for `infra/terraform/examples/postgresql-flexible-server` in East US, with a client virtual machine identity as the Microsoft Entra administrator and a `diagnostic_settings` entry for `allLogs`. The apply then failed with `ParameterOutOfRange: The value of the 'Version' should be in: []`. `az postgres flexible-server list-skus --location eastus` explains it: the capabilities reply says `Provisioning is restricted in this region` and lists no server versions. The earlier run worked in Australia East, so the restriction is on this subscription and region, not on the module. Nothing was left in the group. The state held no resource.
+On 15 December 2026 the plan was clean (6 to add) for `infra/terraform/examples/postgresql-flexible-server` in East US, with a client virtual machine identity as the Microsoft Entra administrator and a `diagnostic_settings` entry for `allLogs`. The apply then failed with `ParameterOutOfRange: The value of the 'Version' should be in: []`. `az postgres flexible-server list-skus --location eastus` explains it: the capabilities reply says `Provisioning is restricted in this region` and lists no server versions. The earlier run worked in Australia East, so the restriction is on this subscription and region, not on the module. Nothing was left in the group. The state held no resource.
 
 The task was limited to East US, so no other region was tried.
 

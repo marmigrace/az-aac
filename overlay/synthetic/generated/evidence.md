@@ -72,6 +72,8 @@ They still apply. The runbook or a workload pattern carries them.
 | VNET-REQ-019 | A recovery procedure. It is in the runbook, not a design value. |
 | VNET-STD-004 | Flow logs need a storage account and network watcher this model does not include. |
 | VNET-STD-006 | The model has no firewall or user-defined routes. |
+| VNET-STD-007 | Flow log storage needs a storage account and network watcher this model does not include. |
+| VNET-STD-008 | Flow log retention needs a storage account and network watcher this model does not include. |
 
 ## What this does not prove
 

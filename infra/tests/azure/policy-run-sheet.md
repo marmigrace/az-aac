@@ -33,6 +33,7 @@ Run every block in the same `bash` shell (type `bash` first), from the repositor
 export AZURE_CONFIG_DIR=<your profile directory for the test subscription>
 az account show --query name -o tsv   # stop unless this is the test subscription
 
+. infra/tests/azure/config.sh        # sets TEST_LOCATION
 TOKEN=$(openssl rand -hex 4)
 RG=rg-aactest-policyrun-test-eus-001
 KV_OK=$(printf 'kv-%s-test-%s' "aac$TOKEN" 001)      # random names, built as the kits build them
@@ -48,18 +49,18 @@ az group exists --name "$RG"          # must print false. If it prints true, sto
 The wrong ones are empty, hold no data and are deleted in step 5.
 
 ```sh
-az group create --name "$RG" --location eastus --tags $TAGS -o none
+az group create --name "$RG" --location "$TEST_LOCATION" --tags $TAGS -o none
 
-az keyvault create -g "$RG" -n "$KV_OK" --location eastus --tags $TAGS --retention-days 7 \
+az keyvault create -g "$RG" -n "$KV_OK" --location "$TEST_LOCATION" --tags $TAGS --retention-days 7 \
   --public-network-access Disabled --enable-rbac-authorization true --enable-purge-protection true -o none
-az keyvault create -g "$RG" -n "$KV_BAD" --location eastus --retention-days 7 \
+az keyvault create -g "$RG" -n "$KV_BAD" --location "$TEST_LOCATION" --retention-days 7 \
   --public-network-access Enabled --enable-rbac-authorization false -o none
 
-az eventhubs namespace create -g "$RG" -n "$EH_OK" --location eastus --sku Standard --tags $TAGS \
+az eventhubs namespace create -g "$RG" -n "$EH_OK" --location "$TEST_LOCATION" --sku Standard --tags $TAGS \
   --public-network-access Disabled --disable-local-auth true --minimum-tls-version 1.2 -o none
 az eventhubs namespace network-rule-set update -g "$RG" --namespace-name "$EH_OK" \
   --public-network-access Disabled -o none
-az eventhubs namespace create -g "$RG" -n "$EH_BAD" --location eastus --sku Standard \
+az eventhubs namespace create -g "$RG" -n "$EH_BAD" --location "$TEST_LOCATION" --sku Standard \
   --public-network-access Enabled --disable-local-auth false --minimum-tls-version 1.2 -o none
 ```
 

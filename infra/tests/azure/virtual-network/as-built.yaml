@@ -26,6 +26,8 @@ not_checked:
   VNET-STD-001: overlap with connected or planned networks needs your address inventory
   VNET-STD-004: the test supplies no flow log, which needs a Network Watcher and a storage account
   VNET-STD-006: the test builds no firewall, appliance or route table
+  VNET-STD-007: the test supplies no flow log storage account, which needs a flow log first
+  VNET-STD-008: the test supplies no flow log storage account, so there is no retention rule to read
   VNET-REQ-001: network boundaries are a design decision, with no approved design to compare
   VNET-REQ-002: an approved flow matrix is a document, not an Azure setting
   VNET-REQ-003: an input rule, proved by the module tests

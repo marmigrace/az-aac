@@ -244,7 +244,7 @@ requirements:
       - infra/policy-as-code/opa/aks/AKS_STD_002.rego
       - infra/policy-as-code/opa/aks/AKS_STD_002_test.rego
       - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
-    gap: "Plan-time OPA control only, not a guardrail. No test is named for this ID: AKS_STD_002.rego is reused and checks `disableLocalAccounts`. Verify `disableLocalAccounts` on the cluster and deny local administrator credential retrieval; the plan check does not cover retrieval. No break-glass procedure or exception route is written."
+    gap: "Plan-time OPA control only, not a guardrail. The policy control AKS_STD_002.rego is reused and checks `disableLocalAccounts`, and a mock plan test reads it. Verify `disableLocalAccounts` on the cluster and deny local administrator credential retrieval; the plan check does not cover retrieval. No break-glass procedure or exception route is written."
 
   - id: AKS-STD-014
     topic: resilience
@@ -319,7 +319,9 @@ requirements:
     source: https://learn.microsoft.com/en-us/azure/aks/use-system-pools
     waf: ["RE:05"]
     set_by: infra/terraform/modules/containers/kubernetes-service
-    gap: "The module sets the taint. No test or check is named for this ID: the module test asserts it inside the unnamed `secure_defaults` run, and nothing reads it back."
+    gap: "The module sets the taint. A mock plan test reads the taint. Nothing reads it back from Azure."
+    proven_by:
+      - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
 
   - id: AKS-STD-018
     topic: resilience
@@ -400,7 +402,9 @@ requirements:
     source: https://learn.microsoft.com/en-us/azure/aks/configure-kubenet
     waf: ["OE:10"]
     set_by: infra/terraform/modules/containers/kubernetes-service
-    gap: "The module fixes Azure CNI Overlay with Cilium. No test or check is named for this ID, and none covers clusters created outside the module."
+    gap: "The module fixes Azure CNI Overlay with Cilium. A mock plan test reads the plugin and mode. Nothing covers clusters created outside the module."
+    proven_by:
+      - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
 
   - id: AKS-STD-023
     topic: monitoring
@@ -437,7 +441,9 @@ requirements:
     source: https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-kubernetes-service
     waf: ["SE:05", "SE:09"]
     set_by: infra/terraform/modules/containers/kubernetes-service
-    gap: "No test asserts the OIDC issuer or workload identity. The module turns on the OIDC issuer and workload identity. Federated credentials, service accounts and role assignments are the adopter's, and no check reads them."
+    gap: "The module turns on the OIDC issuer and workload identity, and a mock plan test reads both. Federated credentials, service accounts and role assignments are the adopter's, and no check reads them."
+    proven_by:
+      - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
 
   - id: AKS-STD-026
     topic: identity
@@ -570,7 +576,9 @@ requirements:
     source: https://learn.microsoft.com/en-us/azure/aks/use-network-policies
     waf: ["SE:06"]
     set_by: infra/terraform/modules/containers/kubernetes-service
-    gap: "The module sets the Cilium network policy engine. NetworkPolicy resources are the workload teams' and nothing checks them. No test is named for this ID."
+    gap: "The module sets the Cilium network policy engine. NetworkPolicy resources are the workload teams' and nothing checks them. A mock plan test reads the engine only."
+    proven_by:
+      - infra/policy-as-code/opa/tests/test_aks_planned_cluster.py
 
   - id: AKS-STD-037
     topic: network
