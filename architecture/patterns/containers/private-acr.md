@@ -279,7 +279,9 @@ Inherited requirements still need evidence. No exception is recorded.
 The [ACR control notes](../../../infra/policy-as-code/ACR.md) describe the limits of the registry checks.
 The three original Azure Policy definitions offer Audit, Deny or Disabled and default to Audit.
 The ACR-STD-004 and ACR-STD-005 definitions are Audit-only.
-The repository assigns none of them. Their scope and effect in Azure remain unverified.
+The repository assigns none of them. Azure
+[evaluated the three original definitions](../../../infra/tests/azure/evidence-2026-12-25-policy.md) with the Audit effect.
+Deny, ACR-STD-004 and ACR-STD-005 remain unverified in Azure.
 
 An independent read-only security review reported that the legacy
 [GR-002 definition](../../../infra/policy-as-code/azure-policy/acr/GR-002-acr-admin.json)

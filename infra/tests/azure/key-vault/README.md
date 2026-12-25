@@ -85,8 +85,8 @@ rows it saw.
 
 ## Certificate rotation test
 
-[rotation.py](rotation.py) rehearses a certificate rotation (KV-REQ-009). **It has
-not run in Azure yet.** Its offline tests use a stand-in for the Azure CLI.
+[rotation.py](rotation.py) rehearses a certificate rotation (KV-REQ-009). It passed
+in Azure on 25 December 2026: see [the evidence](evidence-2026-12-25-rotation.md).
 
 `run.sh` does not call it. That test's vault takes no traffic from outside its
 network, so nothing on your machine could read a certificate from it. This one
@@ -112,7 +112,7 @@ It worked when it prints six `PASS` lines and `RESULT: PASS`. If it prints a
 warning that the group may still exist, delete `rg-aactest-kvrot-test-<code>-<suffix>`
 by hand.
 
-**Cost:** at most about 3 US dollars. Azure
+**Cost:** about 3 US dollars, or 6 if Azure bills both versions. Azure
 [charges 3 US dollars for each certificate renewal](https://azure.microsoft.com/en-us/pricing/details/key-vault/)
 (read 26 December 2026). The page does not say whether a second version made on
 request counts as one. If it does not, the run costs less than one US cent.

@@ -42,8 +42,9 @@ Checkov and OPA reject values consisting only of Unicode whitespace, but
 accept non-blank values with surrounding whitespace. This is not a meaningful
 value or content-quality check: for example, a zero-width space alone is not
 Unicode whitespace. The Azure definition checks missing and empty values
-only; it does not explicitly reject whitespace-only values. Its actual
-evaluation, including whitespace behaviour, has not been verified in Azure.
+only; it does not explicitly reject whitespace-only values. Azure
+[evaluated it](../tests/azure/evidence-2026-12-25-policy.md) with missing tags.
+Whitespace behaviour has not been verified in Azure.
 Terraform checks use exact, case-sensitive keys; Azure tag key matching is
 case-insensitive and preserves key casing. Operators must enforce the approved
 spelling and value catalogue, address the Azure whitespace gap separately,

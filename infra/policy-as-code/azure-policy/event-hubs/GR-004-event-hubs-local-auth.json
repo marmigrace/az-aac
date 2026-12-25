@@ -9,7 +9,7 @@
       "requirementIds": [
         "EH-STD-004"
       ],
-      "aliasStatus": "Unverified in Azure. No assignment or enforcement tested."
+      "aliasStatus": "Evaluated in Azure on 25 December 2026 with the Audit effect. Deny not tested."
     },
     "policyRule": {
       "if": {

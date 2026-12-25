@@ -36,7 +36,8 @@ Both tools pass a plan that has no vault, so confirm the vault is in the plan.
 ## Azure Policy limitations
 
 GR-001 and GR-003 default to `Audit`. GR-005 and GR-006 only audit.
-Check aliases and evaluate the definitions in an authorised lab before assigning them.
+Azure [evaluated all four](../tests/azure/evidence-2026-12-25-policy.md) with the
+`Audit` effect. `Deny` was not tested. Try the definitions in an authorised lab before assigning them.
 
 ## Local checks
 

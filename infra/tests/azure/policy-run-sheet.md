@@ -12,13 +12,9 @@ Do one part at a time, from step 1 to step 5. Each part uses the same group name
 | C | `postgresql` | 3 | 40 to 60 minutes | Under US$0.60 an hour for two servers |
 | D | `aks` | 2 | 45 to 70 minutes | About US$0.50 an hour for two clusters, plus node disks |
 
-Times and costs are estimates from [PRICING.md](PRICING.md) and the 15 December 2026 scan, not from a run of
-this sheet. The Basic registry and the Burstable servers have no price recorded there, so part C uses the price of
-the larger server the kit builds. Run step 5 as soon as you
-have the result, because parts C and D cost money every hour.
-
-No command here has been run as written. The same method worked for Key Vault on
-[15 December 2026](key-vault/evidence-2026-12-15-policy.md). The other four services have no result yet.
+The times and costs are estimates. All four parts ran on [25 December 2026](evidence-2026-12-25-policy.md) and each
+was quicker than this table says. Run step 5 as soon as you have the result, because parts C and D cost money
+every hour.
 
 ## Why this does not use `run.sh`
 
@@ -34,7 +30,7 @@ resources are not built by the kits' Terraform. Both stay open on #108.
 ## Before you start
 
 - Sign in as yourself to the test subscription, not as the test identity. You need Owner there.
-- `az`, `jq` and `openssl` are installed.
+- `az`, `jq` and `openssl` are installed. Part C is written for Azure CLI 2.86. See its comment for newer versions.
 - `Microsoft.PolicyInsights` and the part's own provider are registered
   (`az provider show --namespace <name> --query registrationState -o tsv`): `Microsoft.KeyVault` and
   `Microsoft.EventHub` (A), `Microsoft.ContainerRegistry` (B), `Microsoft.DBforPostgreSQL` (C),
@@ -129,10 +125,20 @@ pg_create() {   # name, public access, then any tags
     --microsoft-entra-auth Enabled --password-auth Disabled --admin-type User \
     --admin-object-id "$ADMIN_ID" --admin-display-name "$ADMIN_NAME" "${@:3}" -o none
 }
+pg_change() {   # a new server can refuse a change with ServerIsBusy, so try for up to 10 minutes
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    "$@" && return
+    sleep 60
+  done
+  echo "FAILED: go to step 5"
+}
 pg_create "$PG_OK" Disabled --tags $TAGS
-pg_create "$PG_BAD" 192.0.2.1   # public access, with one firewall rule for this address
+pg_create "$PG_BAD" Enabled
 
-az postgres flexible-server parameter set -g "$RG" --server-name "$PG_BAD" \
+# Azure CLI 2.86. In 2.94 the server is --server-name and the rule is --name.
+pg_change az postgres flexible-server firewall-rule create -g "$RG" --name "$PG_BAD" --rule-name documentation \
+  --start-ip-address 192.0.2.1 --end-ip-address 192.0.2.1 -o none
+pg_change az postgres flexible-server parameter set -g "$RG" --server-name "$PG_BAD" \
   --name require_secure_transport --value OFF -o none
 ```
 

@@ -1,5 +1,5 @@
 # What is automated, per Terraform module and guardrail. No entry is "complete":
-# every control is partial and none has been verified in Azure.
+# every control is partial. The gaps line says where Azure has evaluated a definition.
 # Scope identifies where the owner verifies the outstanding outcome.
 # The named YAML anchors reuse one gap description across modules without a check.
 # Legacy none means no automated coverage. A missing decision is never a pass.
@@ -9,7 +9,7 @@ services:
     GR-001:
       status: partial
       checks: Private cluster and node public IPs disabled.
-      gaps: Public FQDN, DNS, egress, network policies and reachability. Azure definition checks the private cluster only. azurerm_kubernetes_cluster, its node pools and azapi_resource_action are not matched. Checkov can pass a plan with unknown inline node pools; OPA fails it.
+      gaps: Public FQDN, DNS, egress, network policies and reachability. Azure definition checks the private cluster only. azurerm_kubernetes_cluster, its node pools and azapi_resource_action are not matched. Checkov can pass a plan with unknown inline node pools; OPA fails it. Azure evaluated this definition on 25 December 2026 and told a right resource from a wrong one. That run was by hand with owner rights, not through the test kit or the Contributor-only test identity. See infra/tests/azure/evidence-2026-12-25-policy.md.
       checkov: infra/policy-as-code/checkov/aks/checks/GR_001_aks_network.py
       opa: infra/policy-as-code/opa/aks/GR_001.rego
       opa_test: infra/policy-as-code/opa/aks/GR_001_test.rego
@@ -20,7 +20,7 @@ services:
     GR-003:
       status: partial
       checks: Required tag keys with non-blank values on the cluster and node pools.
-      gaps: Approved values and other resources. Azure definition checks the cluster only and does not reject whitespace. azurerm_kubernetes_cluster, its node pools and azapi_resource_action are not matched. Checkov can pass a plan with unknown inline node pools; OPA fails it.
+      gaps: Approved values and other resources. Azure definition checks the cluster only and does not reject whitespace. azurerm_kubernetes_cluster, its node pools and azapi_resource_action are not matched. Checkov can pass a plan with unknown inline node pools; OPA fails it. Azure evaluated this definition on 25 December 2026 and told a right resource from a wrong one. That run was by hand with owner rights, not through the test kit or the Contributor-only test identity. See infra/tests/azure/evidence-2026-12-25-policy.md.
       checkov: infra/policy-as-code/checkov/aks/checks/GR_003_aks_tags.py
       opa: infra/policy-as-code/opa/aks/GR_003.rego
       opa_test: infra/policy-as-code/opa/aks/GR_003_test.rego
@@ -65,7 +65,7 @@ services:
     GR-001:
       status: partial
       checks: Public network access disabled and no firewall rules.
-      gaps: Private endpoint existence, DNS, routing and reachability. Servers and changes declared with azapi or other tools are not matched.
+      gaps: Private endpoint existence, DNS, routing and reachability. Servers and changes declared with azapi or other tools are not matched. Azure evaluated this definition on 25 December 2026 and told a right resource from a wrong one. That run was by hand with owner rights, not through the test kit or the Contributor-only test identity. See infra/tests/azure/evidence-2026-12-25-policy.md.
       checkov: infra/policy-as-code/checkov/postgresql/checks/GR_001_postgresql_public_access.py
       opa: infra/policy-as-code/opa/postgresql/GR_001.rego
       opa_test: infra/policy-as-code/opa/postgresql/GR_001_test.rego
@@ -73,7 +73,7 @@ services:
     GR-002:
       status: partial
       checks: Secure transport required and minimum TLS 1.2.
-      gaps: Encryption at rest, ciphers and client verification. Only OPA fails a missing parameter; Azure evaluation of existing parameters is unverified. Servers and changes declared with azapi or other tools are not matched. A parameter whose unknown server_id points outside the module still counts. Checkov misses a parameter name taken from a resource output; OPA fails it.
+      gaps: Encryption at rest, ciphers and client verification. Only OPA fails a missing parameter; Azure was not shown a server with a wrong ssl_min_protocol_version. Servers and changes declared with azapi or other tools are not matched. A parameter whose unknown server_id points outside the module still counts. Checkov misses a parameter name taken from a resource output; OPA fails it. Azure evaluated this definition on 25 December 2026 and told a right resource from a wrong one. That run was by hand with owner rights, not through the test kit or the Contributor-only test identity. See infra/tests/azure/evidence-2026-12-25-policy.md.
       checkov: infra/policy-as-code/checkov/postgresql/checks/GR_002_postgresql_tls.py
       opa: infra/policy-as-code/opa/postgresql/GR_002.rego
       opa_test: infra/policy-as-code/opa/postgresql/GR_002_test.rego
@@ -81,7 +81,7 @@ services:
     GR-003:
       status: partial
       checks: Required tag keys with non-blank values on the server and its private endpoint.
-      gaps: Approved values and other resources. Azure definition does not reject whitespace or cover manual endpoint connections. Resources declared with azapi or other tools are not matched.
+      gaps: Approved values and other resources. Azure definition does not reject whitespace or cover manual endpoint connections. Resources declared with azapi or other tools are not matched. Azure evaluated this definition on 25 December 2026 and told a right resource from a wrong one. That run was by hand with owner rights, not through the test kit or the Contributor-only test identity. See infra/tests/azure/evidence-2026-12-25-policy.md. No private endpoint was evaluated in Azure.
       checkov: infra/policy-as-code/checkov/postgresql/checks/GR_003_postgresql_tags.py
       opa: infra/policy-as-code/opa/postgresql/GR_003.rego
       opa_test: infra/policy-as-code/opa/postgresql/GR_003_test.rego
@@ -143,7 +143,7 @@ services:
     GR-001:
       status: partial
       checks: Public network access disabled on the namespace and its network rules. OPA also requires default action Deny when it is not disabled.
-      gaps: Private endpoint existence, DNS, trusted-services bypass, IP and VNet rules, routing and reachability. Namespaces and changes declared with azapi or other tools are not matched.
+      gaps: Private endpoint existence, DNS, trusted-services bypass, IP and VNet rules, routing and reachability. Namespaces and changes declared with azapi or other tools are not matched. Azure evaluated this definition on 25 December 2026 and told a right resource from a wrong one. That run was by hand with owner rights, not through the test kit or the Contributor-only test identity. See infra/tests/azure/evidence-2026-12-25-policy.md.
       checkov: infra/policy-as-code/checkov/event-hubs/checks/GR_001_event_hubs_network.py
       opa: infra/policy-as-code/opa/event-hubs/GR_001.rego
       opa_test: infra/policy-as-code/opa/event-hubs/GR_001_test.rego
@@ -151,7 +151,7 @@ services:
     GR-002:
       status: partial
       checks: Minimum TLS 1.2, local authentication disabled and no shared access authorization rules.
-      gaps: Encryption at rest, customer-managed keys, ciphers, client TLS and role assignments. Namespaces and changes declared with azapi or other tools are not matched.
+      gaps: Encryption at rest, customer-managed keys, ciphers, client TLS and role assignments. Namespaces and changes declared with azapi or other tools are not matched. Azure evaluated this definition on 25 December 2026 and told a right resource from a wrong one. That run was by hand with owner rights, not through the test kit or the Contributor-only test identity. See infra/tests/azure/evidence-2026-12-25-policy.md. Azure was not shown a low TLS version.
       checkov: infra/policy-as-code/checkov/event-hubs/checks/GR_002_event_hubs_tls.py
       opa: infra/policy-as-code/opa/event-hubs/GR_002.rego
       opa_test: infra/policy-as-code/opa/event-hubs/GR_002_test.rego
@@ -159,7 +159,7 @@ services:
     GR-003:
       status: partial
       checks: Required tag keys with non-blank values on the namespace and its private endpoint.
-      gaps: Approved values and other resources. Azure definition does not reject whitespace or cover manual endpoint connections. Resources declared with azapi or other tools are not matched.
+      gaps: Approved values and other resources. Azure definition does not reject whitespace or cover manual endpoint connections. Resources declared with azapi or other tools are not matched. Azure evaluated this definition on 25 December 2026 and told a right resource from a wrong one. That run was by hand with owner rights, not through the test kit or the Contributor-only test identity. See infra/tests/azure/evidence-2026-12-25-policy.md. No private endpoint was evaluated in Azure.
       checkov: infra/policy-as-code/checkov/event-hubs/checks/GR_003_event_hubs_tags.py
       opa: infra/policy-as-code/opa/event-hubs/GR_003.rego
       opa_test: infra/policy-as-code/opa/event-hubs/GR_003_test.rego
@@ -169,7 +169,7 @@ services:
       status: partial
       checks: Disable local authentication on Event Hubs.
       gaps: Check the effective client identity, permissions and denial of key-only requests separately. Count the namespace
-        flag once alongside GR-002. GR-002 also checks shared access rules.
+        flag once alongside GR-002. GR-002 also checks shared access rules. Azure evaluated this definition on 25 December 2026 and told a right resource from a wrong one. That run was by hand with owner rights, not through the test kit or the Contributor-only test identity. See infra/tests/azure/evidence-2026-12-25-policy.md.
       checkov: infra/policy-as-code/checkov/event-hubs/checks/GR_004_event_hubs_local_auth.py
       opa: infra/policy-as-code/opa/event-hubs/GR_004.rego
       opa_test: infra/policy-as-code/opa/event-hubs/GR_004_test.rego
@@ -233,7 +233,7 @@ services:
     GR-001:
       status: partial
       checks: Public network access disabled.
-      gaps: Private endpoint, DNS, routing and reachability. Registries declared with azapi or other tools are not matched by Checkov or OPA; only the plan scanner rejects azapi_resource and azapi_update_resource registries.
+      gaps: Private endpoint, DNS, routing and reachability. Registries declared with azapi or other tools are not matched by Checkov or OPA; only the plan scanner rejects azapi_resource and azapi_update_resource registries. Azure evaluated this definition on 25 December 2026 and told a right resource from a wrong one. That run was by hand with owner rights, not through the test kit or the Contributor-only test identity. See infra/tests/azure/evidence-2026-12-25-policy.md.
       checkov: infra/policy-as-code/checkov/acr/GR_001_acr_public_access.py
       opa: infra/policy-as-code/opa/acr/GR_001.rego
       opa_test: infra/policy-as-code/opa/acr/acr_test.rego
@@ -243,7 +243,7 @@ services:
       gaps: >-
         No automated registry encryption or TLS check. The legacy files below check the local administrator flag only.
         ACR-STD-004 covers that identity check. ACR-STD-005 covers anonymous pull separately.
-        The plan checks match azurerm_container_registry only. The scanner rejects azapi_resource and azapi_update_resource registries in planned values and resource changes.
+        The plan checks match azurerm_container_registry only. The scanner rejects azapi_resource and azapi_update_resource registries in planned values and resource changes. Azure evaluated this definition on 25 December 2026 and told a right resource from a wrong one. That run was by hand with owner rights, not through the test kit or the Contributor-only test identity. See infra/tests/azure/evidence-2026-12-25-policy.md.
       checkov: infra/policy-as-code/checkov/acr/GR_002_acr_admin.py
       opa: infra/policy-as-code/opa/acr/GR_002.rego
       opa_test: infra/policy-as-code/opa/acr/acr_test.rego
@@ -251,7 +251,7 @@ services:
     GR-003:
       status: partial
       checks: Four required tag keys with non-blank values.
-      gaps: Approved values and content; Azure definition does not reject whitespace. Registries declared with azapi or other tools are not matched by Checkov or OPA; only the plan scanner rejects azapi_resource and azapi_update_resource registries.
+      gaps: Approved values and content; Azure definition does not reject whitespace. Registries declared with azapi or other tools are not matched by Checkov or OPA; only the plan scanner rejects azapi_resource and azapi_update_resource registries. Azure evaluated this definition on 25 December 2026 and told a right resource from a wrong one. That run was by hand with owner rights, not through the test kit or the Contributor-only test identity. See infra/tests/azure/evidence-2026-12-25-policy.md.
       checkov: infra/policy-as-code/checkov/acr/GR_003_acr_tags.py
       opa: infra/policy-as-code/opa/acr/GR_003.rego
       opa_test: infra/policy-as-code/opa/acr/acr_test.rego
