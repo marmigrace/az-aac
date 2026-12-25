@@ -27,7 +27,6 @@ The test covered one namespace. It did not test client traffic, an Azure Policy 
   - [How the pieces fit together](#how-the-pieces-fit-together)
   - [Follow one requirement](#follow-one-requirement-through-the-chain)
   - [How the chain is checked](#how-the-chain-is-checked)
-  - [How a service matures](#how-a-service-matures)
   - [What you still need to verify](#what-you-still-need-to-verify)
 - [Prerequisites](#prerequisites)
 - [Install](#install)
@@ -139,30 +138,9 @@ Drift is when two links in the chain stop agreeing, such as when someone edits a
 
 [Checks, Azure tests and drift](docs/architecture/checks-tests-and-drift.md) explains the main checks and what a test run deletes, and sets out what to do about drift. It also holds Figures 4 and 5.
 
-### How a service matures
-
-Use the [maturity levels](START-HERE.md#adopting-this-in-your-organisation) to tell a documented design from one with recorded Azure test results.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/how-a-service-matures-dark.drawio.svg">
-  <img src="./docs/diagrams/how-a-service-matures-light.drawio.svg" width="100%" alt="Planned means listed. Guidance has a written design. Buildable adds Terraform and controls. Verified requires dated evidence from Azure, limited to the scope tested.">
-</picture>
-
-*Figure 6. Verified applies to the recorded test. Check its date, configuration and scope before relying on it.*
-
-One resource is done when all of these exist:
-
-- A reference architecture, a standard and a pattern.
-- A module with tests named per requirement.
-- Policy checks.
-- A runbook.
-- One real Azure run that passed the as-built check, the drift check and
-  teardown.
-- A cost figure for the SKUs the test uses.
-
 ### What you still need to verify
 
-The examples have not been verified end to end. Your organisation assesses the design, reviews security and operational readiness, and approves any exceptions.
+The examples have not been verified end to end. [How a service matures](START-HERE.md#how-a-service-matures) separates a written design from one tested in Azure. Your organisation assesses the design, reviews security and operational readiness, and approves any exceptions.
 
 [Marmi Richardson](https://github.com/marmigrace) maintains this independent open-source project in her own time. It has no employer or client affiliation, Microsoft endorsement or production certification.
 
@@ -255,7 +233,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) before you wr
   <img src="./docs/diagrams/how-a-change-gets-in-light.drawio.svg" width="100%" alt="Link a branch to an issue. Run the offline checks and open a draft pull request. A second person reviews the change. Resolve findings and repeat the checks before a person merges.">
 </picture>
 
-*Figure 7. A reviewer assesses the change. A passing check alone cannot approve or merge it.*
+*Figure 6. A reviewer assesses the change. A passing check alone cannot approve or merge it.*
 
 When a requirement changes, [record the review](docs/standards/record-a-review-from-your-phone.md) for affected items. Only a person approves a source or merges a pull request.
 

@@ -89,6 +89,15 @@ naming, tag values, address plan, recovery targets and decisions in your own
 For the hub-spoke foundation, `scripts/check_overlay.py` checks the overlay
 offline and writes proposed Terraform inputs.
 
+### How a service matures
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/how-a-service-matures-dark.drawio.svg">
+  <img src="./docs/diagrams/how-a-service-matures-light.drawio.svg" width="100%" alt="Planned means listed. Guidance has a written design. Buildable adds Terraform and controls. Verified requires dated evidence from Azure, limited to the scope tested.">
+</picture>
+
+*Verified applies to the recorded test. Check its date, configuration and scope before relying on it.*
+
 Each document states a maturity:
 
 | Maturity | Meaning |
@@ -99,3 +108,13 @@ Each document states a maturity:
 | Verified | Tested in Azure, with date and evidence |
 
 Read the [coverage register](COVERAGE.md) alongside the document. A resource can have an Azure test for one configuration while other requirements remain unchecked. Open the linked test record to see the scope and date. `sources_checked` records a source review date, not a test or approval.
+
+One resource is done when all of these exist:
+
+- A reference architecture, a standard and a pattern.
+- A module with tests named per requirement.
+- Policy checks.
+- A runbook.
+- One real Azure run that passed the as-built check, the drift check and
+  teardown.
+- A cost figure for the SKUs the test uses.
