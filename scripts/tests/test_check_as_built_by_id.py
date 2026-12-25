@@ -83,6 +83,43 @@ def test_check_reports_pass_and_drift():
     assert found["MI-STD-019"].startswith("failed")
 
 
+def test_outcomes_never_hold_a_found_or_expected_value():
+    documents = {None: {"tags": {**GOOD["tags"], "owner": "person-not-to-publish"}}, "/federatedIdentityCredentials": {"value": []}}
+    _, found = by_id.check(SERVICE, RID, None, by_id.reader(RID, fake_az(documents, [])))
+    assert found["MI-STD-019"] == "failed"
+    assert set(found.values()) <= {"passed", "failed", "not checked"}
+
+
+@pytest.mark.parametrize("service", ["key-vault", "event-hubs", "postgresql-flexible-server", "container-registry"])
+def test_a_mapping_with_a_private_dns_check_is_refused_before_any_read(service):
+    def no_read(*_):
+        raise AssertionError("read Azure")
+
+    with pytest.raises(by_id.InputError, match="private DNS"):
+        by_id.check(service, RID, None, no_read)
+
+
+def test_failed_read_message_scrubs_the_id_and_its_names_in_any_case():
+    def broken(command, **_):
+        return SimpleNamespace(returncode=1, stdout="", stderr=f"AuthorizationFailed {RID.upper()} group RG-X name ID-X")
+
+    with pytest.raises(by_id.InputError) as err:
+        by_id.reader(RID, broken)("", "v")
+    message = str(err.value).lower()
+    assert "authorizationfailed" in message and "rg-x" not in message and "id-x" not in message
+
+
+NO_TEST = "standard: architecture/standards/managed-identity.yaml\nchecks:\n  - {requirement: MI-STD-019, note: private-value}\n"
+
+
+@pytest.mark.parametrize("mapping", ["a: [private-value", "private-value: 1\n", "- private-value\n", NO_TEST])
+def test_an_unreadable_mapping_exits_2_without_quoting_it(monkeypatch, tmp_path, capsys, mapping):
+    path = tmp_path / "mine.yaml"
+    path.write_text(mapping)
+    assert run_main(monkeypatch, tmp_path, {}, [SERVICE, "--resource-id", RID, "--as-built", str(path)]) == 2
+    assert "private-value" not in capsys.readouterr().err
+
+
 def run_main(monkeypatch, tmp_path, documents, args, env=None):
     monkeypatch.setattr(by_id.subprocess, "run", lambda c, **k: fake_az(documents, [])(c, **k) if c[0] == "az" else subprocess.CompletedProcess(c, 0, "abc1234\n", ""))
     monkeypatch.delenv(by_id.ID_ENV, raising=False)

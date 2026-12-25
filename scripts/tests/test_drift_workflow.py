@@ -13,7 +13,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from repo_docs import ROOT, load_yaml  # noqa: E402
 
 SECRETS = ["AAC_DRIFT_CLIENT_ID", "AAC_DRIFT_TENANT_ID", "AAC_DRIFT_SUBSCRIPTION_ID", "AAC_DRIFT_RESOURCE_ID"]
-READY = "steps.config.outputs.ready == 'true'"
 
 
 def job():
@@ -54,11 +53,10 @@ def secrets_check(tmp_path, present):
     return bash(tmp_path, check["run"], {n: ("value-not-to-print" if n in present else "") for n in SECRETS})
 
 
-def test_no_secrets_is_a_loud_no_op(tmp_path):
+def test_no_secrets_fails_once_the_service_is_set(tmp_path):
     done = secrets_check(tmp_path, [])
-    assert done.returncode == 0
-    assert written(tmp_path, "output") == "ready=false\n"
-    assert "::warning" in done.stdout and "Nothing was checked" in written(tmp_path, "summary")
+    assert done.returncode == 1
+    assert "::error" in done.stdout and "Nothing was checked" in written(tmp_path, "summary")
 
 
 @pytest.mark.parametrize("missing", SECRETS)
@@ -71,8 +69,32 @@ def test_one_missing_secret_fails_and_names_it(tmp_path, missing):
 
 def test_all_secrets_set_goes_on(tmp_path):
     done = secrets_check(tmp_path, SECRETS)
-    assert done.returncode == 0 and written(tmp_path, "output") == "ready=true\n"
+    assert done.returncode == 0 and written(tmp_path, "summary") == ""
     assert "value-not-to-print" not in done.stdout + done.stderr
+
+
+@pytest.mark.parametrize("code, mapping", [(0, ""), (1, ""), (2, ""), (1, "standard: mine\n")])
+def test_check_step_runs_the_script_and_keeps_its_exit_code(tmp_path, code, mapping):
+    check = step("Check the deployed resource")
+    assert check["env"] == {
+        "AAC_RESOURCE_ID": "${{ secrets.AAC_DRIFT_RESOURCE_ID }}",
+        "AAC_AS_BUILT": "${{ secrets.AAC_DRIFT_AS_BUILT }}",
+    }
+    # The stand-in records its arguments and the mapping it was given, then writes evidence.
+    fake = f"""echo "$@" > "$RUNNER_TEMP/args"
+for a in "$@"; do [ "$last" = --as-built ] && cp "$a" "$RUNNER_TEMP/given"; last="$a"; done
+echo "evidence line" > "$RUNNER_TEMP/drift.md"
+echo "not for the log"
+exit {code}"""
+    env = {"SERVICE": "managed-identity", "AAC_AS_BUILT": mapping}
+    done = bash(tmp_path, check["run"], env, {"python": fake})
+    assert done.returncode == 0 and done.stdout == ""
+    assert written(tmp_path, "output") == f"code={code}\n"
+    assert written(tmp_path, "summary") == "evidence line\n"
+    args = written(tmp_path, "args").strip()
+    assert args.startswith(f"scripts/check_as_built_by_id.py managed-identity --evidence {tmp_path}/drift.md")
+    assert ("--as-built" in args) == bool(mapping)
+    assert written(tmp_path, "given") == mapping
 
 
 @pytest.mark.parametrize("existing, command", [("", "issue create"), ("7", "issue edit 7")])
@@ -99,6 +121,7 @@ def test_sign_in_is_oidc_under_the_drift_environment_with_least_rights():
         "tenant-id": "${{ secrets.AAC_DRIFT_TENANT_ID }}",
         "subscription-id": "${{ secrets.AAC_DRIFT_SUBSCRIPTION_ID }}",
     }
-    assert login["if"] == READY
-    assert step("Check the deployed resource")["if"] == READY
-    assert step("Fail the run unless the check passed")["if"] == f"always() && {READY} && steps.drift.outputs.code != '0'"
+    # No condition on either, so a failed secrets step stops them.
+    assert "if" not in login and "if" not in step("Check the deployed resource")
+    assert step("Open or update the drift issue")["if"] == "steps.drift.outputs.code == '1'"
+    assert step("Fail the run unless the check passed")["if"] == "always() && steps.drift.outputs.code != '0'"

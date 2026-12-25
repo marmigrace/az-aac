@@ -15,11 +15,15 @@ The commands below have not been run for this repository. Replace every
 - The resource to check is deployed and stays deployed. Keep it, and the
   identity, outside the resource groups that the Azure test kits use. A test
   run can delete what is in those groups.
-- The check compares the resource with
-  `infra/tests/azure/<service>/as-built.yaml`. That file holds the values of the
-  test deployment, such as the `owner` tag `test` and the names of the federated
-  credentials. A resource with other values reports drift. For your own
-  deployment, put your values in that file in your copy of the repository.
+- Only some kits work by resource ID. A mapping with a private DNS check is
+  refused, which covers `container-registry`, `event-hubs`, `key-vault` and
+  `postgresql-flexible-server`. That check reads more than the one resource.
+- By default the check compares the resource with
+  `infra/tests/azure/<service>/as-built.yaml`, which holds the values of the test
+  deployment, such as the `owner` tag `test`. For your own deployment, copy that
+  file to a folder outside the repository, put your values in the copy and add
+  it as the `AAC_DRIFT_AS_BUILT` secret in step 4. Do not edit the shared file
+  or commit your values.
 
 ```sh
 az account set --subscription <SUBSCRIPTION_NAME>
@@ -90,6 +94,9 @@ gh secret set AAC_DRIFT_TENANT_ID       --env azure-drift --repo <OWNER>/<REPO>
 gh secret set AAC_DRIFT_SUBSCRIPTION_ID --env azure-drift --repo <OWNER>/<REPO>
 gh secret set AAC_DRIFT_RESOURCE_ID     --env azure-drift --repo <OWNER>/<REPO>
 
+# Optional: your own mapping, read from the file.
+gh secret set AAC_DRIFT_AS_BUILT        --env azure-drift --repo <OWNER>/<REPO> < <PATH_TO_YOUR_AS_BUILT>
+
 # The kit to check against, for example managed-identity:
 gh variable set AAC_DRIFT_SERVICE --repo <OWNER>/<REPO> --body managed-identity
 ```
@@ -103,35 +110,42 @@ gh workflow run drift.yml --repo <OWNER>/<REPO> --ref main
 gh run watch --repo <OWNER>/<REPO>
 ```
 
-Expect a green run with a pass for each requirement in the run summary, and no
-drift issue. Then change one setting on a test resource. For a managed identity:
+The run summary lists each requirement as `passed`, `failed` or `not checked`.
+It gives no reason and no values. Many requirements are not checked this way, so
+a green run does not show that the resource meets the whole standard. A resource
+that differs from the mapping fails on the first run.
+
+Once a run is green, change one setting that your mapping checks, on a test
+resource. For a managed identity whose mapping checks the `owner` tag:
 
 ```sh
 az tag update --resource-id "<RESOURCE_ID>" --operation merge --tags owner=drifted
 ```
 
 Start the run again. Expect `MI-STD-019` to fail, the run to fail and an issue
-called "Drift detected on a deployed resource". Put the value back, start a
+called "Drift detected on a deployed resource". Put your value back, start a
 third run and expect it to pass. Close the issue yourself.
 
 ```sh
-az tag update --resource-id "<RESOURCE_ID>" --operation merge --tags owner=test
+az tag update --resource-id "<RESOURCE_ID>" --operation merge --tags owner=<OWNER_TAG_VALUE>
 ```
+
+To find why a requirement failed, run
+`python scripts/check_as_built_by_id.py` on your own machine to repeat the
+result, then compare the resource with the mapping.
 
 ## What a run tells you
 
 | Result | Meaning | Issue opened |
 | --- | --- | --- |
 | Skipped job | `AAC_DRIFT_SERVICE` is not set, or the run is not on `main` | No |
-| Green with a warning | None of the four secrets is set. Nothing was checked | No |
-| Failed at the secrets step | Some secrets are set and others are missing | No |
+| Failed at the secrets step | One or more of the four required secrets is missing. Nothing was checked | No |
 | Failed at sign-in | Check the federated credential subject and the role | No |
 | Failed, exit code 1 | A requirement failed. This is drift | Yes |
-| Failed, exit code 2 | The resource could not be read, or the input was not valid | No |
+| Failed, exit code 2 | The resource could not be read, the mapping is not supported or the input was not valid | No |
 
-A green run proves a check only when the summary lists the requirements. Logs of
-a public repository are public. The workflow prints no resource ID, but read the
-first run's log to confirm that nothing in it should be private.
+Logs, run summaries and issues of a public repository are public. They name the
+requirements and whether each passed. Read the first run's log to confirm that nothing in it should be private.
 
 ## Turn it off
 
