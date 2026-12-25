@@ -9,57 +9,26 @@
 [![Docs lint](https://github.com/marmigrace/az-aac/actions/workflows/docs-lint.yml/badge.svg)](https://github.com/marmigrace/az-aac/actions/workflows/docs-lint.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-**Azure Architecture as Code (AAC) helps teams turn design decisions into code, checks and operating procedures.**
+**Trace an Azure design decision from the written requirement to the code, the checks and the running service.**
 
 **Status:** Active. [Coverage](COVERAGE.md) shows which services have guidance, Terraform, policy checks and recorded Azure tests.
 
-The **[resource standard](architecture/standards/README.md)** records what a service must do, which defaults to use and what evidence to look for.
-Architects, engineers and operators use the same requirement ID to trace a decision from the design to the running service.
+In a [recorded Azure test](infra/tests/azure/event-hubs/evidence-2026-12-11.md#drift-check-result), the tester turned local authentication back on for an Event Hubs namespace. Terraform reported one changed setting. The check against the deployed namespace identified the broken rule, `EH-STD-004`. After the repair, both checks passed.
 
-Teams review the standard in Git alongside the code and tests. When a requirement changes, reviewers can see which patterns, checks and runbooks need another look.
+That ID is one line in the Event Hubs [resource standard](architecture/standards/event-hubs.md), the list of what the service must have. The line requires clients to use Microsoft Entra ID unless they have an approved exception. Azure Architecture as Code (AAC) gives every requirement an ID like this. Architects, engineers and operators use the same ID to trace a decision from the design to the running service.
 
-Microsoft guidance and the Azure Well-Architected Framework (WAF) inform the reference architecture.
-Architecture decision records (ADRs) explain the trade-offs behind specific choices. The standard turns those choices into requirements.
+The test covered one namespace. It did not test client traffic, an Azure Policy assignment or recovery. Your team still needs to verify the complete design in its own environment.
 
-```mermaid
-flowchart TD
-    accTitle: How a resource standard connects design to operations
-    accDescr: Guidance and design decisions inform the standard. Terraform and policy checks follow it in parallel. Their test evidence guides operators using the runbook.
-    Guidance["`Microsoft guidance
-and the WAF`"] --> Design["`Reference architecture
-and ADRs`"]
-    Design --> Standard["`**Resource standard**
-Requirements
-Defaults
-Evidence`"]
-    Standard --> Build["Patterns and Terraform"]
-    Standard --> Policy["Policy as code"]
-    Build --> Evidence["`Validation and
-test evidence`"]
-    Policy --> Evidence
-    Evidence --> Operate["Operational runbooks"]
-    style Standard stroke-width:3px
-```
-
-A pattern shows how to meet the standard for one configuration. Where a module exists, Terraform builds that configuration.
-Policy as code checks selected requirements against the code or a deployment plan.
-
-The test results show which settings passed. Operators use the runbook to check the service after a change or recovery.
-Your team still needs to verify the complete design in its own environment.
-
-- [Follow one Event Hubs requirement](#follow-one-requirement-through-the-chain) from Microsoft guidance to the checks after a rebuild.
-- [Check a hub-spoke design offline](#usage) without an Azure subscription.
-- [Start with your role](docs/architecture/why-architecture-as-code.md#start-by-role) to design, build or review a service.
-
-[Marmi Richardson](https://github.com/marmigrace) maintains this independent open-source project in her own time. It has no employer or client affiliation, Microsoft endorsement or production certification.
+**Try it first:** [check a hub-spoke design offline](#usage), without an Azure subscription. You can also [follow `EH-STD-004`](#follow-one-requirement-through-the-chain) from Microsoft guidance to the checks after a rebuild. Or [start with your role](docs/architecture/why-architecture-as-code.md#start-by-role) to design, build or review a service.
 
 ## Table of Contents
 
 - [Overview](#overview)
   - [How the pieces fit together](#how-the-pieces-fit-together)
   - [Follow one requirement](#follow-one-requirement-through-the-chain)
-  - [What an Azure test does](#what-an-azure-test-does)
+  - [How the chain is checked](#how-the-chain-is-checked)
   - [How a service matures](#how-a-service-matures)
+  - [What you still need to verify](#what-you-still-need-to-verify)
 - [Prerequisites](#prerequisites)
 - [Install](#install)
 - [Usage](#usage)
@@ -71,12 +40,7 @@ Your team still needs to verify the complete design in its own environment.
 
 ## Overview
 
-The Event Hubs standard requires clients to use Microsoft Entra ID unless they have an approved exception.
-In a [recorded Azure test](infra/tests/azure/event-hubs/evidence-2026-12-11.md#drift-check-result), the tester turned local authentication back on for an Event Hubs namespace.
-
-Terraform reported one changed setting. The check against the deployed namespace identified the broken rule, `EH-STD-004`. After the repair, both checks passed.
-
-The diagram shows how a single requirement connects those two checks.
+The design and the code live in Git. A requirement can name the code that sets it, the check that tests it and the evidence behind it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/overview-dark.drawio.svg">
@@ -95,11 +59,6 @@ The diagram shows how a single requirement connects those two checks.
 <sub>Counts as of 25 December 2026, generated from [Coverage](COVERAGE.md) by `python scripts/check_resource_coverage.py --write`. Present does not mean complete, reviewed or approved. Only the Tested in Azure column comes from a recorded Azure test run.</sub>
 <!-- coverage-summary:end -->
 
-The [network handover](docs/architecture/network-foundations/README.md)
-links six offline examples for inspection and private registry access.
-The hub still blocks forwarding. Neither end-to-end path has Azure evidence. Use the [delivery briefs](docs/architecture/pattern-delivery/README.md)
-to prepare related patterns and modules in parallel.
-
 <a href="COVERAGE.md">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/coverage/summary-dark.svg">
@@ -108,14 +67,24 @@ to prepare related patterns and modules in parallel.
 </a>
 
 [Start here](START-HERE.md) to choose a service. Read its [reference architecture](architecture/reference-architectures/README.md) for the options and the [resource standard](architecture/standards/README.md) for the minimum requirements.
-Your organisation assesses the design, reviews security and operational readiness, and approves any exceptions. The examples have not been verified end to end.
+
+The [network handover](docs/architecture/network-foundations/README.md) links six offline examples for inspection and private registry access.
+The hub still blocks forwarding, and neither end-to-end path has Azure evidence.
+Use the [delivery briefs](docs/architecture/pattern-delivery/README.md) to prepare related patterns and modules in parallel.
 
 ### How the pieces fit together
 
-One standard can support several [patterns](architecture/pattern-catalogue.md). Each pattern adds choices such as tier, size and availability zones.
+Microsoft guidance and the Azure Well-Architected Framework (WAF) inform the reference architecture.
+Architecture decision records (ADRs) explain the trade-offs behind specific choices.
+The resource standard turns those choices into requirements. It also records which defaults to use and what evidence to look for.
+
+One standard can support several [patterns](architecture/pattern-catalogue.md). Each pattern shows how to meet the standard for one configuration, with choices such as tier, size and availability zones.
+Where a module exists, Terraform builds that configuration.
 The [inheritance check](scripts/check_pattern_standards.py) compares the pattern with its standard. The service owner still needs to verify the deployed settings.
 
-Shared guardrails apply across services. The diagram shows where they meet the requirements for an individual service.
+Teams review the standard in Git alongside the code and tests. When a requirement changes, reviewers can see which patterns, checks and runbooks need another look.
+Shared guardrails apply across services. Policy as code checks selected requirements against the code or a deployment plan.
+Operators use the runbook to check the service after a change or recovery.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/how-the-pieces-fit-together-dark.drawio.svg">
@@ -123,8 +92,6 @@ Shared guardrails apply across services. The diagram shows where they meet the r
 </picture>
 
 *Figure 2. Service requirements and shared guardrails can both lead to policy checks. This repository provides Azure Policy definitions. Your organisation chooses the assignments.*
-
-The following terms appear in the code and test results.
 
 | Term | Meaning |
 | --- | --- |
@@ -168,7 +135,7 @@ Use the [guardrail register](architecture/standards/all-resources/coverage.yaml)
 
 ### Follow one requirement through the chain
 
-Should Event Hubs clients be able to connect with a shared key? Follow `EH-STD-004` to see how the team answers that question and checks the result.
+Should Event Hubs clients be able to connect with a shared key? Each row follows `EH-STD-004` one step further, from that question to the running service.
 
 | Question | Where to check | What to look for |
 | --- | --- | --- |
@@ -182,7 +149,7 @@ Should Event Hubs clients be able to connect with a shared key? Follow `EH-STD-0
 | What happened when the setting changed? | [Drift test](infra/tests/azure/event-hubs/evidence-2026-12-11.md#drift-check-result) | The check identified `EH-STD-004` and passed after the repair. |
 | What happens after a rebuild? | [Event Hubs runbook](architecture/runbooks/event-hubs.md#deleted-namespace) | Check for unexpected SAS rules. Test that authorised clients can send and receive events and that unauthorised requests fail. |
 
-Compare the two settings below. Terraform names what it enables. Azure names what it disables.
+The same rule looks reversed in the two tools. Terraform names what it enables. Azure names what it disables.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/follow-one-requirement-through-the-chain-dark.drawio.svg">
@@ -193,106 +160,15 @@ Compare the two settings below. Terraform names what it enables. Azure names wha
 
 Where traceability checks apply, a wording change flags the affected pattern, module or runbook for independent review.
 
-### Checks that keep the pieces in step
+### How the chain is checked
 
-Run `python scripts/check.py` to run the offline checks together.
-[CLAUDE.md](CLAUDE.md) lists every command. These scripts check the links:
+Run `python3 scripts/check.py` and the offline checks look for breaks in the chain. They flag a pattern that misses a requirement, a module setting with no test named after its requirement and a guardrail whose stated checks are missing.
 
-| Check | What it compares |
-| --- | --- |
-| `scripts/check_pattern_standards.py` | Each pattern records every requirement of its standard. It flags a missing line and a reworded one. It cannot establish that an inherited setting works in Azure |
-| `scripts/check_traceability.py` | A requirement a module sets has a test named after it that reads the planned value. Other requirements are cited in the runbook or pattern. The [DNS component](infra/terraform/modules/networking/private-dns-zone/README.md) checks a prerequisite. Client resolution still needs a live test |
-| `scripts/check_guardrail_coverage.py` | Each module states, for each guardrail, whether controls exist. Where it says some do, the Checkov check, the OPA policy with tests and the Azure Policy definition must exist and match the guardrail ID |
-| `scripts/check_as_built.py` | A deployed resource against its standard, one pass or fail per requirement. It is not part of the offline checks. The Azure test runs it |
-| `scripts/check_as_built_by_id.py` | The same comparison for a deployed resource named by its ID, read-only. It is not part of the offline checks. Its unit tests are |
+An Azure test deploys the service, reads specific settings back and compares them with the standard. **A run creates real resources, then deletes them and their resource group.** Use a test subscription only. You pay for the resources until teardown finishes, so check afterwards that the group is gone. A forced kill skips teardown.
 
-### What an Azure test does
+Drift is when two links in the chain stop agreeing, such as when someone edits a setting in the portal. For a deployed resource, a person or the Azure test runs the check. The offline checks flag a reworded requirement. The weekly [drift workflow](.github/workflows/drift.yml) is off here and has not run against Azure.
 
-**A run creates real resources, then deletes them and their resource group.**
-Use a test subscription only. You pay for the resources until teardown
-finishes, so check afterwards that the group is gone. Teardown runs after a
-failure and after Ctrl-C, but a forced kill (SIGKILL) cannot run it.
-
-A run deletes only inside a group that carries the kit's `created-by` tag, holds
-only the resource types the kit creates, and is in the subscription you named.
-Offline checks examine the plan. The Azure test reads back specific settings after deployment.
-
-`infra/tests/azure/run.sh <service> <location> <suffix> <subscription> <work-dir>`
-takes the suffix (a three-digit instance number) and the work directory (a
-folder outside the repository for state, plans and logs). A one-time setup
-creates the test groups and the identity's roles. The
-[Azure tests README](infra/tests/azure/README.md) covers setup, what each run
-deletes and which services have a kit. It also describes the evidence report,
-JUnit results and the Azure Activity Log and cost queries. Each kit's own README
-says whether it has run in Azure.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/what-an-azure-test-does-dark.drawio.svg">
-  <img src="./docs/diagrams/what-an-azure-test-does-light.drawio.svg" width="100%" alt="Before deployment the kit checks the test group, plan and policies. A failed check stops deployment. After a deployment, the kit tests the settings and cleans up. Confirm that no test resources remain.">
-</picture>
-
-*Figure 4. A failed plan check stops deployment. After a live test, confirm cleanup in the subscription before closing the run.*
-
-### Drift: keeping the code and the cloud true
-
-**Drift is when two links in the chain stop agreeing.** The design says one
-thing and something else is true. It starts at either end:
-
-- **Below the chain.** A deployed resource changes, for example someone edits a
-  setting in the portal. Azure no longer matches the Terraform or the standard.
-- **Above the chain.** The guidance changes. Microsoft retires a feature or
-  changes a default, or someone rewords a requirement. The pattern, module,
-  policy and runbook no longer match it.
-
-The code and the standard are the source of truth. Drift is a defect in
-whichever side is wrong, and a person decides which side that is.
-
-#### How we detect it
-
-| Drift | Signal | Detector | Status |
-| --- | --- | --- | --- |
-| Azure differs from the code | `terraform plan` shows a change | The operator, or the Azure test | Proven in the Azure test (step 7). Not scheduled for a long-lived deployment |
-| Azure differs from the standard | A requirement fails | `scripts/check_as_built.py` for a resource a Terraform run just made, `scripts/check_as_built_by_id.py` for a deployed resource read by its ID | Run by hand, or by the Azure test. The by-ID script is read-only and tested offline. A weekly [drift workflow](.github/workflows/drift.yml) runs it once an owner [sets it up](docs/standards/set-up-the-drift-check.md). It is off here and has not run against Azure |
-| A resource breaks a rule at runtime | Resource is non-compliant | [Azure Policy compliance](https://learn.microsoft.com/azure/governance/policy/how-to/get-compliance-data) | Definitions exist. This repository does not assign them and has not proved they flag drift |
-| A requirement is reworded | A check fails until someone reviews again | `check_pattern_standards.py`, `check_traceability.py` | Built, in the offline checks |
-| A Microsoft page changes | The cited page no longer supports the claim | A source review, and `check_claims.py` | A weekly workflow runs `check_claims.py` and opens one issue for each document whose page changed. A person updates the document. `sources_checked` gives the date |
-| The Azure proof is out of date | A standard, module or kit changed after the proof date | `check_stale_proof.py` | Warns about changes on later dates. Changes on the test date do not trigger a warning |
-
-Reading live state is only partly built. `check_as_built.py` reads resources a
-Terraform run just created. `check_as_built_by_id.py` reads one deployed
-resource by its ID with `az rest` GET calls, so the Reader role is enough. Both
-use the same mapping, which holds the values of the test deployment. For a
-long-lived deployment, copy the mapping, put your own values in and pass it
-with `--as-built`. The scheduled workflow runs the script under a read-only
-identity, so it does not depend on an agent session. It takes your own mapping
-from a secret, and it does not support a mapping with a private DNS check.
-
-#### The drift lifecycle
-
-First establish what changed. A difference in Azure and a revised requirement call for different responses.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/the-drift-lifecycle-dark.drawio.svg">
-  <img src="./docs/diagrams/the-drift-lifecycle-light.drawio.svg" width="100%" alt="Review the difference. Restore a resource that has drifted from the intended design, or review a changed requirement and update affected files. Repeat the checks and record the evidence.">
-</picture>
-
-*Figure 5. Review the difference before restoring a setting. If the intended design has changed, update the requirement and the affected files together.*
-
-1. **Detect.** Use the table above. Today a person runs most detectors.
-2. **Classify.** Decide the direction. A resource that differs from the code is
-   below the chain. A reworded requirement or a changed Microsoft page is above.
-3. **Decide.** The default is that the code and the standard are right. If a
-   manual change was right, change the standard first, with a review, then the
-   code. If the choice is debatable, write a decision record. If a requirement
-   cannot be met, record an exception that your organisation approves.
-4. **Act.** Below the chain, restore with the code. Above it, change each piece
-   in order from the standard down. The failing check lists what is stale.
-5. **Prove.** The plan is clean, the as-built check passes and the offline
-   checks pass. For a service change, run the Azure test again.
-6. **Record.** Use a pull request. Update `sources_checked` and the date of the
-   Azure evidence.
-
-The [stale evidence check](scripts/check_stale_proof.py) warns when tracked files change after the Azure test date. It cannot detect a change made directly in Azure. The service owner still needs to schedule checks for long-lived resources.
+[Checks, Azure tests and drift](docs/architecture/checks-tests-and-drift.md) explains the main checks and what a test run deletes, and sets out what to do about drift. It holds Figures 4 and 5.
 
 ### How a service matures
 
@@ -315,20 +191,11 @@ One resource is done when all of these exist:
   teardown.
 - A cost figure for the SKUs the test uses.
 
-### How a change gets in
+### What you still need to verify
 
-Follow the change from the issue through local checks, independent review and merge.
+The examples have not been verified end to end. Your organisation assesses the design, reviews security and operational readiness, and approves any exceptions.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/how-a-change-gets-in-dark.drawio.svg">
-  <img src="./docs/diagrams/how-a-change-gets-in-light.drawio.svg" width="100%" alt="Link a branch to an issue. Run the offline checks and open a draft pull request. A second person reviews the change. Resolve findings and repeat the checks before a person merges.">
-</picture>
-
-*Figure 7. A reviewer assesses the change. A passing check alone cannot approve or merge it.*
-
-When a requirement changes, [record the review](docs/standards/record-a-review-from-your-phone.md) for affected items. Only a person approves a source or merges a pull request. Read
-[CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) before you write
-or change a document.
+[Marmi Richardson](https://github.com/marmigrace) maintains this independent open-source project in her own time. It has no employer or client affiliation, Microsoft endorsement or production certification.
 
 ## Prerequisites
 
@@ -412,8 +279,17 @@ are not part of pull request checks.
 
 ## Contributing
 
-Pull requests are welcome. One maintainer looks after this repository, so raise an issue first and open a pull request that closes it. Run `python scripts/check.py` before pushing. Read [CONTRIBUTING.md](CONTRIBUTING.md) and
-[AGENTS.md](AGENTS.md) first.
+Pull requests are welcome. One maintainer looks after this repository, so raise an issue first and open a pull request that closes it.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) before you write or change a document. Run `python scripts/check.py` before pushing.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/how-a-change-gets-in-dark.drawio.svg">
+  <img src="./docs/diagrams/how-a-change-gets-in-light.drawio.svg" width="100%" alt="Link a branch to an issue. Run the offline checks and open a draft pull request. A second person reviews the change. Resolve findings and repeat the checks before a person merges.">
+</picture>
+
+*Figure 7. A reviewer assesses the change. A passing check alone cannot approve or merge it.*
+
+When a requirement changes, [record the review](docs/standards/record-a-review-from-your-phone.md) for affected items. Only a person approves a source or merges a pull request.
 
 ## Security
 
