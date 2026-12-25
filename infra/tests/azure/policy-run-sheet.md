@@ -139,7 +139,8 @@ pg_change() {   # a new server can refuse a change with ServerIsBusy, so try for
 pg_create "$PG_OK" Disabled --tags $TAGS
 pg_create "$PG_BAD" Enabled
 
-pg_change az postgres flexible-server firewall-rule create -g "$RG" --server-name "$PG_BAD" --name documentation \
+# Azure CLI 2.86. In 2.94 the server is --server-name and the rule is --name.
+pg_change az postgres flexible-server firewall-rule create -g "$RG" --name "$PG_BAD" --rule-name documentation \
   --start-ip-address 192.0.2.1 --end-ip-address 192.0.2.1 -o none
 pg_change az postgres flexible-server parameter set -g "$RG" --server-name "$PG_BAD" \
   --name require_secure_transport --value OFF -o none
