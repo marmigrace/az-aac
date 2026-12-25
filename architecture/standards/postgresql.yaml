@@ -177,7 +177,8 @@ requirements:
       by default. The Azure diagnostics proof FAILED on 2026-12-12
       (infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md):
       the setting applied but no `PGSQLServerLogs` row arrived in 923 seconds on
-      an idle server. The test kit does not wire the setting. The `pgaudit`
+      an idle server. The test kit now sends server logs only, not
+      audit logs, and that step has not yet run on real Azure. The `pgaudit`
       extension needs the extension allow-list, load and create steps, which the
       module does not do. These `pgaudit` steps come from a page not opened for
       this version (unverified). Microsoft's security overview names the `audit`
@@ -200,8 +201,8 @@ requirements:
     gap: >-
       The lock level is a repository choice. Microsoft recommends locks on
       production servers and dependent resources without naming the level.
-      The module offers a `lock` input that is empty by default and the test kit
-      makes no lock. A claim that a lock on the private DNS zone interferes with
+      The module offers a `lock` input that is empty by default. The test kit
+      now sets one, but that has not yet run on real Azure. A claim that a lock on the private DNS zone interferes with
       DNS updates during a failover came from a source that was not found, so it
       is unverified. A delete lock also blocks
       Terraform replacing the server until it is removed. Microsoft backup pages
@@ -822,7 +823,7 @@ microsoft:
     - infra/terraform/modules/data/postgresql-flexible-server/variables.tf
     - architecture/runbooks/postgresql.md
     - infra/tests/azure/postgresql-flexible-server/evidence-2026-12-12-diagnostics.md
-    note: "The module leaves diagnostic_settings empty by default. On 12 December, the test found no PGSQLServerLogs row after 923 seconds. The kit still lacks a diagnostics step. Verify delivery for both server and audit events separately."
+    note: "The module leaves diagnostic_settings empty by default. On 12 December, the test found no PGSQLServerLogs row after 923 seconds. The kit now has a step for server logs only, not yet run on real Azure. Verify delivery for both server and audit events separately."
   - id: PSQL-MS-037
     pillar: operational-excellence
     section: checklist

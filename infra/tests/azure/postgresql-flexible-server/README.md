@@ -10,9 +10,11 @@ after earlier failed runs (including two East US attempts where PostgreSQL
 provisioning was restricted on the test subscription). On 12 December 2026 a
 separate [diagnostics run](evidence-2026-12-12-diagnostics.md) applied a
 diagnostic setting, with no database log row observed during
-the 923-second check. The kit makes no delete lock and no high availability, and
-it does not exercise Defender, DNS resolution or a client connection. The restore
-procedure was not run.
+the 923-second check. The kit now sets a delete lock (PG-STD-007) and wires the
+diagnostic setting with a restart event and a log query (step 5b). That code has
+not yet run on real Azure, so neither is proven. The kit makes no high availability,
+and it does not exercise Defender, DNS resolution or a client connection. The
+restore procedure was not run.
 
 ## What this deletes, and what stays
 
@@ -26,8 +28,10 @@ that holds a server you want to keep.
   network. The test creates no database and stores no data.
 - Without `--keep-group`, it also deletes the group
   `rg-aactest-postgresql-test-<code>-<suffix>`.
-- The kit sets no lock (it does not test PG-STD-007), so nothing in Azure stops
-  the delete.
+- The kit sets a `CanNotDelete` lock on the server (PG-STD-007). Before the
+  destroy, run.sh removes it with its own reviewed plan (`unlock.tfplan`), because a
+  locked server cannot be destroyed. If a run is lost with the lock in place,
+  `teardown.sh --remove-leftovers` removes the kit's lock first, then the server.
 - A run does not start while the group holds a resource.
 
 ## Inputs and command
@@ -105,16 +109,34 @@ connect to the server.
 
 ## Diagnostics
 
-This kit has no diagnostics step. An idle, private server sent no `PostgreSQLLogs`
-row to the shared workspace in 15 minutes. See the
-[diagnostics evidence](evidence-2026-12-12-diagnostics.md).
+Step 5b sends `PostgreSQLLogs` to the shared workspace (resource-specific table
+`PGSQLServerLogs`), waits for Ready, then restarts the server and waits for Ready
+again. It polls `PGSQLServerLogs`, and `AzureDiagnostics` where `Category` is
+`PostgreSQLLogs`, for rows from this server logged after the first restart was asked
+for. The wait is `DIAG_WAIT_SECONDS` (default 1200 here). One more restart follows
+after `DIAG_RESEND_SECONDS` (default 600): at most two, and none after the wait ends.
+Each `az` restart or state read is cut off after `PG_AZ_TIMEOUT` seconds (default 600). The kit adds no client, no
+database role and no firewall rule. Earlier idle runs wrote no row
+([12 December](evidence-2026-12-12-diagnostics.md),
+[15 December](evidence-2026-12-15-diagnostics.md)), so a FAIL here is a
+possible result, not a kit fault. No evidence of a passing run exists yet.
+
+A run cannot get this far today. The plan guard refuses a create plan whose
+`server_id`, lock `scope` or `target_resource_id` is unknown, and the server name is
+random on each run, so a scope cannot name it in advance. Only a real plan can show
+what else the guard refuses. A refused plan stops the automatic teardown, so the
+group, network and DNS zone stay until you run `teardown.sh`.
+
+If step 7 fails before it repairs the hand change, the unlock plan also holds that
+change and the guard refuses it. The server then stays up, locked and billed. Remove
+it with `teardown.sh --remove-leftovers`.
 
 ## What is not checked
 
-[as-built.yaml](as-built.yaml) checks PG-STD-001, 002, 003, 004, 008 and 010,
+[as-built.yaml](as-built.yaml) checks PG-STD-001, 002, 003, 004, 007, 008 and 010,
 and gives a reason for each requirement it does not check. The gaps are
-zone-redundant high availability (PG-STD-005), diagnostic settings (006), the
-delete lock (007), the major version's support window (009) and Defender (011).
+zone-redundant high availability (PG-STD-005), audit logs (006, because step 5b covers
+server logs only and has not yet run), the major version's support window (009) and Defender (011).
 It also does not check DNS resolution or a connection from a client.
 
 The CLI commands, API paths and `as-built.yaml` reads ran in the

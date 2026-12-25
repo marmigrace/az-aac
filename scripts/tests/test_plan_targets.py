@@ -166,6 +166,10 @@ def test_real_opa_selectors_across_kits(service, fixture, collections, pairs, tm
     if service == "event-hubs":
         changes.append({"address": "azurerm_eventhub.example", "mode": "managed", "type": "azurerm_eventhub",
                         "change": {"actions": ["create"], "after": {}}})
+    if service == "postgresql-flexible-server":
+        # The fixture predates the kit's delete lock, which the contract now requires.
+        changes.append({"address": "azurerm_management_lock.example", "mode": "managed", "type": "azurerm_management_lock",
+                        "change": {"actions": ["create"], "after": {}}})
     if service == "hub-spoke-platform":
         for name in ("hub_to_spoke", "spoke_to_hub"):
             for spoke in ("spoke1", "spoke2"):
