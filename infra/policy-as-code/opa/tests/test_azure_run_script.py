@@ -16,6 +16,7 @@ import signal
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from xml.etree import ElementTree
@@ -273,6 +274,14 @@ if a[:2] == ["identity", "delete"]:
     sys.stderr.write("(ScopeLocked) locked\\n"); sys.exit(1)
 if a[:2] == ["aks", "update"]:
     stored(opt("--auto-upgrade-channel"))
+# SC_PG_RESTART_FAILS, SC_PG_RESTART_HANGS, and SC_PG_BUSY_AT_RESTART_2=N (N busy reads after the second restart).
+if a[:3] == ["postgres", "flexible-server", "restart"]:
+    st["restarts"] = st.get("restarts", 0) + 1
+    if st["restarts"] == 2: st["busy"] = int(os.environ.get("SC_PG_BUSY_AT_RESTART_2", "0"))
+    save(st)
+    if os.environ.get("SC_PG_RESTART_HANGS"): import time; time.sleep(30)
+    if os.environ.get("SC_PG_RESTART_FAILS"): sys.stderr.write("(InternalServerError) restart failed\\n"); sys.exit(1)
+    sys.exit(0)
 if a[:3] == ["postgres", "flexible-server", "parameter"]:
     stored(opt("--value"))
 # SC_PG_BUSY=N: the server reports Updating for N reads, then Ready. While it is
@@ -375,7 +384,8 @@ TYPES = {"event-hubs": [("azurerm_eventhub_namespace", ""), ("azurerm_eventhub",
                                 ("azapi_resource", "Microsoft.ContainerService/managedClusters/agentPools@2026-01-02-preview"),
                                 ("azapi_update_resource", ""), ("azurerm_monitor_diagnostic_setting", "")],
          "postgresql-flexible-server": [("azurerm_postgresql_flexible_server", ""), ("azurerm_postgresql_flexible_server_configuration", ""),
-                        ("azurerm_postgresql_flexible_server_active_directory_administrator", ""), ("azurerm_private_endpoint", "")],
+                        ("azurerm_postgresql_flexible_server_active_directory_administrator", ""), ("azurerm_private_endpoint", ""),
+                        ("azurerm_management_lock", ""), ("azurerm_monitor_diagnostic_setting", "")],
          "log-analytics-workspace": [("azapi_resource", "Microsoft.OperationalInsights/workspaces@2025-07-01"),
                                      ("azapi_resource", "Microsoft.Authorization/locks@2020-05-01")],
          "managed-identity": [("azurerm_user_assigned_identity", ""), ("azurerm_federated_identity_credential", ""),
@@ -387,6 +397,7 @@ ATTRIBUTE = {"event-hubs": "local_authentication_enabled", "virtual-network": "d
 LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-evh-test-eus-001/providers/Microsoft.EventHub/namespaces/ns/providers/Microsoft.Authorization/locks/lock-ns"
 MI_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-mi-test-eus-001/providers/Microsoft.ManagedIdentity/userAssignedIdentities/mi/providers/Microsoft.Authorization/locks/lock-mi"
 KV_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-kv-test-eus-001/providers/Microsoft.KeyVault/vaults/kv/providers/Microsoft.Authorization/locks/lock-kv"
+PG_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-postgresql-test-eus-001/providers/Microsoft.DBforPostgreSQL/flexibleServers/pg/providers/Microsoft.Authorization/locks/lock-pg"
 LAW_LOCK = "/subscriptions/" + GUID + "/resourceGroups/rg-aactest-lawkit-test-eus-001/providers/Microsoft.OperationalInsights/workspaces/law/providers/Microsoft.Authorization/locks/lock-law"
 AZAPI_LOCKED = ("key-vault", "log-analytics-workspace")
 def say(text, command):
@@ -453,6 +464,7 @@ if sub == "apply":
         if service == "key-vault": st["locks"] = [KV_LOCK]
         if service == "log-analytics-workspace": st["locks"] = [LAW_LOCK]
         if service == "managed-identity": st["locks"] = [MI_LOCK]
+        if service == "postgresql-flexible-server": st["locks"] = [PG_LOCK]
         if service == "kubernetes-service": st["node"] = True
         save(st)
         if os.environ.get("SC_SLEEP_IN_APPLY"):
@@ -478,7 +490,9 @@ if sub == "apply":
             save(st)
         say("Destroy complete! Resources: 3 destroyed.", "apply"); sys.exit(0)
 if sub == "output":
-    if "-raw" in a: print("id:law" if service == "log-analytics-workspace" and a[-1] == "id" else "name-under-test"); sys.exit(0)
+    if "-raw" in a:
+        ids = {"log-analytics-workspace": "id:law", "postgresql-flexible-server": "id:pg-server-under-test"}
+        print(ids.get(service, "name-under-test") if a[-1] == "id" else "name-under-test"); sys.exit(0)
     names = {"event-hubs": ["event_hub_ids", "id", "name"], "virtual-network": ["id", "name", "subnet_ids"],
              "container-registry": ["login_server", "registry_id"], "key-vault": ["id", "name", "uri"],
              "kubernetes-service": ["id", "private_fqdn"], "postgresql-flexible-server": ["id", "name", "fqdn"],
@@ -591,7 +605,7 @@ STEPS = {
     "container-registry": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "5c SKIP", "6 PASS", "7 PASS", "8c SKIP", "8d PASS"],
     "key-vault": ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "5b PASS", "5c SKIP", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
     AKS: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "5b PASS", "5c SKIP", "6 PASS", "7 PASS", "8c PASS", "8d PASS", "8e PASS"],
-    PG: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "5c SKIP", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
+    PG: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "5b PASS", "5c SKIP", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
     LAW: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
     HUB: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 SKIP", "7 PASS", "8c PASS", "8d PASS"],
     MI: ["1 PASS", "2 PASS", "3 PASS", "4 PASS", "5 PASS", "6 PASS", "7 PASS", "8c PASS", "8d PASS"],
@@ -657,8 +671,9 @@ esac
     (PG, "repair", ["plan.tfplan"]),
     ("event-hubs", "unlock", ["plan.tfplan", "fix.tfplan"]),
     ("event-hubs", "destroy", ["plan.tfplan", "fix.tfplan", "unlock.tfplan"]),
-    (PG, "destroy", ["plan.tfplan", "fix.tfplan"]),
-    (PG, "destroy-retry", ["plan.tfplan", "fix.tfplan", "destroy.tfplan"]),
+    (PG, "unlock", ["plan.tfplan", "fix.tfplan"]),
+    (PG, "destroy", ["plan.tfplan", "fix.tfplan", "unlock.tfplan"]),
+    (PG, "destroy-retry", ["plan.tfplan", "fix.tfplan", "unlock.tfplan", "destroy-unlocked.tfplan"]),
     ("container-registry", "group-cleanup", ["plan.tfplan", "fix.tfplan"]),
 ])
 def test_plan_hold_stops_apply_and_fallback_deletion(kit, service, hold, earlier):
@@ -761,7 +776,8 @@ def test_retry_and_destroy_retry_check_their_own_saved_plans(kit):
     kit.env.update(SC_APPLY_BUSY_ONCE="1", SC_DESTROY_FAILS_ONCE="1", PG_WAIT_INTERVAL="0")
     done = run(kit, PG)
     assert done.returncode == 0, done.stdout + done.stderr
-    assert_guarded_applies(kit, ["plan.tfplan", "apply-retry.tfplan", "fix.tfplan", "destroy.tfplan", "destroy-retry.tfplan"])
+    assert_guarded_applies(kit, ["plan.tfplan", "apply-retry.tfplan", "fix.tfplan", "unlock.tfplan",
+                                 "destroy-unlocked.tfplan", "destroy-retry.tfplan"])
 
 
 def test_existing_group_is_kept_even_without_keep_flag(kit):
@@ -782,7 +798,7 @@ def test_each_service_passes_every_step_and_leaves_nothing(kit, service, ci):
     steps = ["%s %s" % m for m in re.findall(r"^STEP (\w+) [\w-]+: (\w+)", done.stdout, re.M)]
     assert steps == STEPS[service]
     plans = ["plan.tfplan", "fix.tfplan"]
-    if service in ("event-hubs", MI):
+    if service in ("event-hubs", MI, PG):
         plans.extend(["unlock.tfplan", "destroy-unlocked.tfplan"])
     elif service != "container-registry":
         plans.append("destroy.tfplan")
@@ -871,7 +887,7 @@ def fast_diagnostics(kit, wait="3", poll="1"):
 
 # The kits that prove their logs reach the shared workspace, and the table each one reads.
 # Key Vault makes an event. AKS writes logs on its own.
-DIAGNOSTICS = {"key-vault": "AZKVAuditLogs", AKS: "AKSAuditAdmin"}
+DIAGNOSTICS = {"key-vault": "AZKVAuditLogs", AKS: "AKSAuditAdmin", PG: "PGSQLServerLogs"}
 LOGGED = pytest.mark.parametrize("service", list(DIAGNOSTICS))
 
 
@@ -897,7 +913,7 @@ def test_a_logging_kit_fails_when_no_row_arrives_and_still_tears_down(kit, servi
     kit.env["SC_NO_AUDIT_ROWS"] = "1"
     done = run(kit, service)
     assert done.returncode == 1, done.stdout + done.stderr
-    assert "STEP 5b diagnostics: FAIL" in done.stdout and "no %s row" % DIAGNOSTICS[service] in done.stdout
+    assert "STEP 5b diagnostics: FAIL" in done.stdout and re.search(r"no [^\n]*\b%s\b[^\n]* row" % DIAGNOSTICS[service], done.stdout)
     assert "STEP 6 " not in done.stdout and "STEP 7 " not in done.stdout
     assert "STEP 8d delete-group: PASS" in done.stdout and state(kit)["group"] is False
 
@@ -956,13 +972,137 @@ def test_the_registry_kit_has_no_diagnostics_step_because_a_refused_login_is_not
     assert not any("api.loganalytics.io" in x or x.startswith("az acr login") for x in calls(kit))
 
 
-def test_the_postgresql_kit_has_no_diagnostics_step_because_an_idle_private_server_wrote_no_log_row(kit):
-    # Run on 12 December 2026: an idle, private, Microsoft Entra only server sent no PostgreSQLLogs
-    # row to the shared workspace in 923 seconds.
+def test_the_postgresql_kit_restarts_the_server_after_the_setting_exists_and_makes_no_client_or_role(kit):
+    # An idle server wrote no PostgreSQLLogs row on 12 or 15 December 2026. The owner approved one more
+    # restart-only run: no client, no database role, no firewall rule.
+    fast_diagnostics(kit)
     done = run(kit, PG)
     assert done.returncode == 0, done.stdout + done.stderr
-    assert "STEP 5b" not in done.stdout
-    assert not any("api.loganalytics.io" in x for x in calls(kit))
+    log = calls(kit)
+    restart = next(i for i, x in enumerate(log) if x.startswith("az postgres flexible-server restart"))
+    first_query = next(i for i, x in enumerate(log) if "api.loganalytics.io" in x)
+    applied = max(i for i, x in enumerate(log) if x.startswith("terraform apply") and x.endswith("/plan.tfplan"))
+    assert applied < restart < first_query
+    assert not any(re.search(r"role assignment|firewall-rule (create|update)|psql|execute", x) for x in log)
+    assert "restart" in next(x for x in done.stdout.splitlines() if x.startswith("STEP 5b diagnostics: PASS"))
+
+
+def test_the_postgresql_kit_reads_both_log_tables_for_this_server_only(kit):
+    fast_diagnostics(kit)
+    done = run(kit, PG)
+    assert done.returncode == 0, done.stdout + done.stderr
+    query = next(x for x in calls(kit) if "api.loganalytics.io" in x)
+    assert "PGSQLServerLogs" in query and "AzureDiagnostics" in query and "PostgreSQLLogs" in query
+    assert "_ResourceId =~ 'id:pg-server-under-test'" in query
+
+
+def test_the_postgresql_kit_waits_for_the_server_to_be_ready_after_the_restart(kit):
+    fast_diagnostics(kit)
+    kit.env.update(SC_PG_BUSY="2", PG_WAIT_INTERVAL="0")
+    done = run(kit, PG)
+    assert done.returncode == 0, done.stdout + done.stderr
+    log = calls(kit)
+    restart = next(i for i, x in enumerate(log) if x.startswith("az postgres flexible-server restart"))
+    assert any(x.startswith("az postgres flexible-server show") for x in log[restart + 1:log.index(next(x for x in log if "api.loganalytics.io" in x))])
+
+
+def test_the_postgresql_kit_sets_a_delete_lock_and_removes_it_with_its_own_plan_before_the_destroy(kit):
+    done = run(kit, PG)
+    assert done.returncode == 0, done.stdout + done.stderr
+    applies = [Path(x).name for x in calls(kit) if x.startswith("terraform apply ")]
+    assert applies == ["plan.tfplan", "fix.tfplan", "unlock.tfplan", "destroy-unlocked.tfplan"]
+    assert "removed the lock, then terraform destroyed everything." in (kit.work / "evidence.md").read_text() + done.stdout
+    assert not any(x.startswith("az lock delete") for x in calls(kit))
+    assert json.loads((KIT / PG / "postgresql-flexible-server.tfvars.json").read_text())["lock"] == {}
+
+
+def test_a_refused_postgresql_unlock_stops_teardown_and_deletes_nothing(kit):
+    # The guard refuses the unlock plan. Nothing is destroyed or removed by hand, and the lock stays.
+    kit.env["SC_HOLD"] = "unlock"
+    done = run(kit, PG)
+    assert done.returncode != 0
+    assert not any(x.startswith("terraform apply") and x.endswith("destroy-unlocked.tfplan") for x in calls(kit))
+    assert not deleted_anything(kit)
+    assert state(kit)["locks"] != []
+
+
+def test_postgresql_teardown_removes_the_kit_lock_before_the_server(kit):
+    lock = "/subscriptions/00000000-0000-0000-0000-000000000002/resourceGroups/%s/providers/Microsoft.DBforPostgreSQL/flexibleServers/pg/providers/Microsoft.Authorization/locks/lock-pg" % GROUP[PG]
+    given(kit, PG, res=["pg"], locks=[lock])
+    done = teardown(kit, PG, "--keep-group", "--remove-leftovers")
+    assert done.returncode == 0, done.stdout + done.stderr
+    log = calls(kit)
+    unlock = next(i for i, x in enumerate(log) if x.startswith("az lock delete"))
+    server = next(i for i, x in enumerate(log) if x.startswith("az resource delete --ids id:pg "))
+    assert unlock < server and state(kit)["locks"] == []
+
+
+def diagnostics_lines(done):
+    return [x for x in done.stdout.splitlines() if x.startswith("STEP 5b diagnostics:")]
+
+
+def restarts(kit):
+    return sum(x.startswith("az postgres flexible-server restart") for x in calls(kit))
+
+
+def test_the_postgresql_kit_does_not_restart_a_server_that_is_not_ready(kit):
+    fast_diagnostics(kit)
+    kit.env.update(SC_PG_BUSY="100000", PG_WAIT_INTERVAL="0", PG_WAIT_SECONDS="1")
+    done = run(kit, PG)
+    assert restarts(kit) == 0
+    assert len(diagnostics_lines(done)) == 1 and "FAIL - the server was not Ready" in diagnostics_lines(done)[0]
+
+
+def test_a_postgresql_restart_that_fails_is_one_fail_record_with_no_audit_wording(kit):
+    fast_diagnostics(kit)
+    kit.env["SC_PG_RESTART_FAILS"] = "1"
+    done = run(kit, PG)
+    assert done.returncode == 1
+    assert diagnostics_lines(done) == ["STEP 5b diagnostics: FAIL - the event could not be made."]
+
+
+def test_a_later_postgresql_restart_that_never_gets_ready_does_not_add_a_fail_to_a_pass(kit):
+    fast_diagnostics(kit, wait="20")
+    kit.env.update(DIAG_RESEND_SECONDS="0", SC_AUDIT_ROWS_AFTER="3", SC_PG_BUSY_AT_RESTART_2="1",
+                   PG_WAIT_INTERVAL="0", PG_WAIT_SECONDS="0")
+    done = run(kit, PG)
+    assert restarts(kit) == 2
+    assert len(diagnostics_lines(done)) == 1 and "PASS" in diagnostics_lines(done)[0]
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+def test_the_postgresql_kit_restarts_at_most_twice(kit):
+    fast_diagnostics(kit, wait="5")
+    kit.env.update(DIAG_RESEND_SECONDS="0", SC_NO_AUDIT_ROWS="1")
+    done = run(kit, PG)
+    assert restarts(kit) == 2
+    assert "(2 events sent)" in diagnostics_lines(done)[0] and "audit" not in diagnostics_lines(done)[0]
+
+
+def test_the_postgresql_kit_does_not_restart_after_the_deadline(kit):
+    fast_diagnostics(kit, wait="1", poll="2")
+    kit.env.update(DIAG_RESEND_SECONDS="0", SC_NO_AUDIT_ROWS="1")
+    run(kit, PG)
+    assert restarts(kit) == 1
+
+
+def test_a_postgresql_restart_that_hangs_is_cut_off(kit):
+    fast_diagnostics(kit)
+    kit.env.update(SC_PG_RESTART_HANGS="1", PG_AZ_TIMEOUT="1")
+    started = time.monotonic()
+    done = run(kit, PG)
+    assert time.monotonic() - started < 25
+    assert len(diagnostics_lines(done)) == 1 and "FAIL" in diagnostics_lines(done)[0]
+
+
+def test_the_postgresql_query_has_a_start_time_from_this_run(kit):
+    fast_diagnostics(kit)
+    before = datetime.now(timezone.utc).replace(microsecond=0)
+    done = run(kit, PG)
+    assert done.returncode == 0, done.stdout + done.stderr
+    query = next(x for x in calls(kit) if "api.loganalytics.io" in x)
+    stamp = re.search(r"TimeGenerated >= datetime\((\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)\)", query).group(1)
+    assert before <= datetime.fromisoformat(stamp.replace("Z", "+00:00")) <= datetime.now(timezone.utc)
 
 
 def test_the_log_query_lives_in_lib_sh_only():
@@ -1151,7 +1291,9 @@ def test_postgresql_step_6_fails_clearly_when_the_server_never_gets_ready(kit):
     kit.env.update(SC_PG_BUSY="100000", PG_WAIT_INTERVAL="0", PG_WAIT_SECONDS="1")
     done = run(kit, PG)
     assert done.returncode == 1, done.stdout + done.stderr
-    assert "STEP 6 public-access-disabled: FAIL - the server was not Ready after 1 seconds" in done.stdout
+    # The restart in step 5b is the first step that waits for Ready.
+    assert "STEP 5b diagnostics: FAIL - the server was not Ready after 1 seconds" in done.stdout
+    assert "STEP 6 " not in done.stdout
     # Still busy at teardown, so the destroy fails too and the group is kept, loudly.
     assert "STEP 8c destroy: FAIL - the server was not Ready after 1 seconds" in done.stdout
     assert "STILL EXISTS" in done.stderr
@@ -1170,7 +1312,7 @@ def test_postgresql_destroy_is_retried_once_after_the_server_is_ready_again(kit)
     done = run(kit, PG)
     assert done.returncode == 0, done.stdout + done.stderr
     assert "STEP 8c destroy: PASS" in done.stdout
-    destroys = [c for c in calls(kit) if c.startswith("terraform apply ") and c.endswith(("/destroy.tfplan", "/destroy-retry.tfplan"))]
+    destroys = [c for c in calls(kit) if c.startswith("terraform apply ") and c.endswith(("/destroy-unlocked.tfplan", "/destroy-retry.tfplan"))]
     assert len(destroys) == 2
     assert state(kit)["group"] is False
 
@@ -1608,6 +1750,8 @@ BUILT = {
         "/firewallRules": {"value": []},
         "/configurations/require_secure_transport": {"properties": {"value": "on"}},
         "/configurations/ssl_min_protocol_version": {"properties": {"value": "TLSv1.2"}},
+        "/providers/Microsoft.Authorization/locks": {"value": [
+            {"id": "{resource}/providers/Microsoft.Authorization/locks/lock", "properties": {"level": "CanNotDelete"}}]},
     },
 }
 
@@ -1662,6 +1806,8 @@ def dns_documents(service, built):
         built["/providers/Microsoft.Authorization/locks"]["value"][0]["id"] = f"{primary}/providers/Microsoft.Authorization/locks/lock"
     if service == "key-vault":
         built["value"][0]["id"] = f"{primary}/providers/Microsoft.Authorization/locks/lock"
+    if service == PG:
+        built["/providers/Microsoft.Authorization/locks"]["value"][0]["id"] = f"{primary}/providers/Microsoft.Authorization/locks/lock"
     return primary, pages
 
 
@@ -1716,6 +1862,8 @@ def mapped_results(service, spec, standard, built, resource=None, dns_pages=None
     (PG, lambda d: d[""]["properties"]["authConfig"].update(passwordAuth="Enabled"), ["PG-STD-004", "PG-STD-014"]),
     (PG, lambda d: d[""]["tags"].pop("owner"), "PG-STD-008"),
     (PG, lambda d: d[""]["properties"]["backup"].update(backupRetentionDays=35), "PG-STD-010"),
+    (PG, lambda d: d["/providers/Microsoft.Authorization/locks"]["value"].clear(), "PG-STD-007"),
+    (PG, lambda d: d["/providers/Microsoft.Authorization/locks"]["value"][0]["properties"].update(level="ReadOnly"), "PG-STD-007"),
     (MI, lambda d: d[""]["tags"].pop("owner"), "MI-STD-019"),
     (MI, lambda d: d[""]["tags"].update(owner="drifted"), "MI-STD-019"),
     (MI, lambda d: d["/providers/Microsoft.Authorization/locks"]["value"].clear(), "MI-STD-014"),

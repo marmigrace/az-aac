@@ -80,12 +80,14 @@ require_diagnostic_workspace() {
 #      logs on its own. It runs once, then again every DIAG_RESEND_SECONDS,
 #      because an event sent before the setting took effect may never be logged.
 #   $5 a sentence for the PASS line about what the event was (optional)
+#   $6 the table name to show in messages, when $1 is a longer query such as a
+#      union of two tables (optional, default $1)
 # DIAG_WAIT_SECONDS (900), DIAG_POLL_SECONDS (30) and DIAG_RESEND_SECONDS (300)
 # set the timing. It fails if no row arrives in time. It only reads the shared
 # workspace. It runs inside run.sh and uses its WORK, record, scrub and show_tail.
 # shellcheck disable=SC2154
 diagnostics_wait_for_rows() {
-  local table=$1 where=$2 since=$3 event=$4 note=${5:-}
+  local table=$1 where=$2 since=$3 event=$4 note=${5:-} label=${6:-$1}
   local wait=${DIAG_WAIT_SECONDS:-900} poll=${DIAG_POLL_SECONDS:-30} resend=${DIAG_RESEND_SECONDS:-300}
   local customer query body out rows ingest start now elapsed last_event sent=0 sent_text=""
   if ! customer=$(az monitor log-analytics workspace show -g "$LAW_GROUP" -n "$LAW_NAME" --query customerId -o tsv --only-show-errors 2>"$WORK/step5b.log") || [[ -z $customer ]]; then
@@ -99,7 +101,7 @@ diagnostics_wait_for_rows() {
     : >"$WORK/step5b-event.log"
     if ! "$event"; then
       show_tail "$WORK/step5b-event.log"
-      record 5b diagnostics FAIL "the audit event could not be made."
+      record 5b diagnostics FAIL "the event could not be made.${DIAG_EVENT_ERROR:+ $DIAG_EVENT_ERROR}"
       return 1
     fi
     sent=1
@@ -115,19 +117,20 @@ diagnostics_wait_for_rows() {
       ingest=$(jq -r '.tables[0].rows[0][1] // "unknown"' <<<"$out" 2>/dev/null)
       if [[ $rows =~ ^[0-9]+$ ]] && ((rows > 0)); then
         ((sent > 0)) && sent_text="$sent sent, "
-        record 5b diagnostics PASS "$rows $table rows. First row seen $elapsed seconds after $since (${sent_text}polled every $poll seconds). Azure's own ingestion delay was $ingest seconds.${note:+ $note}"
+        record 5b diagnostics PASS "$rows $label rows. First row seen $elapsed seconds after $since (${sent_text}polled every $poll seconds). Azure's own ingestion delay was $ingest seconds.${note:+ $note}"
         return 0
       fi
     fi
     if ((elapsed >= wait)); then
       tail -n 5 "$WORK/step5b.log" | scrub >&2
-      record 5b diagnostics FAIL "no $table row arrived within $elapsed seconds${event:+ ($sent audit events sent)}. The setting may be wrong, the table may be late, or the query may lack rights."
+      record 5b diagnostics FAIL "no $label row arrived within $elapsed seconds${event:+ ($sent events sent)}. The setting may be wrong, the table may be late, or the query may lack rights."
       return 1
     fi
     sleep "$poll"
     if [[ -n $event ]]; then
       now=$(date +%s)
-      if ((now - last_event >= resend)); then
+      # No event once the wait is over: it could not be read back.
+      if ((now - last_event >= resend && now - start < wait)); then
         "$event" && sent=$((sent + 1))
         last_event=$now
       fi
@@ -144,8 +147,6 @@ diagnostics_wait_for_rows() {
 # requirement in a standard yet, so 1 is a placeholder to confirm when the kit is
 # written. The log-analytics group holds the shared sink and never gets a lock role,
 # so it gets 0.
-# PostgreSQL also gets 0: its standard requires a CanNotDelete lock (PG-STD-007),
-# the module leaves it off by default, and this kit does not yet make or test one.
 # shellcheck disable=SC2034,SC2154
 load_access_only() {
   SVC_HAS_LOCK=1
