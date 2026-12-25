@@ -925,9 +925,9 @@ resources:
   programme: false
   priority: null
   azure_proof:
-    date: '2026-12-11'
+    date: '2026-12-25'
     result: PASS
-    evidence: infra/tests/azure/log-analytics-workspace/evidence-2026-12-11.md
+    evidence: infra/tests/azure/log-analytics-workspace/evidence-2026-12-25.md
   architecture: architecture/reference-architectures/management/log-analytics-workspace-platform.md
   patterns:
   - architecture/patterns/management/private-log-analytics-workspace.md

@@ -188,7 +188,7 @@ The programme is the set of platform and technology topics agreed for delivery o
 | Resource | RA | Patterns | Terraform | Deploy root | Policy checks | Standard | ADRs | Runbook | Sources checked | Tested in Azure |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Azure Monitor (incl. Application Insights) | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | 2026-12-10 | 2026-12-15 |
-| Log Analytics workspace | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-11 |
+| Log Analytics workspace | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | 2026-12-25 |
 | Backup | ✓ | 1 | ✓ | ✓ | partial | ✓ | – | ✓ | – | – |
 | Site Recovery | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
 | Network Watcher | ✓ | 1 | ✓ | ✓ | – | ✓ | – | ✓ | – | – |
