@@ -39,12 +39,14 @@ workspace, so confirm the workspace is in the plan.
 
 ## Azure Policy limitations
 
-All four definitions default to audit. They never deny. The property aliases
-(`retentionInDays`, `publicNetworkAccessForQuery`, `publicNetworkAccessForIngestion` and
-`Microsoft.Authorization/locks/level`) are **unverified**: they were not checked
-against Microsoft's alias list. Each definition carries `aliasStatus:
-unverified` in its metadata. No definition has been evaluated in Azure. Verify
-the aliases before you assign any of them.
+All four definitions default to audit. They never deny. On 25 December 2026 Azure's
+own alias list (`az provider show --expand resourceTypes/aliases`) held every
+property alias the four definitions use: `retentionInDays`,
+`publicNetworkAccessForQuery`, `publicNetworkAccessForIngestion` and
+`Microsoft.Authorization/locks/level`. No definition has been evaluated in an
+assignment, so a listed alias proves the name, not the audit result. Each
+definition keeps `aliasStatus: unverified` in its metadata until one is assigned
+in audit mode and its compliance result is read.
 
 ## Local checks
 
