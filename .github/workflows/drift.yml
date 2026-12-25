@@ -47,32 +47,24 @@ jobs:
       # Only what the drift script imports, at the versions in scripts/requirements.txt.
       - run: "pip install --only-binary=:all: jsonschema==4.26.0 pyyaml==6.0.4"
       - name: Check the drift secrets are set
-        id: config
         env:
           AAC_DRIFT_CLIENT_ID: ${{ secrets.AAC_DRIFT_CLIENT_ID }}
           AAC_DRIFT_TENANT_ID: ${{ secrets.AAC_DRIFT_TENANT_ID }}
           AAC_DRIFT_SUBSCRIPTION_ID: ${{ secrets.AAC_DRIFT_SUBSCRIPTION_ID }}
           AAC_DRIFT_RESOURCE_ID: ${{ secrets.AAC_DRIFT_RESOURCE_ID }}
-        # None set: not wired yet, so skip with a warning. Some set: a mistake, so fail.
+        # The job runs only once AAC_DRIFT_SERVICE is set, so a missing secret is a failure.
         run: |
           set -u
-          names="AAC_DRIFT_CLIENT_ID AAC_DRIFT_TENANT_ID AAC_DRIFT_SUBSCRIPTION_ID AAC_DRIFT_RESOURCE_ID"
           missing=""
-          for name in $names; do
+          for name in AAC_DRIFT_CLIENT_ID AAC_DRIFT_TENANT_ID AAC_DRIFT_SUBSCRIPTION_ID AAC_DRIFT_RESOURCE_ID; do
             [ -n "${!name}" ] || missing="$missing $name"
           done
-          if [ -z "$missing" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          elif [ "$missing" = " $names" ]; then
-            echo "::warning::The drift secrets are not set. Nothing was checked."
-            echo "Nothing was checked: the drift secrets are not set." >> "$GITHUB_STEP_SUMMARY"
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          else
+          if [ -n "$missing" ]; then
             echo "::error::Drift secrets missing:$missing"
+            echo "Nothing was checked: drift secrets are missing." >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
       - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
-        if: steps.config.outputs.ready == 'true'
         with:
           client-id: ${{ secrets.AAC_DRIFT_CLIENT_ID }}
           tenant-id: ${{ secrets.AAC_DRIFT_TENANT_ID }}
@@ -80,13 +72,19 @@ jobs:
       # Exit 0 passed, 1 drift, 2 the resource could not be read or the input was bad.
       - name: Check the deployed resource
         id: drift
-        if: steps.config.outputs.ready == 'true'
         env:
           AAC_RESOURCE_ID: ${{ secrets.AAC_DRIFT_RESOURCE_ID }}
+          # Optional: your own mapping, as YAML. A secret, so real values are never committed.
+          AAC_AS_BUILT: ${{ secrets.AAC_DRIFT_AS_BUILT }}
         run: |
           set -uo pipefail
+          set -- "$SERVICE" --evidence "$RUNNER_TEMP/drift.md"
+          if [ -n "$AAC_AS_BUILT" ]; then
+            printf '%s' "$AAC_AS_BUILT" > "$RUNNER_TEMP/as-built.yaml"
+            set -- "$@" --as-built "$RUNNER_TEMP/as-built.yaml"
+          fi
           code=0
-          python scripts/check_as_built_by_id.py "$SERVICE" --evidence "$RUNNER_TEMP/drift.md" > /dev/null || code=$?
+          python scripts/check_as_built_by_id.py "$@" > /dev/null || code=$?
           echo "code=$code" >> "$GITHUB_OUTPUT"
           if [ -f "$RUNNER_TEMP/drift.md" ]; then cat "$RUNNER_TEMP/drift.md" >> "$GITHUB_STEP_SUMMARY"; fi
       - name: Open or update the drift issue
@@ -116,5 +114,5 @@ jobs:
           fi
       # Drift or a read error both fail the run. Only drift opens an issue.
       - name: Fail the run unless the check passed
-        if: always() && steps.config.outputs.ready == 'true' && steps.drift.outputs.code != '0'
+        if: always() && steps.drift.outputs.code != '0'
         run: exit 1

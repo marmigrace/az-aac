@@ -3,7 +3,9 @@
 Read-only. It sends `az rest --method get` only, so the Reader role is enough.
 It uses the same as-built mapping and the same checks as scripts/check_as_built.py
 but needs no Terraform directory. It writes a pass or fail per requirement and
-never an Azure ID. A resource or setting that is gone fails its requirements.
+never an Azure ID or a value it found or expected. A mapping with a private DNS
+check is refused, because that check reads beyond the one resource. A resource or
+setting that is gone fails its requirements.
 A failed requirement, or a read that fails for another reason, gives a non-zero exit.
 
     python scripts/check_as_built_by_id.py managed-identity --resource-id <ID>
@@ -46,9 +48,12 @@ class InputError(Exception):
 
 
 def scrub(text, resource):
-    """Remove the resource ID and any other subscription path or GUID from text."""
-    if resource:
-        text = text.replace(resource, "<resource>")
+    """Remove the resource ID, its names, subscription paths and GUIDs, in any case."""
+    parts = resource.split("/")
+    # The whole ID first, then the resource group and each resource name on their own.
+    for found in [resource, *parts[4:5], *parts[8::2]]:
+        if found:
+            text = re.sub(re.escape(found), "<resource>", text, flags=re.I)
     return UNSAFE.sub("<id>", text)
 
 
@@ -91,8 +96,14 @@ def check(service, resource, as_built_file, get):
     if not Path(path).is_file():
         raise InputError(f"no as-built mapping for {service}")
     spec = yaml.safe_load(Path(path).read_text())
+    if any("private_dns" in c for c in spec["checks"]):
+        # It reads the endpoint, its interface and the DNS zone, beyond the one resource.
+        raise InputError("this mapping has a private DNS check, which is not supported by resource ID")
     standard = yaml.safe_load((ROOT / spec["standard"]).read_text())
-    return spec, results(fill(spec, resource), standard, get)
+    found =results(fill(spec, resource), standard, get)
+    # The outcomes reach a public issue and run summary, and the reasons quote what was
+    # found and expected. Keep only the first word of each.
+    return spec, {rid: re.match(r"not checked|passed|failed", outcome)[0] for rid, outcome in found.items()}
 
 
 def main(argv=None):
@@ -110,8 +121,12 @@ def main(argv=None):
         spec, found = check(args.service, resource, args.as_built, reader(resource))
         done = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True)
         text = evidence(args.service, spec["standard"], found, datetime.date.today().isoformat(), done.stdout.strip())
-    except (InputError, ValueError, json.JSONDecodeError) as err:
+    except (InputError, json.JSONDecodeError) as err:
         print(f"error: {scrub(str(err), resource)}", file=sys.stderr)
+        return 2
+    except (yaml.YAMLError, KeyError, TypeError, ValueError):
+        # Their messages quote the mapping, which may hold private values.
+        print("error: the as-built mapping or the evidence is not valid", file=sys.stderr)
         return 2
     if args.evidence:
         args.evidence.write_text(text)

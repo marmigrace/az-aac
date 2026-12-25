@@ -264,8 +264,8 @@ resource by its ID with `az rest` GET calls, so the Reader role is enough. Both
 use the same mapping, which holds the values of the test deployment. For a
 long-lived deployment, copy the mapping, put your own values in and pass it
 with `--as-built`. The scheduled workflow runs the script under a read-only
-identity, so it does not depend on an agent session. It reads the mapping in
-this repository, so put your own values in that file.
+identity, so it does not depend on an agent session. It takes your own mapping
+from a secret, and it does not support a mapping with a private DNS check.
 
 #### The drift lifecycle
 
