@@ -252,7 +252,7 @@ whichever side is wrong, and a person decides which side that is.
 | Drift | Signal | Detector | Status |
 | --- | --- | --- | --- |
 | Azure differs from the code | `terraform plan` shows a change | The operator, or the Azure test | Proven in the Azure test (step 7). Not scheduled for a long-lived deployment |
-| Azure differs from the standard | A requirement fails | `scripts/check_as_built.py` for a resource a Terraform run just made, `scripts/check_as_built_by_id.py` for a deployed resource read by its ID | Run by hand, or by the Azure test. The by-ID script is read-only and tested offline. It has not run against a long-lived deployment, and no schedule runs it yet |
+| Azure differs from the standard | A requirement fails | `scripts/check_as_built.py` for a resource a Terraform run just made, `scripts/check_as_built_by_id.py` for a deployed resource read by its ID | Run by hand, or by the Azure test. The by-ID script is read-only and tested offline. A weekly [drift workflow](.github/workflows/drift.yml) runs it once an owner [sets it up](docs/standards/set-up-the-drift-check.md). It is off here and has not run against Azure |
 | A resource breaks a rule at runtime | Resource is non-compliant | [Azure Policy compliance](https://learn.microsoft.com/azure/governance/policy/how-to/get-compliance-data) | Definitions exist. This repository does not assign them and has not proved they flag drift |
 | A requirement is reworded | A check fails until someone reviews again | `check_pattern_standards.py`, `check_traceability.py` | Built, in the offline checks |
 | A Microsoft page changes | The cited page no longer supports the claim | A source review, and `check_claims.py` | A weekly workflow runs `check_claims.py` and opens one issue for each document whose page changed. A person updates the document. `sources_checked` gives the date |
@@ -263,9 +263,9 @@ Terraform run just created. `check_as_built_by_id.py` reads one deployed
 resource by its ID with `az rest` GET calls, so the Reader role is enough. Both
 use the same mapping, which holds the values of the test deployment. For a
 long-lived deployment, copy the mapping, put your own values in and pass it
-with `--as-built`. A scheduled job should run the script under a read-only
-identity, because it should not depend on an agent session. That workflow does
-not exist yet.
+with `--as-built`. The scheduled workflow runs the script under a read-only
+identity, so it does not depend on an agent session. It reads the mapping in
+this repository, so put your own values in that file.
 
 #### The drift lifecycle
 
