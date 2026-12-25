@@ -108,7 +108,7 @@ no one is appointed.
 | `ssl_min_protocol_version` | `TLSv1.2` (default) or `TLSv1.3` | Workload owner |
 | `maintenance_window` | Default null, which keeps Azure's [system-managed schedule](https://learn.microsoft.com/azure/postgresql/configure-maintain/concepts-maintenance). Microsoft says to use a custom schedule for production. Day, start hour and minute in UTC | Operations owner |
 | `diagnostic_settings` | Default empty, which collects no logs. Set a Log Analytics workspace (step 3) | Monitoring owner |
-| `lock` | Default null, which creates no lock. Set `{}` (step 3). Lock behaviour is not tested: the Azure test kit sets a lock, but has not yet run with it | Platform operator |
+| `lock` | Default null, which creates no lock. Set `{}` (step 3). The module's `lock` input has not run in Azure: the Azure test kit sets a lock, but has not yet run with it | Platform operator |
 | `enable_telemetry` | Default false. Azure Verified Module usage telemetry | Platform operator |
 | Deployer identity | Rights to create the resources. A lock needs [`Microsoft.Authorization/locks/*`](https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources#who-can-create-or-delete-locks). Other rights are not defined here | Identity and security owner |
 | State backend | An approved remote backend, with separate state for each server. Not defined here | Platform operator |

@@ -27,8 +27,8 @@ Azure answers. It found that a run cannot finish:
 1. The guard refuses at its `prepare` check, before the server exists. The scope must
    hold the subnet, but the Azure resource list the guard compares it with leaves
    subnets out. The network and DNS zone stay behind.
-2. If that is fixed, the guard refuses at its `before-proof` check, after the server
-   exists. Azure names the private endpoint's network interface, so the scope cannot
+2. If that is fixed and steps 5 and 5b pass, the guard refuses at its `before-proof`
+   check, after the server exists. Azure names the private endpoint's network interface, so the scope cannot
    hold it. Automatic teardown stops, and **the server stays up, locked and billed**.
 
 The kit also needs the shared Log Analytics workspace in the test region.
