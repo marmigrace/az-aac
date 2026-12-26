@@ -198,7 +198,7 @@ Microsoft statements, and do not rely on the [deleted server restore](#deleted-s
 3. Manual check, no command. Get agreement from the data owner and approver. Keep
    the original until then.
 4. Remove its lock, retire it through its own state, and record the decision. Lock
-   removal is not tested here (the test kit sets and removes one, but has not yet run with it). Find the lock, then
+   removal was tested [once by script](../../infra/tests/azure/postgresql-flexible-server/evidence-2026-12-25-lock.md), not by the test kit. Find the lock, then
    delete it by ID. The `az lock delete --ids` form is the one the test kit's
    teardown script uses for locks it finds. It worked if the list is empty.
 

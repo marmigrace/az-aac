@@ -1,6 +1,7 @@
 # Azure Policy definitions evaluated by Azure, 25 December 2026
 
-Issue #108. The subscription owner ran the [run sheet](policy-run-sheet.md) by hand, with Azure CLI 2.86.0. All 16
+Issue #108. Scripts ran the [run sheet](policy-run-sheet.md)'s commands with Azure CLI 2.86.0, signed in as
+the subscription owner. All 16
 definitions behaved as intended: Azure reported the right resource Compliant and the wrong one NonCompliant.
 Subscription, tenant and object IDs are not recorded.
 

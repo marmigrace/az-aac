@@ -201,8 +201,9 @@ requirements:
     gap: >-
       The lock level is a repository choice. Microsoft recommends locks on
       production servers and dependent resources without naming the level.
-      The module offers a `lock` input that is empty by default. The test kit
-      now sets one, but that has not yet run on real Azure. A claim that a lock on the private DNS zone interferes with
+      The module offers a `lock` input that is empty by default. On
+      25 December 2026 Azure refused to delete a locked test server, in a run by
+      hand. The test kit sets a lock too, but that has not yet run on real Azure. A claim that a lock on the private DNS zone interferes with
       DNS updates during a failover came from a source that was not found, so it
       is unverified. A delete lock also blocks
       Terraform replacing the server until it is removed. Microsoft backup pages

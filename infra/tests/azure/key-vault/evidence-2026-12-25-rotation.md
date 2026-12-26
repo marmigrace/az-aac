@@ -1,6 +1,6 @@
 # Key Vault: certificate rotation rehearsed in Azure, 25 December 2026
 
-Issue #41, KV-REQ-009. This was a run of [rotation.py](rotation.py) by the subscription owner, from commit
+Issue #41, KV-REQ-009. This was a run of [rotation.py](rotation.py), signed in as the subscription owner, from commit
 `aad75bf`. It was not a run of `run.sh`. East US, 19:30:54 to 19:33:25 UTC, exit code 0. Subscription, tenant and
 object IDs are not recorded.
 

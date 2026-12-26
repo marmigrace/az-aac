@@ -23,7 +23,7 @@ creation. The repository's
 [module](../../../infra/terraform/modules/data/postgresql-flexible-server/README.md)
 fixes or defaults them, so they need a recorded reason. Single-service Azure
 test runs in Australia East on 11 and 12 December 2026 exercised the baseline
-server and private endpoint only. High availability, delete lock, private client
+server and private endpoint only. High availability, module-set delete lock, private client
 access, audit log delivery, failover and restore remain unverified.
 
 The choice must meet private network paths (GR-001), encryption and TLS
