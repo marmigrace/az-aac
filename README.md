@@ -39,6 +39,12 @@ The test covered one namespace. It did not test client traffic, an Azure Policy 
 
 ## Overview
 
+I've automated the same build across development, pre-production, production and disaster recovery. Getting four environments to match is one job. Knowing when one of them stops matching is another.
+
+A design document can't tell you that. So I gave each requirement a number, and started writing checks that can name the one that broke.
+
+**What it shows:** Azure architecture, Terraform, policy as code and drift detection.
+
 The design and the code live together in Git. A requirement can name the code that sets it, the check that tests it and the evidence behind it.
 
 <picture>
@@ -48,7 +54,7 @@ The design and the code live together in Git. A requirement can name the code th
 
 *Figure 1. The requirement ID tells the reviewer which rule failed. [Coverage](COVERAGE.md) shows which services have code and recorded tests.*
 
-[Download the editable draw.io file](docs/diagrams/readme-figures.drawio) for the seven numbered figures. Figures 4 and 5 appear in the [checks guide](docs/architecture/checks-tests-and-drift.md).
+[Download the editable draw.io file](docs/diagrams/readme-figures.drawio) for all seven figures. Figures 4 and 5 appear in the [checks guide](docs/architecture/checks-tests-and-drift.md), and the maturity figure is in [Start here](START-HERE.md#how-a-service-matures).
 
 <!-- coverage-summary:start -->
 | Resources mapped | Reference architectures | Patterns | Terraform modules | Resource standards | Runbooks | Tested in Azure |
